@@ -162,7 +162,8 @@ const round = (n: number, places = 2): number => {
 };
 
 function modsOf(e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) {
-  const mods = (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
+  const mods =
+    (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
   return mods === 0 ? {} : { mods };
 }
 
@@ -387,7 +388,8 @@ export function installPointerRecorder(host: PointerRecorderHost): void {
   const panelPointers = new Set<number>();
   const panelTouches = new Set<number>();
 
-  const onPanel = (t: EventTarget | null) => panel !== null && t instanceof Node && panel.contains(t);
+  const onPanel = (t: EventTarget | null) =>
+    panel !== null && t instanceof Node && panel.contains(t);
 
   const onPointer = (event: Event) => {
     const e = event as PointerEvent;

@@ -5,6 +5,8 @@ import { test, expect } from './helpers/fixtures.js';
 import {
   compareAnnotations,
   exportedAnnotations,
+  mapClient,
+  type ClientMap,
   loadRecording,
   replayRecording,
   restoreRecording,
@@ -45,8 +47,15 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
-/** Replays a recording in `page`, and returns the problems found comparing outcomes. */
-async function replayAndCompare(page: Page, rec: PointerRecording): Promise<string[]> {
+/**
+ * Replays a recording in `page`, and returns the problems found comparing
+ * outcomes, with the map the replay used from recorded to replayed client
+ * coordinates.
+ */
+async function replayAndCompare(
+  page: Page,
+  rec: PointerRecording,
+): Promise<{ problems: string[]; map: ClientMap }> {
   const map = await restoreRecording(page, rec);
   expect(await exportedAnnotations(page), 'the start state was not restored').toHaveLength(
     rec.start.annotations.length,
@@ -57,11 +66,12 @@ async function replayAndCompare(page: Page, rec: PointerRecording): Promise<stri
   expect(report.skipped, 'events the browser could not construct').toEqual({});
   // Let anything the last event scheduled (a commit, a frame) run.
   await page.waitForTimeout(500);
-  return compareAnnotations(
+  const problems = compareAnnotations(
     rec.expected.annotations,
     await exportedAnnotations(page),
     toleranceFor(rec),
   );
+  return { problems, map };
 }
 
 // ── Gestures, driven as trusted input, for recording ──────────────────────
@@ -217,7 +227,7 @@ test.describe('Pointer recordings', () => {
       const errors = collectErrors(page);
       const rec = loadRecording(`${FIXTURE_DIR}${file}`);
       await page.setViewportSize(rec.environment.viewport);
-      const problems = await replayAndCompare(page, rec);
+      const { problems } = await replayAndCompare(page, rec);
       expect(problems, `replaying ${file}`).toEqual([]);
       expect(errors).toEqual([]);
     });
@@ -234,8 +244,12 @@ test.describe('Pointer recordings', () => {
     // Through JSON, as a saved file would go.
     const reloaded = parsePointerRecording(JSON.parse(JSON.stringify(rec)) as unknown);
     await page.setViewportSize({ width: 1100, height: 660 });
-    const problems = await replayAndCompare(page, reloaded);
+    const { problems, map } = await replayAndCompare(page, reloaded);
     expect(problems).toEqual([]);
+    // The cell is elsewhere in the smaller window, so the replay really did
+    // land the input through image space rather than at the recorded pixels.
+    const anchor = mapClient(map, reloaded.start.view!.anchor.client);
+    expect(Math.hypot(anchor.x - map.c0.x, anchor.y - map.c0.y)).toBeGreaterThan(10);
     expect(errors).toEqual([]);
   });
 
@@ -261,7 +275,9 @@ test.describe('Pointer recordings', () => {
     await scene.drive(page, await page.context().newCDPSession(page), box);
     await expect(page.getByTestId('pointer-recorder-status')).toContainText(/pointer [1-9]/);
     await page.getByTestId('pointer-recorder-toggle').click();
-    await expect(page.getByTestId('pointer-recorder-status')).toContainText('Last: finger-rectangle');
+    await expect(page.getByTestId('pointer-recorder-status')).toContainText(
+      'Last: finger-rectangle',
+    );
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -273,9 +289,9 @@ test.describe('Pointer recordings', () => {
     expect(rec.expected.annotations).toHaveLength(1);
     expect(rec.start.app.activeTool).toBe('rectangle');
     // The Start and Stop taps went to the panel; none of it was recorded.
-    expect(rec.targets.some((t) => t.kind === 'page' && t.testId?.startsWith('pointer-recorder'))).toBe(
-      false,
-    );
+    expect(
+      rec.targets.some((t) => t.kind === 'page' && t.testId?.startsWith('pointer-recorder')),
+    ).toBe(false);
     const downs = rec.events.filter((e) => 'pointerId' in e && e.type === 'pointerdown');
     expect(downs).toHaveLength(1);
   });

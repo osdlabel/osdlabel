@@ -113,8 +113,9 @@ export async function restoreRecording(page: Page, rec: PointerRecording): Promi
   await page.waitForFunction(() => '__pointerRecorder' in window);
   await page.evaluate(
     ([app, annotations]) => {
-      const api = (window as unknown as { __pointerRecorder: { restore(a: unknown, b: unknown): void } })
-        .__pointerRecorder;
+      const api = (
+        window as unknown as { __pointerRecorder: { restore(a: unknown, b: unknown): void } }
+      ).__pointerRecorder;
       api.restore(app, annotations);
     },
     [rec.start.app, rec.start.annotations] as const,
@@ -133,17 +134,20 @@ export async function restoreRecording(page: Page, rec: PointerRecording): Promi
   await setView(page, view);
   await page.waitForTimeout(300);
 
-  const replayed = await page.evaluate((points) => {
-    const el = document.querySelector('.openseadragon-canvas') as
-      | (Element & { __osdOverlay?: { imageToScreen(p: Pt): Pt } })
-      | null;
-    if (!el?.__osdOverlay) throw new Error('test hooks not installed');
-    const rect = el.getBoundingClientRect();
-    return points.map((p) => {
-      const s = el.__osdOverlay!.imageToScreen(p);
-      return { x: rect.left + s.x, y: rect.top + s.y };
-    });
-  }, [view.anchor.image, view.probeX.image, view.probeY.image]);
+  const replayed = await page.evaluate(
+    (points) => {
+      const el = document.querySelector('.openseadragon-canvas') as
+        | (Element & { __osdOverlay?: { imageToScreen(p: Pt): Pt } })
+        | null;
+      if (!el?.__osdOverlay) throw new Error('test hooks not installed');
+      const rect = el.getBoundingClientRect();
+      return points.map((p) => {
+        const s = el.__osdOverlay!.imageToScreen(p);
+        return { x: rect.left + s.x, y: rect.top + s.y };
+      });
+    },
+    [view.anchor.image, view.probeX.image, view.probeY.image],
+  );
   const [o, px, py] = replayed as [Pt, Pt, Pt];
   return {
     c0: view.anchor.client,
@@ -496,7 +500,11 @@ export function compareAnnotations(
     for (const key of ['imageId', 'contextId', 'toolType', 'label'] as const) {
       compareValue(`[${i}].${key}`, want[key], got[key]);
     }
-    compareValue(`[${i}].rawAnnotationData.format`, want.rawAnnotationData?.format, got.rawAnnotationData?.format);
+    compareValue(
+      `[${i}].rawAnnotationData.format`,
+      want.rawAnnotationData?.format,
+      got.rawAnnotationData?.format,
+    );
     compareValue(`[${i}].geometry`, want.geometry, got.geometry);
   });
   return problems;

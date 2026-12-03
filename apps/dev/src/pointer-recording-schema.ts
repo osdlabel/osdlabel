@@ -263,5 +263,7 @@ export function parsePointerRecording(input: unknown): PointerRecording {
     const path = v.getDotPath(issue) ?? '(root)';
     return `${path}: ${issue.message}`;
   });
-  throw new Error(`not a v${POINTER_RECORDING_VERSION} pointer recording:\n  ${problems.slice(0, 20).join('\n  ')}`);
+  throw new Error(
+    `not a v${POINTER_RECORDING_VERSION} pointer recording:\n  ${problems.slice(0, 20).join('\n  ')}`,
+  );
 }
