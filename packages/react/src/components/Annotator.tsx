@@ -35,8 +35,27 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   readonly maxGridSize?: { readonly columns: number; readonly rows: number } | undefined;
   /** Custom style for the root container */
   readonly style?: CSSProperties | undefined;
-  /** Whether to show the FPS counter (default: false) */
+  /**
+   * Whether to show the FPS counter (default: false). The counter lives in the
+   * status bar, so this has no effect when `showStatusBar` is false.
+   */
   readonly showFps?: boolean | undefined;
+  /**
+   * Whether to show the status bar below the viewer (default: true). When
+   * false the bar is not rendered and the viewer takes its height. Keyboard
+   * shortcuts and context cycling do not depend on it. The FPS counter is part
+   * of the bar, so `showFps` has no effect while it is hidden.
+   */
+  readonly showStatusBar?: boolean | undefined;
+  /**
+   * The word for an annotation context in the stock UI, without the colon
+   * (default: `'Context'`). Labels both the status bar (`Context: …`) and the
+   * context switcher (`Context:`), for hosts whose own domain uses "context"
+   * for something else. An empty string drops the label from both.
+   */
+  readonly contextLabel?: string | undefined;
+  /** What the status bar shows when no context is active (default: `'No context'`). */
+  readonly noContextLabel?: string | undefined;
   /** Other children of the provider. */
   readonly providerChildren?: ReactNode | undefined;
 }
@@ -77,6 +96,9 @@ function AnnotatorInner({
   maxGridSize,
   style,
   showFps,
+  showStatusBar: showStatusBarProp,
+  contextLabel = 'Context',
+  noContextLabel,
 }: Omit<AnnotatorProps, keyof AnnotatorProviderProps>) {
   const { uiState, fullscreenTargetRef, activeImageId } = useAnnotator();
 
@@ -93,6 +115,8 @@ function AnnotatorInner({
   const showGridControls = showGridControlsProp === true;
   const showContextSwitcher = showContextSwitcherProp === true;
   const showViewControls = showViewControlsProp !== false;
+  const showStatusBar = showStatusBarProp !== false;
+  const switcherLabel = contextLabel === '' ? undefined : `${contextLabel}:`;
   const maxCols = maxGridSize?.columns ?? 4;
   const maxRows = maxGridSize?.rows ?? 4;
   const isHorizontalFilmstrip = filmstripPosition === 'bottom';
@@ -132,7 +156,7 @@ function AnnotatorInner({
             annotator container was narrow. */}
         {showGridControls && <GridControls maxColumns={maxCols} maxRows={maxRows} />}
         {showViewControls && <ViewControls showFullscreenControl={showFullscreenControl} />}
-        {showContextSwitcher && <ContextSwitcher label="Context:" />}
+        {showContextSwitcher && <ContextSwitcher label={switcherLabel} />}
       </div>
       <div
         style={{
@@ -161,7 +185,14 @@ function AnnotatorInner({
           <Filmstrip images={images} position="bottom" />
         )}
       </div>
-      <StatusBar imageId={activeImageId} showFps={showFps} />
+      {showStatusBar && (
+        <StatusBar
+          imageId={activeImageId}
+          showFps={showFps}
+          contextLabel={contextLabel}
+          noContextLabel={noContextLabel}
+        />
+      )}
     </div>
   );
 }
@@ -179,6 +210,9 @@ export default function Annotator({
   maxGridSize,
   style,
   showFps,
+  showStatusBar,
+  contextLabel,
+  noContextLabel,
   providerChildren,
   ...providerProps
 }: AnnotatorProps) {
@@ -197,6 +231,9 @@ export default function Annotator({
         maxGridSize={maxGridSize}
         style={style}
         showFps={showFps}
+        showStatusBar={showStatusBar}
+        contextLabel={contextLabel}
+        noContextLabel={noContextLabel}
       />
       {providerChildren}
     </AnnotatorProvider>
