@@ -8,6 +8,7 @@ import type {
   ToolType,
   UIState,
 } from 'osdlabel';
+import { POINTER_RECORDING_FORMAT, POINTER_RECORDING_VERSION } from './pointer-recording-schema.js';
 import type {
   PointerRecording,
   RecordedAppState,
@@ -44,7 +45,7 @@ import type {
  *
  * `window.__pointerRecorder` (both modes) is what the E2E replayer drives:
  * `start(name)`, `stop()` (returns the recording), `restore(app, annotations)`
- * (puts the app in a recorded start state).
+ * (puts the app in a recorded start state), `exportAnnotations()`.
  */
 
 /** What an app hands the recorder: its state, and the actions a replay restores it with. */
@@ -75,6 +76,8 @@ export interface PointerRecorderApi {
   stop(): PointerRecording;
   last(): PointerRecording | null;
   restore(app: RecordedAppState, annotations: unknown[]): void;
+  /** The document Export JSON would produce now: what a replay is compared on. */
+  exportAnnotations(): unknown[];
 }
 
 /** The take names the recording guide asks for, offered in the panel so nobody types. */
@@ -184,7 +187,8 @@ function viewSnapshot(): ViewSnapshot | null {
   const rect = canvas.getBoundingClientRect();
   const centre = { x: rect.width / 2, y: rect.height / 2 };
   const anchorImage = overlay.screenToImage(centre);
-  const probeImage = overlay.screenToImage({ x: centre.x + 100, y: centre.y });
+  const probeXImage = overlay.screenToImage({ x: centre.x + 100, y: centre.y });
+  const probeYImage = overlay.screenToImage({ x: centre.x, y: centre.y + 100 });
   const vp = viewer.viewport;
   const center = vp.getCenter(true);
   const size = vp.getContainerSize();
@@ -192,19 +196,17 @@ function viewSnapshot(): ViewSnapshot | null {
     x: round(p.x, places),
     y: round(p.y, places),
   });
+  const client = { x: rect.left + centre.x, y: rect.top + centre.y };
   return {
     zoom: vp.getZoom(true),
     center: pt(center, 8),
     rotation: vp.getRotation(true),
     flipped: vp.getFlip(),
     containerSize: pt(size),
-    imagePerScreen:
-      Math.hypot(probeImage.x - anchorImage.x, probeImage.y - anchorImage.y) / 100,
-    anchor: { client: pt({ x: rect.left + centre.x, y: rect.top + centre.y }), image: pt(anchorImage) },
-    probe: {
-      client: pt({ x: rect.left + centre.x + 100, y: rect.top + centre.y }),
-      image: pt(probeImage),
-    },
+    imagePerScreen: Math.hypot(probeXImage.x - anchorImage.x, probeXImage.y - anchorImage.y) / 100,
+    anchor: { client: pt(client), image: pt(anchorImage) },
+    probeX: { client: pt({ x: client.x + 100, y: client.y }), image: pt(probeXImage) },
+    probeY: { client: pt({ x: client.x, y: client.y + 100 }), image: pt(probeYImage) },
   };
 }
 
@@ -491,8 +493,8 @@ export function installPointerRecorder(host: PointerRecorderHost): void {
       const done = take;
       take = null;
       last = {
-        format: 'osdlabel-pointer-recording',
-        version: 1,
+        format: POINTER_RECORDING_FORMAT,
+        version: POINTER_RECORDING_VERSION,
         name: done.name,
         recordedAt: done.startedAt,
         source: done.source,
@@ -517,6 +519,7 @@ export function installPointerRecorder(host: PointerRecorderHost): void {
       return last;
     },
     last: () => last,
+    exportAnnotations: () => host.exportAnnotations(),
     restore(app, annotations) {
       const { actions } = host;
       const { byImage, skipped } = deserialize(annotations);

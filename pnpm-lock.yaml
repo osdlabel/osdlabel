@@ -173,6 +173,9 @@ catalogs:
     '@standard-schema/spec':
       specifier: ^1.1.0
       version: 1.1.0
+    '@types/node':
+      specifier: ^24.12.4
+      version: 24.12.4
     '@types/openseadragon':
       specifier: ^5.0.2
       version: 5.0.2
@@ -331,6 +334,9 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.12.4
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

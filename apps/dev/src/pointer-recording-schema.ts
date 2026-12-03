@@ -163,10 +163,11 @@ export const RecordedEventSchema = v.union([
 
 /**
  * How the cell mapped image space to the page at one moment: the image point
- * at the cell's centre (`anchor`) and the one 100 CSS px to its right
- * (`probe`). Together they give the scale, rotation and translation, without
- * depending on the cell's size, which is what lets a recording replay in a
- * window of another size on the same image pixels.
+ * at the cell's centre (`anchor`), and those 100 CSS px to its right
+ * (`probeX`) and below it (`probeY`). The three give the whole affine map,
+ * scale, rotation, flip and translation, without depending on the cell's
+ * size, which is what lets a recording replay in a window of another size on
+ * the same image pixels.
  */
 export const ViewSnapshotSchema = v.object({
   /** OpenSeadragon's own view, for reference: zoom, centre, degrees, flip. */
@@ -178,7 +179,8 @@ export const ViewSnapshotSchema = v.object({
   /** Image pixels per CSS pixel. */
   imagePerScreen: finite,
   anchor: v.object({ client: PointSchema, image: PointSchema }),
-  probe: v.object({ client: PointSchema, image: PointSchema }),
+  probeX: v.object({ client: PointSchema, image: PointSchema }),
+  probeY: v.object({ client: PointSchema, image: PointSchema }),
 });
 
 /** The app state a take starts from, and which the replayer restores. */
