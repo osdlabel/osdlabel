@@ -429,6 +429,14 @@ test.describe('a stroke past the 64 Mi cell cap on the large image', () => {
   });
 
   test('commits at downsample 2 where the context coarsens, and says so', async ({ page }) => {
+    // Each of the stroke's 30 moves re-grids and repaints a box of up to
+    // 16,026² image pixels. Measured alone on the Mac this was triaged on,
+    // the test takes about 15s in Chromium and 22s in WebKit (the moves alone
+    // 9s and 17s), so the default 30s leaves no headroom once other workers
+    // share the machine: it timed out mid-stroke in WebKit under a parallel
+    // run, and in Chromium with both engines in one worker pool (as in CI) on
+    // a busy machine. Nothing here is a speed assertion: give it the time.
+    test.slow();
     const dialogs: string[] = [];
     page.on('dialog', (dialog: Dialog) => {
       dialogs.push(dialog.message());

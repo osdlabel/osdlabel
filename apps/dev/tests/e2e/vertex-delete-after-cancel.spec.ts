@@ -16,6 +16,7 @@
  */
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
 import { touchLiftAll, touchPressAndDrag } from './helpers/touch.js';
 import {
   annotationsText,
@@ -154,6 +155,7 @@ async function cancelledInsert(page: Page, view: View, cdp: CDPSession): Promise
 
 test.describe('Delete after a cancelled vertex-handle press', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', CDP_INPUT_ONLY);
 
   test('after a cancelled insert press, Delete removes no vertex', async ({ page }) => {
     const { view, cdp, square } = await squareInEditMode(page);

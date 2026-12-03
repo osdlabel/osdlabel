@@ -27,6 +27,7 @@
  */
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
 import {
   recordTouchPointers,
   straightPath,
@@ -230,6 +231,7 @@ const EDITS: readonly {
 
 test.describe('A second finger does not leave the first finger’s gesture open', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', CDP_INPUT_ONLY);
 
   for (const edit of EDITS) {
     test(`a ${edit.name} is committed where the first finger lifts, though a second stays down`, async ({

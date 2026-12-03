@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
 import {
   clearAnnotations,
   importDocument,
@@ -337,7 +338,9 @@ test.describe('Segmentation brush', () => {
 
   test('a second finger resting mid-stroke ends the stroke instead of losing it', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // OSD reports a release only when its contact count returns to zero, so a
     // palm or thumb landing while the painting finger lifts left the stroke
     // open: the pixels were lost at the next press, and the brush was dead
@@ -471,7 +474,8 @@ test.describe('Segmentation brush', () => {
     };
   }
 
-  test('a palm the platform rejects paints nothing', async ({ page }) => {
+  test('a palm the platform rejects paints nothing', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // On an iPad the hand often rests before the pencil arrives, and iPadOS
     // cancels it a moment later. Committing on that cancel left a dot.
     const box = await page.locator('canvas.upper-canvas').boundingBox();
@@ -486,7 +490,11 @@ test.describe('Segmentation brush', () => {
     expect(await readAnnotations(page)).toHaveLength(0);
   });
 
-  test('a pencil landing before the palm is rejected paints alone', async ({ page }) => {
+  test('a pencil landing before the palm is rejected paints alone', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // The other order of the same race: the pencil lands while the platform
     // has not yet cancelled the palm. The touch is the palm; the pencil's
     // stroke must arrive whole, and none of the palm with it.
@@ -514,7 +522,11 @@ test.describe('Segmentation brush', () => {
     expect(await onMask(palm)).toBe(false);
   });
 
-  test('a finger resting on the image while the mouse paints leaves no dot', async ({ page }) => {
+  test('a finger resting on the image while the mouse paints leaves no dot', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // A touch never wins over a mouse either. A finger left on a touchscreen
     // while the other hand paints with the mouse is not cancelled by the
     // platform: it lifts, after the stroke. The mouse's press takes the
@@ -546,7 +558,9 @@ test.describe('Segmentation brush', () => {
 
   test('a finger landing while the mouse pans paints nothing, and the pan goes on', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // A Ctrl/Cmd pan is the mouse's press, so a finger landing during it is
     // held, as beside any mouse press. It used to take the brush over: it
     // painted, the pan stopped, and OpenSeadragon's mouse navigation stayed

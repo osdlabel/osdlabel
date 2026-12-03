@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { browserProjects } from './tests/e2e/helpers/browser-projects.js';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 5173;
 
@@ -19,4 +20,6 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
   },
+  // Chromium only unless `E2E_BROWSERS` asks for more; CI adds WebKit.
+  projects: browserProjects(process.env.E2E_BROWSERS),
 });

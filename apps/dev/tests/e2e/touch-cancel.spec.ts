@@ -21,7 +21,8 @@
  *
  * CDP's `touchCancel` produces a genuine `pointercancel` (trusted,
  * `isPrimary`, `button` -1), the path a real interruption takes, which a
- * synthetic DOM event would not exercise. Chromium only, as the suite is.
+ * synthetic DOM event would not exercise. Chromium only: WebKit skips it
+ * (`helpers/engines.ts`).
  *
  * Paint is judged from the lower canvas's pixels with the rectangle suite's
  * judge, state from the `annotations-json` readout, and the open transform
@@ -30,6 +31,7 @@
  */
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
 import {
   annotationsText,
   bodyPoint,
@@ -311,6 +313,7 @@ const EDITS: readonly {
 
 test.describe('A touch gesture the platform cancels is undone', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', CDP_INPUT_ONLY);
 
   for (const edit of EDITS) {
     test(`a cancelled ${edit.name} puts the rectangle back, its label too, and stores nothing`, async ({
@@ -589,6 +592,7 @@ test.describe('A touch gesture the platform cancels is undone', () => {
  */
 test.describe('A pen or mouse press beside a finger undoes its gesture', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', CDP_INPUT_ONLY);
 
   for (const pointerType of ['mouse', 'pen'] as const) {
     test(`a ${pointerType} press elsewhere puts a dragged rectangle back, and the finger's lift stores nothing`, async ({
