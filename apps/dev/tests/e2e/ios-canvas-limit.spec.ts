@@ -1,0 +1,456 @@
+import type { Dialog, Page } from '@playwright/test';
+import { encodeCanonical } from '@osdlabel/mask';
+import { test, expect } from './helpers/fixtures.js';
+import { importDocument, readAnnotations } from './helpers/annotations.js';
+import {
+  canvasLimitReport,
+  emulateIosCanvasLimit,
+  resetCanvasLimitReport,
+  type CanvasLimitVariant,
+} from './helpers/ios-canvas-limit.js';
+import { colourDistance, screenColourAt, type Rgb } from './helpers/screen-colour.js';
+import {
+  fabricAlphaAt,
+  imageToClient,
+  openFromFilmstrip,
+  zoomToImageScale,
+  zoomToMaxAt,
+} from './helpers/viewer.js';
+
+/**
+ * The brush at whole-slide scale under iOS Safari's canvas limit (16,777,216
+ * pixels a canvas, 4,096²), emulated in Chromium by
+ * `helpers/ios-canvas-limit.ts`: a canvas past it draws blank, and in the
+ * `'null'` variant has no 2D context at all. These turn the manual iPad checks
+ * on `?largeImage` (a 100,000 x 80,000 synthetic image, id `large`) into specs.
+ *
+ * What is on screen is read from screenshots (`helpers/screen-colour.ts`), so a
+ * canvas drawn blank shows as blank, whichever layer it is on.
+ *
+ * Two tests here are expected failures, for one known bug, "I8": a mask whose
+ * box passes 4,096² has its live preview drawn on one canvas of the box's size
+ * or more (`rebuildPreview()` in
+ * `packages/fabric-annotations/src/tools/segmentation-brush-tool.ts`, sized by
+ * `growPreviewBounds()` in `.../tools/margin-scale.ts`, up to twice the box),
+ * while the committed mask is hidden for the stroke. On iOS that canvas draws
+ * blank, so everything the stroke covers disappears until the pointer lifts.
+ * Each is marked `test.fail`, so the suite stays green and turns red the day
+ * the bug is fixed: remove the mark then. Their setup is shared with a passing
+ * sibling that checks the same stroke after lift, so a broken setup fails that
+ * one too, rather than hiding behind the expected failure.
+ */
+
+const LARGE = { width: 100_000, height: 80_000 } as const;
+
+/** The largest brush radius the toolbar offers (`MAX_BRUSH_RADIUS`). */
+const RADIUS = 512;
+
+/** A colour this far from the untouched background is the mask's tint. */
+const TINTED = 30;
+/** A colour this close to the untouched background is no tint at all. */
+const UNTINTED = 12;
+
+type Point = { x: number; y: number };
+
+/** Opens `?largeImage` on the synthetic image, in `context`. */
+async function openLarge(page: Page, context: string): Promise<void> {
+  await page.goto('/?largeImage');
+  await page.waitForSelector('[data-testid="tool-navigate"]', { timeout: 10_000 });
+  await openFromFilmstrip(page, 'large', LARGE);
+  await page.getByRole('combobox').selectOption({ label: context });
+  await page.locator('canvas.upper-canvas').waitFor({ state: 'attached', timeout: 15_000 });
+}
+
+async function takeBrush(page: Page, radius = RADIUS): Promise<void> {
+  await page.getByTestId('tool-segmentationBrush').click();
+  await page.getByTestId('brush-radius').fill(String(radius));
+  await expect(page.getByTestId('brush-radius-value')).toHaveText(`${radius}px`);
+}
+
+/** Resolves once the page has drawn two more frames. */
+function frames(page: Page): Promise<void> {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+}
+
+/** The screen's colour at each image point, sampled one after the other. */
+async function coloursAt(page: Page, points: readonly Point[]): Promise<Rgb[]> {
+  const colours: Rgb[] = [];
+  for (const point of points) {
+    colours.push(await screenColourAt(page, await imageToClient(page, point)));
+  }
+  return colours;
+}
+
+/**
+ * The screen's colour at each image point once the tiles there are in: two
+ * samples in a row agree, and neither is the viewer's black before a tile.
+ */
+async function settledColours(page: Page, points: readonly Point[]): Promise<Rgb[]> {
+  let previous: Rgb[] | null = null;
+  await expect
+    .poll(
+      async () => {
+        const now = await coloursAt(page, points);
+        const drawn = now.every((c) => c.r + c.g + c.b > 150);
+        const stable =
+          previous !== null && now.every((c, i) => colourDistance(c, previous![i]!) < 2);
+        previous = now;
+        return drawn && stable;
+      },
+      { timeout: 20_000, intervals: [250], message: 'tiles did not settle' },
+    )
+    .toBe(true);
+  return previous!;
+}
+
+/** Polls whether the screen at `point` is tinted relative to its untouched `background`. */
+function expectTinted(page: Page, point: Point, background: Rgb, message: string, timeout = 3_000) {
+  return expect
+    .poll(async () => colourDistance((await coloursAt(page, [point]))[0]!, background) > TINTED, {
+      timeout,
+      message,
+    })
+    .toBe(true);
+}
+
+/**
+ * Presses at image point `from` and drags to `to`, leaving the pointer down:
+ * the stroke is still open when this returns, and its frame is drawn.
+ */
+async function pressAndDrag(page: Page, from: Point, to: Point, steps = 12): Promise<void> {
+  const a = await imageToClient(page, from);
+  const b = await imageToClient(page, to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps });
+  await frames(page);
+}
+
+/**
+ * A document of solid masks on `large` in the General context, encoded with
+ * the library's own canonical encoder rather than hand-written runs.
+ */
+function solidMasks(
+  masks: readonly { id: string; box: Point & { width: number; height: number } }[],
+) {
+  return masks.map(({ id, box }) => ({
+    id,
+    imageId: 'large',
+    contextId: 'ctx-3',
+    toolType: 'segmentationBrush',
+    geometry: {
+      type: 'mask',
+      origin: { x: box.x, y: box.y },
+      width: box.width,
+      height: box.height,
+      pixelCount: box.width * box.height,
+    },
+    rawAnnotationData: {
+      format: 'osdlabel-mask',
+      data: encodeCanonical({
+        cells: box,
+        imageWidth: LARGE.width,
+        imageHeight: LARGE.height,
+        downsample: 1,
+        data: new Uint8Array(box.width * box.height).fill(1),
+      }),
+    },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  }));
+}
+
+/** 5,000², past the 16 Mi display budget: drawn from a display mip. */
+const OVER_BUDGET = { x: 45_000, y: 35_000, width: 5_000, height: 5_000 } as const;
+/** 3,800², under it: drawn in full. */
+const UNDER_BUDGET = { x: 60_000, y: 30_000, width: 3_800, height: 3_800 } as const;
+
+for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitVariant[]) {
+  test.describe(`iOS canvas limit, emulated (${variant} context)`, () => {
+    test.beforeEach(async ({ page }) => {
+      await emulateIosCanvasLimit(page, variant);
+    });
+
+    test.describe('a fresh stroke whose box passes 4,096²', () => {
+      // (40,000, 30,000) to (45,000, 35,000) at radius 512: about 6,026² cells,
+      // 36 Mi, past the 16 Mi a canvas draws and well within the 64 Mi cap.
+      const from = { x: 40_000, y: 30_000 };
+      const to = { x: 45_000, y: 35_000 };
+      // Inside the first dab, up-left of the press: clear of the grid label
+      // drawn at the bottom right of the (40,000, 30,000) intersection.
+      const start = { x: 39_750, y: 29_750 };
+      // Over 3,000 px from the stroke's path: never painted.
+      const reference = { x: 39_750, y: 34_250 };
+
+      async function begin(page: Page): Promise<Rgb[]> {
+        await openLarge(page, 'General');
+        // 20 image pixels a screen pixel: the stroke spans 250 screen pixels
+        // and the brush 50, so the probe sits well inside the first dab.
+        await zoomToImageScale(page, { x: 42_500, y: 32_500 }, 1 / 20);
+        const background = await settledColours(page, [start, reference]);
+        await takeBrush(page);
+        await resetCanvasLimitReport(page);
+        return background;
+      }
+
+      // Expected to fail until I8 is fixed: the preview past 4,096² is one
+      // over-limit canvas, so the stroke goes blank mid-stroke.
+      test.fail('stays visible while the pointer is down', async ({ page }) => {
+        const [startBackground, referenceBackground] = await begin(page);
+        await pressAndDrag(page, from, to);
+
+        await expectTinted(
+          page,
+          start,
+          startBackground!,
+          'the start of the stroke is not visible mid-stroke',
+        );
+        // Untouched ground is unchanged: the probe saw the stroke, not a
+        // repaint of the whole view.
+        const [referenceNow] = await coloursAt(page, [reference]);
+        expect(colourDistance(referenceNow!, referenceBackground!)).toBeLessThan(UNTINTED);
+        const report = await canvasLimitReport(page);
+        expect(report.overLimit, 'a canvas past 4,096² was needed').toEqual([]);
+        await page.mouse.up();
+      });
+
+      test('is visible once lifted, and commits whole at full resolution', async ({ page }) => {
+        const [startBackground, referenceBackground] = await begin(page);
+        await pressAndDrag(page, from, to);
+        await page.mouse.up();
+
+        await expect.poll(async () => (await readAnnotations(page)).length).toBe(1);
+        await expectTinted(page, start, startBackground!, 'the committed mask is not visible');
+        const [referenceNow] = await coloursAt(page, [reference]);
+        expect(colourDistance(referenceNow!, referenceBackground!)).toBeLessThan(UNTINTED);
+
+        const [mask] = await readAnnotations(page);
+        const g = mask!.geometry;
+        expect(g.type).toBe('mask');
+        // Absent: full resolution, never coarsened.
+        expect(g.downsample).toBeUndefined();
+        // Where it was pressed and released, to within a few screen pixels.
+        const slack = 60;
+        expect(Math.abs(g.origin!.x - (from.x - RADIUS))).toBeLessThanOrEqual(slack);
+        expect(Math.abs(g.origin!.y - (from.y - RADIUS))).toBeLessThanOrEqual(slack);
+        expect(Math.abs(g.width! - (to.x - from.x + 2 * RADIUS))).toBeLessThanOrEqual(2 * slack);
+        expect(Math.abs(g.height! - (to.y - from.y + 2 * RADIUS))).toBeLessThanOrEqual(2 * slack);
+      });
+    });
+
+    test('a stroke whose box stays under 4,096² stays visible while painting', async ({ page }) => {
+      // The control for the expected failure above: about 3,026 x 2,526
+      // cells, whose preview (margin included) fits the limit.
+      const from = { x: 40_000, y: 30_000 };
+      const to = { x: 42_000, y: 31_500 };
+      const start = { x: 39_750, y: 29_750 };
+      await openLarge(page, 'General');
+      await zoomToImageScale(page, { x: 41_000, y: 30_750 }, 1 / 20);
+      const [background] = await settledColours(page, [start]);
+      await takeBrush(page);
+      await resetCanvasLimitReport(page);
+
+      await pressAndDrag(page, from, to);
+      await expectTinted(page, start, background!, 'the start of the stroke is not visible');
+      expect((await canvasLimitReport(page)).overLimit).toEqual([]);
+      await page.mouse.up();
+
+      await expect.poll(async () => (await readAnnotations(page)).length).toBe(1);
+      await expectTinted(page, start, background!, 'the committed mask is not visible');
+    });
+
+    test.describe('erasing across an imported mask past the display budget', () => {
+      // A horizontal band through the middle of the 5,000² mask, from outside
+      // its left edge to outside its right one.
+      const from = { x: 44_500, y: 37_500 };
+      const to = { x: 50_500, y: 37_500 };
+      // Inside the mask, 1,500 px above the band: never erased.
+      const kept = { x: 46_000, y: 36_000 };
+      // On the band, and clear of the measurement labels the dev app draws at
+      // the mask's centre: erased.
+      const erased = { x: 45_500, y: 37_500 };
+
+      async function begin(page: Page): Promise<Rgb[]> {
+        await openLarge(page, 'General');
+        await zoomToImageScale(page, { x: 47_500, y: 37_500 }, 1 / 20);
+        const background = await settledColours(page, [kept, erased]);
+        await importDocument(page, solidMasks([{ id: 'over-budget', box: OVER_BUDGET }]));
+        // Drawn from its display mip, so it shows under the limit before any
+        // stroke.
+        await expectTinted(page, kept, background[0]!, 'the imported mask is not visible');
+        // Selected, so the brush refines it.
+        await page.getByTestId('tool-select').click();
+        const click = await imageToClient(page, kept);
+        await page.mouse.click(click.x, click.y);
+        await takeBrush(page);
+        await resetCanvasLimitReport(page);
+        await page.keyboard.down('Alt');
+        return background;
+      }
+
+      // Expected to fail until I8 is fixed: the committed mask is hidden for
+      // the stroke and its preview is one 5,000²-plus canvas, so the whole
+      // mask goes blank mid-stroke.
+      test.fail('keeps the mask visible while the pointer is down', async ({ page }) => {
+        const [keptBackground] = await begin(page);
+        await pressAndDrag(page, from, to);
+
+        await expectTinted(page, kept, keptBackground!, 'the mask is not visible mid-stroke');
+        expect(
+          (await canvasLimitReport(page)).overLimit,
+          'a canvas past 4,096² was needed',
+        ).toEqual([]);
+        await page.mouse.up();
+        await page.keyboard.up('Alt');
+      });
+
+      test('shows the refined mask once lifted, still at full resolution', async ({ page }) => {
+        const [keptBackground, erasedBackground] = await begin(page);
+        await pressAndDrag(page, from, to);
+        await page.mouse.up();
+        await page.keyboard.up('Alt');
+
+        await expectTinted(page, kept, keptBackground!, 'the refined mask is not visible');
+        await expect
+          .poll(async () =>
+            colourDistance((await coloursAt(page, [erased]))[0]!, erasedBackground!),
+          )
+          .toBeLessThan(UNTINTED);
+
+        const masks = await readAnnotations(page);
+        expect(masks).toHaveLength(1);
+        const g = masks[0]!.geometry;
+        // The band crossed the whole mask, so its box is unchanged.
+        expect(g.origin).toEqual({ x: OVER_BUDGET.x, y: OVER_BUDGET.y });
+        expect(g.width).toBe(OVER_BUDGET.width);
+        expect(g.height).toBe(OVER_BUDGET.height);
+        expect(g.downsample).toBeUndefined();
+        // About 1,024 rows erased of 5,000.
+        const full = OVER_BUDGET.width * OVER_BUDGET.height;
+        expect(g.pixelCount!).toBeLessThan(full - 900 * OVER_BUDGET.width);
+        expect(g.pixelCount!).toBeGreaterThan(full - 1_100 * OVER_BUDGET.width);
+      });
+    });
+
+    test('masks over and under the display budget draw at all four corners at max zoom, and export unchanged', async ({
+      page,
+    }) => {
+      await openLarge(page, 'General');
+      const doc = solidMasks([
+        { id: 'over-budget', box: OVER_BUDGET },
+        { id: 'under-budget', box: UNDER_BUDGET },
+      ]);
+      await resetCanvasLimitReport(page);
+      await importDocument(page, doc);
+
+      // A quarter-millimetre on screen at max zoom: 0.4 CSS px an image pixel,
+      // so 25 image pixels is 10 CSS pixels in from each edge, or out.
+      const inset = 25;
+      for (const box of [OVER_BUDGET, UNDER_BUDGET]) {
+        const corners = [
+          { x: box.x, y: box.y, sx: 1, sy: 1 },
+          { x: box.x + box.width, y: box.y, sx: -1, sy: 1 },
+          { x: box.x, y: box.y + box.height, sx: 1, sy: -1 },
+          { x: box.x + box.width, y: box.y + box.height, sx: -1, sy: -1 },
+        ];
+        for (const c of corners) {
+          await zoomToMaxAt(page, c);
+          const label = `${box.width}² mask, corner (${c.x}, ${c.y})`;
+          const alphaAt = async (p: Point) => {
+            const client = await imageToClient(page, p);
+            return fabricAlphaAt(page, client.x, client.y);
+          };
+          const inside = { x: c.x + c.sx * inset, y: c.y + c.sy * inset };
+          const outside = { x: c.x - c.sx * inset, y: c.y - c.sy * inset };
+          await expect
+            .poll(() => alphaAt(inside), { message: `${label}: inside` })
+            .toBeGreaterThan(60);
+          expect(await alphaAt(outside), `${label}: outside`).toBe(0);
+        }
+      }
+      // Neither needed a canvas past the limit to draw.
+      expect((await canvasLimitReport(page)).overLimit).toEqual([]);
+
+      // Drawing from a mip never touches the stored mask.
+      await page.getByRole('button', { name: 'Export JSON', exact: true }).click();
+      const exported = JSON.parse(await page.getByTestId('exported-json').inputValue()) as {
+        id: string;
+        geometry: unknown;
+        rawAnnotationData: unknown;
+      }[];
+      expect(exported).toHaveLength(2);
+      for (const original of doc) {
+        const out = exported.find((a) => a.id === original.id);
+        expect(out, original.id).toBeDefined();
+        expect(out!.geometry).toEqual(original.geometry);
+        expect(out!.rawAnnotationData).toEqual(original.rawAnnotationData);
+      }
+    });
+  });
+}
+
+test.describe('a stroke past the 64 Mi cell cap on the large image', () => {
+  // (40,000, 30,000) to (55,000, 45,000) at radius 512: about 16,026² cells,
+  // 245 Mi at full resolution, 61 Mi at downsample 2.
+  const from = { x: 40_000, y: 30_000 };
+  const to = { x: 55_000, y: 45_000 };
+
+  async function paint(page: Page): Promise<void> {
+    await takeBrush(page);
+    const a = await imageToClient(page, from);
+    const b = await imageToClient(page, to);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 30 });
+    await page.mouse.up();
+  }
+
+  test('is refused with the capacity alert where the context does not coarsen', async ({
+    page,
+  }) => {
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog: Dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await openLarge(page, 'General');
+    await paint(page);
+
+    await expect.poll(() => dialogs.length).toBe(1);
+    expect(dialogs[0]).toMatch(/^Stroke too large: Mask would need \d+ cells at downsample 1/);
+    await frames(page);
+    expect(await readAnnotations(page)).toHaveLength(0);
+    await expect(page.getByTestId('brush-coarsen-notice')).toHaveCount(0);
+  });
+
+  test('commits at downsample 2 where the context coarsens, and says so', async ({ page }) => {
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog: Dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await openLarge(page, 'Brush (coarsen)');
+    await paint(page);
+
+    await expect
+      .poll(async () => (await readAnnotations(page)).length, { timeout: 15_000 })
+      .toBe(1);
+    expect(dialogs).toEqual([]);
+    const g = (await readAnnotations(page))[0]!.geometry;
+    expect(g.downsample).toBe(2);
+    // On the 2-pixel grid, where the stroke went.
+    expect(g.origin!.x % 2).toBe(0);
+    expect(g.origin!.y % 2).toBe(0);
+    const slack = 300;
+    expect(Math.abs(g.origin!.x - (from.x - RADIUS))).toBeLessThanOrEqual(slack);
+    expect(Math.abs(g.width! - (to.x - from.x + 2 * RADIUS))).toBeLessThanOrEqual(2 * slack);
+    await expect(page.getByTestId('brush-coarsen-notice')).toHaveText(
+      'The mask was coarsened from 1x to 2x to fit its cap.',
+    );
+  });
+});

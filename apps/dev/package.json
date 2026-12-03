@@ -18,6 +18,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@osdlabel/mask": "workspace:*",
     "@playwright/test": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
