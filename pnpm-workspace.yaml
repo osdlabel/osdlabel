@@ -5,6 +5,7 @@ packages:
 catalog:
   '@eslint/js': ^10.0.1
   '@playwright/test': ^1.60.0
+  '@types/node': ^24.12.4
   '@types/openseadragon': ^5.0.2
   '@typescript-eslint/eslint-plugin': ^8.60.1
   '@typescript-eslint/parser': ^8.60.1

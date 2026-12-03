@@ -1,6 +1,7 @@
 import { createSignal, createEffect, Show } from 'solid-js';
 import { BRUSH_MAX_PIXELS, coarsenNotice } from './brush-query.js';
 import { QUERY_IMAGES } from './large-image.js';
+import { installPointerRecorder } from './pointer-recorder.js';
 import { render } from 'solid-js/web';
 import {
   Toolbar,
@@ -143,7 +144,8 @@ const CONTEXTS: AnnotationContext[] = [
 const MASK_CODECS = createMaskCodecRegistry(cocoRleCodec, cocoRleUncompressedCodec);
 
 function AppContent() {
-  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef } = useAnnotator();
+  const { uiState, contextState, annotationState, actions, activeImageId, fullscreenTargetRef } =
+    useAnnotator();
   const [copyLabel, setCopyLabel] = createSignal('Copy JSON');
   const [activeCtxIdx, setActiveCtxIdx] = createSignal(0);
   const [exportedJson, setExportedJson] = createSignal('');
@@ -176,6 +178,14 @@ function AppContent() {
     serialize: () => serialize(annotationState),
     fabricCustomProperties: () => [...(FabricObject.customProperties ?? [])],
   };
+
+  // `?record` only: the pointer recorder (see `pointer-recorder.ts`). The
+  // React app installs the same at module load.
+  installPointerRecorder({
+    state: () => ({ uiState, contextState }),
+    exportAnnotations: () => serialize(annotationState),
+    actions,
+  });
 
   const copyAnnotationsToClipboard = () => {
     const json = JSON.stringify(annotationState.byImage, null, 2);
