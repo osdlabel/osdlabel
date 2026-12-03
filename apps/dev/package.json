@@ -21,6 +21,7 @@
     "@osdlabel/mask": "workspace:*",
     "@playwright/test": "catalog:",
     "typescript": "catalog:",
+    "valibot": "catalog:",
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:"
   }

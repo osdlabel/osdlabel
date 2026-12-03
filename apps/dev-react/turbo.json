@@ -7,7 +7,9 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/apps/dev/src/viewer-cell-harness.ts",
         "$TURBO_ROOT$/apps/dev/src/brush-query.ts",
-        "$TURBO_ROOT$/apps/dev/src/large-image.ts"
+        "$TURBO_ROOT$/apps/dev/src/large-image.ts",
+        "$TURBO_ROOT$/apps/dev/src/pointer-recorder.ts",
+        "$TURBO_ROOT$/apps/dev/src/pointer-recording-schema.ts"
       ]
     },
     "typecheck": {
@@ -15,7 +17,9 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/apps/dev/src/viewer-cell-harness.ts",
         "$TURBO_ROOT$/apps/dev/src/brush-query.ts",
-        "$TURBO_ROOT$/apps/dev/src/large-image.ts"
+        "$TURBO_ROOT$/apps/dev/src/large-image.ts",
+        "$TURBO_ROOT$/apps/dev/src/pointer-recorder.ts",
+        "$TURBO_ROOT$/apps/dev/src/pointer-recording-schema.ts"
       ]
     }
   }
