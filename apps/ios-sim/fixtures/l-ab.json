@@ -1,1 +1,56 @@
-[{"id":"large-5000","geometry":{"type":"mask","origin":{"x":45000,"y":35000},"width":5000,"height":5000,"pixelCount":25000000},"toolType":"segmentationBrush","imageId":"large","contextId":"ctx-3","rawAnnotationData":{"format":"osdlabel-mask","data":{"x":45000,"y":35000,"width":5000,"height":5000,"imageWidth":100000,"imageHeight":80000,"counts":"AMDw9Qs="}},"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"},{"id":"large-3800","geometry":{"type":"mask","origin":{"x":60000,"y":30000},"width":3800,"height":3800,"pixelCount":14440000},"toolType":"segmentationBrush","imageId":"large","contextId":"ctx-3","rawAnnotationData":{"format":"osdlabel-mask","data":{"x":60000,"y":30000,"width":3800,"height":3800,"imageWidth":100000,"imageHeight":80000,"counts":"AMCs8QY="}},"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"}]
+[
+  {
+    "id": "large-5000",
+    "geometry": {
+      "type": "mask",
+      "origin": { "x": 45000, "y": 35000 },
+      "width": 5000,
+      "height": 5000,
+      "pixelCount": 25000000
+    },
+    "toolType": "segmentationBrush",
+    "imageId": "large",
+    "contextId": "ctx-3",
+    "rawAnnotationData": {
+      "format": "osdlabel-mask",
+      "data": {
+        "x": 45000,
+        "y": 35000,
+        "width": 5000,
+        "height": 5000,
+        "imageWidth": 100000,
+        "imageHeight": 80000,
+        "counts": "AMDw9Qs="
+      }
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "large-3800",
+    "geometry": {
+      "type": "mask",
+      "origin": { "x": 60000, "y": 30000 },
+      "width": 3800,
+      "height": 3800,
+      "pixelCount": 14440000
+    },
+    "toolType": "segmentationBrush",
+    "imageId": "large",
+    "contextId": "ctx-3",
+    "rawAnnotationData": {
+      "format": "osdlabel-mask",
+      "data": {
+        "x": 60000,
+        "y": 30000,
+        "width": 3800,
+        "height": 3800,
+        "imageWidth": 100000,
+        "imageHeight": 80000,
+        "counts": "AMCs8QY="
+      }
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]
