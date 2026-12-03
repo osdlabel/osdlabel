@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { readAnnotations } from './helpers/annotations.js';
+import { imageToClient, openFromFilmstrip, zoomToMaxAt } from './helpers/viewer.js';
 
 /**
  * The dev apps' opt-in query parameters for testing by hand at whole-slide
@@ -51,28 +53,6 @@ function watchRequests(page: Page, baseURL: string): { external: string[]; synth
     else if (/^https?:/i.test(url) && !url.startsWith(origin)) seen.external.push(url);
   });
   return seen;
-}
-
-/** The content size of the image the (single) cell has open, or null before one opens. */
-function openedSize(page: Page): Promise<{ width: number; height: number } | null> {
-  return page.evaluate(() => {
-    const el = document.querySelector('.openseadragon-canvas') as (Element & OsdTestHooks) | null;
-    const world = el?.__osdViewer?.world;
-    if (!world || world.getItemCount() === 0) return null;
-    const size = world.getItemAt(0).getContentSize();
-    return { width: size.x, height: size.y };
-  });
-}
-
-async function openFromFilmstrip(
-  page: Page,
-  id: string,
-  size: { width: number; height: number },
-): Promise<void> {
-  await page.getByTestId(`filmstrip-item-${id}`).click();
-  await expect
-    .poll(() => openedSize(page), { timeout: 15_000, message: `${id} did not open` })
-    .toEqual(size);
 }
 
 /**
@@ -128,58 +108,6 @@ function drawnPixelsPerImagePixel(page: Page): Promise<number> {
     const b = overlay.imageToScreen({ x: 1, y: 0 });
     return (Math.hypot(b.x - a.x, b.y - a.y) * canvas.width) / canvas.getBoundingClientRect().width;
   });
-}
-
-/** Zooms the viewer as far in as it goes, at once, centred on an image point. */
-async function zoomToMaxAt(page: Page, point: { x: number; y: number }): Promise<void> {
-  await page.evaluate((pt) => {
-    const el = document.querySelector('.openseadragon-canvas') as
-      | (Element & {
-          __osdViewer?: {
-            viewport: {
-              imageToViewportCoordinates(x: number, y: number): unknown;
-              getMaxZoom(): number;
-              zoomTo(zoom: number, ref: unknown, immediately: boolean): void;
-              panTo(center: unknown, immediately: boolean): void;
-              applyConstraints(immediately: boolean): void;
-            };
-          };
-        })
-      | null;
-    const viewport = el?.__osdViewer?.viewport;
-    if (!viewport) throw new Error('test hooks not installed');
-    const center = viewport.imageToViewportCoordinates(pt.x, pt.y);
-    viewport.zoomTo(viewport.getMaxZoom(), center, true);
-    viewport.panTo(center, true);
-    viewport.applyConstraints(true);
-  }, point);
-}
-
-/** Where an image-space point is on the page, through the overlay's mapping. */
-function imageToClient(page: Page, point: { x: number; y: number }) {
-  return page.evaluate((pt) => {
-    const el = document.querySelector('.openseadragon-canvas') as (Element & OsdTestHooks) | null;
-    if (!el?.__osdOverlay) throw new Error('test hooks not installed');
-    const rect = el.getBoundingClientRect();
-    const screen = el.__osdOverlay.imageToScreen(pt);
-    return { x: rect.left + screen.x, y: rect.top + screen.y };
-  }, point);
-}
-
-interface StoredMask {
-  geometry: {
-    type: string;
-    origin?: { x: number; y: number };
-    width?: number;
-    height?: number;
-    downsample?: number;
-  };
-}
-
-async function readAnnotations(page: Page): Promise<StoredMask[]> {
-  const text = (await page.getByTestId('annotations-json').textContent()) ?? '{}';
-  const byImage = JSON.parse(text) as Record<string, Record<string, StoredMask>>;
-  return Object.values(byImage).flatMap((forImage) => Object.values(forImage));
 }
 
 test.describe('Large-image query parameters', () => {
