@@ -16,6 +16,7 @@ import {
   zoomToImageScale,
   zoomToMaxAt,
 } from './helpers/viewer.js';
+import { waitForStableView } from './rectangle/helpers.js';
 
 /**
  * The brush at whole-slide scale under iOS Safari's canvas limit (16,777,216
@@ -65,6 +66,11 @@ async function takeBrush(page: Page, radius = RADIUS): Promise<void> {
   await page.getByTestId('tool-segmentationBrush').click();
   await page.getByTestId('brush-radius').fill(String(radius));
   await expect(page.getByTestId('brush-radius-value')).toHaveText(`${radius}px`);
+  // The brush's controls can re-flow a wrapped toolbar and shrink the viewer,
+  // which OSD answers by re-fitting the view on its next update; a stroke
+  // placed through `imageToClient` before then lands elsewhere
+  // (`segmentation-brush.spec.ts`, "coarsening on overflow").
+  await waitForStableView(page);
 }
 
 /** Resolves once the page has drawn two more frames. */

@@ -43,10 +43,17 @@ import {
  *   were. `getCoalescedEvents()` returns the recorded samples, rebuilt as
  *   `pointermove`s from the event's own fields plus each sample's time,
  *   position, pressure and tilt.
- * - Where `Touch` / `TouchEvent` cannot be constructed (desktop WebKit, as far
- *   as is known; only Chromium is exercised here) touch events are skipped and
- *   counted. Nothing in the library listens to them, but OSD or the browser
- *   might on another engine. `Touch.touchType` (Safari's `stylus` / `direct`)
+ * - Where `Touch` / `TouchEvent` cannot be constructed (desktop WebKit, on
+ *   macOS and Linux alike, defines both but throws "Illegal constructor") touch
+ *   events are skipped and counted, and the take replays from its pointer
+ *   events alone. That loses nothing the library sees on an engine with
+ *   pointer events: OSD's `MouseTracker` subscribes to touch events only when
+ *   `window.PointerEvent` is missing, the overlay forwards pointer events to
+ *   Fabric, and Fabric's own touch listeners are on its upper canvas, which
+ *   is `pointer-events: none` and so never a recorded target. What it loses
+ *   is any page listener for touch events, which the replay would otherwise
+ *   exercise; the spec allows the skip only off Chromium, and only for touch
+ *   types. `Touch.touchType` (Safari's `stylus` / `direct`)
  *   and touch altitude/azimuth have no constructor field anywhere; they are
  *   kept in the file for reading only.
  * - A take recorded in iPadOS Safari replays in another engine: whatever
@@ -274,6 +281,19 @@ export async function replayRecording(
         skipped[type] = (skipped[type] ?? 0) + 1;
       };
 
+      // Exposing the interfaces is not enough: desktop WebKit defines `Touch`
+      // and `TouchEvent` but throws "Illegal constructor" from both. Only an
+      // actual construction tells.
+      const touchConstructible = (() => {
+        try {
+          const t = new Touch({ identifier: 0, target: document.body });
+          new TouchEvent('touchstart', { touches: [t] });
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+
       const NON_BUBBLING = new Set(['pointerenter', 'pointerleave']);
       const NON_CANCELABLE = new Set([
         'pointerenter',
@@ -331,7 +351,7 @@ export async function replayRecording(
           return { target, event: new PointerEvent(e.type, init) };
         }
         if ('touches' in e) {
-          if (typeof Touch !== 'function' || typeof TouchEvent !== 'function') {
+          if (!touchConstructible) {
             skip(e.type);
             return null;
           }

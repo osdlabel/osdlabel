@@ -30,7 +30,7 @@ type ByImage = Record<string, Record<string, StoredAnnotation>>;
 
 /** Point counts of every polygon/polyline annotation currently in state. */
 async function readPolyPointCounts(page: Page): Promise<number[]> {
-  // Bounded, so a page that has navigated away (WebKit's Backspace; see the
+  // Bounded, so a page that has navigated away (macOS WebKit's Backspace; see the
   // first test) fails here rather than waiting out the test's timeout.
   const text = (await page.getByTestId('annotations-json').textContent({ timeout: 5_000 })) ?? '{}';
   const byImage = JSON.parse(text) as ByImage;
@@ -69,11 +69,15 @@ test.describe('Polygon vertex editing', () => {
     // final read. Chromium has no Backspace navigation; in WebKit it is a
     // preference (`BackspaceKeyNavigationEnabled`) that Playwright's build
     // leaves on, so whether a given Safari or WKWebView does it depends on
-    // that setting. Remove the mark once the handled key's default is
+    // that setting. Only the macOS build navigates: on Playwright's Linux
+    // WebKit (GTK/WPE, as CI runs) a Backspace on a focused element with a
+    // history entry behind it stays on the page, observed with Playwright
+    // 1.60 in the official Linux image, so the test passes there and is
+    // expected to. Remove the mark once the handled key's default is
     // prevented.
     test.fail(
-      browserName === 'webkit',
-      'WebKit navigates back on the Backspace the vertex editor handles: its default action is not prevented',
+      browserName === 'webkit' && process.platform === 'darwin',
+      'macOS WebKit navigates back on the Backspace the vertex editor handles: its default action is not prevented',
     );
     const canvas = page.locator('canvas.upper-canvas');
     const box = await canvas.boundingBox();

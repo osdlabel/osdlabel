@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
 import { readAnnotations } from './helpers/annotations.js';
 import { imageToClient, openFromFilmstrip, zoomToMaxAt } from './helpers/viewer.js';
+import { waitForStableView } from './rectangle/helpers.js';
 
 /**
  * The dev apps' opt-in query parameters for testing by hand at whole-slide
@@ -315,6 +316,10 @@ test.describe('Large-image query parameters', () => {
     const radius = 100;
     await page.getByTestId('brush-radius').fill(String(radius));
     await expect(page.getByTestId('brush-radius-value')).toHaveText(`${radius}px`);
+    // The brush's controls can re-flow a wrapped toolbar and shrink the
+    // viewer, and OSD re-fits the view on its next update: place the stroke
+    // after that (`segmentation-brush.spec.ts`, "coarsening on overflow").
+    await waitForStableView(page);
 
     const from = { x: 50_000, y: 40_000 };
     const to = { x: 56_000, y: 40_000 };

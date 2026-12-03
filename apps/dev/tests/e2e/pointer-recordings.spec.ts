@@ -41,6 +41,8 @@ const fixtureFiles = readdirSync(FIXTURE_DIR)
   .filter((f) => f.endsWith('.json'))
   .sort();
 
+const TOUCH_EVENT_TYPES: readonly string[] = ['touchstart', 'touchmove', 'touchend', 'touchcancel'];
+
 /** Errors the page raised: uncaught exceptions and `console.error`. */
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -58,6 +60,7 @@ function collectErrors(page: Page): string[] {
  */
 async function replayAndCompare(
   page: Page,
+  browserName: string,
   rec: PointerRecording,
 ): Promise<{ problems: string[]; map: ClientMap }> {
   const map = await restoreRecording(page, rec);
@@ -70,8 +73,15 @@ async function replayAndCompare(
   ).toEqual([]);
   const report = await replayRecording(page, rec, map);
   expect(report.dispatched, JSON.stringify(report)).toBeGreaterThan(0);
-  // Touch events are constructible in Chromium, which this suite runs on.
-  expect(report.skipped, 'events the browser could not construct').toEqual({});
+  // Chromium constructs every event a recording holds. Desktop WebKit cannot
+  // construct touch events, and the take replays from its pointer events,
+  // which is all the library listens to there (`helpers/pointer-replay.ts`);
+  // anything else it skipped would be lost input.
+  const skippable = browserName === 'chromium' ? [] : TOUCH_EVENT_TYPES;
+  expect(
+    Object.keys(report.skipped).filter((type) => !skippable.includes(type)),
+    `events the browser could not construct: ${JSON.stringify(report.skipped)}`,
+  ).toEqual([]);
   // Let anything the last event scheduled (a commit, a frame) run, and the
   // view's springs come to rest.
   await page.waitForTimeout(500);
@@ -94,7 +104,12 @@ interface Scene {
   readonly context: string;
   readonly tool: string;
   readonly notes: string;
-  drive(page: Page, cdp: CDPSession, box: Box): Promise<void>;
+  /**
+   * Drives the gesture. `cdp` opens (once) a DevTools session for the touch
+   * and pen input Playwright has no API for; a scene that never calls it
+   * runs on any engine.
+   */
+  drive(page: Page, cdp: () => Promise<CDPSession>, box: Box): Promise<void>;
 }
 interface Box {
   readonly x: number;
@@ -151,7 +166,8 @@ const SCENES: readonly Scene[] = [
     notes:
       'CDP: a touch "palm" lands, a pen stroke starts while it is down, the palm is ' +
       'cancelled mid-stroke, the pen finishes. One mask, from the pen alone.',
-    async drive(page, cdp, box) {
+    async drive(page, openCdp, box) {
+      const cdp = await openCdp();
       const palm = { x: box.x + box.width / 2 + 200, y: box.y + box.height / 2 + 120, id: 7 };
       const y = box.y + box.height / 2;
       const x0 = box.x + box.width / 2 - 150;
@@ -173,7 +189,8 @@ const SCENES: readonly Scene[] = [
       'elsewhere and the platform cancels it (a rejected palm), which must paint nothing; ' +
       'then the finger paints a second stroke, which a press the cancel failed to end ' +
       'would swallow, committing the palm instead.',
-    async drive(page, cdp, box) {
+    async drive(page, openCdp, box) {
+      const cdp = await openCdp();
       const y = box.y + box.height / 2 - 60;
       const x0 = box.x + box.width / 2 - 160;
       await touch(cdp, 'touchStart', [{ x: x0, y, id: 1 }]);
@@ -200,7 +217,8 @@ const SCENES: readonly Scene[] = [
     notes:
       'CDP touch, in Navigate: two fingers pinch outwards, a zoom in of about 2x. ' +
       'No annotations; the view must end as zoomed and centred as recorded.',
-    async drive(page, cdp, box) {
+    async drive(page, openCdp, box) {
+      const cdp = await openCdp();
       const cx = box.x + box.width / 2 - 40;
       const cy = box.y + box.height / 2 + 20;
       const at = (k: number) => [
@@ -235,10 +253,24 @@ async function openForScene(page: Page, scene: Scene, mode: 'headless' | 'panel'
   return box;
 }
 
+/**
+ * A DevTools session opened on first use, for scenes driving touch or pen.
+ * Only Chromium has one (`CDP_INPUT_ONLY`), so a mouse scene must not open it.
+ */
+function lazyCdp(page: Page): { open: () => Promise<CDPSession>; detach: () => Promise<void> } {
+  let session: Promise<CDPSession> | undefined;
+  return {
+    open: () => (session ??= page.context().newCDPSession(page)),
+    detach: async () => {
+      if (session) await (await session).detach();
+    },
+  };
+}
+
 /** Records a scene through `window.__pointerRecorder`. */
 async function recordScene(page: Page, scene: Scene): Promise<PointerRecording> {
   const box = await openForScene(page, scene, 'headless');
-  const cdp = await page.context().newCDPSession(page);
+  const cdp = lazyCdp(page);
   await page.evaluate(
     ([name]) =>
       (
@@ -246,7 +278,7 @@ async function recordScene(page: Page, scene: Scene): Promise<PointerRecording> 
       ).__pointerRecorder.start(name, 'synthetic'),
     [scene.name] as const,
   );
-  await scene.drive(page, cdp, box);
+  await scene.drive(page, cdp.open, box);
   await page.waitForTimeout(500);
   const raw = await page.evaluate(() =>
     (window as unknown as { __pointerRecorder: { stop(): unknown } }).__pointerRecorder.stop(),
@@ -270,11 +302,14 @@ test.describe('Pointer recordings', () => {
   });
 
   for (const file of fixtureFiles) {
-    test(`replays ${file} to the annotations and view it recorded`, async ({ page }) => {
+    test(`replays ${file} to the annotations and view it recorded`, async ({
+      page,
+      browserName,
+    }) => {
       const errors = collectErrors(page);
       const rec = loadRecording(`${FIXTURE_DIR}${file}`);
       await page.setViewportSize(rec.environment.viewport);
-      const { problems } = await replayAndCompare(page, rec);
+      const { problems } = await replayAndCompare(page, browserName, rec);
       expect(problems, `replaying ${file}`).toEqual([]);
       expect(errors).toEqual([]);
     });
@@ -282,16 +317,23 @@ test.describe('Pointer recordings', () => {
 
   test('round trip: a take recorded here replays, in a window of another size, to the same annotations', async ({
     page,
+    browserName,
   }) => {
     const errors = collectErrors(page);
-    const rec = await recordScene(page, SCENES[2]!);
-    expect(rec.events.some((e) => 'pointerId' in e && e.type === 'pointercancel')).toBe(true);
+    // On Chromium, a touch take with a cancelled contact in it. The touch is
+    // CDP-driven (`CDP_INPUT_ONLY`), so elsewhere the take is the mouse
+    // rectangle: what this test is about, recording here and replaying
+    // through image space in another window, does not need touch.
+    const chromium = browserName === 'chromium';
+    const rec = await recordScene(page, chromium ? SCENES[2]! : SCENES[0]!);
+    if (chromium) {
+      expect(rec.events.some((e) => 'pointerId' in e && e.type === 'pointercancel')).toBe(true);
+    }
     expect(rec.expected.annotations).toHaveLength(1);
-
     // Through JSON, as a saved file would go.
     const reloaded = parsePointerRecording(JSON.parse(JSON.stringify(rec)) as unknown);
     await page.setViewportSize({ width: 1100, height: 660 });
-    const { problems, map } = await replayAndCompare(page, reloaded);
+    const { problems, map } = await replayAndCompare(page, browserName, reloaded);
     expect(problems).toEqual([]);
     // The cell is elsewhere in the smaller window, so the replay really did
     // land the input through image space rather than at the recorded pixels.
@@ -319,7 +361,10 @@ test.describe('Pointer recordings', () => {
     await page.getByTestId('pointer-recorder-name').selectOption('finger-rectangle');
     await page.getByTestId('pointer-recorder-toggle').click();
     await expect(page.getByTestId('pointer-recorder-status')).toContainText('REC finger-rectangle');
-    await scene.drive(page, await page.context().newCDPSession(page), box);
+    // A mouse scene: it opens no DevTools session, so it runs on any engine.
+    const cdp = lazyCdp(page);
+    await scene.drive(page, cdp.open, box);
+    await cdp.detach();
     await expect(page.getByTestId('pointer-recorder-status')).toContainText(/pointer [1-9]/);
     await page.getByTestId('pointer-recorder-toggle').click();
     await expect(page.getByTestId('pointer-recorder-status')).toContainText(

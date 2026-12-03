@@ -268,9 +268,20 @@ class Take {
     readonly start: PointerRecording['start'],
   ) {}
 
-  /** ms since the take started, for an event's `timeStamp` (same clock as `performance.now`). */
+  /**
+   * ms since the take started, for an event's `timeStamp`, which should be on
+   * the clock `performance.now` reads. Not every event is: Playwright's mouse
+   * input in macOS WebKit carries a `timeStamp` some 8 x 10^11 ms off it,
+   * while the capture events the browser derives from that input are on it.
+   * Taken as is, a take's times jump by that much, and its replay waits for
+   * them. An event is handled within moments of its `timeStamp`, so one more
+   * than a minute from now is on another clock, and the time it is handled
+   * stands in for it.
+   */
   time(timeStamp: number): number {
-    return round(timeStamp - this._t0, 1);
+    const now = performance.now();
+    const t = Math.abs(timeStamp - now) > 60_000 ? now : timeStamp;
+    return round(t - this._t0, 1);
   }
 
   target(t: EventTarget | null): number {
@@ -681,7 +692,12 @@ class RecorderPanel {
     const counts = this._counts();
     const last = this._api.last();
     const recording = this._api.recording;
-    this._toggle.textContent = recording ? '■ Stop' : '● Start';
+    // Written only when it changes: setting `textContent` replaces the text
+    // node, and in WebKit a press on a text node removed before the release
+    // fires no `click`. Counts refresh every frame while recording, so
+    // rewriting the label each time made Stop miss about one press in ten.
+    const label = recording ? '■ Stop' : '● Start';
+    if (this._toggle.textContent !== label) this._toggle.textContent = label;
     this._toggle.style.background = recording ? '#c62828' : '#2a2a3e';
     this._name.disabled = recording;
     this._custom.disabled = recording;

@@ -13,6 +13,7 @@ import {
   imageToClient,
   zoomToImageScale,
 } from './helpers/viewer.js';
+import { waitForStableView } from './rectangle/helpers.js';
 
 /**
  * Zooms the active viewer onto an image point at once, so that one image pixel
@@ -940,6 +941,13 @@ test.describe('Segmentation brush: coarsening on overflow', () => {
     await page.locator('canvas.upper-canvas').waitFor({ state: 'attached', timeout: 15000 });
     await page.waitForTimeout(1000);
     await page.getByTestId('tool-segmentationBrush').click();
+    // Selecting the brush adds its controls to the toolbar. Where the header
+    // wraps (a narrower window, or wider fonts: CI's Linux WebKit at 1280 px)
+    // that re-flows it and shrinks the viewer, and OSD re-fits the image on
+    // its next update. A stroke placed through `imageToClient` before then
+    // lands somewhere else: the L painted and the eraser that follows it were
+    // offset by 24 image px, leaving a 390 px strip the eraser missed.
+    await waitForStableView(page);
   }
 
   /**
