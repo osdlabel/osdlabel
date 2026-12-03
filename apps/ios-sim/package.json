@@ -1,0 +1,22 @@
+{
+  "name": "osdlabel-ios-sim",
+  "private": true,
+  "type": "module",
+  "description": "Finger-driven scenarios on Mobile Safari in the Xcode iPad simulator (Appium/XCUITest). macOS only; not part of the pnpm workspace.",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout test/suite.test.ts",
+    "test:ci": "mkdir -p artifacts && node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=artifacts/junit.xml test/suite.test.ts",
+    "test:unit": "node --test test/unit/touch.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "appium": "APPIUM_HOME=./.appium appium --port 4723 --log-timestamp",
+    "driver:install": "APPIUM_HOME=./.appium appium driver install xcuitest@12.22.8"
+  },
+  "devDependencies": {
+    "appium": "3.9.1",
+    "typescript": "5.9.3",
+    "webdriverio": "10.2.0"
+  }
+}

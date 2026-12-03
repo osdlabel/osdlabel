@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - apps/*
+  - '!apps/ios-sim'
 
 catalog:
   '@eslint/js': ^10.0.1
