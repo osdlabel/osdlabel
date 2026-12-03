@@ -157,7 +157,9 @@ const SCENES: readonly Scene[] = [
     tool: 'segmentationBrush',
     notes:
       'CDP touch: a finger paints a stroke and lifts; then a second contact lands ' +
-      'elsewhere and the platform cancels it (a rejected palm). It must paint nothing.',
+      'elsewhere and the platform cancels it (a rejected palm), which must paint nothing; ' +
+      'then the finger paints a second stroke, which a press the cancel failed to end ' +
+      'would swallow, committing the palm instead.',
     async drive(page, cdp, box) {
       const y = box.y + box.height / 2 - 60;
       const x0 = box.x + box.width / 2 - 160;
@@ -170,6 +172,12 @@ const SCENES: readonly Scene[] = [
       await touch(cdp, 'touchMove', [{ ...palm, x: palm.x + 4 }]);
       await page.waitForTimeout(40);
       await touch(cdp, 'touchCancel', []);
+      await page.waitForTimeout(150);
+      const y2 = y + 50;
+      await touch(cdp, 'touchStart', [{ x: x0, y: y2, id: 3 }]);
+      for (let k = 1; k <= 8; k++)
+        await touch(cdp, 'touchMove', [{ x: x0 + 12 * k, y: y2, id: 3 }]);
+      await touch(cdp, 'touchEnd', [{ x: x0 + 96, y: y2, id: 3 }]);
     },
   },
 ];
