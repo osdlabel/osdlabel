@@ -420,6 +420,69 @@ export function exportedAnnotations(page: Page): Promise<unknown[]> {
   });
 }
 
+/** The active cell's view now, through the recorder. */
+export function currentView(page: Page): Promise<ViewSnapshot | null> {
+  return page.evaluate(() => {
+    const api = (window as unknown as { __pointerRecorder?: { view(): unknown } })
+      .__pointerRecorder;
+    if (!api) throw new Error('the recorder is not installed');
+    return api.view() as ViewSnapshot | null;
+  });
+}
+
+/**
+ * Waits for the view to stop moving: OpenSeadragon's springs run on after the
+ * last input, as they did after the recorded take's.
+ */
+export async function settleView(page: Page): Promise<void> {
+  let previous = '';
+  for (let i = 0; i < 30; i++) {
+    const now = JSON.stringify(await currentView(page));
+    if (now === previous) return;
+    previous = now;
+    await page.waitForTimeout(150);
+  }
+}
+
+/**
+ * Compares the view a replay ended in with the recording's: the image point
+ * at the cell's centre within `screenPx` CSS pixels at the recorded scale (so
+ * the same tolerance in either window size), and the scale within
+ * `scaleRatio`. A take that annotates leaves the view where it was; one that
+ * pinches or pans must move it as far as the recording did.
+ */
+export function compareViews(
+  expected: ViewSnapshot | null,
+  actual: ViewSnapshot | null,
+  screenPx = 12,
+  scaleRatio = 0.05,
+): string[] {
+  if (!expected || !actual) return expected === actual ? [] : ['view: missing'];
+  const problems: string[] = [];
+  const limit = screenPx * expected.imagePerScreen;
+  const d = Math.hypot(
+    expected.anchor.image.x - actual.anchor.image.x,
+    expected.anchor.image.y - actual.anchor.image.y,
+  );
+  if (d > limit) {
+    problems.push(
+      `view: centre at image ${JSON.stringify(actual.anchor.image)}, expected ${JSON.stringify(expected.anchor.image)} (off by ${d.toFixed(1)} px, tolerance ${limit.toFixed(1)})`,
+    );
+  }
+  const ratio = actual.imagePerScreen / expected.imagePerScreen;
+  if (Math.abs(ratio - 1) > scaleRatio) {
+    problems.push(
+      `view: ${actual.imagePerScreen} image px per screen px, expected ${expected.imagePerScreen}`,
+    );
+  }
+  if (Math.abs(actual.rotation - expected.rotation) > 0.5 || actual.flipped !== expected.flipped) {
+    problems.push(
+      `view: rotation/flip ${actual.rotation}/${actual.flipped}, expected ${expected.rotation}/${expected.flipped}`,
+    );
+  }
+  return problems;
+}
+
 /**
  * How far a replay's annotations may differ from the recording's: absolute,
  * in image pixels, for every number in a geometry; relative, for a mask's

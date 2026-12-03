@@ -4,7 +4,10 @@ import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
 import {
   compareAnnotations,
+  compareViews,
+  currentView,
   exportedAnnotations,
+  settleView,
   mapClient,
   type ClientMap,
   loadRecording,
@@ -23,7 +26,7 @@ import {
  * synthetic events (`helpers/pointer-replay.ts`, which explains why synthetic
  * and what that cannot reproduce). Every file in
  * `fixtures/pointer-recordings/` is replayed, and must produce the
- * annotations it recorded; `README.md` there says how to record more on an
+ * annotations and view it recorded; `README.md` there says how to record more on an
  * iPad.
  *
  * `synthetic-*` fixtures were recorded by this spec (`RECORD_POINTER_FIXTURES=1`,
@@ -60,17 +63,26 @@ async function replayAndCompare(
   expect(await exportedAnnotations(page), 'the start state was not restored').toHaveLength(
     rec.start.annotations.length,
   );
+  expect(
+    compareViews(rec.start.view, await currentView(page), 2, 0.01),
+    'the start view was not restored',
+  ).toEqual([]);
   const report = await replayRecording(page, rec, map);
   expect(report.dispatched, JSON.stringify(report)).toBeGreaterThan(0);
   // Touch events are constructible in Chromium, which this suite runs on.
   expect(report.skipped, 'events the browser could not construct').toEqual({});
-  // Let anything the last event scheduled (a commit, a frame) run.
+  // Let anything the last event scheduled (a commit, a frame) run, and the
+  // view's springs come to rest.
   await page.waitForTimeout(500);
-  const problems = compareAnnotations(
-    rec.expected.annotations,
-    await exportedAnnotations(page),
-    toleranceFor(rec),
-  );
+  await settleView(page);
+  const problems = [
+    ...compareAnnotations(
+      rec.expected.annotations,
+      await exportedAnnotations(page),
+      toleranceFor(rec),
+    ),
+    ...compareViews(rec.expected.view, await currentView(page)),
+  ];
   return { problems, map };
 }
 
@@ -180,6 +192,32 @@ const SCENES: readonly Scene[] = [
       await touch(cdp, 'touchEnd', [{ x: x0 + 96, y: y2, id: 3 }]);
     },
   },
+  {
+    name: 'synthetic-touch-pinch-navigate',
+    context: 'General',
+    tool: 'navigate',
+    notes:
+      'CDP touch, in Navigate: two fingers pinch outwards, a zoom in of about 2x. ' +
+      'No annotations; the view must end as zoomed and centred as recorded.',
+    async drive(page, cdp, box) {
+      const cx = box.x + box.width / 2 - 40;
+      const cy = box.y + box.height / 2 + 20;
+      const at = (k: number) => [
+        { x: cx - 40 - 8 * k, y: cy - 10 - 2 * k, id: 1 },
+        { x: cx + 40 + 8 * k, y: cy + 10 + 2 * k, id: 2 },
+      ];
+      await touch(cdp, 'touchStart', [at(0)[0]!]);
+      await page.waitForTimeout(20);
+      await touch(cdp, 'touchStart', at(0));
+      for (let k = 1; k <= 12; k++) {
+        await touch(cdp, 'touchMove', at(k));
+        await page.waitForTimeout(16);
+      }
+      await touch(cdp, 'touchEnd', []);
+      // The springs settle before the take stops.
+      await page.waitForTimeout(1500);
+    },
+  },
 ];
 
 /** Opens the app with the recorder on, in a scene's start state. */
@@ -231,7 +269,7 @@ test.describe('Pointer recordings', () => {
   });
 
   for (const file of fixtureFiles) {
-    test(`replays ${file} to the annotations it recorded`, async ({ page }) => {
+    test(`replays ${file} to the annotations and view it recorded`, async ({ page }) => {
       const errors = collectErrors(page);
       const rec = loadRecording(`${FIXTURE_DIR}${file}`);
       await page.setViewportSize(rec.environment.viewport);
@@ -312,7 +350,7 @@ test.describe('Pointer recordings', () => {
     for (const scene of SCENES) {
       test(`records ${scene.name}`, async ({ page }) => {
         const rec = await recordScene(page, scene);
-        expect(rec.expected.annotations.length).toBeGreaterThan(0);
+        expect(rec.events.length).toBeGreaterThan(0);
         writeFileSync(`${FIXTURE_DIR}${scene.name}.json`, JSON.stringify(rec) + '\n');
       });
     }

@@ -45,7 +45,7 @@ import type {
  *
  * `window.__pointerRecorder` (both modes) is what the E2E replayer drives:
  * `start(name)`, `stop()` (returns the recording), `restore(app, annotations)`
- * (puts the app in a recorded start state), `exportAnnotations()`.
+ * (puts the app in a recorded start state), `exportAnnotations()`, `view()`.
  */
 
 /** What an app hands the recorder: its state, and the actions a replay restores it with. */
@@ -78,6 +78,8 @@ export interface PointerRecorderApi {
   restore(app: RecordedAppState, annotations: unknown[]): void;
   /** The document Export JSON would produce now: what a replay is compared on. */
   exportAnnotations(): unknown[];
+  /** The active cell's view now, as a take's `expected.view` records it. */
+  view(): ViewSnapshot | null;
 }
 
 /** The take names the recording guide asks for, offered in the panel so nobody types. */
@@ -522,6 +524,7 @@ export function installPointerRecorder(host: PointerRecorderHost): void {
     },
     last: () => last,
     exportAnnotations: () => host.exportAnnotations(),
+    view: () => viewSnapshot(),
     restore(app, annotations) {
       const { actions } = host;
       const { byImage, skipped } = deserialize(annotations);
