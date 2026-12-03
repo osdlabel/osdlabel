@@ -2,11 +2,11 @@
 
 Every `*.json` file here is replayed by `pointer-recordings.spec.ts`, against
 both dev apps. A replay must produce the annotations the take produced when it
-was recorded, and end in the same view (centre and zoom), so a recording of real iPad input turns how the library handled
-that input into a regression test. The format is
-`apps/dev/src/pointer-recording-schema.ts`, and the replayer
-(`../../helpers/pointer-replay.ts`) says what a replay can and cannot
-reproduce.
+was recorded and end in the same view (centre and zoom), so a recording of
+real iPad input turns how the library handled that input into a regression
+test. The format is `apps/dev/src/pointer-recording-schema.ts`, and the
+replayer (`../../helpers/pointer-replay.ts`) says what a replay can and cannot
+reproduce, and the tolerances.
 
 `synthetic-*` files were made in headless Chromium by the spec itself
 (`RECORD_POINTER_FIXTURES=1`). Takes from a real iPad are named after the take

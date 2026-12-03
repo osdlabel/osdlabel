@@ -18,14 +18,15 @@ import {
  * becomes a `PointerEvent` (`TouchEvent`, `WheelEvent`, Safari gesture event)
  * constructed with every recorded field and dispatched on the element the
  * original was dispatched on. The alternative, CDP's `Input.*` commands,
- * produces trusted input but cannot express what the recordings exist to
- * capture: it has one mouse-like pointer of type `pen` with no `pointerId` of
- * its own, so no pen and finger together the way an iPad interleaves them,
- * no `pointercancel` of one pointer (only a `touchCancel` of every touch),
- * no `getCoalescedEvents()`, and it cannot be had on WebKit at all. Nothing
- * the library or OpenSeadragon does depends on `isTrusted`: OSD's
- * `MouseTracker` reads the pointer events' fields, and the overlay forwards
- * to Fabric with synthetic events of its own.
+ * produces trusted input but cannot say what a recording holds: one
+ * mouse-or-pen pointer plus touches, with `pointerId`s and `isPrimary` the
+ * browser assigns rather than the recorded ones; no `pointercancel` of one
+ * pointer (`touchCancel` cancels every touch, and a pen cannot be cancelled);
+ * no way to supply the recorded coalesced samples; boundary and capture
+ * events the browser derives anew rather than the recorded ones; and no CDP
+ * at all on WebKit. Nothing the library or OpenSeadragon does depends on
+ * `isTrusted`: OSD's `MouseTracker` reads the pointer events' fields, and the
+ * overlay forwards to Fabric with synthetic events of its own.
  *
  * What synthetic dispatch does not reproduce, so a replay cannot catch a bug
  * that depends on it:
@@ -42,10 +43,23 @@ import {
  *   were. `getCoalescedEvents()` returns the recorded samples, rebuilt as
  *   `pointermove`s from the event's own fields plus each sample's time,
  *   position, pressure and tilt.
- * - `TouchEvent` and `Touch` are constructible in Chromium, not in desktop
- *   WebKit or Firefox; there they are skipped and counted.
+ * - Where `Touch` / `TouchEvent` cannot be constructed (desktop WebKit, as far
+ *   as is known; only Chromium is exercised here) touch events are skipped and
+ *   counted. Nothing in the library listens to them, but OSD or the browser
+ *   might on another engine. `Touch.touchType` (Safari's `stylus` / `direct`)
+ *   and touch altitude/azimuth have no constructor field anywhere; they are
+ *   kept in the file for reading only.
+ * - A take recorded in iPadOS Safari replays in another engine: whatever
+ *   OpenSeadragon or Fabric does differently by browser is the replaying
+ *   browser's, and Safari's own decisions (palm rejection, when it cancels a
+ *   pointer, how it coalesces) are replayed as their results, not remade.
  * - Timing is the recording's, to within the page's timer resolution and the
  *   event loop's load; `speed` compresses it.
+ *
+ * Coordinates go through image space: the recorded view snapshot gives the
+ * image points under three client points, and after restoring the view the
+ * overlay says where those image points are now (`ClientMap`). Tolerances are
+ * in `toleranceFor` and `compareViews`.
  */
 
 export interface ReplayOptions {

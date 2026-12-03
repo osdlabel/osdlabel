@@ -26,13 +26,14 @@ import {
  * synthetic events (`helpers/pointer-replay.ts`, which explains why synthetic
  * and what that cannot reproduce). Every file in
  * `fixtures/pointer-recordings/` is replayed, and must produce the
- * annotations and view it recorded; `README.md` there says how to record more on an
- * iPad.
+ * annotations and view it recorded; `README.md` there says how to record
+ * more on an iPad.
  *
- * `synthetic-*` fixtures were recorded by this spec (`RECORD_POINTER_FIXTURES=1`,
- * Solid app, headless Chromium) from Playwright mouse and CDP touch and pen
- * input, which proves the pipeline end to end; real-device takes are what it
- * is for.
+ * `synthetic-*` fixtures were recorded by this spec
+ * (`RECORD_POINTER_FIXTURES=1`, Solid app, headless Chromium) from Playwright
+ * mouse and CDP touch and pen input, which proves the pipeline end to end;
+ * real-device takes are what it is for. Re-recording one is a deliberate
+ * change of what it expects: review the diff of its `expected`.
  */
 
 const FIXTURE_DIR = fileURLToPath(new URL('./fixtures/pointer-recordings/', import.meta.url));
