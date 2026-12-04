@@ -78,8 +78,13 @@ jobs:
         run: pnpm run build
 
       # apps/ios-sim is not a workspace package: it installs with npm, from its own lockfile.
-      - name: Cache ios-sim node_modules and Appium driver
-        uses: actions/cache@v4
+      # Both caches are restored and saved in separate steps. actions/cache
+      # saves in a post step that is skipped when the job fails, and a failing
+      # scenario fails the job, so the single-step form saved nothing on the
+      # first run (every later run would have rebuilt WebDriverAgent).
+      - name: Restore ios-sim node_modules and Appium driver
+        id: npm-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             apps/ios-sim/node_modules
@@ -90,6 +95,14 @@ jobs:
         run: |
           npm ci
           test -d .appium/node_modules/appium-xcuitest-driver || npm run driver:install
+      - name: Save ios-sim node_modules and Appium driver
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            apps/ios-sim/node_modules
+            apps/ios-sim/.appium
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
       - name: Typecheck ios-sim
         working-directory: apps/ios-sim
         run: npm run typecheck
@@ -98,8 +111,9 @@ jobs:
         run: npm run test:unit
 
       # WebDriverAgent takes 5-10 minutes to build the first time.
-      - name: Cache WebDriverAgent build
-        uses: actions/cache@v4
+      - name: Restore WebDriverAgent build
+        id: wda-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ env.WDA_DERIVED_DATA_PATH }}
           key: wda-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('apps/ios-sim/package.json') }}
@@ -110,6 +124,19 @@ jobs:
         env:
           IOS_SIM_ONLY: ${{ github.event.inputs.scenarios }}
         run: npm run test:ci
+
+      # Saved whether or not a scenario failed, once the build exists.
+      - name: Check for a WebDriverAgent build
+        id: wda-built
+        if: always() && steps.wda-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ -d "$WDA_DERIVED_DATA_PATH/Build/Products" ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Save WebDriverAgent build
+        if: always() && steps.wda-built.outputs.built == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WDA_DERIVED_DATA_PATH }}
+          key: ${{ steps.wda-cache.outputs.cache-primary-key }}
 
       # On failure only: a failing test's screenshots, pointer log, Appium and
       # Vite logs and results.json are all under artifacts/.
