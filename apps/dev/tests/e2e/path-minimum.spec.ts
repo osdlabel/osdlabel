@@ -304,7 +304,12 @@ test.describe('A free-hand stroke that stays in one spot draws nothing', () => {
     await page.mouse.down();
     await page.mouse.move(at.x + 12, at.y, { steps: 4 });
     await page.mouse.move(at.x + 6, at.y + 10, { steps: 4 });
-    expect(await paintedBounds(page), 'the stroke preview is painted').not.toBeNull();
+    // The preview reaches the canvas on Fabric's next render frame, which
+    // `mouse.move` does not wait for: Linux WebKit had not painted it yet
+    // about half the time when read at once.
+    await expect
+      .poll(() => paintedBounds(page), { message: 'the stroke preview is painted', timeout: 5_000 })
+      .not.toBeNull();
     await page.keyboard.down('Control');
     for (let i = 0; i < 11; i++) await page.mouse.wheel(0, 100);
     await page.keyboard.up('Control');
