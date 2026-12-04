@@ -365,14 +365,22 @@ the first step of `.github/workflows/ios-sim.yml`; the root `pnpm lint`,
 
 ## CI
 
-`.github/workflows/ios-sim.yml` runs on `workflow_dispatch` (apps and a name
-pattern as inputs), nightly, and on pull requests labelled `ios-sim`. It
-selects the newest Xcode 26 on the `macos-26` (Apple silicon) image, checks
-for an iOS 26 runtime and downloads one with `xcodebuild -downloadPlatform
-iOS` if missing (the fallback), sets up pnpm and Node as `ci.yml` does,
-builds the packages, caches this package's `node_modules` and Appium driver
-and WebDriverAgent's DerivedData, runs the suite, and uploads the artifacts
-folder when it fails. Until the L4 finding is resolved, every full run fails
-on L4 and uploads its artifacts. The workflow has never run: the runner image,
-the Xcode path and runtime, the device type, the WebDriverAgent build and
-cache, and the Control Center pull on a hosted runner are all unverified.
+`.github/workflows/ios-sim.yml` runs on `workflow_dispatch` only (apps and a
+name pattern as inputs). It selects the newest Xcode 26 on the `macos-26`
+(Apple silicon) image, checks for an iOS 26 runtime and downloads one with
+`xcodebuild -downloadPlatform iOS` if missing (the fallback), sets up pnpm and
+Node as `ci.yml` does, builds the packages, restores and saves this package's
+`node_modules` and Appium driver and WebDriverAgent's DerivedData (saved even
+when a scenario fails), runs the suite, and uploads the artifacts folder when
+it fails.
+
+It is manual-only because a hosted run is not yet trustworthy (#257). The
+setup works, and 20 of the 22 scenario runs passed in each of three full
+runs, but a different pair failed each time: the runner delivers gestures 4-8
+times slower than planned (a two-finger gesture planned at 0.9-2 s took
+5-16 s) and sometimes loses part of one, as in the I13 run the delivery check
+above was written for. L4 also fails there in a way it does not locally (the
+viewer's zoom ends at 0.5 and Safari zooms the page). Read a hosted failure as
+"look at the artifacts", not "the library broke". A cold run takes 25-30
+minutes; the caches key on this package's `package.json` and lockfile, so an
+edit to either makes the next run cold.

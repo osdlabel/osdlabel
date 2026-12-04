@@ -1,8 +1,10 @@
 name: iOS simulator
 
 # Finger-driven scenarios on Mobile Safari in the Xcode iPad simulator
-# (apps/ios-sim). Slow and macOS-only, so not on every push: by hand,
-# nightly, and on pull requests labelled `ios-sim`. Locally (Intel Mac mini,
+# (apps/ios-sim). By hand only for now: on the hosted runner gestures arrive
+# 4-8 times slower than planned and are sometimes lost, so a different pair of
+# scenarios fails each run (#257). The nightly schedule and the `ios-sim`
+# pull-request label come back once a hosted run is reliable. Locally (Intel Mac mini,
 # WebDriverAgent already built) Solid takes about 8 minutes and React about 5,
 # each plus 2-3 minutes of simulator and Safari startup; a cold runner adds
 # the WebDriverAgent build (5-10 minutes) and possibly a runtime download.
@@ -17,10 +19,6 @@ on:
         description: 'Only scenarios whose id matches this regex, e.g. ^(I5|L4)$ (IOS_SIM_ONLY)'
         default: ''
         required: false
-  schedule:
-    - cron: '17 3 * * *'
-  pull_request:
-    types: [labeled, opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,7 +26,6 @@ concurrency:
 
 jobs:
   ios-sim:
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios-sim')
     # Apple silicon. Xcode 26 lives on the macos-26 image.
     runs-on: macos-26
     timeout-minutes: 150
