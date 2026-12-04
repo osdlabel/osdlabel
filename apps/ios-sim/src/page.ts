@@ -11,6 +11,7 @@
 //   fixture (`importJson`), and reading state back (`annotations`,
 //   `serialize`, `zoom`, ...). Reading never changes the app.
 import type { AppTarget } from './config.ts';
+import { gestureDelivery, type GestureDelivery } from './delivery.ts';
 import { type Device } from './device.ts';
 import { log, sleep } from './log.ts';
 import { dragFrames, tapFrames, type Frame, type Point } from './touch.ts';
@@ -439,6 +440,28 @@ export class AppPage {
     return this.device.run(
       () => (window as unknown as { __iosRec?: RecordedEvent[] }).__iosRec ?? [],
     );
+  }
+
+  /** The page's clock (performance.now()), to mark where a gesture starts. */
+  async pageTime(): Promise<number> {
+    return this.device.run(() => performance.now());
+  }
+
+  /**
+   * Waits up to `timeoutMs` for a gesture that started at page time `since`
+   * to arrive whole (see delivery.ts), and reports what the page received.
+   */
+  async waitForDelivery(
+    since: number,
+    expectedPresses: number,
+    timeoutMs = 5000,
+  ): Promise<GestureDelivery> {
+    const end = Date.now() + timeoutMs;
+    for (;;) {
+      const d = gestureDelivery(await this.recordedEvents(), since, expectedPresses);
+      if (d.complete || Date.now() > end) return d;
+      await sleep(250);
+    }
   }
 
   async clearRecordedEvents(): Promise<void> {

@@ -48,6 +48,52 @@ export async function cancelledGesture<T>(
   throw new Error('unreachable');
 }
 
+/** How many times a gesture whose input was lost is set up and tried before it fails. */
+const DELIVERY_ATTEMPTS = 3;
+
+/**
+ * Runs a gesture and checks that the page received it whole: `presses`
+ * trusted pointerdowns, each ended by a trusted pointerup or pointercancel
+ * (see src/delivery.ts).
+ *
+ * On the hosted runner a gesture's tail can be lost before it reaches Safari
+ * (run 47345292314, Solid I13: no pointerup and no second finger ever
+ * arrived, and the next tap was swallowed). The page is then mid-gesture, in
+ * a state the step's assertions were not written for, so, as with
+ * cancelledGesture, `setup` (which must start from a fresh page) and the
+ * gesture are redone, up to three times, and only lost input is redone: the
+ * step's assertions run once, afterwards, on the attempt the page received
+ * whole. Each loss is logged as a harness event. This is not a test retry: an
+ * assertion failure is never retried.
+ */
+export async function deliveredGesture<T>(
+  page: AppPage,
+  presses: number,
+  setup: () => Promise<T>,
+  frames: (prepared: T) => Promise<readonly Frame[]>,
+): Promise<T> {
+  let last: unknown = null;
+  for (let attempt = 1; attempt <= DELIVERY_ATTEMPTS; attempt++) {
+    const prepared = await setup();
+    const f = await frames(prepared);
+    const since = await page.pageTime();
+    await page.gesture(f);
+    const d = await page.waitForDelivery(since, presses);
+    if (d.complete) return prepared;
+    last = d;
+    log(
+      `HARNESS: the gesture did not reach the page whole (attempt ${attempt}): ` +
+        `${d.pressed} of ${presses} presses, still down: ${JSON.stringify(d.open)}; ${d.seen.join(' ')}`,
+    );
+  }
+  check(
+    false,
+    `the page received the gesture whole within ${DELIVERY_ATTEMPTS} attempts (HARNESS)`,
+    last,
+  );
+  throw new Error('unreachable');
+}
+
 /** A one-finger brush (or erase) stroke along page points; waits for the commit. */
 export async function stroke(page: AppPage, points: readonly Point[]): Promise<void> {
   // WebDriverAgent interpolates each move over its duration, so coarse

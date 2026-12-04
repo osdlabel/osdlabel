@@ -217,6 +217,18 @@ harness, with no change to any assertion:
 - **Slow input.** Every touch call costs 0.6-9 s of WebDriverAgent overhead
   (more fingers and frames cost more), so gestures are timed by frames, not
   by wall clock, and a scenario takes 30-120 s.
+- **Lost input on the hosted runner.** There a gesture's tail can fail to
+  reach Safari at all: in run 47345292314 (Solid I13) the page got a drag's
+  press and first moves, then no further move, no second finger, no
+  `pointerup` and no `pointercancel`, so the rectangle stayed mid-drag and was
+  never committed, and the next scenario's first tap was swallowed. Locally
+  the same gesture stretched 6x, or with the page's main thread stalled for 9
+  s inside it, arrived whole, so this is input lost before the page, not the
+  library. `deliveredGesture` (`test/scenarios/common.ts`) checks the page's
+  own recording for every press and its end (`src/delivery.ts`) and redoes the
+  setup and gesture, up to three times, only when input was lost, logging a
+  `HARNESS:` line; I13 uses it. The assertions still run once, on a gesture
+  the page received whole.
 
 ## Scenario classification
 

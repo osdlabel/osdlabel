@@ -1,6 +1,7 @@
 // Multi-finger and system-cancel scenarios: I3, I13, I16, I17, I18.
 import { check, defined, equal, near } from '../../src/expect.ts';
 import { sleep } from '../../src/log.ts';
+import type { AppPage, RectangleGeometry } from '../../src/page.ts';
 import type { Scenario } from '../../src/scenario.ts';
 import {
   dragFrames,
@@ -14,6 +15,7 @@ import {
 import {
   badgeCentre,
   cancelledGesture,
+  deliveredGesture,
   dist,
   drawRect,
   inRect,
@@ -97,58 +99,74 @@ export const I3: Scenario = {
   },
 };
 
+/**
+ * I13's gesture: finger A drags the rectangle by `dA`; finger B then lands on
+ * the mask and rests; both lift together.
+ *
+ * NOT the guide's "Lift A; move B". The simulator cannot deliver that step:
+ * when one synthesised finger lifts while another stays down, the page gets
+ * the `pointerup` with the RESTING finger's id at the LIFTED finger's
+ * position, and the lifted finger's id then carries on along the resting
+ * finger's path (probe run probe4, both source orders: A down at 548,561; B
+ * down at 263,760; A lifts at 488,611 -> pointerup id=B at 488,611; the
+ * remaining moves and the final pointerup at B's 313,730 carry id=A). The
+ * page cannot tell that from A dragging on, so the library rightly keeps
+ * dragging (run s1: the rectangle moved -355 image px instead of A's -108).
+ * The step stays a manual check.
+ */
+async function i13Frames(page: AppPage, rect: RectangleGeometry, dA: Point): Promise<Frame[]> {
+  const a0 = await inRect(page, rect, 0.2, 0.8);
+  const b0 = await page.inImage(0.2, 0.75);
+  return [
+    { ms: 0, contacts: [a0, null] },
+    { ms: 100, contacts: [a0, null] },
+    ...Array.from(
+      { length: 12 },
+      (_, i): Frame => ({
+        ms: 25,
+        contacts: [add(a0, dA, (i + 1) / 12), null],
+      }),
+    ),
+    { ms: 100, contacts: [add(a0, dA), b0] }, // B lands on the mask
+    { ms: 400, contacts: [add(a0, dA), b0] }, // and rests
+    { ms: 0, contacts: [null, null] }, // both lift
+  ];
+}
+
 /** I13 · A second finger during a finger drag. */
 export const I13: Scenario = {
   id: 'I13',
   title: 'A second finger during a finger drag (both lift together)',
   apps: 'both',
   run: async ({ page, shot }) => {
-    await openGeneral(page);
-    // Brush: a small mask. Rect: a rectangle apart.
-    await page.chooseTool('tool-segmentationBrush');
-    await stroke(page, [await page.inImage(0.15, 0.75), await page.inImage(0.3, 0.75)]);
-    const mask = defined((await page.masks())[0], 'mask');
-    const rect = await drawRect(
-      page,
-      await page.inImage(0.45, 0.15),
-      await page.inImage(0.85, 0.55),
-    );
-    await page.chooseTool('tool-select');
-    await sleep(300);
-    const z0 = await page.settledZoom();
-    const perCss = await page.imagePxPerCssPx();
-
-    // Finger A drags the rectangle; finger B lands on the mask and rests;
-    // both lift together.
-    //
-    // NOT the guide's "Lift A; move B". The simulator cannot deliver that
-    // step: when one synthesised finger lifts while another stays down, the
-    // page gets the `pointerup` with the RESTING finger's id at the LIFTED
-    // finger's position, and the lifted finger's id then carries on along the
-    // resting finger's path (probe run probe4, both source orders: A down at
-    // 548,561; B down at 263,760; A lifts at 488,611 -> pointerup id=B at
-    // 488,611; the remaining moves and the final pointerup at B's 313,730
-    // carry id=A). The page cannot tell that from A dragging on, so the
-    // library rightly keeps dragging (run s1: the rectangle moved -355 image
-    // px instead of A's -108). The step stays a manual check.
-    const a0 = await inRect(page, rect.geometry, 0.2, 0.8);
     const dA = { x: -60, y: 50 };
-    const b0 = await page.inImage(0.2, 0.75);
-    const frames: Frame[] = [
-      { ms: 0, contacts: [a0, null] },
-      { ms: 100, contacts: [a0, null] },
-      ...Array.from(
-        { length: 12 },
-        (_, i): Frame => ({
-          ms: 25,
-          contacts: [add(a0, dA, (i + 1) / 12), null],
-        }),
-      ),
-      { ms: 100, contacts: [add(a0, dA), b0] }, // B lands on the mask
-      { ms: 400, contacts: [add(a0, dA), b0] }, // and rests
-      { ms: 0, contacts: [null, null] }, // both lift
-    ];
-    await page.gesture(frames);
+    // A fresh page with a mask and a rectangle, redone only when the
+    // two-finger gesture does not reach the page whole (see deliveredGesture).
+    const { mask, rect, z0, perCss } = await deliveredGesture(
+      page,
+      2,
+      async () => {
+        await openGeneral(page);
+        // Brush: a small mask. Rect: a rectangle apart.
+        await page.chooseTool('tool-segmentationBrush');
+        await stroke(page, [await page.inImage(0.15, 0.75), await page.inImage(0.3, 0.75)]);
+        const mask = defined((await page.masks())[0], 'mask');
+        const rect = await drawRect(
+          page,
+          await page.inImage(0.45, 0.15),
+          await page.inImage(0.85, 0.55),
+        );
+        await page.chooseTool('tool-select');
+        await sleep(300);
+        return {
+          mask,
+          rect,
+          z0: await page.settledZoom(),
+          perCss: await page.imagePxPerCssPx(),
+        };
+      },
+      async ({ rect }) => i13Frames(page, rect.geometry, dA),
+    );
     await sleep(800);
     shot('after-A-and-B');
 
@@ -183,7 +201,12 @@ export const I13: Scenario = {
     // Then a new drag (finger "B") moves it and is saved.
     const b1 = await inRect(page, r1.geometry, 0.2, 0.8);
     const dB = { x: 70, y: -40 };
+    const sinceB = await page.pageTime();
     await page.drag(path([b1, add(b1, dB)], 10), { stepMs: 25, pressMs: 100 });
+    // Not redone (the page state before it is the step above's), but a lost
+    // drag says so instead of failing as a library assertion.
+    const dlvB = await page.waitForDelivery(sinceB, 1);
+    check(dlvB.complete, 'the later drag reached the page whole (HARNESS)', dlvB);
     await sleep(600);
     const r2 = await rectById(page, rect.id);
     near(
