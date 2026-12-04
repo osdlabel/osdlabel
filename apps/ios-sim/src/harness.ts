@@ -76,7 +76,7 @@ async function startDevServers(): Promise<void> {
       ),
     );
   }
-  await Promise.all(config.apps.map((app) => waitHttp(`${app.baseUrl}/`, 90_000)));
+  await Promise.all(config.apps.map((app) => waitHttp(`${app.baseUrl}/`, 240_000)));
 }
 
 async function startAppium(): Promise<void> {
@@ -102,7 +102,10 @@ async function startAppium(): Promise<void> {
       },
     ),
   );
-  await waitHttp(url, 60_000);
+  // Appium loads the XCUITest driver before it listens. On a hosted runner
+  // that took 60.4 s once (run 47342226752), just past the 60 s this waited,
+  // and the whole suite was cancelled; locally it takes a few seconds.
+  await waitHttp(url, 240_000);
 }
 
 async function openSafari(udid: string): Promise<Device> {

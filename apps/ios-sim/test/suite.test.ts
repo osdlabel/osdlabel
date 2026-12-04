@@ -16,7 +16,14 @@ const selected = SCENARIOS.filter((s) => !only || only.test(s.id));
 if (selected.length === 0) throw new Error(`IOS_SIM_ONLY=${String(only)} matches no scenario`);
 
 before(async () => {
-  await startEnvironment();
+  try {
+    await startEnvironment();
+  } catch (e) {
+    // node:test reports a failed root hook only as every test "cancelled by
+    // its parent", without the error, so print it where the run log has it.
+    console.error('ios-sim: the environment did not start:', e);
+    throw e;
+  }
 });
 
 after(async () => {
