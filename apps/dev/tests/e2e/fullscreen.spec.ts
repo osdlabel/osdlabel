@@ -98,9 +98,16 @@ test.describe('Fullscreen', () => {
     await expect(page.getByTestId('status-tool')).toContainText('Rectangle');
 
     // ...and the guard is conditional, not a blanket disable: once out of
-    // fullscreen, Escape clears the tool again.
-    await button.click();
+    // fullscreen, Escape clears the tool again. WebKit leaves fullscreen on
+    // that Escape, as a browser with a window does, and headless Chromium
+    // stays in it; either is the UA's business, so the toggle leaves only
+    // if the UA has not. Its exit is already reflected in the document
+    // when `press` resolves, and a toggle racing a pending exit only exits.
+    if (await page.evaluate(() => document.fullscreenElement !== null)) {
+      await button.click();
+    }
     await expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
 
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('status-tool')).toContainText('Navigate');

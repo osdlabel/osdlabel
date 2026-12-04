@@ -1,5 +1,7 @@
 import { useCallback, useState, useEffect, useLayoutEffect } from 'react';
 import { BRUSH_MAX_PIXELS, coarsenNotice } from '../../dev/src/brush-query.js';
+import { QUERY_IMAGES } from '../../dev/src/large-image.js';
+import { installPointerRecorder } from '../../dev/src/pointer-recorder.js';
 import {
   Toolbar,
   StatusBar,
@@ -60,6 +62,36 @@ let latestAnnotationState: AnnotationState<OsdFields> = createInitialAnnotationS
   serialize: () => serialize(latestAnnotationState),
   fabricCustomProperties: () => [...(FabricObject.customProperties ?? [])],
 };
+
+// `?record` only: the pointer recorder (see `apps/dev/src/pointer-recorder.ts`),
+// installed at module load for the same reason as `__osdTest`. It reads the
+// provider's store, which is current even mid-batch, and calls the actions
+// of the latest render; `AppContent` keeps `recorderSource` set.
+let recorderSource: {
+  store: ReturnType<typeof useAnnotator>['store'];
+  actions: ReturnType<typeof useAnnotator>['actions'];
+} | null = null;
+const mounted = () => {
+  if (!recorderSource) throw new Error('the annotator has not mounted yet');
+  return recorderSource;
+};
+installPointerRecorder({
+  state: () => mounted().store.getSnapshot(),
+  exportAnnotations: () => serialize(mounted().store.getSnapshot().annotationState),
+  actions: {
+    loadAnnotations: (byImage) => mounted().actions.loadAnnotations(byImage),
+    assignImageToCell: (cell, id) => mounted().actions.assignImageToCell(cell, id),
+    setActiveContext: (id) => mounted().actions.setActiveContext(id),
+    setActiveTool: (tool) => mounted().actions.setActiveTool(tool),
+    setBrushRadius: (radius) => mounted().actions.setBrushRadius(radius),
+    setBrushErasing: (erasing) => mounted().actions.setBrushErasing(erasing),
+    setSelectedAnnotation: (id) => mounted().actions.setSelectedAnnotation(id),
+    resetActiveImageView: () => mounted().actions.resetActiveImageView(),
+    rotateActiveImageCW: () => mounted().actions.rotateActiveImageCW(),
+    flipActiveImageH: () => mounted().actions.flipActiveImageH(),
+    flipActiveImageV: () => mounted().actions.flipActiveImageV(),
+  },
+});
 
 // Example DOM-decoration content payload (stable config).
 interface BadgeContent {
@@ -137,7 +169,13 @@ const DECORATION_PROVIDERS: readonly DecorationProvider<OsdFields>[] = [
   lineRatioHudProvider,
 ];
 
-/** Local images only, matching `apps/dev` — see the note there and issue #144. */
+/**
+ * Local images only, matching `apps/dev` — see the note there and issue #144.
+ * The same two opt-in query parameters append entries for testing by hand at
+ * whole-slide scale, from the same module: `?largeImage[=WxH]` (a synthetic
+ * image drawn in the page, so no request) and `?image=<url>` (never passed by
+ * default or by any spec except with a local URL).
+ */
 const IMAGES: ImageSource[] = [
   {
     id: createImageId('landscape'),
@@ -161,6 +199,7 @@ const IMAGES: ImageSource[] = [
     tileSource: './sample-data/tiled.dzi',
     label: 'Tiled (DZI)',
   },
+  ...QUERY_IMAGES,
 ];
 
 const CONTEXTS: AnnotationContext[] = [
@@ -217,7 +256,11 @@ const CONTEXTS: AnnotationContext[] = [
 const MASK_CODECS = createMaskCodecRegistry(cocoRleCodec, cocoRleUncompressedCodec);
 
 function AppContent() {
-  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef } = useAnnotator();
+  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef, store } =
+    useAnnotator();
+  useLayoutEffect(() => {
+    recorderSource = { store, actions };
+  }, [store, actions]);
 
   // Claim this component's root as the fullscreen target. <Annotator> does the
   // same with its own root; a hand-composed layout registers whichever element

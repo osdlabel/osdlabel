@@ -76,15 +76,45 @@ test.describe('Offline operation', () => {
     await page.goto('/');
     await page.waitForSelector('[data-testid="tool-navigate"]', { timeout: 10000 });
 
-    for (const id of await everyFilmstripId(page)) {
+    const ids = await everyFilmstripId(page);
+    for (const id of ids) {
       await page.getByTestId(`filmstrip-item-${id}`).click();
       await page.waitForTimeout(400);
     }
     // The per-image budget above is the only window in which the *last*
     // image's requests can be observed. A source that opens lazily would
     // issue its request after the loop and escape the assertion, so settle
-    // the network before reading.
-    await page.waitForLoadState('networkidle');
+    // before reading: wait until the viewer has the last image open and every
+    // tile it wants drawn. `waitForLoadState('networkidle')` cannot do this,
+    // since it resolves at once when the page reached that state after
+    // `goto`; under load (seen on WebKit) the last image's tiles then arrived
+    // after the assertions below.
+    const last = ids.at(-1)!;
+    await expect
+      .poll(
+        () =>
+          page.evaluate((id) => {
+            const el = document.querySelector('.openseadragon-canvas') as unknown as {
+              __osdViewer?: {
+                world: {
+                  getItemCount(): number;
+                  getItemAt(i: number): {
+                    source?: { url?: string; tilesUrl?: string };
+                    getFullyLoaded(): boolean;
+                  };
+                };
+              };
+            } | null;
+            const world = el?.__osdViewer?.world;
+            if (!world || world.getItemCount() === 0) return false;
+            const item = world.getItemAt(0);
+            // The last image's own source, not the one before it still open.
+            const url = item.source?.url ?? item.source?.tilesUrl ?? '';
+            return url.includes(id) && item.getFullyLoaded();
+          }, last),
+        { timeout: 15000, message: `${last} never finished loading its tiles` },
+      )
+      .toBe(true);
 
     expect(traffic.external).toEqual([]);
 
