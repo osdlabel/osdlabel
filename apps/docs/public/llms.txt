@@ -450,7 +450,7 @@ A thumbnail sidebar for assigning images to grid cells. Clicking a thumbnail ass
 
 ### StatusBar
 
-Displays the active context, tool, and annotation count for the current image.
+Displays the active context, tool, and annotation count for the current image. `<Annotator>` renders one below the viewer; pass `showStatusBar={false}` to leave it out. `contextLabel` (default `'Context'`) and `noContextLabel` (default `'No context'`) change its context wording; `<Annotator>` takes the same two props and uses `contextLabel` for its context switcher too.
 
 ```tsx
 
@@ -926,6 +926,8 @@ The `Annotator` component bundles the grid, filmstrip, toolbar, and status bar i
 
 - Set `showFilmstrip={false}` to hide the filmstrip sidebar.
 - Set `showGridControls={true}` to show the grid dimension selector in the toolbar.
+- Set `showStatusBar={false}` to hide the status bar; the viewer takes its height. Keyboard shortcuts and context cycling work as before. The FPS counter lives in the status bar, so `showFps` has no effect while it is hidden.
+- Set `contextLabel` to rename "Context" in the status bar and the context switcher, if your own domain uses the word for something else: `contextLabel="Task"` shows `Task: …` and `Task:`. `noContextLabel` replaces the status bar's "No context" shown when no context is active.
 
 ---
 

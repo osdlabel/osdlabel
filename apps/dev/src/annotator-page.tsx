@@ -11,7 +11,9 @@ import type { AnnotationContext, ImageSource } from '@osdlabel/solid';
  * right-hand controls were clipped and unreachable).
  *
  * The container width comes from `?width=<px>` (default 560) so a spec can
- * pin a narrow host. Local images only; see `offline.spec.ts`.
+ * pin a narrow host. `?statusBar=hidden` passes `showStatusBar={false}`; the
+ * bar shows otherwise. `?contextLabel=<word>` passes `contextLabel` (#250).
+ * Local images only; see `offline.spec.ts`.
  */
 
 const IMAGES: ImageSource[] = [
@@ -25,10 +27,20 @@ const CONTEXTS: AnnotationContext[] = [
     label: 'General',
     tools: [{ type: 'rectangle' }, { type: 'circle' }, { type: 'line' }, { type: 'point' }],
   },
+  // A second context, so context cycling has somewhere to go. Same tools and a
+  // shorter label, so the toolbar bar's layout is unchanged.
+  {
+    id: createAnnotationContextId('review'),
+    label: 'Review',
+    tools: [{ type: 'rectangle' }, { type: 'circle' }, { type: 'line' }, { type: 'point' }],
+  },
 ];
 
-const requested = Number(new URLSearchParams(window.location.search).get('width'));
+const params = new URLSearchParams(window.location.search);
+const requested = Number(params.get('width'));
 const width = Number.isFinite(requested) && requested > 0 ? requested : 560;
+const showStatusBar = params.get('statusBar') !== 'hidden';
+const contextLabel = params.get('contextLabel') ?? undefined;
 
 const root = document.getElementById('app');
 if (root) {
@@ -40,6 +52,8 @@ if (root) {
           contexts={CONTEXTS}
           showGridControls
           showContextSwitcher
+          showStatusBar={showStatusBar}
+          contextLabel={contextLabel}
           testMode
         />
       </div>
