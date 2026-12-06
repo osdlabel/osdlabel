@@ -1,5 +1,28 @@
 # @osdlabel/solid
 
+## 0.23.0
+
+### Minor Changes
+
+- cb94249: `<Annotator>` can hide its status bar and rename "Context" (#250).
+  - `showStatusBar` (default `true`): pass `false` to leave the status bar out; the viewer takes its height. Keyboard shortcuts and context cycling work as before. The FPS counter lives in the status bar, so `showFps` has no effect while it is hidden.
+  - `contextLabel` (default `'Context'`): the word for an annotation context, without the colon. It labels both the status bar (`Context: …`) and the context switcher (`Context:`), for hosts whose own domain uses "context" for something else. An empty string drops the label from both.
+  - `noContextLabel` (default `'No context'`): what the status bar shows when no context is active.
+
+  `StatusBar`, for hosts that compose it themselves, takes `contextLabel` and `noContextLabel` too.
+
+### Patch Changes
+
+- osdlabel@0.23.0
+- @osdlabel/annotation@0.23.0
+- @osdlabel/annotation-context@0.23.0
+- @osdlabel/decoration@0.23.0
+- @osdlabel/fabric-annotations@0.23.0
+- @osdlabel/fabric-osd@0.23.0
+- @osdlabel/osd-helper@0.23.0
+- @osdlabel/validation@0.23.0
+- @osdlabel/viewer-api@0.23.0
+
 ## 0.22.0
 
 ### Patch Changes

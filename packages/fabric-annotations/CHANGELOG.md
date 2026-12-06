@@ -1,5 +1,13 @@
 # @osdlabel/fabric-annotations
 
+## 0.23.0
+
+### Patch Changes
+
+- @osdlabel/annotation@0.23.0
+- @osdlabel/annotation-context@0.23.0
+- @osdlabel/viewer-api@0.23.0
+
 ## 0.22.0
 
 ### Minor Changes
