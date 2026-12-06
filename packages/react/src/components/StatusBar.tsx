@@ -5,16 +5,31 @@ import FpsCounter from './FpsCounter.js';
 export interface StatusBarProps {
   readonly imageId: ImageId | undefined;
   readonly showFps?: boolean | undefined;
+  /**
+   * The word the status bar uses for an annotation context, without the colon
+   * (default: `'Context'`). Rendered as the `Context:` prefix; an empty string
+   * drops the prefix.
+   */
+  readonly contextLabel?: string | undefined;
+  /** What the status bar shows when no context is active (default: `'No context'`). */
+  readonly noContextLabel?: string | undefined;
 }
 
-export default function StatusBar({ imageId, showFps }: StatusBarProps) {
+export default function StatusBar({
+  imageId,
+  showFps,
+  contextLabel = 'Context',
+  noContextLabel = 'No context',
+}: StatusBarProps) {
   const { uiState, contextState, annotationState } = useAnnotator();
 
   const activeContextLabel = (() => {
-    if (!contextState.activeContextId) return 'No context';
+    if (!contextState.activeContextId) return noContextLabel;
     const ctx = contextState.contexts.find((c) => c.id === contextState.activeContextId);
     return ctx?.label ?? 'Unknown';
   })();
+
+  const contextPrefix = contextLabel === '' ? '' : `${contextLabel}: `;
 
   const activeToolName = (() => {
     const tool = uiState.activeTool;
@@ -44,7 +59,8 @@ export default function StatusBar({ imageId, showFps }: StatusBarProps) {
       }}
     >
       <span data-testid="status-context">
-        Context: <strong style={{ color: '#fff' }}>{activeContextLabel}</strong>
+        {contextPrefix}
+        <strong style={{ color: '#fff' }}>{activeContextLabel}</strong>
       </span>
       <span data-testid="status-tool">
         Tool: <strong style={{ color: '#fff' }}>{activeToolName}</strong>

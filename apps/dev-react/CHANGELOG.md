@@ -1,5 +1,13 @@
 # @osdlabel/dev-react
 
+## 0.0.32
+
+### Patch Changes
+
+- Updated dependencies [cb94249]
+  - @osdlabel/react@0.23.0
+  - osdlabel@0.23.0
+
 ## 0.0.31
 
 ### Patch Changes

@@ -83,7 +83,7 @@ import { Filmstrip } from '@osdlabel/solid';
 
 ### StatusBar
 
-Displays the active context, tool, and annotation count for the current image.
+Displays the active context, tool, and annotation count for the current image. `<Annotator>` renders one below the viewer; pass `showStatusBar={false}` to leave it out. `contextLabel` (default `'Context'`) and `noContextLabel` (default `'No context'`) change its context wording; `<Annotator>` takes the same two props and uses `contextLabel` for its context switcher too.
 
 ```tsx
 import { StatusBar } from '@osdlabel/solid';
