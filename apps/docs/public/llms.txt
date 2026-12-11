@@ -920,7 +920,7 @@ A host that keeps each image's orientation as data passes `getInitialCellTransfo
 />
 ```
 
-Whenever a cell is given a different image — from the filmstrip or through `actions.assignImageToCell` — it starts at the returned transform, merged over the default and normalized as above, in the same write as the assignment, so the image never shows a frame at the default orientation. Return `undefined` for the default. The view controls' reset button and the reset shortcut (`actions.resetActiveImageView()`) then return the cell to that transform instead of the default. Without the prop, every image starts at, and resets to, the default.
+Whenever a cell is given a different image — from the filmstrip or through `actions.assignImageToCell` — it starts at the returned transform, merged over the default and normalized as above, in the same write as the assignment, so the image never shows a frame at the default orientation. Return `undefined` for the default. The view controls' reset button and the reset shortcut (`actions.resetActiveImageView()`) then return the cell to that transform instead of the default, and the reset button is shown only while the cell differs from it (the same comparison is available as `useAnnotator().activeInitialCellTransform`, resolved by `osdlabel`'s `resolveInitialCellTransform`). Without the prop, every image starts at, and resets to, the default.
 
 ## Using the all-in-one Annotator
 

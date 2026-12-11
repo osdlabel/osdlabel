@@ -7,8 +7,8 @@ import { test, expect } from './helpers/fixtures.js';
  * `annotator.html?initialTransform=on` gives the portrait image a stored
  * orientation of 90° flipped left-to-right and the landscape image none.
  * Assigning an image through the filmstrip starts its cell there, and both the
- * reset button and the reset shortcut return to it rather than to the default.
- * Without the parameter the page keeps the defaults, which the last test pins.
+ * reset button and the reset shortcut return to it rather than to the default,
+ * and the reset button is offered only while the cell differs from it. Without the parameter the page keeps the defaults, which the last test pins.
  */
 
 interface ViewState {
@@ -82,6 +82,23 @@ test.describe('getInitialCellTransform (#256)', () => {
 
     await page.getByTestId('view-reset').click();
     await expect.poll(() => readView(page)).toEqual(STORED);
+  });
+
+  test('the reset button is offered only while the cell differs from its stored orientation', async ({
+    page,
+  }) => {
+    await assign(page, 'portrait');
+    await expect.poll(() => readView(page)).toEqual(STORED);
+    // Already where a reset would take it.
+    await expect(page.getByTestId('view-reset')).toBeHidden();
+
+    await page.getByTestId('view-rotate-cw').click();
+    await expect.poll(() => readView(page)).toEqual({ rotation: 180, flipped: true });
+    await expect(page.getByTestId('view-reset')).toBeVisible();
+
+    await page.getByTestId('view-reset').click();
+    await expect.poll(() => readView(page)).toEqual(STORED);
+    await expect(page.getByTestId('view-reset')).toBeHidden();
   });
 
   test('the reset shortcut returns to the stored orientation', async ({ page }) => {

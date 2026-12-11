@@ -264,11 +264,36 @@ function mergeCellTransform(base: CellTransform, patch: Partial<CellTransform>):
   };
 }
 
-/** The transform a cell starts at, or returns to on reset. */
-function initialCellTransform(transform: Partial<CellTransform> | undefined): CellTransform {
+/**
+ * The transform a cell starts at, or returns to on reset, given what the host's
+ * `getInitialCellTransform` returned for its image: `transform` merged over
+ * `DEFAULT_CELL_TRANSFORM` and normalized as `SET_CELL_TRANSFORM` normalizes
+ * (rotation snapped to a quarter turn, tone values clamped, invalid fields
+ * ignored). `undefined` gives the default. Always a new object.
+ *
+ * The reducer applies exactly this for `ASSIGN_IMAGE_TO_CELL` and
+ * `RESET_VIEW`, so a view control comparing the current transform against it
+ * (with {@link isSameCellTransform}) knows whether a reset would change
+ * anything.
+ */
+export function resolveInitialCellTransform(
+  transform: Partial<CellTransform> | undefined,
+): CellTransform {
   return transform
     ? mergeCellTransform(DEFAULT_CELL_TRANSFORM, transform)
     : { ...DEFAULT_CELL_TRANSFORM };
+}
+
+/** Whether two cell transforms are equal field by field. */
+export function isSameCellTransform(a: CellTransform, b: CellTransform): boolean {
+  return (
+    a.rotation === b.rotation &&
+    a.flippedH === b.flippedH &&
+    a.flippedV === b.flippedV &&
+    a.exposure === b.exposure &&
+    a.contrast === b.contrast &&
+    a.inverted === b.inverted
+  );
 }
 
 export function applyUIAction(draft: UIState, action: UIAction): void {
@@ -325,7 +350,7 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       draft.gridAssignments[cellIndex] = action.payload.imageId;
       // In the same write as the assignment, so a host's stored orientation
       // never shows a frame at the default (#256).
-      draft.cellTransforms[cellIndex] = initialCellTransform(action.payload.transform);
+      draft.cellTransforms[cellIndex] = resolveInitialCellTransform(action.payload.transform);
       break;
     }
     case 'UNASSIGN_IMAGE_FROM_CELL': {
@@ -498,7 +523,7 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       break;
     }
     case 'RESET_VIEW': {
-      draft.cellTransforms[action.payload.cellIndex] = initialCellTransform(
+      draft.cellTransforms[action.payload.cellIndex] = resolveInitialCellTransform(
         action.payload.transform,
       );
       break;

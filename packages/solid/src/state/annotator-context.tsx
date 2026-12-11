@@ -25,6 +25,8 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  isSameCellTransform,
+  resolveInitialCellTransform,
   warnAnnotationRenderError,
 } from 'osdlabel';
 import { createAnnotationStore } from './annotation-store.js';
@@ -90,6 +92,18 @@ interface AnnotatorContextValue {
   renderDomDecoration: ((decoration: DomDecoration) => JSX.Element) | undefined;
   /** Reports an annotation the canvas had to skip; see `onAnnotationRenderError`. */
   reportAnnotationRenderError: (failure: AnnotationRenderFailure) => void;
+  /**
+   * What `actions.resetActiveImageView` would return the active cell to: the
+   * provider's `getInitialCellTransform` for the cell's image, resolved by
+   * `resolveInitialCellTransform` exactly as the reducer resolves it, or
+   * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
+   * controls offer a reset only while the cell differs from it. Compared by
+   * value, so a new but equal result keeps the same object.
+   *
+   * A getter: read it as `useAnnotator().activeInitialCellTransform` inside a
+   * tracking scope, not destructured, or it is read once.
+   */
+  activeInitialCellTransform: CellTransform;
 }
 
 const KeyboardHandler = (props: {
@@ -186,7 +200,8 @@ export interface AnnotatorProviderProps {
    *
    * The view controls' reset button and the reset shortcut
    * (`actions.resetActiveImageView`) return the cell to this transform rather
-   * than to the default. Read on every call, so a host can change it at any
+   * than to the default, and the button is shown only while the cell differs
+   * from it. Read on every call, so a host can change it at any
    * time; it should be pure and cheap.
    */
   readonly getInitialCellTransform?:
@@ -234,6 +249,19 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     (): VertexMarkerOptions => ({ ...props.vertexMarkers }),
     undefined,
     { equals: shallowEqual },
+  );
+
+  // Follows the active cell's image and the prop. Compared by value, so a host
+  // returning a fresh but equal object on every call notifies nobody.
+  const activeInitialCellTransform = createMemo(
+    (): CellTransform => {
+      const imageId = activeImageId();
+      return resolveInitialCellTransform(
+        imageId !== undefined ? props.getInitialCellTransform?.(imageId) : undefined,
+      );
+    },
+    undefined,
+    { equals: isSameCellTransform },
   );
 
   // Load initial annotations if provided
@@ -303,6 +331,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     // Reads the prop when called, so a host can swap its handler at any time.
     reportAnnotationRenderError: (failure) =>
       (props.onAnnotationRenderError ?? warnAnnotationRenderError)(failure),
+    get activeInitialCellTransform() {
+      return activeInitialCellTransform();
+    },
   };
 
   return (

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
 import type { CellTransform, ViewerControlId } from '@osdlabel/viewer-api';
 import { createImageId, DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
-import { applyUIAction } from '../../src/actions.js';
+import {
+  applyUIAction,
+  isSameCellTransform,
+  resolveInitialCellTransform,
+} from '../../src/actions.js';
 import { createInitialUIState } from '../../src/initial-state.js';
 
 const RECTANGLE: ToolType = 'rectangle';
@@ -787,5 +791,58 @@ describe('applyUIAction — RESET_VIEW with a transform (#256)', () => {
     applyUIAction(state, { type: 'FLIP_H', payload: { cellIndex: 0 } });
     applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 0, transform: undefined } });
     expect(state.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+});
+
+describe('resolveInitialCellTransform (#256)', () => {
+  it('gives a fresh default for undefined', () => {
+    const resolved = resolveInitialCellTransform(undefined);
+    expect(resolved).toEqual(DEFAULT_CELL_TRANSFORM);
+    expect(resolved).not.toBe(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('merges over the default and normalizes as the reducer does', () => {
+    const partial = {
+      rotation: -90,
+      flippedH: true,
+      exposure: 9,
+      contrast: Number.NaN,
+    } as const;
+    expect(resolveInitialCellTransform(partial)).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      flippedH: true,
+      exposure: 1,
+    });
+
+    // Exactly what ASSIGN_IMAGE_TO_CELL and RESET_VIEW store for the same input.
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: createImageId('img'), transform: partial },
+    });
+    expect(state.cellTransforms[0]).toEqual(resolveInitialCellTransform(partial));
+    applyUIAction(state, { type: 'ROTATE_CW', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 0, transform: partial } });
+    expect(state.cellTransforms[0]).toEqual(resolveInitialCellTransform(partial));
+  });
+});
+
+describe('isSameCellTransform', () => {
+  const base: CellTransform = { ...DEFAULT_CELL_TRANSFORM };
+
+  it('is true for equal values in different objects', () => {
+    expect(isSameCellTransform(base, { ...DEFAULT_CELL_TRANSFORM })).toBe(true);
+  });
+
+  it.each([
+    ['rotation', { rotation: 90 }],
+    ['flippedH', { flippedH: true }],
+    ['flippedV', { flippedV: true }],
+    ['exposure', { exposure: 0.5 }],
+    ['contrast', { contrast: -0.5 }],
+    ['inverted', { inverted: true }],
+  ] as const)('is false when %s differs', (_field, patch) => {
+    expect(isSameCellTransform(base, { ...base, ...patch })).toBe(false);
   });
 });

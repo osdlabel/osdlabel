@@ -33,6 +33,7 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  resolveInitialCellTransform,
   createInitialAnnotationState,
   createInitialUIState,
   createInitialContextState,
@@ -120,6 +121,15 @@ interface AnnotatorContextValue {
   renderDomDecoration: ((decoration: DomDecoration) => ReactNode) | undefined;
   /** Reports an annotation the canvas had to skip; see `onAnnotationRenderError`. */
   reportAnnotationRenderError: (failure: AnnotationRenderFailure) => void;
+  /**
+   * What `actions.resetActiveImageView` would return the active cell to: the
+   * provider's `getInitialCellTransform` for the cell's image, resolved by
+   * `resolveInitialCellTransform` exactly as the reducer resolves it, or
+   * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
+   * controls offer a reset only while the cell differs from it. Compared by
+   * value, so a new but equal result keeps the same object.
+   */
+  activeInitialCellTransform: CellTransform;
 }
 
 const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
@@ -201,7 +211,8 @@ export interface AnnotatorProviderProps {
    *
    * The view controls' reset button and the reset shortcut
    * (`actions.resetActiveImageView`) return the cell to this transform rather
-   * than to the default. The latest value is read on every call, so an inline
+   * than to the default, and the button is shown only while the cell differs
+   * from it. The latest value is read on every call, so an inline
    * function is fine and changing it rebuilds nothing; it should be pure and
    * cheap.
    */
@@ -371,6 +382,27 @@ export function AnnotatorProvider({
     [],
   );
 
+  // Resolved on every render, so it follows the active image and the latest
+  // prop. Memoised on the fields rather than the prop's identity, so an inline
+  // `getInitialCellTransform` returning an equal value leaves the context value
+  // (and every consumer) alone, while a real change re-renders the consumers
+  // even when the host's children are the same elements.
+  const resolvedInitial = resolveInitialCellTransform(
+    activeImageId !== undefined ? getInitialCellTransform?.(activeImageId) : undefined,
+  );
+  const activeInitialCellTransform = useMemo<CellTransform>(
+    () => resolvedInitial,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      resolvedInitial.rotation,
+      resolvedInitial.flippedH,
+      resolvedInitial.flippedV,
+      resolvedInitial.exposure,
+      resolvedInitial.contrast,
+      resolvedInitial.inverted,
+    ],
+  );
+
   const value = useMemo<AnnotatorContextValue>(
     () => ({
       annotationState,
@@ -391,6 +423,7 @@ export function AnnotatorProvider({
       defaultPixelSpacing,
       renderDomDecoration,
       reportAnnotationRenderError,
+      activeInitialCellTransform,
     }),
     [
       annotationState,
@@ -411,6 +444,7 @@ export function AnnotatorProvider({
       defaultPixelSpacing,
       renderDomDecoration,
       reportAnnotationRenderError,
+      activeInitialCellTransform,
     ],
   );
 
