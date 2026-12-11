@@ -290,6 +290,15 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     get maskStyle() {
       return props.brushOptions?.maskStyle;
     },
+    get maxCanvasPixels() {
+      return props.brushOptions?.maxCanvasPixels;
+    },
+    get coarsen() {
+      return props.brushOptions?.coarsen;
+    },
+    get onCoarsen() {
+      return props.brushOptions?.onCoarsen;
+    },
   };
 
   // Resolved on every read rather than memoised. A memo would re-run only when
