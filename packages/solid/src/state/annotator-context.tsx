@@ -9,7 +9,7 @@ import {
 } from 'solid-js';
 import { produce } from 'solid-js/store';
 import type { AnnotationId } from '@osdlabel/annotation';
-import type { ImageId, PixelSpacing } from '@osdlabel/viewer-api';
+import type { CellTransform, ImageId, PixelSpacing } from '@osdlabel/viewer-api';
 import type { AnnotationState, KeyboardShortcutMap, UIState } from '@osdlabel/viewer-api';
 import { getAllAnnotationsFlat } from '@osdlabel/viewer-api';
 import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
@@ -25,6 +25,8 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  isSameCellTransform,
+  resolveInitialCellTransform,
   warnAnnotationRenderError,
 } from 'osdlabel';
 import { createAnnotationStore } from './annotation-store.js';
@@ -90,6 +92,22 @@ interface AnnotatorContextValue {
   renderDomDecoration: ((decoration: DomDecoration) => JSX.Element) | undefined;
   /** Reports an annotation the canvas had to skip; see `onAnnotationRenderError`. */
   reportAnnotationRenderError: (failure: AnnotationRenderFailure) => void;
+  /**
+   * What `actions.resetActiveImageView` would return the active cell to: the
+   * provider's `getInitialCellTransform` for the cell's image, resolved by
+   * `resolveInitialCellTransform` exactly as the reducer resolves it, or
+   * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
+   * controls offer a reset only while the cell differs from it, field by field.
+   *
+   * A getter that calls the host function on every read, so it is current
+   * whenever it is read. Read inside a tracking scope, it tracks the active
+   * image, the prop, and any signal or store the host function reads. A read
+   * equal by value to the previous one returns the same object.
+   *
+   * Do not destructure it: read it as `useAnnotator().activeInitialCellTransform`
+   * inside a tracking scope, or it is read once.
+   */
+  activeInitialCellTransform: CellTransform;
 }
 
 const KeyboardHandler = (props: {
@@ -173,6 +191,35 @@ export interface AnnotatorProviderProps {
    * `console.warn` naming the annotation.
    */
   readonly onAnnotationRenderError?: ((failure: AnnotationRenderFailure) => void) | undefined;
+  /**
+   * The transform a cell starts at when it is given `imageId`, for a host that
+   * stores each image's orientation (or tone) as data. The result is merged
+   * over `DEFAULT_CELL_TRANSFORM` and normalized as `setCellTransform`
+   * normalizes; `undefined` means the default.
+   *
+   * Applied in the same store write as the assignment, whether it comes from
+   * the filmstrip or from `actions.assignImageToCell`, so the image never shows
+   * a frame at the default orientation. Reassigning the image a cell already
+   * shows changes nothing, as without this prop.
+   *
+   * The view controls' reset button and the reset shortcut
+   * (`actions.resetActiveImageView`) return the cell to this transform rather
+   * than to the default, and the button is shown only while the cell differs
+   * from it, compared field by field.
+   *
+   * The actions (`assignImageToCell`, `resetActiveImageView`, and
+   * `setGridDimensions` for the cells an expand restores) call it afresh each
+   * time, untracked. The reset button's visibility follows a change to the
+   * host's stored data only when the change is reactive: when the function
+   * reads a signal or store the host writes. Data in a plain `Map` or object is
+   * picked up on the next change to the active cell's transform or image.
+   *
+   * It must be pure and cheap, since it can run on every such read, and must
+   * not throw.
+   */
+  readonly getInitialCellTransform?:
+    | ((imageId: ImageId) => Partial<CellTransform> | undefined)
+    | undefined;
 }
 
 export function AnnotatorProvider(props: AnnotatorProviderProps) {
@@ -187,6 +234,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     contextState,
     uiState,
     annotationState,
+    (imageId) => props.getInitialCellTransform?.(imageId),
   );
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
   const constraintStatus = createConstraintStatus(contextState, annotationState, activeImageId);
@@ -215,6 +263,26 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     undefined,
     { equals: shallowEqual },
   );
+
+  // Resolved on every read rather than memoised. A memo would re-run only when
+  // something it tracked changed, so a host whose stored transforms live in a
+  // plain `Map` would leave it stale for good after writing a user's turn back;
+  // read on demand, it is stale at most until the next read, and the view
+  // controls re-read it on every change to the cell's transform. Reactive host
+  // data (a signal or store read by the function) is tracked by the reader as
+  // well. The last result is kept so an equal read returns the same object.
+  let lastInitialCellTransform: CellTransform | undefined;
+  const activeInitialCellTransform = (): CellTransform => {
+    const imageId = activeImageId();
+    const next = resolveInitialCellTransform(
+      imageId !== undefined ? props.getInitialCellTransform?.(imageId) : undefined,
+    );
+    if (lastInitialCellTransform && isSameCellTransform(lastInitialCellTransform, next)) {
+      return lastInitialCellTransform;
+    }
+    lastInitialCellTransform = next;
+    return next;
+  };
 
   // Load initial annotations if provided
   if (props.initialAnnotations) {
@@ -283,6 +351,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     // Reads the prop when called, so a host can swap its handler at any time.
     reportAnnotationRenderError: (failure) =>
       (props.onAnnotationRenderError ?? warnAnnotationRenderError)(failure),
+    get activeInitialCellTransform() {
+      return activeInitialCellTransform();
+    },
   };
 
   return (

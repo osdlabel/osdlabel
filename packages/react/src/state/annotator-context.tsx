@@ -12,6 +12,7 @@ import {
 import { castDraft, produce } from 'immer';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type {
+  CellTransform,
   ImageId,
   AnnotationState,
   KeyboardShortcutMap,
@@ -32,6 +33,7 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  resolveInitialCellTransform,
   createInitialAnnotationState,
   createInitialUIState,
   createInitialContextState,
@@ -119,6 +121,16 @@ interface AnnotatorContextValue {
   renderDomDecoration: ((decoration: DomDecoration) => ReactNode) | undefined;
   /** Reports an annotation the canvas had to skip; see `onAnnotationRenderError`. */
   reportAnnotationRenderError: (failure: AnnotationRenderFailure) => void;
+  /**
+   * What `actions.resetActiveImageView` would return the active cell to: the
+   * provider's `getInitialCellTransform` for the cell's image, resolved by
+   * `resolveInitialCellTransform` exactly as the reducer resolves it, or
+   * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
+   * controls offer a reset only while the cell differs from it, field by field.
+   * Resolved on every provider render; memoised by value, so a new but equal
+   * result keeps the same object.
+   */
+  activeInitialCellTransform: CellTransform;
 }
 
 const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
@@ -187,6 +199,37 @@ export interface AnnotatorProviderProps {
    * `console.warn` naming the annotation.
    */
   readonly onAnnotationRenderError?: ((failure: AnnotationRenderFailure) => void) | undefined;
+  /**
+   * The transform a cell starts at when it is given `imageId`, for a host that
+   * stores each image's orientation (or tone) as data. The result is merged
+   * over `DEFAULT_CELL_TRANSFORM` and normalized as `setCellTransform`
+   * normalizes; `undefined` means the default.
+   *
+   * Applied in the same store write as the assignment, whether it comes from
+   * the filmstrip or from `actions.assignImageToCell`, so the image never shows
+   * a frame at the default orientation. Reassigning the image a cell already
+   * shows changes nothing, as without this prop.
+   *
+   * The view controls' reset button and the reset shortcut
+   * (`actions.resetActiveImageView`) return the cell to this transform rather
+   * than to the default, and the button is shown only while the cell differs
+   * from it, compared field by field.
+   *
+   * The actions (`assignImageToCell`, `resetActiveImageView`, and
+   * `setGridDimensions` for the cells an expand restores) call the latest
+   * function afresh each time, so an inline function is fine and changing it
+   * rebuilds nothing. The reset button's visibility is resolved when the
+   * provider renders, so it follows a change to the host's stored data only
+   * when that change re-renders the provider, as data held in React state
+   * does. Data in a plain `Map` or ref is picked up on the provider's next
+   * render, such as the next change to the active cell's transform.
+   *
+   * It must be pure and cheap, since it runs on every provider render, and
+   * must not throw.
+   */
+  readonly getInitialCellTransform?:
+    | ((imageId: ImageId) => Partial<CellTransform> | undefined)
+    | undefined;
 }
 
 /** The initial annotation state, holding `initialAnnotations` if any were given. */
@@ -219,6 +262,7 @@ export function AnnotatorProvider({
   defaultPixelSpacing,
   renderDomDecoration,
   onAnnotationRenderError,
+  getInitialCellTransform,
 }: AnnotatorProviderProps) {
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
@@ -243,6 +287,11 @@ export function AnnotatorProvider({
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const { annotationState, uiState, contextState } = snapshot;
 
+  // Mirrored into a ref on every render, so the stable `actions` read the
+  // latest prop without being rebuilt when an inline function changes identity.
+  const getInitialCellTransformRef = useRef(getInitialCellTransform);
+  getInitialCellTransformRef.current = getInitialCellTransform;
+
   const actions = useMemo(
     () =>
       createActions(
@@ -252,6 +301,7 @@ export function AnnotatorProvider({
         () => store.getSnapshot().contextState,
         () => store.getSnapshot().uiState,
         () => store.getSnapshot().annotationState,
+        (imageId) => getInitialCellTransformRef.current?.(imageId),
       ),
     [store],
   );
@@ -343,6 +393,27 @@ export function AnnotatorProvider({
     [],
   );
 
+  // Resolved on every render, so it follows the active image and the latest
+  // prop. Memoised on the fields rather than the prop's identity, so an inline
+  // `getInitialCellTransform` returning an equal value leaves the context value
+  // (and every consumer) alone, while a real change re-renders the consumers
+  // even when the host's children are the same elements.
+  const resolvedInitial = resolveInitialCellTransform(
+    activeImageId !== undefined ? getInitialCellTransform?.(activeImageId) : undefined,
+  );
+  const activeInitialCellTransform = useMemo<CellTransform>(
+    () => resolvedInitial,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the fields, not the object, which is new every render
+    [
+      resolvedInitial.rotation,
+      resolvedInitial.flippedH,
+      resolvedInitial.flippedV,
+      resolvedInitial.exposure,
+      resolvedInitial.contrast,
+      resolvedInitial.inverted,
+    ],
+  );
+
   const value = useMemo<AnnotatorContextValue>(
     () => ({
       annotationState,
@@ -363,6 +434,7 @@ export function AnnotatorProvider({
       defaultPixelSpacing,
       renderDomDecoration,
       reportAnnotationRenderError,
+      activeInitialCellTransform,
     }),
     [
       annotationState,
@@ -383,6 +455,7 @@ export function AnnotatorProvider({
       defaultPixelSpacing,
       renderDomDecoration,
       reportAnnotationRenderError,
+      activeInitialCellTransform,
     ],
   );
 

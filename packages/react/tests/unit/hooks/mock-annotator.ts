@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
@@ -60,6 +61,8 @@ export function createMockActions(): MockActions {
     increaseActiveImageContrast: vi.fn(),
     decreaseActiveImageContrast: vi.fn(),
     setActiveImageContrast: vi.fn(),
+    setCellTransform: vi.fn(),
+    setActiveImageTransform: vi.fn(),
     resetActiveImageView: vi.fn(),
   };
 }
@@ -134,6 +137,8 @@ export function createMockAnnotator(overrides: Partial<MockAnnotator> = {}): Moc
     defaultPixelSpacing: undefined,
     renderDomDecoration: undefined,
     reportAnnotationRenderError: vi.fn(),
+    // No host transforms: every image starts at the default, as without the prop.
+    activeInitialCellTransform: { ...DEFAULT_CELL_TRANSFORM },
   };
   const { store, ...rest } = overrides;
   const mock: MockAnnotator = { ...base, ...rest, store: store ?? createMockStore(() => mock) };
