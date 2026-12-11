@@ -28,6 +28,7 @@ export function allEnabled(overrides: Partial<ConstraintStatus> = {}): Constrain
     point: { ...enabled },
     polyline: { ...enabled },
     freeHandPath: { ...enabled },
+    segmentationBrush: { ...enabled },
     ...overrides,
   };
 }
@@ -64,6 +65,9 @@ export function createMockActions(): MockActions {
     setCellTransform: vi.fn(),
     setActiveImageTransform: vi.fn(),
     resetActiveImageView: vi.fn(),
+    setBrushRadius: vi.fn(),
+    adjustBrushRadius: vi.fn(),
+    setBrushErasing: vi.fn(),
   };
 }
 
@@ -131,6 +135,7 @@ export function createMockAnnotator(overrides: Partial<MockAnnotator> = {}): Moc
       moveTolerancePx: DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
     },
     vertexMarkerOptions: {},
+    brushOptions: {},
     activeImageId: undefined,
     testMode: false,
     decorationProviders: [],

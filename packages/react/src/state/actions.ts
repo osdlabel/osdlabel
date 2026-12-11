@@ -17,7 +17,9 @@ import {
   validateAddAnnotation,
   computeConstraintStatus,
   processConvertCircleToRectangle,
+  nextBrushRadius,
   getGridCellCount,
+  DEFAULT_BRUSH_RADIUS,
 } from 'osdlabel';
 
 export function createActions(
@@ -29,10 +31,11 @@ export function createActions(
    * Only `activeCellIndex` is required, as before #256. Without
    * `gridAssignments`, a reset cannot find the active cell's image and returns
    * it to the default; without `gridAssignments`, `gridColumns` and `gridRows`,
-   * a resize passes no initial transforms for the cells it restores.
+   * a resize passes no initial transforms for the cells it restores; without
+   * `brushRadius`, the brush resize shortcuts step from `DEFAULT_BRUSH_RADIUS`.
    */
   getUIState: () => Pick<UIState, 'activeCellIndex'> &
-    Partial<Pick<UIState, 'gridAssignments' | 'gridColumns' | 'gridRows'>>,
+    Partial<Pick<UIState, 'gridAssignments' | 'gridColumns' | 'gridRows' | 'brushRadius'>>,
   getAnnotationState: () => AnnotationState<OsdFields>,
   /**
    * The host's `getInitialCellTransform`, read on every call so a later prop
@@ -76,6 +79,19 @@ export function createActions(
 
   function setActiveTool(tool: ToolType | 'select' | null): void {
     dispatchUI({ type: 'SET_ACTIVE_TOOL', payload: tool });
+  }
+
+  function setBrushRadius(radius: number): void {
+    dispatchUI({ type: 'SET_BRUSH_RADIUS', payload: radius });
+  }
+
+  /** Steps the brush radius proportionally; used by the resize shortcuts. */
+  function adjustBrushRadius(direction: 1 | -1): void {
+    setBrushRadius(nextBrushRadius(getUIState().brushRadius ?? DEFAULT_BRUSH_RADIUS, direction));
+  }
+
+  function setBrushErasing(erasing: boolean): void {
+    dispatchUI({ type: 'SET_BRUSH_ERASING', payload: erasing });
   }
 
   function setActiveViewerControl(control: ViewerControlId | null): void {
@@ -241,6 +257,9 @@ export function createActions(
     convertAnnotation,
     deleteAnnotation,
     setActiveTool,
+    setBrushRadius,
+    adjustBrushRadius,
+    setBrushErasing,
     setActiveViewerControl,
     setActiveCell,
     setSelectedAnnotation,
