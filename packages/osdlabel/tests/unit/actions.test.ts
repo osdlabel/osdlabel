@@ -610,6 +610,11 @@ describe('applyUIAction — SET_CELL_TRANSFORM (#256)', () => {
     [135, 180],
     [-10, 0],
     [719, 0],
+    // Ties round up, towards +Infinity, as Math.round does.
+    [45, 90],
+    [-45, 0],
+    [225, 270],
+    [-135, 270],
   ])('normalizes rotation %d to %d', (input, expected) => {
     const state = createInitialUIState();
     set(state, { rotation: input });
@@ -629,6 +634,17 @@ describe('applyUIAction — SET_CELL_TRANSFORM (#256)', () => {
     set(state, { [field]: input });
     expect(state.cellTransforms[0]![field]).toBe(expected);
   });
+
+  it.each(['exposure', 'contrast'] as const)(
+    'stores a %s that rounds to zero from below as 0, not -0',
+    (field) => {
+      const state = createInitialUIState();
+      set(state, { [field]: -0.0001 });
+      expect(Object.is(state.cellTransforms[0]![field], 0)).toBe(true);
+      set(state, { [field]: -0 });
+      expect(Object.is(state.cellTransforms[0]![field], 0)).toBe(true);
+    },
+  );
 
   it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
     'ignores a non-finite value (%d) and keeps the field',
@@ -791,6 +807,101 @@ describe('applyUIAction — RESET_VIEW with a transform (#256)', () => {
     applyUIAction(state, { type: 'FLIP_H', payload: { cellIndex: 0 } });
     applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 0, transform: undefined } });
     expect(state.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'ignores a cell index that names no cell (%d)',
+    (bad) => {
+      const state = createInitialUIState();
+      applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: bad } });
+      expect(state.cellTransforms).toEqual({});
+    },
+  );
+
+  it('truncates a fractional cell index', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'FLIP_H', payload: { cellIndex: 1 } });
+    applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 1.5 } });
+    expect(Object.keys(state.cellTransforms)).toEqual(['1']);
+    expect(state.cellTransforms[1]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+});
+
+describe('applyUIAction — SET_GRID_DIMENSIONS with initial transforms (#256)', () => {
+  const IMG_A = createImageId('img-a');
+  const IMG_B = createImageId('img-b');
+
+  /** A 2x1 grid with IMG_A in cell 1, turned by the user, then shrunk to 1x1. */
+  function shrunk() {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 2, rows: 1 } });
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 1, imageId: IMG_A, transform: { rotation: 90 } },
+    });
+    applyUIAction(state, { type: 'ROTATE_CW', payload: { cellIndex: 1 } });
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 1, rows: 1 } });
+    return state;
+  }
+
+  it('a shrink prunes the transform but keeps the assignment, as before', () => {
+    const state = shrunk();
+    expect(state.gridAssignments[1]).toBe(IMG_A);
+    expect(state.cellTransforms[1]).toBeUndefined();
+  });
+
+  it('starts a restored cell at its initial transform, in the resize itself', () => {
+    const state = shrunk();
+    applyUIAction(state, {
+      type: 'SET_GRID_DIMENSIONS',
+      payload: { columns: 2, rows: 1, initialTransforms: { 1: { rotation: 90, exposure: 4 } } },
+    });
+    expect(state.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      exposure: 1,
+    });
+  });
+
+  it('without initial transforms a restored cell has none, as before', () => {
+    const state = shrunk();
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 2, rows: 1 } });
+    expect(state.gridAssignments[1]).toBe(IMG_A);
+    expect(state.cellTransforms[1]).toBeUndefined();
+  });
+
+  it('applies an entry only to an assigned cell inside the new grid that has no transform', () => {
+    const state = shrunk();
+    // Cell 5: assigned but still outside the grid after this resize.
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 5, imageId: IMG_B },
+    });
+    // Cell 0: in the grid and already has a transform.
+    applyUIAction(state, { type: 'FLIP_V', payload: { cellIndex: 0 } });
+    const cell0 = { ...state.cellTransforms[0]! };
+
+    applyUIAction(state, {
+      type: 'SET_GRID_DIMENSIONS',
+      payload: {
+        columns: 3,
+        rows: 1,
+        initialTransforms: {
+          0: { rotation: 180 },
+          // Assigned and restored, but the host gave nothing.
+          1: undefined,
+          // In the grid after the resize, but unassigned.
+          2: { rotation: 180 },
+          5: { rotation: 180 },
+        },
+      },
+    });
+
+    expect(state.cellTransforms[0]).toEqual(cell0);
+    expect(state.cellTransforms[1]).toBeUndefined();
+    expect(state.cellTransforms[2]).toBeUndefined();
+    // Outside the 3x1 grid: pruned, and not written.
+    expect(state.cellTransforms[5]).toBeUndefined();
   });
 });
 

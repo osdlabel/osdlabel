@@ -375,4 +375,76 @@ describe('AnnotatorProvider getInitialCellTransform (#256)', () => {
     expect(getter).not.toHaveBeenCalled();
     expect(annotator.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
   });
+
+  it('a cell restored by a grid expand starts at the host transform, in the same write', () => {
+    const { annotator } = setup((id) => stored[id]);
+    const { actions, uiState } = annotator;
+    actions.setGridDimensions(2, 1);
+    actions.assignImageToCell(1, IMG_A);
+    actions.setActiveCell(1);
+    actions.rotateActiveImageCW();
+    actions.setGridDimensions(1, 1);
+    // A shrink keeps the assignment and drops the user's turn, as before.
+    expect(uiState.gridAssignments[1]).toBe(IMG_A);
+    expect(uiState.cellTransforms[1]).toBeUndefined();
+
+    const seen: (number | undefined)[] = [];
+    createRoot((d) => {
+      const prev = dispose;
+      dispose = () => {
+        d();
+        prev?.();
+      };
+      createEffect(() => {
+        seen.push(uiState.cellTransforms[1]?.rotation);
+      });
+    });
+    seen.length = 0;
+    actions.setGridDimensions(2, 1);
+
+    expect(seen).toEqual([90]);
+    expect(uiState.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('without the prop, a cell restored by a grid expand has no transform, as before', () => {
+    const { annotator } = setup(undefined);
+    const { actions, uiState } = annotator;
+    actions.setGridDimensions(2, 1);
+    actions.assignImageToCell(1, IMG_A);
+    actions.setActiveCell(1);
+    actions.rotateActiveImageCW();
+    actions.setGridDimensions(1, 1);
+    actions.setGridDimensions(2, 1);
+    expect(uiState.gridAssignments[1]).toBe(IMG_A);
+    expect(uiState.cellTransforms[1]).toBeUndefined();
+  });
+
+  // Solid only: React has no tracking scope for an action to leak into.
+  it('an action called from a host effect does not subscribe it to the host function’s reads', () => {
+    const [rotation, setRotation] = createSignal(90);
+    const { annotator } = setup((id) => (id === IMG_A ? { rotation: rotation() } : undefined));
+    let runs = 0;
+    createRoot((d) => {
+      const prev = dispose;
+      dispose = () => {
+        d();
+        prev?.();
+      };
+      createEffect(() => {
+        runs += 1;
+        annotator.actions.assignImageToCell(0, IMG_A);
+        annotator.actions.resetActiveImageView();
+        annotator.actions.setGridDimensions(1, 1);
+      });
+    });
+    expect(runs).toBe(1);
+    expect(annotator.uiState.cellTransforms[0]?.rotation).toBe(90);
+
+    setRotation(180);
+    expect(runs).toBe(1);
+  });
 });

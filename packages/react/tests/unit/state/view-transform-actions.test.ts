@@ -6,6 +6,8 @@ import {
   type CellTransform,
   type ImageId,
 } from '@osdlabel/viewer-api';
+import type { UIAction } from 'osdlabel';
+import { createActions } from '../../../src/state/actions.js';
 import { renderAnnotator, type AnnotatorHarness } from '../render-annotator.js';
 import { unmountAll } from '../mount.js';
 import { imageId } from '../fixtures.js';
@@ -283,5 +285,82 @@ describe('AnnotatorProvider getInitialCellTransform (#256)', () => {
     });
     expect(getter).not.toHaveBeenCalled();
     expect(h.current.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('a cell restored by a grid expand starts at the host transform, in the same write', () => {
+    const h = renderAnnotator({ getInitialCellTransform: (id) => stored[id] });
+    h.run((a) => {
+      a.setGridDimensions(2, 1);
+      a.assignImageToCell(1, IMG_A);
+      a.setActiveCell(1);
+      a.rotateActiveImageCW();
+    });
+    h.run((a) => a.setGridDimensions(1, 1));
+    // A shrink keeps the assignment and drops the user's turn, as before.
+    expect(h.current.uiState.gridAssignments[1]).toBe(IMG_A);
+    expect(h.current.uiState.cellTransforms[1]).toBeUndefined();
+
+    const seen: (number | undefined)[] = [];
+    const unsubscribe = h.current.store.subscribe(() => {
+      seen.push(h.current.store.getSnapshot().uiState.cellTransforms[1]?.rotation);
+    });
+    h.run((a) => a.setGridDimensions(2, 1));
+    unsubscribe();
+
+    expect(seen).toEqual([90]);
+    expect(h.current.uiState.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('without the prop, a cell restored by a grid expand has no transform, as before', () => {
+    const h = renderAnnotator();
+    h.run((a) => {
+      a.setGridDimensions(2, 1);
+      a.assignImageToCell(1, IMG_A);
+      a.setActiveCell(1);
+      a.rotateActiveImageCW();
+    });
+    h.run((a) => a.setGridDimensions(1, 1));
+    h.run((a) => a.setGridDimensions(2, 1));
+    expect(h.current.uiState.gridAssignments[1]).toBe(IMG_A);
+    expect(h.current.uiState.cellTransforms[1]).toBeUndefined();
+  });
+});
+
+/**
+ * React only: `createActions` is public here, and #256 widened what it reads
+ * from `getUIState`. Solid's `createActions` takes the store itself, so its
+ * signature did not change.
+ */
+describe('createActions with the pre-#256 getUIState shape', () => {
+  it('still accepts a getter returning only activeCellIndex', () => {
+    const dispatched: UIAction[] = [];
+    const getter = vi.fn((): Partial<CellTransform> => ({ rotation: 90 }));
+    const actions = createActions(
+      () => undefined,
+      (action) => dispatched.push(action),
+      () => undefined,
+      () => ({ contexts: [], activeContextId: null, displayedContextIds: [] }),
+      () => ({ activeCellIndex: 2 }),
+      () => ({ byImage: {}, changeCounter: 0 }),
+      getter,
+    );
+
+    actions.resetActiveImageView();
+    actions.setGridDimensions(3, 1);
+
+    // No image to look up, so the reset goes to the default and the resize
+    // restores nothing; the host is never asked.
+    expect(getter).not.toHaveBeenCalled();
+    expect(dispatched).toEqual([
+      { type: 'RESET_VIEW', payload: { cellIndex: 2, transform: undefined } },
+      {
+        type: 'SET_GRID_DIMENSIONS',
+        payload: { columns: 3, rows: 1, initialTransforms: undefined },
+      },
+    ]);
   });
 });

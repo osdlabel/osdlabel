@@ -126,8 +126,9 @@ interface AnnotatorContextValue {
    * provider's `getInitialCellTransform` for the cell's image, resolved by
    * `resolveInitialCellTransform` exactly as the reducer resolves it, or
    * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
-   * controls offer a reset only while the cell differs from it. Compared by
-   * value, so a new but equal result keeps the same object.
+   * controls offer a reset only while the cell differs from it, field by field.
+   * Resolved on every provider render; memoised by value, so a new but equal
+   * result keeps the same object.
    */
   activeInitialCellTransform: CellTransform;
 }
@@ -212,9 +213,19 @@ export interface AnnotatorProviderProps {
    * The view controls' reset button and the reset shortcut
    * (`actions.resetActiveImageView`) return the cell to this transform rather
    * than to the default, and the button is shown only while the cell differs
-   * from it. The latest value is read on every call, so an inline
-   * function is fine and changing it rebuilds nothing; it should be pure and
-   * cheap.
+   * from it, compared field by field.
+   *
+   * The actions (`assignImageToCell`, `resetActiveImageView`, and
+   * `setGridDimensions` for the cells an expand restores) call the latest
+   * function afresh each time, so an inline function is fine and changing it
+   * rebuilds nothing. The reset button's visibility is resolved when the
+   * provider renders, so it follows a change to the host's stored data only
+   * when that change re-renders the provider, as data held in React state
+   * does. Data in a plain `Map` or ref is picked up on the provider's next
+   * render, such as the next change to the active cell's transform.
+   *
+   * It must be pure and cheap, since it runs on every provider render, and
+   * must not throw.
    */
   readonly getInitialCellTransform?:
     | ((imageId: ImageId) => Partial<CellTransform> | undefined)
@@ -392,7 +403,7 @@ export function AnnotatorProvider({
   );
   const activeInitialCellTransform = useMemo<CellTransform>(
     () => resolvedInitial,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the fields, not the object, which is new every render
     [
       resolvedInitial.rotation,
       resolvedInitial.flippedH,

@@ -1,7 +1,13 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { createComponent, createSignal, untrack } from 'solid-js';
+import { createStore } from 'solid-js/store';
 import { render } from 'solid-js/web';
-import { createImageId, type CellTransform, type ImageId } from '@osdlabel/viewer-api';
+import {
+  createImageId,
+  DEFAULT_CELL_TRANSFORM,
+  type CellTransform,
+  type ImageId,
+} from '@osdlabel/viewer-api';
 import {
   AnnotatorProvider,
   useAnnotator,
@@ -100,6 +106,72 @@ describe('ViewControls reset button', () => {
     expect(resetShown()).toBe(false);
 
     actions.toggleActiveImageNegative();
+    expect(resetShown()).toBe(true);
+  });
+
+  // A host that writes the user's turn back to its stored data (#256). The
+  // reset then returns to the turned orientation, so the button hides.
+  it('hides once the host writes the turn back to reactive stored data', () => {
+    const [stored, setStored] = createStore<Partial<Record<ImageId, Partial<CellTransform>>>>({
+      [IMG_A]: { rotation: 90 },
+    });
+    const { actions, resetShown } = setup((id) => stored[id]);
+    actions.assignImageToCell(0, IMG_A);
+    actions.rotateActiveImageCW();
+    expect(resetShown()).toBe(true);
+
+    setStored(IMG_A, { rotation: 180 });
+    expect(resetShown()).toBe(false);
+  });
+
+  it('with non-reactive stored data, catches up on the next transform change', () => {
+    const stored = new Map<ImageId, Partial<CellTransform>>([[IMG_A, { rotation: 90 }]]);
+    const { actions, resetShown } = setup((id) => stored.get(id));
+    actions.assignImageToCell(0, IMG_A);
+    actions.rotateActiveImageCW();
+    expect(resetShown()).toBe(true);
+
+    // Nothing reactive changed, so nothing re-reads it yet.
+    stored.set(IMG_A, { rotation: 180 });
+    expect(resetShown()).toBe(true);
+
+    // The next change to the cell re-reads it: tone differs, then matches.
+    actions.toggleActiveImageNegative();
+    expect(resetShown()).toBe(true);
+    actions.toggleActiveImageNegative();
+    expect(resetShown()).toBe(false);
+  });
+
+  it('follows the active cell between images with different stored transforms', () => {
+    const IMG_B = createImageId('img-b');
+    const byImage: Partial<Record<ImageId, Partial<CellTransform>>> = {
+      [IMG_A]: { rotation: 90 },
+      [IMG_B]: { flippedH: true },
+    };
+    const { annotator, actions, resetShown } = setup((id) => byImage[id]);
+    actions.setGridDimensions(2, 1);
+    actions.assignImageToCell(0, IMG_A);
+    actions.assignImageToCell(1, IMG_B);
+
+    expect(annotator.activeInitialCellTransform).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+    });
+    expect(resetShown()).toBe(false);
+
+    actions.setActiveCell(1);
+    expect(annotator.activeInitialCellTransform).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      flippedH: true,
+    });
+    expect(resetShown()).toBe(false);
+
+    actions.rotateActiveImageCW();
+    expect(resetShown()).toBe(true);
+
+    actions.setActiveCell(0);
+    expect(resetShown()).toBe(false);
+    actions.setActiveCell(1);
     expect(resetShown()).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { untrack } from 'solid-js';
 import { type SetStoreFunction, produce } from 'solid-js/store';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
 import type {
@@ -20,6 +21,7 @@ import {
   validateAddAnnotation,
   computeConstraintStatus,
   processConvertCircleToRectangle,
+  getGridCellCount,
 } from 'osdlabel';
 
 export function createActions(
@@ -36,6 +38,15 @@ export function createActions(
   getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
     undefined,
 ) {
+  /**
+   * The host function, called untracked: an action called from a host's
+   * `createEffect` must not subscribe that effect to whatever the function
+   * reads.
+   */
+  function initialTransformFor(imageId: ImageId): Partial<CellTransform> | undefined {
+    return untrack(() => getInitialCellTransform(imageId));
+  }
+
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, contextState)) return;
     setAnnotationState(
@@ -121,7 +132,7 @@ export function createActions(
    * write as the assignment.
    */
   function assignImageToCell(cellIndex: number, imageId: ImageId): void {
-    const transform = getInitialCellTransform(imageId);
+    const transform = initialTransformFor(imageId);
     setUIState(
       produce((draft) =>
         applyUIAction(draft, {
@@ -140,12 +151,39 @@ export function createActions(
     );
   }
 
+  /**
+   * Resizes the grid. A shrink keeps the assignments of the cells it removes,
+   * so an expand shows those images again; their view transforms are not kept,
+   * so a restored cell starts at the provider's `getInitialCellTransform` for
+   * its image (or the default), in the same store write as the resize.
+   */
   function setGridDimensions(columns: number, rows: number): void {
+    const initialTransforms = untrack(() => restoredCellTransforms());
     setUIState(
       produce((draft) =>
-        applyUIAction(draft, { type: 'SET_GRID_DIMENSIONS', payload: { columns, rows } }),
+        applyUIAction(draft, {
+          type: 'SET_GRID_DIMENSIONS',
+          payload: { columns, rows, initialTransforms },
+        }),
       ),
     );
+  }
+
+  /**
+   * The host's initial transform for each assigned cell outside the current
+   * grid, the only cells a resize can bring back, or `undefined` when there is
+   * none to pass.
+   */
+  function restoredCellTransforms(): Record<number, Partial<CellTransform>> | undefined {
+    const cellCount = getGridCellCount(uiState);
+    let result: Record<number, Partial<CellTransform>> | undefined;
+    for (const [indexStr, imageId] of Object.entries(uiState.gridAssignments)) {
+      const index = Number(indexStr);
+      if (index < cellCount) continue;
+      const transform = getInitialCellTransform(imageId);
+      if (transform !== undefined) (result ??= {})[index] = transform;
+    }
+    return result;
   }
 
   function setContexts(contexts: AnnotationContext[]): void {
@@ -296,7 +334,7 @@ export function createActions(
   function resetActiveImageView(): void {
     const cellIndex = uiState.activeCellIndex;
     const imageId = uiState.gridAssignments[cellIndex];
-    const transform = imageId !== undefined ? getInitialCellTransform(imageId) : undefined;
+    const transform = imageId !== undefined ? initialTransformFor(imageId) : undefined;
     setUIState(
       produce((draft) =>
         applyUIAction(draft, { type: 'RESET_VIEW', payload: { cellIndex, transform } }),

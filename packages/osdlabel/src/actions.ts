@@ -66,7 +66,23 @@ export type UIAction =
     }
   | {
       readonly type: 'SET_GRID_DIMENSIONS';
-      readonly payload: { readonly columns: number; readonly rows: number };
+      readonly payload: {
+        readonly columns: number;
+        readonly rows: number;
+        /**
+         * Transforms for cells the resize brings back into the grid, keyed by
+         * cell index. A shrink keeps a pruned cell's assignment but drops its
+         * transform, so a cell restored by an expand would otherwise show its
+         * image at the default. An entry applies only to a cell that ends up
+         * inside the grid, still has an assignment and has no transform, and
+         * is merged over `DEFAULT_CELL_TRANSFORM` and normalized as
+         * `SET_CELL_TRANSFORM` normalizes. The bindings pass the host's
+         * `getInitialCellTransform` result for each restored cell's image.
+         */
+        readonly initialTransforms?:
+          | Readonly<Record<number, Partial<CellTransform> | undefined>>
+          | undefined;
+      };
     }
   | { readonly type: 'ROTATE_CW'; readonly payload: { readonly cellIndex: number } }
   | { readonly type: 'ROTATE_CCW'; readonly payload: { readonly cellIndex: number } }
@@ -90,7 +106,8 @@ export type UIAction =
        * Sets any of a cell's six transform fields absolutely, in one write.
        * Fields left out of `transform` keep their current value.
        *
-       * - `rotation` is snapped to the nearest multiple of 90 and wrapped into
+       * - `rotation` is snapped to the nearest multiple of 90 (a tie such as
+       *   `45` or `-135` rounds up, to `90` or `-90`) and wrapped into
        *   [0, 360), so `-90` stores `270` and `450` stores `90`.
        * - `exposure` and `contrast` are clamped to [-1, 1], as `SET_EXPOSURE`
        *   and `SET_CONTRAST` clamp them.
@@ -231,10 +248,15 @@ function toGridDimension(value: number): number {
 
 /** Clamps a tone value to [-1, 1] and strips floating-point noise. */
 function toToneValue(value: number): number {
-  return Math.round(Math.max(Math.min(value, 1), -1) * 1000) / 1000;
+  // `+ 0` turns a `-0` (from e.g. `-0.0001`) into `0`.
+  return Math.round(Math.max(Math.min(value, 1), -1) * 1000) / 1000 + 0;
 }
 
-/** Snaps a rotation to the nearest quarter turn, wrapped into [0, 360). */
+/**
+ * Snaps a rotation to the nearest quarter turn, wrapped into [0, 360). A tie
+ * rounds up (towards +Infinity), as `Math.round` does: `45` gives `90`, `-45`
+ * gives `0`.
+ */
 function toQuarterTurn(degrees: number): number {
   const snapped = (Math.round(degrees / 90) * 90) % 360;
   // `+ 0` turns a `-0` into `0`.
@@ -396,6 +418,28 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       // showing. Consumers that must ignore them scope by the cell count
       // instead (see `getCellAssignmentState`).
       //
+      // Their transforms are pruned (#65), so a restored cell would show its
+      // image at the default. With a host's `getInitialCellTransform`, the
+      // bindings pass each restored cell's initial transform here, and it
+      // lands in this same write: the cell returns at its stored orientation,
+      // as a fresh assignment would start (#256).
+      const initialTransforms = action.payload.initialTransforms;
+      if (initialTransforms) {
+        for (const [indexStr, transform] of Object.entries(initialTransforms)) {
+          const index = toCellIndex(Number(indexStr));
+          if (
+            index === undefined ||
+            index > maxIndex ||
+            transform === undefined ||
+            draft.gridAssignments[index] === undefined ||
+            draft.cellTransforms[index] !== undefined
+          ) {
+            continue;
+          }
+          draft.cellTransforms[index] = resolveInitialCellTransform(transform);
+        }
+      }
+      //
       // Resizing must hold the same invariant `SET_ACTIVE_CELL` does, so a
       // shrink cannot strand the active cell outside the grid. The floor above
       // keeps `maxIndex` at 0 or more, so this only ever moves the index down.
@@ -523,9 +567,9 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       break;
     }
     case 'RESET_VIEW': {
-      draft.cellTransforms[action.payload.cellIndex] = resolveInitialCellTransform(
-        action.payload.transform,
-      );
+      const cellIndex = toCellIndex(action.payload.cellIndex);
+      if (cellIndex === undefined) break;
+      draft.cellTransforms[cellIndex] = resolveInitialCellTransform(action.payload.transform);
       break;
     }
   }

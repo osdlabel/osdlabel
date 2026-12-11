@@ -900,21 +900,43 @@ actions.setCellTransform(0, { rotation: 270, flippedH: true });
 actions.setActiveImageTransform({ exposure: 0.2 });
 ```
 
-Rotation snaps to the nearest multiple of 90 and wraps into [0, 360), so `-90` stores `270`. Exposure and contrast are clamped to [-1, 1]. A non-finite number is ignored. Flip flags are stored exactly as given, although some combinations look alike: both flips at 0° renders like 180°, and a vertical flip at 0° like a horizontal flip at 180°. Annotations are unaffected either way, since they are stored in image space.
+Rotation snaps to the nearest multiple of 90, a tie rounding up (`45` gives `90`, `-45` gives `0`), and wraps into [0, 360), so `-90` stores `270`. Exposure and contrast are clamped to [-1, 1]. A non-finite number is ignored. Flip flags are stored exactly as given, although some combinations look alike: both flips at 0° renders like 180°, and a vertical flip at 0° like a horizontal flip at 180°. Annotations are unaffected either way, since they are stored in image space.
 
 ### A stored orientation per image
 
-A host that keeps each image's orientation as data passes `getInitialCellTransform` to `<Annotator>` (or `AnnotatorProvider`):
+A host that keeps each image's orientation as data passes `getInitialCellTransform` to `<Annotator>` (or `AnnotatorProvider`). Keep that data reactive, so the view controls notice when it changes. In Solid, read a signal or store inside the function:
 
 ```tsx
+const [orientation, setOrientation] = createStore<Record<ImageId, Partial<CellTransform>>>({});
+
 <Annotator
   images={images}
   contexts={contexts}
-  getInitialCellTransform={(imageId) => storedOrientation.get(imageId)}
-/>
+  getInitialCellTransform={(imageId) => orientation[imageId]}
+/>;
 ```
 
-Whenever a cell is given a different image — from the filmstrip or through `actions.assignImageToCell` — it starts at the returned transform, merged over the default and normalized as above, in the same write as the assignment, so the image never shows a frame at the default orientation. Return `undefined` for the default. The view controls' reset button and the reset shortcut (`actions.resetActiveImageView()`) then return the cell to that transform instead of the default, and the reset button is shown only while the cell differs from it (the same comparison is available as `useAnnotator().activeInitialCellTransform`, resolved by `osdlabel`'s `resolveInitialCellTransform`). Without the prop, every image starts at, and resets to, the default.
+In React, hold it in state, so a change re-renders the provider:
+
+```tsx
+const [orientation, setOrientation] = useState<Record<ImageId, Partial<CellTransform>>>({});
+
+<Annotator
+  images={images}
+  contexts={contexts}
+  getInitialCellTransform={(imageId) => orientation[imageId]}
+/>;
+```
+
+Whenever a cell is given a different image — from the filmstrip or through `actions.assignImageToCell` — it starts at the returned transform, merged over the default and normalized as above, in the same write as the assignment, so the image never shows a frame at the default orientation. Return `undefined` for the default. The view controls' reset button and the reset shortcut (`actions.resetActiveImageView()`) then return the cell to that transform instead of the default. Without the prop, every image starts at, and resets to, the default.
+
+The reset button is shown only while the cell differs from that transform (the same value is available as `useAnnotator().activeInitialCellTransform`, resolved by `osdlabel`'s `resolveInitialCellTransform`). It compares field by field, not by how the image looks: `{ flippedV: true }` and `{ flippedH: true, rotation: 180 }` render alike but differ, so a cell at one with the other stored still offers a reset.
+
+The actions call the function afresh each time, so they always use the current data. The reset button's visibility is only as fresh as the data is reactive: in Solid it follows a signal or store the function reads, and in React a change that re-renders the provider. Data in a plain `Map` or object is picked up only on the next change to the active cell's transform or image, so until then the button can show (or hide) wrongly. The function must be pure and cheap, since it runs on every such check, and must not throw.
+
+A host that persists the user's turns writes them back to the same data, for example from an effect over `uiState.cellTransforms`. The stored orientation then matches the cell, so the reset no longer turns the image back; it only undoes negative, exposure and contrast (unless you store those too), and the button hides when they are at their stored values.
+
+A grid shrink keeps the images of the cells it removes, so an expand shows them again, but drops their view transforms. A cell restored that way starts at `getInitialCellTransform` for its image, as a fresh assignment would, in the same write as the resize.
 
 ## Using the all-in-one Annotator
 

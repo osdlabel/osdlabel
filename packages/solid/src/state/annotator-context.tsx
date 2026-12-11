@@ -97,11 +97,15 @@ interface AnnotatorContextValue {
    * provider's `getInitialCellTransform` for the cell's image, resolved by
    * `resolveInitialCellTransform` exactly as the reducer resolves it, or
    * `DEFAULT_CELL_TRANSFORM` without the prop or without an image. The view
-   * controls offer a reset only while the cell differs from it. Compared by
-   * value, so a new but equal result keeps the same object.
+   * controls offer a reset only while the cell differs from it, field by field.
    *
-   * A getter: read it as `useAnnotator().activeInitialCellTransform` inside a
-   * tracking scope, not destructured, or it is read once.
+   * A getter that calls the host function on every read, so it is current
+   * whenever it is read. Read inside a tracking scope, it tracks the active
+   * image, the prop, and any signal or store the host function reads. A read
+   * equal by value to the previous one returns the same object.
+   *
+   * Do not destructure it: read it as `useAnnotator().activeInitialCellTransform`
+   * inside a tracking scope, or it is read once.
    */
   activeInitialCellTransform: CellTransform;
 }
@@ -201,8 +205,17 @@ export interface AnnotatorProviderProps {
    * The view controls' reset button and the reset shortcut
    * (`actions.resetActiveImageView`) return the cell to this transform rather
    * than to the default, and the button is shown only while the cell differs
-   * from it. Read on every call, so a host can change it at any
-   * time; it should be pure and cheap.
+   * from it, compared field by field.
+   *
+   * The actions (`assignImageToCell`, `resetActiveImageView`, and
+   * `setGridDimensions` for the cells an expand restores) call it afresh each
+   * time, untracked. The reset button's visibility follows a change to the
+   * host's stored data only when the change is reactive: when the function
+   * reads a signal or store the host writes. Data in a plain `Map` or object is
+   * picked up on the next change to the active cell's transform or image.
+   *
+   * It must be pure and cheap, since it can run on every such read, and must
+   * not throw.
    */
   readonly getInitialCellTransform?:
     | ((imageId: ImageId) => Partial<CellTransform> | undefined)
@@ -251,18 +264,25 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     { equals: shallowEqual },
   );
 
-  // Follows the active cell's image and the prop. Compared by value, so a host
-  // returning a fresh but equal object on every call notifies nobody.
-  const activeInitialCellTransform = createMemo(
-    (): CellTransform => {
-      const imageId = activeImageId();
-      return resolveInitialCellTransform(
-        imageId !== undefined ? props.getInitialCellTransform?.(imageId) : undefined,
-      );
-    },
-    undefined,
-    { equals: isSameCellTransform },
-  );
+  // Resolved on every read rather than memoised. A memo would re-run only when
+  // something it tracked changed, so a host whose stored transforms live in a
+  // plain `Map` would leave it stale for good after writing a user's turn back;
+  // read on demand, it is stale at most until the next read, and the view
+  // controls re-read it on every change to the cell's transform. Reactive host
+  // data (a signal or store read by the function) is tracked by the reader as
+  // well. The last result is kept so an equal read returns the same object.
+  let lastInitialCellTransform: CellTransform | undefined;
+  const activeInitialCellTransform = (): CellTransform => {
+    const imageId = activeImageId();
+    const next = resolveInitialCellTransform(
+      imageId !== undefined ? props.getInitialCellTransform?.(imageId) : undefined,
+    );
+    if (lastInitialCellTransform && isSameCellTransform(lastInitialCellTransform, next)) {
+      return lastInitialCellTransform;
+    }
+    lastInitialCellTransform = next;
+    return next;
+  };
 
   // Load initial annotations if provided
   if (props.initialAnnotations) {
