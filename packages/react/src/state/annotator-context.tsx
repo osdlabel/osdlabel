@@ -12,6 +12,7 @@ import {
 import { castDraft, produce } from 'immer';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type {
+  CellTransform,
   ImageId,
   AnnotationState,
   KeyboardShortcutMap,
@@ -187,6 +188,26 @@ export interface AnnotatorProviderProps {
    * `console.warn` naming the annotation.
    */
   readonly onAnnotationRenderError?: ((failure: AnnotationRenderFailure) => void) | undefined;
+  /**
+   * The transform a cell starts at when it is given `imageId`, for a host that
+   * stores each image's orientation (or tone) as data. The result is merged
+   * over `DEFAULT_CELL_TRANSFORM` and normalized as `setCellTransform`
+   * normalizes; `undefined` means the default.
+   *
+   * Applied in the same store write as the assignment, whether it comes from
+   * the filmstrip or from `actions.assignImageToCell`, so the image never shows
+   * a frame at the default orientation. Reassigning the image a cell already
+   * shows changes nothing, as without this prop.
+   *
+   * The view controls' reset button and the reset shortcut
+   * (`actions.resetActiveImageView`) return the cell to this transform rather
+   * than to the default. The latest value is read on every call, so an inline
+   * function is fine and changing it rebuilds nothing; it should be pure and
+   * cheap.
+   */
+  readonly getInitialCellTransform?:
+    | ((imageId: ImageId) => Partial<CellTransform> | undefined)
+    | undefined;
 }
 
 /** The initial annotation state, holding `initialAnnotations` if any were given. */
@@ -219,6 +240,7 @@ export function AnnotatorProvider({
   defaultPixelSpacing,
   renderDomDecoration,
   onAnnotationRenderError,
+  getInitialCellTransform,
 }: AnnotatorProviderProps) {
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
@@ -243,6 +265,11 @@ export function AnnotatorProvider({
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const { annotationState, uiState, contextState } = snapshot;
 
+  // Mirrored into a ref on every render, so the stable `actions` read the
+  // latest prop without being rebuilt when an inline function changes identity.
+  const getInitialCellTransformRef = useRef(getInitialCellTransform);
+  getInitialCellTransformRef.current = getInitialCellTransform;
+
   const actions = useMemo(
     () =>
       createActions(
@@ -252,6 +279,7 @@ export function AnnotatorProvider({
         () => store.getSnapshot().contextState,
         () => store.getSnapshot().uiState,
         () => store.getSnapshot().annotationState,
+        (imageId) => getInitialCellTransformRef.current?.(imageId),
       ),
     [store],
   );

@@ -1,5 +1,11 @@
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
-import type { AnnotationState, ImageId, UIState, ViewerControlId } from '@osdlabel/viewer-api';
+import type {
+  AnnotationState,
+  CellTransform,
+  ImageId,
+  UIState,
+  ViewerControlId,
+} from '@osdlabel/viewer-api';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import type {
   AnnotationContext,
@@ -42,7 +48,17 @@ export type UIAction =
   | { readonly type: 'SET_SELECTED_ANNOTATION'; readonly payload: AnnotationId | null }
   | {
       readonly type: 'ASSIGN_IMAGE_TO_CELL';
-      readonly payload: { readonly cellIndex: number; readonly imageId: ImageId };
+      readonly payload: {
+        readonly cellIndex: number;
+        readonly imageId: ImageId;
+        /**
+         * The transform the cell starts with, merged over
+         * `DEFAULT_CELL_TRANSFORM` and normalized as `SET_CELL_TRANSFORM`
+         * normalizes. Omitted, the cell starts at the default. Ignored when the
+         * cell already shows `imageId`, since that assignment changes nothing.
+         */
+        readonly transform?: Partial<CellTransform> | undefined;
+      };
     }
   | {
       readonly type: 'UNASSIGN_IMAGE_FROM_CELL';
@@ -69,7 +85,46 @@ export type UIAction =
       readonly type: 'SET_CONTRAST';
       readonly payload: { readonly cellIndex: number; readonly value: number };
     }
-  | { readonly type: 'RESET_VIEW'; readonly payload: { readonly cellIndex: number } };
+  | {
+      /**
+       * Sets any of a cell's six transform fields absolutely, in one write.
+       * Fields left out of `transform` keep their current value.
+       *
+       * - `rotation` is snapped to the nearest multiple of 90 and wrapped into
+       *   [0, 360), so `-90` stores `270` and `450` stores `90`.
+       * - `exposure` and `contrast` are clamped to [-1, 1], as `SET_EXPOSURE`
+       *   and `SET_CONTRAST` clamp them.
+       * - A non-finite number, or a non-boolean flag, is ignored and the field
+       *   keeps its value.
+       * - `flippedH` / `flippedV` are stored exactly as given. Several
+       *   combinations render alike: `{ flippedH, flippedV, rotation: 0 }`
+       *   looks like `{ rotation: 180 }`, and `{ flippedV, rotation: 0 }` like
+       *   `{ flippedH, rotation: 180 }` (the overlay draws a top-to-bottom flip
+       *   as a left-to-right flip plus 180°). None is canonicalized, so a host
+       *   reads back the form it wrote.
+       *
+       * An index that names no cell (negative or non-finite) is ignored; a
+       * fraction truncates, as for `ASSIGN_IMAGE_TO_CELL`.
+       */
+      readonly type: 'SET_CELL_TRANSFORM';
+      readonly payload: {
+        readonly cellIndex: number;
+        readonly transform: Partial<CellTransform>;
+      };
+    }
+  | {
+      readonly type: 'RESET_VIEW';
+      readonly payload: {
+        readonly cellIndex: number;
+        /**
+         * What the reset returns to, merged over `DEFAULT_CELL_TRANSFORM` and
+         * normalized as `SET_CELL_TRANSFORM` normalizes. Omitted, the cell
+         * returns to the default. The bindings pass the host's
+         * `getInitialCellTransform` result for the cell's image here.
+         */
+        readonly transform?: Partial<CellTransform> | undefined;
+      };
+    };
 
 export type ContextAction =
   | { readonly type: 'SET_CONTEXTS'; readonly payload: AnnotationContext[] }
@@ -174,6 +229,48 @@ function toGridDimension(value: number): number {
   return Number.isFinite(whole) ? Math.max(1, whole) : 1;
 }
 
+/** Clamps a tone value to [-1, 1] and strips floating-point noise. */
+function toToneValue(value: number): number {
+  return Math.round(Math.max(Math.min(value, 1), -1) * 1000) / 1000;
+}
+
+/** Snaps a rotation to the nearest quarter turn, wrapped into [0, 360). */
+function toQuarterTurn(degrees: number): number {
+  const snapped = (Math.round(degrees / 90) * 90) % 360;
+  // `+ 0` turns a `-0` into `0`.
+  return (snapped < 0 ? snapped + 360 : snapped) + 0;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/**
+ * `base` with every valid field of `patch` applied, normalized as
+ * `SET_CELL_TRANSFORM` documents. Always a new object.
+ */
+function mergeCellTransform(base: CellTransform, patch: Partial<CellTransform>): CellTransform {
+  // Read as unknown: the payload is public and may come from untyped callers.
+  const { rotation, flippedH, flippedV, exposure, contrast, inverted } = patch as {
+    readonly [K in keyof CellTransform]?: unknown;
+  };
+  return {
+    rotation: isFiniteNumber(rotation) ? toQuarterTurn(rotation) : base.rotation,
+    flippedH: typeof flippedH === 'boolean' ? flippedH : base.flippedH,
+    flippedV: typeof flippedV === 'boolean' ? flippedV : base.flippedV,
+    exposure: isFiniteNumber(exposure) ? toToneValue(exposure) : base.exposure,
+    contrast: isFiniteNumber(contrast) ? toToneValue(contrast) : base.contrast,
+    inverted: typeof inverted === 'boolean' ? inverted : base.inverted,
+  };
+}
+
+/** The transform a cell starts at, or returns to on reset. */
+function initialCellTransform(transform: Partial<CellTransform> | undefined): CellTransform {
+  return transform
+    ? mergeCellTransform(DEFAULT_CELL_TRANSFORM, transform)
+    : { ...DEFAULT_CELL_TRANSFORM };
+}
+
 export function applyUIAction(draft: UIState, action: UIAction): void {
   switch (action.type) {
     case 'SET_ACTIVE_TOOL':
@@ -226,7 +323,9 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       // cell's rotation, flip, negative, exposure and contrast (#212).
       if (draft.gridAssignments[cellIndex] === action.payload.imageId) break;
       draft.gridAssignments[cellIndex] = action.payload.imageId;
-      draft.cellTransforms[cellIndex] = { ...DEFAULT_CELL_TRANSFORM };
+      // In the same write as the assignment, so a host's stored orientation
+      // never shows a frame at the default (#256).
+      draft.cellTransforms[cellIndex] = initialCellTransform(action.payload.transform);
       break;
     }
     case 'UNASSIGN_IMAGE_FROM_CELL': {
@@ -391,8 +490,17 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       };
       break;
     }
+    case 'SET_CELL_TRANSFORM': {
+      const cellIndex = toCellIndex(action.payload.cellIndex);
+      if (cellIndex === undefined) break;
+      const current = draft.cellTransforms[cellIndex] ?? DEFAULT_CELL_TRANSFORM;
+      draft.cellTransforms[cellIndex] = mergeCellTransform(current, action.payload.transform);
+      break;
+    }
     case 'RESET_VIEW': {
-      draft.cellTransforms[action.payload.cellIndex] = { ...DEFAULT_CELL_TRANSFORM };
+      draft.cellTransforms[action.payload.cellIndex] = initialCellTransform(
+        action.payload.transform,
+      );
       break;
     }
   }

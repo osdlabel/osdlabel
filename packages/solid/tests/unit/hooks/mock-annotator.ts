@@ -86,6 +86,8 @@ export function createMockAnnotator(overrides: Partial<MockAnnotator> = {}): Moc
       increaseActiveImageContrast: vi.fn(),
       decreaseActiveImageContrast: vi.fn(),
       setActiveImageContrast: vi.fn(),
+      setCellTransform: vi.fn(),
+      setActiveImageTransform: vi.fn(),
       resetActiveImageView: vi.fn(),
     },
     activeToolKeyHandlerRef: { handler: null },

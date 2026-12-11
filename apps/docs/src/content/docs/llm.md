@@ -887,6 +887,35 @@ Each cell can display one image at a time. Multiple cells can show the same imag
 
 Clearing a cell affects only that cell's assignment and view transform — rotation, flip, negative, exposure and contrast are reset, and there is no undo. Annotations are stored by image ID, so they survive a clear and reappear if the image is assigned again.
 
+## Setting a cell's view transform
+
+Each cell has its own view transform (`uiState.cellTransforms[cellIndex]`): rotation, horizontal and vertical flip, negative, exposure and contrast. The view controls change it one step at a time; a host can also set it absolutely, in one store write:
+
+```tsx
+const { actions } = useAnnotator();
+
+// Any subset of the six fields; the rest keep their value.
+actions.setCellTransform(0, { rotation: 270, flippedH: true });
+// The same, for the active cell.
+actions.setActiveImageTransform({ exposure: 0.2 });
+```
+
+Rotation snaps to the nearest multiple of 90 and wraps into [0, 360), so `-90` stores `270`. Exposure and contrast are clamped to [-1, 1]. A non-finite number is ignored. Flip flags are stored exactly as given, although some combinations look alike: both flips at 0° renders like 180°, and a vertical flip at 0° like a horizontal flip at 180°. Annotations are unaffected either way, since they are stored in image space.
+
+### A stored orientation per image
+
+A host that keeps each image's orientation as data passes `getInitialCellTransform` to `<Annotator>` (or `AnnotatorProvider`):
+
+```tsx
+<Annotator
+  images={images}
+  contexts={contexts}
+  getInitialCellTransform={(imageId) => storedOrientation.get(imageId)}
+/>
+```
+
+Whenever a cell is given a different image — from the filmstrip or through `actions.assignImageToCell` — it starts at the returned transform, merged over the default and normalized as above, in the same write as the assignment, so the image never shows a frame at the default orientation. Return `undefined` for the default. The view controls' reset button and the reset shortcut (`actions.resetActiveImageView()`) then return the cell to that transform instead of the default. Without the prop, every image starts at, and resets to, the default.
+
 ## Using the all-in-one Annotator
 
 The `Annotator` component bundles the grid, filmstrip, toolbar, and status bar into a single layout:

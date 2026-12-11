@@ -1,5 +1,11 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { act } from 'react';
+import {
+  DEFAULT_CELL_TRANSFORM,
+  createImageId,
+  type CellTransform,
+  type ImageId,
+} from '@osdlabel/viewer-api';
 import { renderAnnotator, type AnnotatorHarness } from '../render-annotator.js';
 import { unmountAll } from '../mount.js';
 import { imageId } from '../fixtures.js';
@@ -96,5 +102,186 @@ describe('View Transform Actions', () => {
       ...DEFAULT_CELL_TRANSFORM,
       rotation: 90,
     });
+  });
+});
+
+describe('setCellTransform / setActiveImageTransform (#256)', () => {
+  afterEach(unmountAll);
+
+  it('setCellTransform sets the given fields on the given cell and leaves the rest', () => {
+    const h = renderAnnotator();
+    h.run((a) => a.setActiveImageExposure(0.4));
+
+    h.run((a) => {
+      a.setCellTransform(0, { rotation: -90, flippedV: true });
+      a.setCellTransform(1, { flippedH: true, contrast: 5 });
+    });
+
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      flippedV: true,
+      exposure: 0.4,
+    });
+    expect(h.current.uiState.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      flippedH: true,
+      contrast: 1,
+    });
+  });
+
+  it('setCellTransform ignores non-finite values', () => {
+    const h = renderAnnotator();
+    h.run((a) => a.setCellTransform(0, { rotation: 180 }));
+    h.run((a) =>
+      a.setCellTransform(0, { rotation: Number.NaN, exposure: Number.POSITIVE_INFINITY }),
+    );
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 180,
+    });
+  });
+
+  it('setActiveImageTransform targets the active cell', () => {
+    const h = renderAnnotator();
+    // One batch: the action reads the active cell from the store (#217).
+    h.run((a) => {
+      a.setGridDimensions(2, 1);
+      a.setActiveCell(1);
+      a.setActiveImageTransform({ rotation: 90, inverted: true });
+    });
+    expect(h.current.uiState.cellTransforms[0]).toBeUndefined();
+    expect(h.current.uiState.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      inverted: true,
+    });
+  });
+});
+
+/**
+ * The provider's `getInitialCellTransform` prop: `assignImageToCell` (the
+ * filmstrip's path too) and `resetActiveImageView` (the reset button's and the
+ * shortcut's) both read it. The React counterpart of the same block in Solid's
+ * `view-transform-actions.test.ts`; it also pins that the stable actions read
+ * the latest prop through a ref rather than the one at mount.
+ */
+describe('AnnotatorProvider getInitialCellTransform (#256)', () => {
+  afterEach(unmountAll);
+
+  const IMG_A = createImageId('img-a');
+  const IMG_B = createImageId('img-b');
+  const stored: Partial<Record<ImageId, Partial<CellTransform>>> = {
+    [IMG_A]: { rotation: 90, flippedH: true },
+  };
+
+  it('assignImageToCell starts the cell at the host transform', () => {
+    const getter = vi.fn((id: ImageId) => stored[id]);
+    const h = renderAnnotator({ getInitialCellTransform: getter });
+
+    h.run((a) => a.assignImageToCell(0, IMG_A));
+
+    expect(getter).toHaveBeenCalledWith(IMG_A);
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('assignImageToCell applies it in the same write: no subscriber sees the default', () => {
+    const h = renderAnnotator({ getInitialCellTransform: (id) => stored[id] });
+    const seen: { imageId: ImageId | undefined; rotation: number | undefined }[] = [];
+    const unsubscribe = h.current.store.subscribe(() => {
+      const { uiState } = h.current.store.getSnapshot();
+      seen.push({
+        imageId: uiState.gridAssignments[0],
+        rotation: uiState.cellTransforms[0]?.rotation,
+      });
+    });
+
+    h.run((a) => a.assignImageToCell(0, IMG_A));
+    unsubscribe();
+
+    expect(seen).toEqual([{ imageId: IMG_A, rotation: 90 }]);
+  });
+
+  it('an image the host returns undefined for starts at the default', () => {
+    const h = renderAnnotator({ getInitialCellTransform: (id) => stored[id] });
+    h.run((a) => a.assignImageToCell(0, IMG_B));
+    expect(h.current.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('resetActiveImageView returns to the host transform for the cell’s image', () => {
+    const h = renderAnnotator({ getInitialCellTransform: (id) => stored[id] });
+    h.run((a) => {
+      a.assignImageToCell(0, IMG_A);
+      a.rotateActiveImageCW();
+      a.toggleActiveImageNegative();
+      a.setActiveImageExposure(0.5);
+    });
+
+    h.run((a) => a.resetActiveImageView());
+
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('the reset shortcut returns to the host transform too', () => {
+    const h = renderAnnotator({ getInitialCellTransform: (id) => stored[id] });
+    h.run((a) => {
+      a.assignImageToCell(0, IMG_A);
+      a.flipActiveImageV();
+    });
+
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ')', bubbles: true }));
+    });
+
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('reads the latest prop, so a later change takes effect without rebuilding the actions', () => {
+    const h = renderAnnotator();
+    h.run((a) => a.assignImageToCell(0, IMG_A));
+    expect(h.current.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+    const actionsBefore = h.current.actions;
+
+    h.rerender({ getInitialCellTransform: () => ({ rotation: 180 }) });
+    expect(h.current.actions).toBe(actionsBefore);
+    h.run((a) => a.resetActiveImageView());
+
+    expect(h.current.uiState.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 180,
+    });
+  });
+
+  it('without the prop, reset returns to the default', () => {
+    const h = renderAnnotator();
+    h.run((a) => {
+      a.assignImageToCell(0, IMG_A);
+      a.rotateActiveImageCW();
+    });
+    h.run((a) => a.resetActiveImageView());
+    expect(h.current.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('resetting an empty cell does not consult the host', () => {
+    const getter = vi.fn((id: ImageId) => stored[id]);
+    const h = renderAnnotator({ getInitialCellTransform: getter });
+    h.run((a) => {
+      a.rotateActiveImageCW();
+      a.resetActiveImageView();
+    });
+    expect(getter).not.toHaveBeenCalled();
+    expect(h.current.uiState.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
   });
 });

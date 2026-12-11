@@ -9,7 +9,7 @@ import {
 } from 'solid-js';
 import { produce } from 'solid-js/store';
 import type { AnnotationId } from '@osdlabel/annotation';
-import type { ImageId, PixelSpacing } from '@osdlabel/viewer-api';
+import type { CellTransform, ImageId, PixelSpacing } from '@osdlabel/viewer-api';
 import type { AnnotationState, KeyboardShortcutMap, UIState } from '@osdlabel/viewer-api';
 import { getAllAnnotationsFlat } from '@osdlabel/viewer-api';
 import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
@@ -173,6 +173,25 @@ export interface AnnotatorProviderProps {
    * `console.warn` naming the annotation.
    */
   readonly onAnnotationRenderError?: ((failure: AnnotationRenderFailure) => void) | undefined;
+  /**
+   * The transform a cell starts at when it is given `imageId`, for a host that
+   * stores each image's orientation (or tone) as data. The result is merged
+   * over `DEFAULT_CELL_TRANSFORM` and normalized as `setCellTransform`
+   * normalizes; `undefined` means the default.
+   *
+   * Applied in the same store write as the assignment, whether it comes from
+   * the filmstrip or from `actions.assignImageToCell`, so the image never shows
+   * a frame at the default orientation. Reassigning the image a cell already
+   * shows changes nothing, as without this prop.
+   *
+   * The view controls' reset button and the reset shortcut
+   * (`actions.resetActiveImageView`) return the cell to this transform rather
+   * than to the default. Read on every call, so a host can change it at any
+   * time; it should be pure and cheap.
+   */
+  readonly getInitialCellTransform?:
+    | ((imageId: ImageId) => Partial<CellTransform> | undefined)
+    | undefined;
 }
 
 export function AnnotatorProvider(props: AnnotatorProviderProps) {
@@ -187,6 +206,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     contextState,
     uiState,
     annotationState,
+    (imageId) => props.getInitialCellTransform?.(imageId),
   );
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
   const constraintStatus = createConstraintStatus(contextState, annotationState, activeImageId);

@@ -177,6 +177,7 @@ const Annotator: Component<AnnotatorProps> = (props) => {
       defaultPixelSpacing={props.defaultPixelSpacing}
       renderDomDecoration={props.renderDomDecoration}
       onAnnotationRenderError={props.onAnnotationRenderError}
+      getInitialCellTransform={props.getInitialCellTransform}
     >
       <AnnotatorSetup contexts={props.contexts} displayedContextIds={props.displayedContextIds} />
       <AnnotatorInner
