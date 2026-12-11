@@ -1,6 +1,6 @@
 import { render } from 'solid-js/web';
 import { Annotator, createImageId, createAnnotationContextId } from '@osdlabel/solid';
-import type { AnnotationContext, ImageSource } from '@osdlabel/solid';
+import type { AnnotationContext, CellTransform, ImageId, ImageSource } from '@osdlabel/solid';
 
 /**
  * The stock `<Annotator>`, mounted as a host would mount it.
@@ -13,6 +13,9 @@ import type { AnnotationContext, ImageSource } from '@osdlabel/solid';
  * The container width comes from `?width=<px>` (default 560) so a spec can
  * pin a narrow host. `?statusBar=hidden` passes `showStatusBar={false}`; the
  * bar shows otherwise. `?contextLabel=<word>` passes `contextLabel` (#250).
+ * `?initialTransform=on` passes `getInitialCellTransform`, giving the portrait
+ * image a stored orientation of 90° flipped left-to-right (#256); without it
+ * every image starts at the default.
  * Local images only; see `offline.spec.ts`.
  */
 
@@ -42,6 +45,15 @@ const width = Number.isFinite(requested) && requested > 0 ? requested : 560;
 const showStatusBar = params.get('statusBar') !== 'hidden';
 const contextLabel = params.get('contextLabel') ?? undefined;
 
+/** The orientation a host stores per image, for `?initialTransform=on` (#256). */
+const STORED_TRANSFORMS: Partial<Record<ImageId, Partial<CellTransform>>> = {
+  [createImageId('portrait')]: { rotation: 90, flippedH: true },
+};
+const getInitialCellTransform =
+  params.get('initialTransform') === 'on'
+    ? (imageId: ImageId): Partial<CellTransform> | undefined => STORED_TRANSFORMS[imageId]
+    : undefined;
+
 const root = document.getElementById('app');
 if (root) {
   render(
@@ -54,6 +66,7 @@ if (root) {
           showContextSwitcher
           showStatusBar={showStatusBar}
           contextLabel={contextLabel}
+          getInitialCellTransform={getInitialCellTransform}
           testMode
         />
       </div>

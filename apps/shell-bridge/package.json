@@ -1,6 +1,6 @@
 {
   "name": "@osdlabel/shell-bridge",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "The JS side of the Rust shell PoCs: mounts osdlabel and speaks the JSON protocol their WASM shells use",
   "type": "module",

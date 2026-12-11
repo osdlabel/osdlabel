@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
-import type { ViewerControlId } from '@osdlabel/viewer-api';
+import type { CellTransform, ViewerControlId } from '@osdlabel/viewer-api';
 import {
   createImageId,
   DEFAULT_CELL_TRANSFORM,
   MAX_BRUSH_RADIUS,
   MIN_BRUSH_RADIUS,
 } from '@osdlabel/viewer-api';
-import { applyUIAction } from '../../src/actions.js';
+import {
+  applyUIAction,
+  isSameCellTransform,
+  resolveInitialCellTransform,
+} from '../../src/actions.js';
 import { createInitialUIState } from '../../src/initial-state.js';
 
 const RECTANGLE: ToolType = 'rectangle';
@@ -595,5 +599,416 @@ describe('applyUIAction — brush state', () => {
     applyUIAction(state, { type: 'SET_ACTIVE_TOOL', payload: 'segmentationBrush' });
     expect(state.activeTool).toBe('segmentationBrush');
     expect(state.activeViewerControl).toBeNull();
+  });
+});
+
+describe('applyUIAction — SET_CELL_TRANSFORM (#256)', () => {
+  const set = (
+    state: ReturnType<typeof createInitialUIState>,
+    transform: Partial<CellTransform>,
+    cellIndex = 0,
+  ) => applyUIAction(state, { type: 'SET_CELL_TRANSFORM', payload: { cellIndex, transform } });
+
+  it('sets every field it is given, in one action', () => {
+    const state = createInitialUIState();
+    const transform: CellTransform = {
+      rotation: 270,
+      flippedH: true,
+      flippedV: true,
+      exposure: 0.25,
+      contrast: -0.5,
+      inverted: true,
+    };
+    set(state, transform);
+    expect(state.cellTransforms[0]).toEqual(transform);
+  });
+
+  it('leaves the fields it is not given untouched', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'TOGGLE_NEGATIVE', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'SET_EXPOSURE', payload: { cellIndex: 0, value: 0.4 } });
+    applyUIAction(state, { type: 'SET_CONTRAST', payload: { cellIndex: 0, value: -0.3 } });
+
+    set(state, { rotation: 90, flippedV: true });
+
+    expect(state.cellTransforms[0]).toEqual({
+      rotation: 90,
+      flippedH: false,
+      flippedV: true,
+      exposure: 0.4,
+      contrast: -0.3,
+      inverted: true,
+    });
+  });
+
+  it('starts from the default when the cell has no transform yet', () => {
+    const state = createInitialUIState();
+    set(state, { flippedH: true }, 3);
+    expect(state.cellTransforms[3]).toEqual({ ...DEFAULT_CELL_TRANSFORM, flippedH: true });
+  });
+
+  it('touches no other cell', () => {
+    const state = createInitialUIState();
+    set(state, { rotation: 180 }, 1);
+    expect(state.cellTransforms[0]).toBeUndefined();
+    expect(state.cellTransforms[1]!.rotation).toBe(180);
+  });
+
+  it.each([
+    [0, 0],
+    [90, 90],
+    [360, 0],
+    [450, 90],
+    [-90, 270],
+    [-450, 270],
+    [100, 90],
+    [135, 180],
+    [-10, 0],
+    [719, 0],
+    // Ties round up, towards +Infinity, as Math.round does.
+    [45, 90],
+    [-45, 0],
+    [225, 270],
+    [-135, 270],
+  ])('normalizes rotation %d to %d', (input, expected) => {
+    const state = createInitialUIState();
+    set(state, { rotation: input });
+    expect(state.cellTransforms[0]!.rotation).toBe(expected);
+    expect(Object.is(state.cellTransforms[0]!.rotation, -0)).toBe(false);
+  });
+
+  it.each([
+    ['exposure', 2, 1],
+    ['exposure', -7, -1],
+    ['exposure', 0.1 + 0.2, 0.3],
+    ['contrast', 1.5, 1],
+    ['contrast', -1.5, -1],
+    ['contrast', 0.12345, 0.123],
+  ] as const)('clamps %s %d to %d, as SET_EXPOSURE / SET_CONTRAST do', (field, input, expected) => {
+    const state = createInitialUIState();
+    set(state, { [field]: input });
+    expect(state.cellTransforms[0]![field]).toBe(expected);
+  });
+
+  it.each(['exposure', 'contrast'] as const)(
+    'stores a %s that rounds to zero from below as 0, not -0',
+    (field) => {
+      const state = createInitialUIState();
+      set(state, { [field]: -0.0001 });
+      expect(Object.is(state.cellTransforms[0]![field], 0)).toBe(true);
+      set(state, { [field]: -0 });
+      expect(Object.is(state.cellTransforms[0]![field], 0)).toBe(true);
+    },
+  );
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    'ignores a non-finite value (%d) and keeps the field',
+    (bad) => {
+      const state = createInitialUIState();
+      set(state, { rotation: 90, exposure: 0.5, contrast: 0.5 });
+      set(state, { rotation: bad, exposure: bad, contrast: bad, flippedH: true });
+      expect(state.cellTransforms[0]).toEqual({
+        ...DEFAULT_CELL_TRANSFORM,
+        rotation: 90,
+        exposure: 0.5,
+        contrast: 0.5,
+        flippedH: true,
+      });
+    },
+  );
+
+  it('ignores a flag that is not a boolean', () => {
+    const state = createInitialUIState();
+    set(state, { flippedH: true });
+    // An untyped caller can pass anything; the payload is public.
+    set(state, { flippedH: 'no' } as unknown as Partial<CellTransform>);
+    expect(state.cellTransforms[0]!.flippedH).toBe(true);
+  });
+
+  it('stores flip flags exactly as given, without canonicalizing', () => {
+    const state = createInitialUIState();
+    set(state, { rotation: 0, flippedH: true, flippedV: true });
+    expect(state.cellTransforms[0]).toMatchObject({ rotation: 0, flippedH: true, flippedV: true });
+    set(state, { rotation: 0, flippedH: false, flippedV: true });
+    expect(state.cellTransforms[0]).toMatchObject({ rotation: 0, flippedH: false, flippedV: true });
+  });
+
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'ignores a cell index that names no cell (%d)',
+    (bad) => {
+      const state = createInitialUIState();
+      set(state, { rotation: 90 }, bad);
+      expect(state.cellTransforms).toEqual({});
+    },
+  );
+
+  it('truncates a fractional cell index', () => {
+    const state = createInitialUIState();
+    set(state, { rotation: 90 }, 1.7);
+    expect(state.cellTransforms[1]!.rotation).toBe(90);
+  });
+});
+
+describe('applyUIAction — ASSIGN_IMAGE_TO_CELL with a transform (#256)', () => {
+  const IMG_A = createImageId('img-a');
+  const IMG_B = createImageId('img-b');
+
+  it('starts the cell at the given transform, merged over the default', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_A, transform: { rotation: 90, flippedH: true } },
+    });
+    expect(state.gridAssignments[0]).toBe(IMG_A);
+    expect(state.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      flippedH: true,
+    });
+  });
+
+  it('replaces, rather than merges over, the previous image’s transform', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_A },
+    });
+    applyUIAction(state, { type: 'TOGGLE_NEGATIVE', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'FLIP_V', payload: { cellIndex: 0 } });
+
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_B, transform: { rotation: 180 } },
+    });
+
+    expect(state.cellTransforms[0]).toEqual({ ...DEFAULT_CELL_TRANSFORM, rotation: 180 });
+  });
+
+  it('normalizes the transform as SET_CELL_TRANSFORM does', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: {
+        cellIndex: 0,
+        imageId: IMG_A,
+        transform: { rotation: -90, exposure: 3, contrast: Number.NaN },
+      },
+    });
+    expect(state.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      exposure: 1,
+    });
+  });
+
+  it('is ignored when the cell already shows the image (#212)', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_A },
+    });
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_A, transform: { rotation: 90 } },
+    });
+    expect(state.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('an undefined transform starts at the default', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: IMG_A, transform: undefined },
+    });
+    expect(state.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+    expect(state.cellTransforms[0]).not.toBe(DEFAULT_CELL_TRANSFORM);
+  });
+});
+
+describe('applyUIAction — RESET_VIEW with a transform (#256)', () => {
+  it('returns the cell to the given transform, merged over the default', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'ROTATE_CW', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'TOGGLE_NEGATIVE', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'SET_EXPOSURE', payload: { cellIndex: 0, value: 0.5 } });
+
+    applyUIAction(state, {
+      type: 'RESET_VIEW',
+      payload: { cellIndex: 0, transform: { rotation: 270, flippedV: true } },
+    });
+
+    expect(state.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      flippedV: true,
+    });
+  });
+
+  it('normalizes the transform', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'RESET_VIEW',
+      payload: { cellIndex: 0, transform: { rotation: 630, contrast: -9 } },
+    });
+    expect(state.cellTransforms[0]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      contrast: -1,
+    });
+  });
+
+  it('without a transform returns to the default, as before', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'FLIP_H', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 0, transform: undefined } });
+    expect(state.cellTransforms[0]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'ignores a cell index that names no cell (%d)',
+    (bad) => {
+      const state = createInitialUIState();
+      applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: bad } });
+      expect(state.cellTransforms).toEqual({});
+    },
+  );
+
+  it('truncates a fractional cell index', () => {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'FLIP_H', payload: { cellIndex: 1 } });
+    applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 1.5 } });
+    expect(Object.keys(state.cellTransforms)).toEqual(['1']);
+    expect(state.cellTransforms[1]).toEqual(DEFAULT_CELL_TRANSFORM);
+  });
+});
+
+describe('applyUIAction — SET_GRID_DIMENSIONS with initial transforms (#256)', () => {
+  const IMG_A = createImageId('img-a');
+  const IMG_B = createImageId('img-b');
+
+  /** A 2x1 grid with IMG_A in cell 1, turned by the user, then shrunk to 1x1. */
+  function shrunk() {
+    const state = createInitialUIState();
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 2, rows: 1 } });
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 1, imageId: IMG_A, transform: { rotation: 90 } },
+    });
+    applyUIAction(state, { type: 'ROTATE_CW', payload: { cellIndex: 1 } });
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 1, rows: 1 } });
+    return state;
+  }
+
+  it('a shrink prunes the transform but keeps the assignment, as before', () => {
+    const state = shrunk();
+    expect(state.gridAssignments[1]).toBe(IMG_A);
+    expect(state.cellTransforms[1]).toBeUndefined();
+  });
+
+  it('starts a restored cell at its initial transform, in the resize itself', () => {
+    const state = shrunk();
+    applyUIAction(state, {
+      type: 'SET_GRID_DIMENSIONS',
+      payload: { columns: 2, rows: 1, initialTransforms: { 1: { rotation: 90, exposure: 4 } } },
+    });
+    expect(state.cellTransforms[1]).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 90,
+      exposure: 1,
+    });
+  });
+
+  it('without initial transforms a restored cell has none, as before', () => {
+    const state = shrunk();
+    applyUIAction(state, { type: 'SET_GRID_DIMENSIONS', payload: { columns: 2, rows: 1 } });
+    expect(state.gridAssignments[1]).toBe(IMG_A);
+    expect(state.cellTransforms[1]).toBeUndefined();
+  });
+
+  it('applies an entry only to an assigned cell inside the new grid that has no transform', () => {
+    const state = shrunk();
+    // Cell 5: assigned but still outside the grid after this resize.
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 5, imageId: IMG_B },
+    });
+    // Cell 0: in the grid and already has a transform.
+    applyUIAction(state, { type: 'FLIP_V', payload: { cellIndex: 0 } });
+    const cell0 = { ...state.cellTransforms[0]! };
+
+    applyUIAction(state, {
+      type: 'SET_GRID_DIMENSIONS',
+      payload: {
+        columns: 3,
+        rows: 1,
+        initialTransforms: {
+          0: { rotation: 180 },
+          // Assigned and restored, but the host gave nothing.
+          1: undefined,
+          // In the grid after the resize, but unassigned.
+          2: { rotation: 180 },
+          5: { rotation: 180 },
+        },
+      },
+    });
+
+    expect(state.cellTransforms[0]).toEqual(cell0);
+    expect(state.cellTransforms[1]).toBeUndefined();
+    expect(state.cellTransforms[2]).toBeUndefined();
+    // Outside the 3x1 grid: pruned, and not written.
+    expect(state.cellTransforms[5]).toBeUndefined();
+  });
+});
+
+describe('resolveInitialCellTransform (#256)', () => {
+  it('gives a fresh default for undefined', () => {
+    const resolved = resolveInitialCellTransform(undefined);
+    expect(resolved).toEqual(DEFAULT_CELL_TRANSFORM);
+    expect(resolved).not.toBe(DEFAULT_CELL_TRANSFORM);
+  });
+
+  it('merges over the default and normalizes as the reducer does', () => {
+    const partial = {
+      rotation: -90,
+      flippedH: true,
+      exposure: 9,
+      contrast: Number.NaN,
+    } as const;
+    expect(resolveInitialCellTransform(partial)).toEqual({
+      ...DEFAULT_CELL_TRANSFORM,
+      rotation: 270,
+      flippedH: true,
+      exposure: 1,
+    });
+
+    // Exactly what ASSIGN_IMAGE_TO_CELL and RESET_VIEW store for the same input.
+    const state = createInitialUIState();
+    applyUIAction(state, {
+      type: 'ASSIGN_IMAGE_TO_CELL',
+      payload: { cellIndex: 0, imageId: createImageId('img'), transform: partial },
+    });
+    expect(state.cellTransforms[0]).toEqual(resolveInitialCellTransform(partial));
+    applyUIAction(state, { type: 'ROTATE_CW', payload: { cellIndex: 0 } });
+    applyUIAction(state, { type: 'RESET_VIEW', payload: { cellIndex: 0, transform: partial } });
+    expect(state.cellTransforms[0]).toEqual(resolveInitialCellTransform(partial));
+  });
+});
+
+describe('isSameCellTransform', () => {
+  const base: CellTransform = { ...DEFAULT_CELL_TRANSFORM };
+
+  it('is true for equal values in different objects', () => {
+    expect(isSameCellTransform(base, { ...DEFAULT_CELL_TRANSFORM })).toBe(true);
+  });
+
+  it.each([
+    ['rotation', { rotation: 90 }],
+    ['flippedH', { flippedH: true }],
+    ['flippedV', { flippedV: true }],
+    ['exposure', { exposure: 0.5 }],
+    ['contrast', { contrast: -0.5 }],
+    ['inverted', { inverted: true }],
+  ] as const)('is false when %s differs', (_field, patch) => {
+    expect(isSameCellTransform(base, { ...base, ...patch })).toBe(false);
   });
 });
