@@ -1,6 +1,6 @@
 {
   "name": "@osdlabel/leptos-poc",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Proof of concept: an osdlabel annotator whose UI is a Leptos (Rust/WASM) app",
   "type": "module",
