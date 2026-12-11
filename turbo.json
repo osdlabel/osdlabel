@@ -75,7 +75,7 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["PORT", "REACT_PORT"]
+      "passThroughEnv": ["PORT", "REACT_PORT", "E2E_BROWSERS"]
     },
     "dev": {
       "persistent": true,

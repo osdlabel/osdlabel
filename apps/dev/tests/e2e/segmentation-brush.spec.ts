@@ -1,58 +1,19 @@
-import type { CDPSession, Dialog, Page } from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
-
-interface StoredAnnotation {
-  geometry: {
-    type: string;
-    pixelCount?: number;
-    origin?: { x: number; y: number };
-    width?: number;
-    height?: number;
-    downsample?: number;
-  };
-  toolType?: string;
-  rawAnnotationData?: { format?: string; data?: Record<string, unknown> };
-}
-type ByImage = Record<string, Record<string, StoredAnnotation>>;
-
-async function readAnnotations(page: Page): Promise<StoredAnnotation[]> {
-  const text = (await page.getByTestId('annotations-json').textContent()) ?? '{}';
-  const byImage = JSON.parse(text) as ByImage;
-  return Object.values(byImage).flatMap((forImage) => Object.values(forImage));
-}
-
-/** Alpha of the Fabric layer at a client point: only annotations draw there. */
-function fabricAlphaAt(page: Page, x: number, y: number): Promise<number> {
-  return page.evaluate(
-    ([px, py]) => {
-      const canvas = document.querySelector<HTMLCanvasElement>('canvas.lower-canvas');
-      if (!canvas) throw new Error('no lower canvas');
-      const rect = canvas.getBoundingClientRect();
-      const scale = canvas.width / rect.width;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('no 2d context');
-      const sx = Math.round((px - rect.left) * scale);
-      const sy = Math.round((py - rect.top) * scale);
-      return ctx.getImageData(sx, sy, 1, 1).data[3] ?? 0;
-    },
-    [x, y] as const,
-  );
-}
-
-/** Where an image-space point is on the page, through the overlay's flip-aware mapping. */
-function imageToClient(page: Page, point: { x: number; y: number }) {
-  return page.evaluate((pt) => {
-    const el = document.querySelector('.openseadragon-canvas') as
-      | (Element & {
-          __osdOverlay?: { imageToScreen(p: { x: number; y: number }): { x: number; y: number } };
-        })
-      | null;
-    if (!el?.__osdOverlay) throw new Error('test hooks not installed');
-    const rect = el.getBoundingClientRect();
-    const screen = el.__osdOverlay.imageToScreen(pt);
-    return { x: rect.left + screen.x, y: rect.top + screen.y };
-  }, point);
-}
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
+import {
+  clearAnnotations,
+  importDocument,
+  readAnnotations,
+  type StoredAnnotation,
+} from './helpers/annotations.js';
+import {
+  fabricAlphaAt,
+  imagePerScreen,
+  imageToClient,
+  zoomToImageScale,
+} from './helpers/viewer.js';
+import { waitForStableView } from './rectangle/helpers.js';
 
 /**
  * Zooms the active viewer onto an image point at once, so that one image pixel
@@ -82,59 +43,6 @@ async function zoomOnto(page: Page, point: { x: number; y: number }, zoom: numbe
     [point, zoom] as const,
   );
   await page.waitForTimeout(300);
-}
-
-/**
- * Zooms the active viewer onto an image point at once, at `screenPerImage`
- * screen pixels to an image pixel — what decides the grid a stroke on a
- * downsampled mask paints on.
- */
-async function zoomToImageScale(
-  page: Page,
-  point: { x: number; y: number },
-  screenPerImage: number | null,
-): Promise<void> {
-  await page.evaluate(
-    ([pt, scale]) => {
-      const el = document.querySelector('.openseadragon-canvas') as
-        | (Element & {
-            __osdViewer?: {
-              viewport: {
-                imageToViewportCoordinates(x: number, y: number): unknown;
-                imageToViewportZoom(imageZoom: number): number;
-                getMinZoom(): number;
-                zoomTo(zoom: number, ref: unknown, immediately: boolean): void;
-                panTo(center: unknown, immediately: boolean): void;
-                applyConstraints(immediately: boolean): void;
-              };
-            };
-          })
-        | null;
-      const viewport = el?.__osdViewer?.viewport;
-      if (!viewport) throw new Error('test hooks not installed');
-      const center = viewport.imageToViewportCoordinates(pt.x, pt.y);
-      // `null` asks for the farthest out the viewer allows. Anything past its
-      // limits springs back on the next interaction, so the view the stroke
-      // is pressed in would depend on timing; settle it now instead.
-      const zoom = scale === null ? viewport.getMinZoom() : viewport.imageToViewportZoom(scale);
-      viewport.zoomTo(zoom, center, true);
-      viewport.panTo(center, true);
-      viewport.applyConstraints(true);
-    },
-    [point, screenPerImage] as const,
-  );
-  await page.waitForTimeout(300);
-}
-
-/** Image pixels per screen pixel in the active cell, as the overlay maps them. */
-function imagePerScreen(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const el = document.querySelector('.openseadragon-canvas') as
-      | (Element & { __osdOverlay?: { canvas: { getZoom(): number } } })
-      | null;
-    if (!el?.__osdOverlay) throw new Error('test hooks not installed');
-    return 1 / el.__osdOverlay.canvas.getZoom();
-  });
 }
 
 /** Unsigned LEB128 run lengths, base64'd: the canonical payload's `counts`. */
@@ -202,48 +110,6 @@ const COARSE2_DOC = [
     },
   },
 ];
-
-/**
- * Loads a document through the demo's Import JSON panel, and fails unless it
- * loaded cleanly.
- *
- * Both demos report a refused document, and any skipped annotation, with
- * `alert()` and leave state as it was. Playwright dismisses dialogs unseen, so
- * without these checks a re-import that was rejected outright left the old
- * state in place and passed every assertion made about it.
- */
-async function importDocument(page: Page, doc: unknown): Promise<void> {
-  const dialogs: string[] = [];
-  const onDialog = (dialog: Dialog) => {
-    dialogs.push(dialog.message());
-    void dialog.dismiss();
-  };
-  page.on('dialog', onDialog);
-  try {
-    await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
-    const input = page.getByPlaceholder('Paste exported JSON here...');
-    await input.fill(JSON.stringify(doc));
-    await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-    // The panel closes only after `loadAnnotations` ran; a refused import
-    // raises a dialog and leaves it open. Wait for either, and report the
-    // dialog's text first, so a refusal fails with its reason rather than as
-    // a five-second timeout on the panel.
-    await expect
-      .poll(async () => dialogs.length > 0 || !(await input.isVisible()), { timeout: 10_000 })
-      .toBe(true);
-    expect(dialogs, 'the import raised a dialog').toEqual([]);
-    await expect(input).toBeHidden();
-    await page.waitForTimeout(300);
-  } finally {
-    page.off('dialog', onDialog);
-  }
-}
-
-/** Empties the annotation state, so a re-import cannot pass by leaving it unchanged. */
-async function clearAnnotations(page: Page): Promise<void> {
-  await importDocument(page, []);
-  expect(await readAnnotations(page)).toHaveLength(0);
-}
 
 /** Drags a short stroke across the canvas, sampling a few intermediate points. */
 async function stroke(
@@ -473,7 +339,9 @@ test.describe('Segmentation brush', () => {
 
   test('a second finger resting mid-stroke ends the stroke instead of losing it', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // OSD reports a release only when its contact count returns to zero, so a
     // palm or thumb landing while the painting finger lifts left the stroke
     // open: the pixels were lost at the next press, and the brush was dead
@@ -582,7 +450,33 @@ test.describe('Segmentation brush', () => {
     }, point);
   }
 
-  test('a palm the platform rejects paints nothing', async ({ page }) => {
+  /**
+   * The one mask there must be, as a test of whether a page point lies on it:
+   * within its bounding box, widened by far more than a brush radius and far
+   * less than the distance to the resting hand.
+   */
+  async function onlyMask(
+    page: Page,
+  ): Promise<(point: { x: number; y: number }) => Promise<boolean>> {
+    const masks = await readAnnotations(page);
+    expect(masks).toHaveLength(1);
+    const g = masks[0]!.geometry;
+    expect(g.origin).toBeDefined();
+    const box = { x: g.origin!.x, y: g.origin!.y, w: g.width ?? 0, h: g.height ?? 0 };
+    const margin = 30;
+    return async (point) => {
+      const p = await clientToImage(page, point);
+      return (
+        p.x >= box.x - margin &&
+        p.x <= box.x + box.w + margin &&
+        p.y >= box.y - margin &&
+        p.y <= box.y + box.h + margin
+      );
+    };
+  }
+
+  test('a palm the platform rejects paints nothing', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // On an iPad the hand often rests before the pencil arrives, and iPadOS
     // cancels it a moment later. Committing on that cancel left a dot.
     const box = await page.locator('canvas.upper-canvas').boundingBox();
@@ -597,7 +491,11 @@ test.describe('Segmentation brush', () => {
     expect(await readAnnotations(page)).toHaveLength(0);
   });
 
-  test('a pencil landing before the palm is rejected paints alone', async ({ page }) => {
+  test('a pencil landing before the palm is rejected paints alone', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     // The other order of the same race: the pencil lands while the platform
     // has not yet cancelled the palm. The touch is the palm; the pencil's
     // stroke must arrive whole, and none of the palm with it.
@@ -617,27 +515,112 @@ test.describe('Segmentation brush', () => {
     await pen('mouseReleased', end.x, end.y);
     await page.waitForTimeout(200);
 
-    const masks = await readAnnotations(page);
-    expect(masks).toHaveLength(1);
-    const g = masks[0]!.geometry as {
-      origin?: { x: number; y: number };
-      width?: number;
-      height?: number;
-    };
-    expect(g.origin).toBeDefined();
-    const box2 = { x: g.origin!.x, y: g.origin!.y, w: g.width ?? 0, h: g.height ?? 0 };
-    // Generous: far more than a brush radius, far less than the palm's distance.
-    const margin = 30;
-    const inside = (p: { x: number; y: number }) =>
-      p.x >= box2.x - margin &&
-      p.x <= box2.x + box2.w + margin &&
-      p.y >= box2.y - margin &&
-      p.y <= box2.y + box2.h + margin;
+    const onMask = await onlyMask(page);
     // The pencil's stroke is all there...
-    expect(inside(await clientToImage(page, start))).toBe(true);
-    expect(inside(await clientToImage(page, end))).toBe(true);
+    expect(await onMask(start)).toBe(true);
+    expect(await onMask(end)).toBe(true);
     // ...and the palm, well to the right and below it, is not.
-    expect(inside(await clientToImage(page, palm))).toBe(false);
+    expect(await onMask(palm)).toBe(false);
+  });
+
+  test('a finger resting on the image while the mouse paints leaves no dot', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
+    // A touch never wins over a mouse either. A finger left on a touchscreen
+    // while the other hand paints with the mouse is not cancelled by the
+    // platform: it lifts, after the stroke. The mouse's press takes the
+    // stroke over from it. Before, the mouse was held instead: its whole
+    // stroke was swallowed, and the finger's lift committed a dot.
+    const box = await page.locator('canvas.upper-canvas').boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const { touch } = await tabletInput(page);
+    await page.getByTestId('tool-segmentationBrush').click();
+
+    const finger = { x: box.x + 380, y: box.y + 280, id: 7 };
+    const start = { x: box.x + 150, y: box.y + 200 };
+    const end = { x: box.x + 220, y: box.y + 200 };
+    await touch('touchStart', [finger]);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 8 });
+    await page.mouse.up();
+    await touch('touchEnd', []);
+    await page.waitForTimeout(200);
+
+    const onMask = await onlyMask(page);
+    // The mouse's stroke is all there...
+    expect(await onMask(start)).toBe(true);
+    expect(await onMask(end)).toBe(true);
+    // ...and the finger, well to the right and below it, is not.
+    expect(await onMask(finger)).toBe(false);
+  });
+
+  test('a finger landing while the mouse pans paints nothing, and the pan goes on', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
+    // A Ctrl/Cmd pan is the mouse's press, so a finger landing during it is
+    // held, as beside any mouse press. It used to take the brush over: it
+    // painted, the pan stopped, and OpenSeadragon's mouse navigation stayed
+    // on after the mouse's lift.
+    const box = await page.locator('canvas.upper-canvas').boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const { touch } = await tabletInput(page);
+    await page.getByTestId('tool-segmentationBrush').click();
+    const viewer = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('.openseadragon-canvas') as
+          | (Element & {
+              __osdViewer?: {
+                viewport: { getCenter(current?: boolean): { x: number; y: number } };
+                isMouseNavEnabled(): boolean;
+              };
+            })
+          | null;
+        const v = el?.__osdViewer;
+        if (!v) throw new Error('test hooks not installed');
+        const c = v.viewport.getCenter(false);
+        return { x: c.x, y: c.y, nav: v.isMouseNavEnabled() };
+      });
+    const finger = { x: box.x + 380, y: box.y + 280, id: 7 };
+    const fingerStroke = async () => {
+      await touch('touchStart', [finger]);
+      for (let k = 1; k <= 4; k++) await touch('touchMove', [{ ...finger, x: finger.x + 15 * k }]);
+      await touch('touchEnd', []);
+    };
+    const from = { x: box.x + 150, y: box.y + 200 };
+
+    // Ctrl matters only at the press: released before the finger lands, so
+    // the finger's own press cannot be a pan trigger.
+    await page.keyboard.down('Control');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.keyboard.up('Control');
+    await page.mouse.move(from.x + 30, from.y + 10, { steps: 3 });
+    await touch('touchStart', [finger]);
+    for (let k = 1; k <= 4; k++) await touch('touchMove', [{ ...finger, x: finger.x + 15 * k }]);
+    const landed = await viewer();
+    expect(landed.nav).toBe(true);
+    await page.mouse.move(from.x + 90, from.y + 40, { steps: 6 });
+    const panned = await viewer();
+    await page.mouse.up();
+    await touch('touchEnd', []);
+    await page.waitForTimeout(200);
+
+    // The pan went on after the finger landed...
+    expect(Math.hypot(panned.x - landed.x, panned.y - landed.y)).toBeGreaterThan(1e-3);
+    // ...the finger painted nothing...
+    expect(await readAnnotations(page)).toHaveLength(0);
+    // ...and navigation is off again, as after any pan.
+    expect((await viewer()).nav).toBe(false);
+
+    // The same finger stroke, alone, does paint: touch reaches the brush.
+    await fingerStroke();
+    await page.waitForTimeout(200);
+    expect(await readAnnotations(page)).toHaveLength(1);
   });
 
   test.describe('a mask at downsample 4', () => {
@@ -958,6 +941,13 @@ test.describe('Segmentation brush: coarsening on overflow', () => {
     await page.locator('canvas.upper-canvas').waitFor({ state: 'attached', timeout: 15000 });
     await page.waitForTimeout(1000);
     await page.getByTestId('tool-segmentationBrush').click();
+    // Selecting the brush adds its controls to the toolbar. Where the header
+    // wraps (a narrower window, or wider fonts: CI's Linux WebKit at 1280 px)
+    // that re-flows it and shrinks the viewer, and OSD re-fits the image on
+    // its next update. A stroke placed through `imageToClient` before then
+    // lands somewhere else: the L painted and the eraser that follows it were
+    // offset by 24 image px, leaving a 390 px strip the eraser missed.
+    await waitForStableView(page);
   }
 
   /**
