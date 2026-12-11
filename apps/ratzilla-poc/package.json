@@ -1,6 +1,6 @@
 {
   "name": "@osdlabel/ratzilla-poc",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Proof of concept: an osdlabel annotator whose shell is a Ratzilla (Ratatui on WASM) TUI",
   "type": "module",

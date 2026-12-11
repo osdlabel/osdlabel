@@ -326,6 +326,8 @@ export {
   applyUIAction,
   applyContextAction,
   validateAddAnnotation,
+  resolveInitialCellTransform,
+  isSameCellTransform,
 } from './actions.js';
 export type { AnnotationAction, UIAction, ContextAction } from './actions.js';
 

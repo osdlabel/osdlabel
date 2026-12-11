@@ -1,5 +1,29 @@
 # @osdlabel/react
 
+## 0.24.0
+
+### Minor Changes
+
+- 4e1a033: A cell's view transform can be set absolutely, and a host can give each image a stored orientation (#256).
+  - `actions.setCellTransform(cellIndex, transform)` and `actions.setActiveImageTransform(transform)` set any of `rotation`, `flippedH`, `flippedV`, `exposure`, `contrast` and `inverted` in one store write; fields left out keep their value. Rotation snaps to the nearest multiple of 90 (ties round up) in [0, 360), exposure and contrast clamp to [-1, 1], and non-finite values are ignored. Flip flags are stored as given: `{ flippedH, flippedV, rotation: 0 }` renders like `{ rotation: 180 }`, and `{ flippedV, rotation: 0 }` like `{ flippedH, rotation: 180 }`.
+  - `getInitialCellTransform(imageId)` on `<Annotator>` / `AnnotatorProvider`: a cell given a different image starts at the returned transform (merged over `DEFAULT_CELL_TRANSFORM`) in the same write as the assignment, whether from the filmstrip or `actions.assignImageToCell`. The reset button and shortcut (`actions.resetActiveImageView`) return to it instead of the default, and the reset button is shown only while the cell differs from it, field by field, rather than from the default; `useAnnotator()` exposes it as `activeInitialCellTransform`. A cell that a grid expand brings back (a shrink keeps its image but, as before, drops its transform) starts at it too, in the same write as the resize. The actions always call the function afresh; the reset button follows a change to the host's stored data when that change is reactive (Solid: a signal or store the function reads; React: a change that re-renders the provider), otherwise on the next change to the active cell. The function must be pure, cheap and must not throw. Without the prop nothing changes.
+  - In `osdlabel`, the new `SET_CELL_TRANSFORM` UI action, an optional `transform` on the `ASSIGN_IMAGE_TO_CELL` and `RESET_VIEW` payloads, an optional `initialTransforms` on the `SET_GRID_DIMENSIONS` payload, and the new exports `resolveInitialCellTransform` (what those payloads resolve to) and `isSameCellTransform`.
+  - `RESET_VIEW` now ignores a cell index that names no cell (negative or non-finite) and truncates a fraction, as the other cell-keyed actions do, instead of writing a junk key.
+  - `@osdlabel/react`'s exported `createActions` takes the host function as a new optional last argument and reads `gridAssignments`, `gridColumns` and `gridRows` from `getUIState` when present. A `getUIState` returning only `{ activeCellIndex }`, as before, still type-checks and works: the reset then goes to the default and a resize restores no initial transforms.
+
+### Patch Changes
+
+- Updated dependencies [4e1a033]
+  - osdlabel@0.24.0
+  - @osdlabel/annotation@0.24.0
+  - @osdlabel/annotation-context@0.24.0
+  - @osdlabel/decoration@0.24.0
+  - @osdlabel/fabric-annotations@0.24.0
+  - @osdlabel/fabric-osd@0.24.0
+  - @osdlabel/osd-helper@0.24.0
+  - @osdlabel/validation@0.24.0
+  - @osdlabel/viewer-api@0.24.0
+
 ## 0.23.0
 
 ### Minor Changes
