@@ -1,6 +1,13 @@
+import { untrack } from 'solid-js';
 import { type SetStoreFunction, produce } from 'solid-js/store';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
-import type { AnnotationState, ImageId, UIState, ViewerControlId } from '@osdlabel/viewer-api';
+import type {
+  AnnotationState,
+  CellTransform,
+  ImageId,
+  UIState,
+  ViewerControlId,
+} from '@osdlabel/viewer-api';
 import type {
   AnnotationContext,
   AnnotationContextId,
@@ -15,6 +22,7 @@ import {
   computeConstraintStatus,
   processConvertCircleToRectangle,
   nextBrushRadius,
+  getGridCellCount,
 } from 'osdlabel';
 
 export function createActions(
@@ -24,7 +32,22 @@ export function createActions(
   contextState: ContextState,
   uiState: UIState,
   annotationState: AnnotationState<OsdFields>,
+  /**
+   * The host's `getInitialCellTransform`, read on every call so a later prop
+   * change takes effect. Returns `undefined` when the host gives none.
+   */
+  getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
+    undefined,
 ) {
+  /**
+   * The host function, called untracked: an action called from a host's
+   * `createEffect` must not subscribe that effect to whatever the function
+   * reads.
+   */
+  function initialTransformFor(imageId: ImageId): Partial<CellTransform> | undefined {
+    return untrack(() => getInitialCellTransform(imageId));
+  }
+
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, contextState)) return;
     setAnnotationState(
@@ -133,10 +156,20 @@ export function createActions(
     );
   }
 
+  /**
+   * Shows `imageId` in a cell. A cell given a different image starts at the
+   * provider's `getInitialCellTransform(imageId)` (merged over
+   * `DEFAULT_CELL_TRANSFORM`), or at the default without it, in the same store
+   * write as the assignment.
+   */
   function assignImageToCell(cellIndex: number, imageId: ImageId): void {
+    const transform = initialTransformFor(imageId);
     setUIState(
       produce((draft) =>
-        applyUIAction(draft, { type: 'ASSIGN_IMAGE_TO_CELL', payload: { cellIndex, imageId } }),
+        applyUIAction(draft, {
+          type: 'ASSIGN_IMAGE_TO_CELL',
+          payload: { cellIndex, imageId, transform },
+        }),
       ),
     );
   }
@@ -149,12 +182,39 @@ export function createActions(
     );
   }
 
+  /**
+   * Resizes the grid. A shrink keeps the assignments of the cells it removes,
+   * so an expand shows those images again; their view transforms are not kept,
+   * so a restored cell starts at the provider's `getInitialCellTransform` for
+   * its image (or the default), in the same store write as the resize.
+   */
   function setGridDimensions(columns: number, rows: number): void {
+    const initialTransforms = untrack(() => restoredCellTransforms());
     setUIState(
       produce((draft) =>
-        applyUIAction(draft, { type: 'SET_GRID_DIMENSIONS', payload: { columns, rows } }),
+        applyUIAction(draft, {
+          type: 'SET_GRID_DIMENSIONS',
+          payload: { columns, rows, initialTransforms },
+        }),
       ),
     );
+  }
+
+  /**
+   * The host's initial transform for each assigned cell outside the current
+   * grid, the only cells a resize can bring back, or `undefined` when there is
+   * none to pass.
+   */
+  function restoredCellTransforms(): Record<number, Partial<CellTransform>> | undefined {
+    const cellCount = getGridCellCount(uiState);
+    let result: Record<number, Partial<CellTransform>> | undefined;
+    for (const [indexStr, imageId] of Object.entries(uiState.gridAssignments)) {
+      const index = Number(indexStr);
+      if (index < cellCount) continue;
+      const transform = getInitialCellTransform(imageId);
+      if (transform !== undefined) (result ??= {})[index] = transform;
+    }
+    return result;
   }
 
   function setContexts(contexts: AnnotationContext[]): void {
@@ -276,10 +336,40 @@ export function createActions(
     );
   }
 
+  /**
+   * Sets any of a cell's transform fields absolutely, in one store write; the
+   * fields left out keep their value. Rotation snaps to a multiple of 90 in
+   * [0, 360), exposure and contrast clamp to [-1, 1], non-finite values are
+   * ignored, and flip flags are stored as given (see the `SET_CELL_TRANSFORM`
+   * action for which combinations render alike).
+   */
+  function setCellTransform(cellIndex: number, transform: Partial<CellTransform>): void {
+    setUIState(
+      produce((draft) =>
+        applyUIAction(draft, { type: 'SET_CELL_TRANSFORM', payload: { cellIndex, transform } }),
+      ),
+    );
+  }
+
+  /** {@link setCellTransform} for the active cell. */
+  function setActiveImageTransform(transform: Partial<CellTransform>): void {
+    setCellTransform(uiState.activeCellIndex, transform);
+  }
+
+  /**
+   * Returns the active cell to its initial view: the provider's
+   * `getInitialCellTransform` for the cell's image (merged over
+   * `DEFAULT_CELL_TRANSFORM`) when given, else the default. The view controls'
+   * reset button and the reset shortcut both land here.
+   */
   function resetActiveImageView(): void {
     const cellIndex = uiState.activeCellIndex;
+    const imageId = uiState.gridAssignments[cellIndex];
+    const transform = imageId !== undefined ? initialTransformFor(imageId) : undefined;
     setUIState(
-      produce((draft) => applyUIAction(draft, { type: 'RESET_VIEW', payload: { cellIndex } })),
+      produce((draft) =>
+        applyUIAction(draft, { type: 'RESET_VIEW', payload: { cellIndex, transform } }),
+      ),
     );
   }
 
@@ -314,6 +404,8 @@ export function createActions(
     increaseActiveImageContrast,
     decreaseActiveImageContrast,
     setActiveImageContrast,
+    setCellTransform,
+    setActiveImageTransform,
     resetActiveImageView,
   };
 }

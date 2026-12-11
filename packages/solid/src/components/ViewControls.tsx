@@ -1,7 +1,7 @@
 import { type Component, Show } from 'solid-js';
 import { useAnnotator } from '../state/annotator-context.js';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
-import { preventButtonFocusSteal, resolveFullscreenTarget } from 'osdlabel';
+import { isSameCellTransform, preventButtonFocusSteal, resolveFullscreenTarget } from 'osdlabel';
 import { useFullscreen } from '../hooks/useFullscreen.js';
 
 export interface ViewControlsProps {
@@ -10,7 +10,10 @@ export interface ViewControlsProps {
 }
 
 export const ViewControls: Component<ViewControlsProps> = (props) => {
-  const { uiState, actions, activeImageId, fullscreenTargetRef, fullscreenTarget } = useAnnotator();
+  const annotator = useAnnotator();
+  // `activeInitialCellTransform` is a getter: read it through `annotator`, not
+  // destructured, so each read tracks it.
+  const { uiState, actions, activeImageId, fullscreenTargetRef, fullscreenTarget } = annotator;
   const fullscreen = useFullscreen();
 
   const cellTransform = () => {
@@ -18,6 +21,11 @@ export const ViewControls: Component<ViewControlsProps> = (props) => {
   };
 
   const isActive = () => !!activeImageId();
+
+  // Offered only when it would change something: against the cell's initial
+  // transform (the host's `getInitialCellTransform`), not the default (#256).
+  const canReset = () =>
+    !isSameCellTransform(cellTransform(), annotator.activeInitialCellTransform);
 
   const showFullscreen = () => props.showFullscreenControl !== false && fullscreen.isSupported();
 
@@ -529,16 +537,7 @@ export const ViewControls: Component<ViewControlsProps> = (props) => {
         </button>
       </Show>
 
-      <Show
-        when={
-          cellTransform().rotation !== 0 ||
-          cellTransform().flippedH ||
-          cellTransform().flippedV ||
-          cellTransform().exposure !== 0 ||
-          cellTransform().contrast !== 0 ||
-          cellTransform().inverted
-        }
-      >
+      <Show when={canReset()}>
         <div
           style={{ width: '1px', height: '24px', 'background-color': '#555', margin: '0 4px' }}
         />

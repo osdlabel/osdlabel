@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { Annotator, createImageId, createAnnotationContextId } from '@osdlabel/react';
-import type { AnnotationContext, ImageSource } from '@osdlabel/react';
+import type { AnnotationContext, CellTransform, ImageId, ImageSource } from '@osdlabel/react';
 
 /**
  * The stock `<Annotator>`, mounted as a host would mount it — the React twin of
@@ -10,6 +10,9 @@ import type { AnnotationContext, ImageSource } from '@osdlabel/react';
  * The container width comes from `?width=<px>` (default 560) so a spec can
  * pin a narrow host. `?statusBar=hidden` passes `showStatusBar={false}`; the
  * bar shows otherwise. `?contextLabel=<word>` passes `contextLabel` (#250).
+ * `?initialTransform=on` passes `getInitialCellTransform`, giving the portrait
+ * image a stored orientation of 90° flipped left-to-right (#256); without it
+ * every image starts at the default.
  * Local images only; see `offline.spec.ts`.
  */
 
@@ -39,6 +42,15 @@ const width = Number.isFinite(requested) && requested > 0 ? requested : 560;
 const showStatusBar = params.get('statusBar') !== 'hidden';
 const contextLabel = params.get('contextLabel') ?? undefined;
 
+/** The orientation a host stores per image, for `?initialTransform=on` (#256). */
+const STORED_TRANSFORMS: Partial<Record<ImageId, Partial<CellTransform>>> = {
+  [createImageId('portrait')]: { rotation: 90, flippedH: true },
+};
+const getInitialCellTransform =
+  params.get('initialTransform') === 'on'
+    ? (imageId: ImageId): Partial<CellTransform> | undefined => STORED_TRANSFORMS[imageId]
+    : undefined;
+
 const root = document.getElementById('app');
 if (root) {
   createRoot(root).render(
@@ -50,6 +62,7 @@ if (root) {
         showContextSwitcher
         showStatusBar={showStatusBar}
         contextLabel={contextLabel}
+        getInitialCellTransform={getInitialCellTransform}
         testMode
       />
     </div>,
