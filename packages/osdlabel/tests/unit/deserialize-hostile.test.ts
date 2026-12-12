@@ -201,7 +201,9 @@ describe('deserialize: bounding the work a document can demand', () => {
   it('lets a host tighten the per-mask cap for an untrusted document', () => {
     const registry = createMaskCodecRegistry(cocoRleUncompressedCodec);
     const doc = [
-      maskAnnotation({ size: [4000, 4000], counts: [0, 16_000_000] }, 'coco-rle-uncompressed'),
+      // 10,000 cells: well inside the default cap, ten times the host's 1,000.
+      // (Was 4000², 16 M cells, decoded in full by the second call.)
+      maskAnnotation({ size: [100, 100], counts: [0, 10_000] }, 'coco-rle-uncompressed'),
     ];
 
     expect(deserialize(doc, { maskCodecs: registry, maxMaskPixels: 1000 }).skipped).toHaveLength(1);
@@ -329,12 +331,19 @@ describe('deserialize: attributing a failure to the right cause', () => {
     // Five masks inside the per-mask cap, plus one far outside it. Deciding
     // "whose fault" from the cap that happened to apply made this depend on
     // position: the same six either loaded five, or threw and lost all six.
-    const small = [0, 1, 2, 3, 4].map((i) => oversized(1732, `s${i}`));
-    const hostile = oversized(30_000, 'hostile');
+    //
+    // Sized so the five spend most of the budget: each is 17² = 289 cells plus
+    // its 2 runs, 1,455 of the 1,600 together, so the hostile mask placed last
+    // is decoded under a budget-shrunk cap of 145 rather than the per-mask 400
+    // — the case whose attribution this guards. (Scaled down 10,000-fold from
+    // 1732² masks under 4 M / 16 M caps, which decoded 30 M cells and timed out
+    // at 5 s on a loaded CI runner; the proportions are the same.)
+    const small = [0, 1, 2, 3, 4].map((i) => oversized(17, `s${i}`));
+    const hostile = oversized(300, 'hostile');
     const opts = {
       maskCodecs: registry,
-      maxMaskPixels: 4_000_000,
-      maxTotalMaskPixels: 16_000_000,
+      maxMaskPixels: 400,
+      maxTotalMaskPixels: 1_600,
     };
 
     for (const doc of [
@@ -349,12 +358,15 @@ describe('deserialize: attributing a failure to the right cause', () => {
 
   it('still throws when the budget is what ran out', () => {
     const registry = createMaskCodecRegistry(cocoRleUncompressedCodec);
-    const doc = [0, 1, 2, 3].map((i) => oversized(1732, `s${i}`));
+    // Four masks each inside the per-mask cap (289 cells against 400) whose
+    // total (1,164 with their runs) is past the 600 budget: the budget, not any
+    // one mask, is what failed. (Scaled down from 1732² masks under 4 M / 6 M.)
+    const doc = [0, 1, 2, 3].map((i) => oversized(17, `s${i}`));
     expect(() =>
       deserialize(doc, {
         maskCodecs: registry,
-        maxMaskPixels: 4_000_000,
-        maxTotalMaskPixels: 6_000_000,
+        maxMaskPixels: 400,
+        maxTotalMaskPixels: 600,
       }),
     ).toThrow(SerializationError);
   });
@@ -448,8 +460,8 @@ describe('the pixel cap and the counts cap agree', () => {
     // This checks the property they exist for — serialize must never emit a
     // mask its own deserialize refuses — by painting the worst case (every
     // pixel alternating, one single-byte run each) and encoding it for real.
-    const width = 1200;
-    const height = 900;
+    const width = 600;
+    const height = 450;
     const buffer = new BoundedDenseMaskBuffer({ imageWidth: width, imageHeight: height });
     for (let y = 0; y < height; y++) {
       for (let x = y % 2; x < width; x += 2) buffer.set(x, y, 1);
@@ -461,7 +473,9 @@ describe('the pixel cap and the counts cap agree', () => {
     // ratio is measured on this mask and extrapolated. Without this the test
     // exercised under 2% of the range: `MAX_MASK_COUNTS_LENGTH` could be cut
     // to a quarter of its value — the exact regression its derivation exists
-    // to prevent — and a 1200x900 mask still fitted comfortably.
+    // to prevent — and a mask this size still fitted comfortably. (600x450
+    // rather than the 1200x900 it once was: the ratio is the same, and painting
+    // pixel by pixel was most of this file's runtime.)
     // Measured, so 4/3 is shown to be the real worst case and not an
     // over-estimate: one single-byte run per pixel, base64'd. It lands a hair
     // under because runs merge across row boundaries where the alternation
