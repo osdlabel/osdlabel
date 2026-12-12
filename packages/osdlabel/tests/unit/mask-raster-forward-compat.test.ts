@@ -69,7 +69,7 @@ describe('a document holding a mask past the cap', () => {
     expect(SIDE * SIDE).toBeGreaterThan(MAX_MASK_CELLS);
     expect(payload.counts.length).toBeLessThan(32);
     // Only the cap stands between it and a valid mask.
-    const raster = decodeCanonicalRaster(payload, { maxPixels: Number.POSITIVE_INFINITY });
+    const raster = decodeCanonicalRaster(payload, { maxCells: Number.POSITIVE_INFINITY });
     expect(raster.cellCount).toBe(20);
   });
 
@@ -84,7 +84,7 @@ describe('a document holding a mask past the cap', () => {
   it('is skipped even with maxMaskCells: Infinity', () => {
     const { byImage, skipped } = deserialize(doc, {
       maxMaskCells: Number.POSITIVE_INFINITY,
-      maxTotalMaskPixels: Number.POSITIVE_INFINITY,
+      maxTotalMaskCells: Number.POSITIVE_INFINITY,
     });
     expect(Object.keys(byImage['img-1' as never]!)).toEqual(['rect']);
     expect(skipped).toHaveLength(1);

@@ -319,7 +319,7 @@ export {
   serialize,
   deserialize,
   SerializationError,
-  DEFAULT_MAX_TOTAL_MASK_PIXELS,
+  DEFAULT_MAX_TOTAL_MASK_CELLS,
 } from './serialization-configured.js';
 export type {
   DeserializeResult,

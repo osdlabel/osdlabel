@@ -228,7 +228,7 @@ describe('deserialize: a wrong Fabric class or toolType costs no decode', () => 
   describe('over the decode budget', () => {
     // Each disc is a 21x21 box of cells plus its runs: about 500 a mask, so
     // a budget of 600 is spent by the second.
-    const budget = { maxTotalMaskPixels: 600 };
+    const budget = { maxTotalMaskCells: 600 };
     const masks = () => saved(['m1', 'm2', 'm3', 'm4'].map(mask), cocoRleCodec);
 
     it('the document as saved is refused for the budget, after decoding', () => {
@@ -236,7 +236,7 @@ describe('deserialize: a wrong Fabric class or toolType costs no decode', () => 
       const err = rejection(masks(), { ...coco.options, ...budget });
       expect(err.message).toBe(
         "Failed to decode mask payload: Document's masks decode to more than 600 cells " +
-          'and runs in total; raise maxTotalMaskPixels to allow it',
+          'and runs in total; raise maxTotalMaskCells to allow it',
       );
       expect(coco.decodes()).toBeGreaterThan(0);
     });
@@ -415,7 +415,7 @@ describe("deserialize: a mask payload's geometry is a mask's, or none", () => {
 
   it('a document over the decode budget is refused for a malformed geometry instead', () => {
     // As in the budget tests above: about 500 cells and runs a disc, 600 in all.
-    const budget = { maxTotalMaskPixels: 600 };
+    const budget = { maxTotalMaskCells: 600 };
     const masks = saved(['m1', 'm2', 'm3', 'm4'].map(mask), cocoRleCodec);
     const coco = countingCoco();
     expect(rejection(masks, { ...coco.options, ...budget }).message).toMatch(
@@ -531,9 +531,9 @@ describe('deserialize: what is reported first', () => {
     const [m] = saved([mask('m1')]);
     const doc = [m!, edited(m!, { id: 'm2', toolType: 'point' })];
     expect(rejection(doc).message).toMatch(/^Validation failed: Annotation "m2" has mask/);
-    for (const options of [{ maxTotalMaskPixels: Number.NaN }, { maxMaskCells: -1 }]) {
+    for (const options of [{ maxTotalMaskCells: Number.NaN }, { maxMaskCells: -1 }]) {
       expect(rejection(doc, options).message).toMatch(
-        /^Failed to decode mask payload: max(MaskCells|TotalMaskPixels) must be a non-negative number/,
+        /^Failed to decode mask payload: max(MaskCells|TotalMaskCells) must be a non-negative number/,
       );
     }
   });

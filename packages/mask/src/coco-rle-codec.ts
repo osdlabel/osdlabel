@@ -446,7 +446,7 @@ export function cocoCountsToSnapshot(
   const downsample = options?.downsample ?? 1;
   assertMaskDownsample(downsample);
   if (downsample !== 1) {
-    return cocoCountsToCells(counts, imageHeight, imageWidth, downsample, options?.maxPixels);
+    return cocoCountsToCells(counts, imageHeight, imageWidth, downsample, options?.maxCells);
   }
 
   // Bound the work before doing any. The scans below are O(foreground pixels),
@@ -458,7 +458,7 @@ export function cocoCountsToSnapshot(
   // capped; a huge image holding a small mask stays decodable.
   let foreground = 0;
   for (let i = 1; i < counts.length; i += 2) foreground += counts[i]!;
-  assertDecodableCount(foreground, options?.maxPixels);
+  assertDecodableCount(foreground, options?.maxCells);
 
   const bounds = cocoForegroundBounds(counts, imageHeight);
   if (!bounds) return emptySnapshot(imageWidth, imageHeight);
@@ -468,7 +468,7 @@ export function cocoCountsToSnapshot(
   const height = bounds.maxRow - minRow + 1;
   // Only the bounding box is materialised, so that — not the image area — is
   // what has to fit. A tiny mask on a gigapixel canvas is perfectly decodable.
-  assertDecodableArea(width, height, options?.maxPixels);
+  assertDecodableArea(width, height, options?.maxCells);
   const data = new Uint8Array(width * height);
   {
     let index = 0;
@@ -562,7 +562,7 @@ function cocoCountsToCells(
   imageHeight: number,
   imageWidth: number,
   downsample: number,
-  maxPixels: number | undefined,
+  maxCells: number | undefined,
 ): MaskSnapshot {
   const d = downsample;
   const bounds = cocoForegroundBounds(counts, imageHeight);
@@ -572,7 +572,7 @@ function cocoCountsToCells(
   const width = Math.floor(bounds.maxCol / d) - cx0 + 1;
   const height = Math.floor(bounds.maxRow / d) - cy0 + 1;
   // In cells: that is what is allocated.
-  assertDecodableArea(width, height, maxPixels, d);
+  assertDecodableArea(width, height, maxCells, d);
   const data = new Uint8Array(width * height);
 
   const refuse = (): never => {

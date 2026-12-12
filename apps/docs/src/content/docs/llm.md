@@ -284,7 +284,7 @@ Valibot schema implementations for rigorous data validation.
 
 Raster mask storage and codecs, with **zero dependencies** — including on `@osdlabel/annotation`. It is the codec layer, deliberately unaware of annotations.
 
-- The `MaskBuffer` interface and its `BoundedDenseMaskBuffer` implementation: a dense buffer over the painted bounding box, grown on demand and capped by `maxPixels`.
+- The `MaskBuffer` interface and its `BoundedDenseMaskBuffer` implementation: a dense buffer over the painted bounding box, grown on demand and capped by `maxCells`.
 - Stroke rasterization (`stampCircle`, `strokeSegment`) and the `MaskSnapshot` / `MaskRegion` value types.
 - `MaskRaster`, the read-only, storage-agnostic view every reader and codec goes through (`forEachSpan` with an optional window, `forEachCheckedSpan`, `forEachLevel0Span`), with dense and run-length implementations. A mask may be stored at a power-of-two downsample, its box and geometry still in image pixels; the [grid conventions](/osdlabel/guides/serialization/#masks-at-a-downsample) are shared by every reader and writer.
 - The canonical encoding (`encodeCanonical`, `decodeCanonical`) that annotator state always holds. A mask's box is capped at 64 Mi cells, by the schema, on decode and on write.
@@ -1415,7 +1415,7 @@ actions.loadAnnotations(byImage);
 2. It converts mask payloads written in another format and decodes every mask (see [Importing](/osdlabel/guides/segmentation-brush/#importing) in the Segmentation Brush guide).
 3. It checks every annotation whole with `OsdAnnotationSchema` (see [Validation](#validation)).
 
-If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskPixels` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the document holds.
+If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskCells` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the document holds.
 
 ### Flat out, keyed in
 
@@ -2115,7 +2115,7 @@ resolution.
 
 Decoding is bounded. `maxMaskCells` caps the cells any single mask's box may
 span (64 Mi, the saved format's own cap, which it can only lower; at downsample
-`d` each cell is `d`×`d` image pixels) and `maxTotalMaskPixels` caps the
+`d` each cell is `d`×`d` image pixels) and `maxTotalMaskCells` caps the
 document as a whole, charging each mask its box's cells (image pixels at
 downsample 1) plus its run count. For a canonical payload that is the runs its
 bytes hold, zero-length ones included, so padding a payload does not make it
@@ -2125,7 +2125,7 @@ cheap.
 Decode cost per cell varies about fortyfold with a mask's run structure, so a
 budget generous enough for real documents still buys a crafted one seconds of
 blocking. The defaults resolve that conflict toward not breaking real work.
-**If you load documents you did not produce, set `maxTotalMaskPixels`
+**If you load documents you did not produce, set `maxTotalMaskCells`
 explicitly** — sized to your own workflow, it turns the crafted case from a
 minute into milliseconds.
 :::
@@ -2134,7 +2134,7 @@ minute into milliseconds.
 const { byImage, skipped } = deserialize(json, {
   maskCodecs: registry,
   maxMaskCells: 4_000_000,
-  maxTotalMaskPixels: 16_000_000,
+  maxTotalMaskCells: 16_000_000,
 });
 ```
 
@@ -2202,7 +2202,7 @@ interface MaskCodec<T = unknown> {
 
 interface MaskDecodeOptions {
   /** Refuse to decode a mask whose box is larger than this, in cells. */
-  readonly maxPixels?: number | undefined;
+  readonly maxCells?: number | undefined;
   /** For a format with no downsample of its own: decode at this one, or refuse. */
   readonly downsample?: number | undefined;
 }
@@ -2258,19 +2258,19 @@ const pngCodec: MaskCodec<{ readonly png: string }> = {
     // Check the ceiling BEFORE allocating or scanning — a payload names its own
     // dimensions, so this is the only thing standing between an importer and a
     // document that decides for itself how much work it is worth.
-    if (options?.maxPixels !== undefined && width * height > options.maxPixels) {
-      throw new RangeError(`mask of ${width}x${height} exceeds ${options.maxPixels} cells`);
+    if (options?.maxCells !== undefined && width * height > options.maxCells) {
+      throw new RangeError(`mask of ${width}x${height} exceeds ${options.maxCells} cells`);
     }
     return denseRaster(decodePng(payload.png));
   },
 };
 ```
 
-:::caution[Honour `maxPixels`, or the import bounds do not apply to your format]
+:::caution[Honour `maxCells`, or the import bounds do not apply to your format]
 `options` is optional, so a codec that ignores it still compiles — and then
 `deserialize`'s [`maxMaskCells` and
-`maxTotalMaskPixels`](#importing) silently do not bind it. `deserialize` passes
-its **remaining budget** as `maxPixels`, so checking it before doing work is
+`maxTotalMaskCells`](#importing) silently do not bind it. `deserialize` passes
+its **remaining budget** as `maxCells`, so checking it before doing work is
 what makes those limits real. Check early: a codec that scans the payload first
 and validates after has already spent the cost the bound exists to prevent.
 :::

@@ -8,11 +8,11 @@ import {
   toDenseSnapshot,
 } from '../../src/index.js';
 
-const buffer = (w = 1000, h = 1000, maxPixels?: number) =>
+const buffer = (w = 1000, h = 1000, maxCells?: number) =>
   new BoundedDenseMaskBuffer({
     imageWidth: w,
     imageHeight: h,
-    ...(maxPixels !== undefined ? { maxPixels } : {}),
+    ...(maxCells !== undefined ? { maxCells } : {}),
   });
 
 describe('BoundedDenseMaskBuffer', () => {
@@ -105,7 +105,7 @@ describe('BoundedDenseMaskBuffer', () => {
     expect(snap.data.length).toBe(0);
   });
 
-  it('throws once the allocation would exceed maxPixels', () => {
+  it('throws once the allocation would exceed maxCells', () => {
     const b = buffer(10000, 10000, 64 * 64);
     b.set(0, 0, 1); // one 64x64 chunk sits exactly at the cap
     expect(() => b.set(5000, 5000, 1)).toThrow(MaskCapacityExceededError);
@@ -134,7 +134,7 @@ describe('growth rounding yields to the cap', () => {
     const b = buffer(100, 100, 49);
     const painted = buffer(100, 100);
     for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) painted.set(x, y, 1);
-    const restored = BoundedDenseMaskBuffer.fromSnapshot(painted.snapshot(), { maxPixels: 49 });
+    const restored = BoundedDenseMaskBuffer.fromSnapshot(painted.snapshot(), { maxCells: 49 });
     expect(restored.cellCount).toBe(36);
     expect(b.cellCount).toBe(0);
 
@@ -246,7 +246,7 @@ describe('growth from an allocation with nothing set (#243 P3)', () => {
         imageHeight: 1000,
         downsample: 1,
       },
-      { maxPixels: 64 * 64 },
+      { maxCells: 64 * 64 },
     );
     expect(clear.cellCount).toBe(0);
     expect(() => stampCircle(clear, 20, 20, 4, 1)).not.toThrow();

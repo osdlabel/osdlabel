@@ -118,19 +118,32 @@ export interface DeserializeOptions {
    */
   readonly maxMaskCells?: number | undefined;
   /**
-   * Cap on the work *all* masks in the document may cost to decode together,
-   * charged per mask as its box's cells (image pixels at downsample 1) plus
-   * its run count. Defaults to {@link DEFAULT_MAX_TOTAL_MASK_PIXELS}.
+   * Cap on the work *all* masks in the document may cost to decode together.
+   * Each decoded mask is charged the cells of its decoded box (`width ×
+   * height` at its own downsample, so image pixels only at downsample 1; set
+   * or clear alike) **plus** the runs of its canonical row-major encoding (a
+   * background and a foreground run per foreground span, touching spans
+   * merged, and a trailing background run) or, for a payload already in the
+   * canonical format, the runs its bytes hold when that is more (zero-length
+   * runs included, so padding a payload does not make it cheap). The cells
+   * are checked before
+   * each decode, which is handed what is left of the budget as its cell cap;
+   * the runs are billed after it, so the total can overrun by one mask's runs,
+   * and the next mask then pays for both. Named for its cells, the larger
+   * term; the runs are what bill a mask's structure. Defaults to
+   * {@link DEFAULT_MAX_TOTAL_MASK_CELLS}.
    *
    * Without this, a per-mask cap is no bound at all — a document can hold
    * arbitrarily many masks that are each individually legal.
    */
-  readonly maxTotalMaskPixels?: number | undefined;
+  readonly maxTotalMaskCells?: number | undefined;
 }
 
 /**
- * Default document-wide decode budget, in cells (image pixels at downsample 1)
- * plus runs: thirty-two masks at the per-mask cap.
+ * Default document-wide decode budget, charged as each mask's box cells (image
+ * pixels at downsample 1) plus its canonical run count (see
+ * {@link DeserializeOptions.maxTotalMaskCells}): thirty-two times the per-mask
+ * cap, `32 × MAX_MASK_CELLS`.
  *
  * **No finite default makes `serialize` and `deserialize` symmetric.** `serialize`
  * imposes no budget and a document may hold any number of masks, so for any
@@ -154,11 +167,11 @@ export interface DeserializeOptions {
  * that is the bound doing its job; it is not protection from a determined
  * attacker.
  *
- * **If you load documents you did not produce, set `maxTotalMaskPixels`
+ * **If you load documents you did not produce, set `maxTotalMaskCells`
  * explicitly.** Sized to what your own workflow actually needs, it turns the
  * crafted case from a minute into milliseconds.
  */
-export const DEFAULT_MAX_TOTAL_MASK_PIXELS = 32 * MAX_MASK_CELLS;
+export const DEFAULT_MAX_TOTAL_MASK_CELLS = 32 * MAX_MASK_CELLS;
 
 /** Serialize OSD annotation state into a flat array of annotations */
 export function serialize(state: AnnotationState<OsdFields>): Annotation<OsdFields>[];
@@ -186,7 +199,7 @@ export function serialize(
     let encoded: unknown;
     try {
       snapshot = decodeCanonicalRaster(annotation.rawAnnotationData.data, {
-        maxPixels: options.maxMaskCells,
+        maxCells: options.maxMaskCells,
       });
       // A codec that has not said it honours `downsample` reads a snapshot's
       // cell box as image pixels, and would export the mask shrunk towards the
@@ -277,7 +290,7 @@ export function serialize(
  *
  * Before any of that, `options`' decode bounds are checked, since an invalid
  * one is a fault in the call rather than in the document: `maxMaskCells` or
- * `maxTotalMaskPixels` that is not a non-negative number (`NaN`, say) throws
+ * `maxTotalMaskCells` that is not a non-negative number (`NaN`, say) throws
  * whatever the document holds.
  *
  * A vector annotation stores its shape twice, and each field is authoritative
@@ -434,7 +447,7 @@ function decodeBounds(options: DeserializeOptions): DecodeBounds {
   };
   return {
     perMask: Math.min(bound(options.maxMaskCells, MAX_MASK_CELLS, 'maxMaskCells'), MAX_MASK_CELLS),
-    budget: bound(options.maxTotalMaskPixels, DEFAULT_MAX_TOTAL_MASK_PIXELS, 'maxTotalMaskPixels'),
+    budget: bound(options.maxTotalMaskCells, DEFAULT_MAX_TOTAL_MASK_CELLS, 'maxTotalMaskCells'),
   };
 }
 
@@ -540,10 +553,10 @@ function normalizeMasks(
         ? (geometry as { downsample?: unknown }).downsample
         : undefined;
     const downsample = isMaskDownsample(declared) ? declared : undefined;
-    const decode = (maxPixels: number): MaskRaster =>
+    const decode = (maxCells: number): MaskRaster =>
       codec?.decode !== undefined
-        ? codec.decode(data, { maxPixels, downsample })
-        : decodeCanonicalRaster(data as CanonicalMaskData, { maxPixels });
+        ? codec.decode(data, { maxCells, downsample })
+        : decodeCanonicalRaster(data as CanonicalMaskData, { maxCells });
 
     const id = (entry as { id?: unknown }).id;
     const skip = (message: string): typeof DROPPED => {
@@ -592,7 +605,7 @@ function normalizeMasks(
         if (retry === null) {
           throw new BudgetExceededError(
             `Document's masks decode to more than ${budget} cells and runs in total; ` +
-              `raise maxTotalMaskPixels to allow it`,
+              `raise maxTotalMaskCells to allow it`,
           );
         }
         fault = retry.error;

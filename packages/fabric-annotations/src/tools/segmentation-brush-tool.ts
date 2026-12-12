@@ -389,13 +389,13 @@ export class SegmentationBrushTool extends BaseTool {
           downsample < target.snapshot.downsample
             ? refineRaster(target.snapshot, downsample, this.capacity())
             : target.snapshot;
-        this.buffer = BoundedDenseMaskBuffer.fromSnapshot(source, this.maxPixelsOption());
+        this.buffer = BoundedDenseMaskBuffer.fromSnapshot(source, this.maxCellsOption());
         targetCells = source.cells;
       } else {
         this.buffer = new BoundedDenseMaskBuffer({
           imageWidth: imageSize.width,
           imageHeight: imageSize.height,
-          ...this.maxPixelsOption(),
+          ...this.maxCellsOption(),
         });
       }
       this.changesAtStart = this.buffer.changeCount;
@@ -657,7 +657,7 @@ export class SegmentationBrushTool extends BaseTool {
     return this.erasing ? 0 : 1;
   }
 
-  private maxPixelsOption(): { maxPixels?: number } {
+  private maxCellsOption(): { maxCells?: number } {
     // Screened, not just forwarded. The buffer raises a plain `RangeError` for
     // a non-positive or non-finite cap, which is not the
     // `MaskCapacityExceededError` the stroke knows how to abandon — so a bad
@@ -670,13 +670,13 @@ export class SegmentationBrushTool extends BaseTool {
     // encoder will write and no reader will load.
     const cap = this.config.maxCells;
     return cap !== undefined && Number.isFinite(cap) && cap > 0
-      ? { maxPixels: Math.min(cap, MAX_MASK_CELLS) }
+      ? { maxCells: Math.min(cap, MAX_MASK_CELLS) }
       : {};
   }
 
   /** The cell cap a stroke's buffer is held to. */
   private capacity(): number {
-    return this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS;
+    return this.maxCellsOption().maxCells ?? MAX_MASK_CELLS;
   }
 
   /**
@@ -819,7 +819,7 @@ export class SegmentationBrushTool extends BaseTool {
           `box rounded out to its grid`,
       );
     }
-    this.buffer = BoundedDenseMaskBuffer.fromSnapshot(coarse, this.maxPixelsOption());
+    this.buffer = BoundedDenseMaskBuffer.fromSnapshot(coarse, this.maxCellsOption());
     this.changesAtStart = undefined;
     const painted = this.paintedBounds;
     if (painted) {
@@ -925,7 +925,7 @@ export class SegmentationBrushTool extends BaseTool {
         ? error
         : new MaskCapacityExceededError(
             bounds.width * bounds.height,
-            this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS,
+            this.maxCellsOption().maxCells ?? MAX_MASK_CELLS,
             this.buffer.downsample,
           ),
     );

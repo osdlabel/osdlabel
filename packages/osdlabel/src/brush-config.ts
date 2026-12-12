@@ -205,7 +205,7 @@ export function buildSegmentationBrushConfig(
       // The same cap the buffer will use, so a mask the host's lowered cap
       // cannot hold is refused here, where it costs one decode, rather than by
       // the buffer after it.
-      snapshot: decodeCanonicalRaster(selected.data, { maxPixels: maxCells }),
+      snapshot: decodeCanonicalRaster(selected.data, { maxCells: maxCells }),
       ...(previewFill !== undefined ? { fill: previewFill } : {}),
     };
   };

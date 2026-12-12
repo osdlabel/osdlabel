@@ -24,7 +24,7 @@ export interface MaskDecodeOptions {
    * format's cap (`MAX_MASK_CELLS`); a codec should check it
    * **before** allocating or scanning, not after.
    */
-  readonly maxPixels?: number | undefined;
+  readonly maxCells?: number | undefined;
   /**
    * The downsample to decode at, for a format that cannot carry one itself —
    * COCO's runs are always image pixels. `deserialize` passes the annotation's

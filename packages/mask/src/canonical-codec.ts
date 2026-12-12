@@ -252,7 +252,7 @@ function assertCountsFitBox(counts: unknown, area: number): void {
  * Payloads routinely arrive from disk or the network, so the dimensions are
  * treated as untrusted, and the run lengths are bounded by the box before
  * they are decoded. The box's size in cells is checked against
- * `options.maxPixels` (default `MAX_MASK_CELLS`, the format's cap,
+ * `options.maxCells` (default `MAX_MASK_CELLS`, the format's cap,
  * which the validation schema and the encoder also apply).
  */
 export function decodeCanonicalRaster(
@@ -265,7 +265,7 @@ export function decodeCanonicalRaster(
   assertPixelDimensions(data.width, data.height);
   const cellsWide = Math.ceil(data.width / downsample);
   const cellsHigh = Math.ceil(data.height / downsample);
-  assertDecodableArea(cellsWide, cellsHigh, options?.maxPixels, downsample);
+  assertDecodableArea(cellsWide, cellsHigh, options?.maxCells, downsample);
   assertDecodableOrigin(data.x, data.y);
   // The image dimensions travel with the mask and are what COCO export uses to
   // place it. A fractional one is as meaningless here as on the COCO path,
@@ -296,14 +296,14 @@ export function decodeCanonicalRaster(
 
 /**
  * Decodes a canonical payload to a dense snapshot over its box — for a host
- * that wants the pixel array. Bounded by `options.maxPixels` like
+ * that wants the pixel array. Bounded by `options.maxCells` like
  * {@link decodeCanonicalRaster}, which it builds on.
  */
 export function decodeCanonical(
   data: CanonicalMaskData,
   options?: MaskDecodeOptions,
 ): MaskSnapshot {
-  return toDenseSnapshot(decodeCanonicalRaster(data, options), options?.maxPixels);
+  return toDenseSnapshot(decodeCanonicalRaster(data, options), options?.maxCells);
 }
 
 /** The codec used for masks held in annotation state. */

@@ -99,13 +99,13 @@ describe('downsampled buffer', () => {
     const fine = new BoundedDenseMaskBuffer({
       imageWidth: 4096,
       imageHeight: 4096,
-      maxPixels: cap,
+      maxCells: cap,
     });
     expect(() => strokeSegment(fine, 10, 10, 4000, 4000, 8, 1)).toThrow(MaskCapacityExceededError);
     const coarse = new BoundedDenseMaskBuffer({
       imageWidth: 4096,
       imageHeight: 4096,
-      maxPixels: cap,
+      maxCells: cap,
       downsample: 64,
     });
     strokeSegment(coarse, 10, 10, 4000, 4000, 8, 1);
@@ -252,7 +252,7 @@ describe('COCO RLE at a downsample', () => {
     const expanded = upsampleSnapshot(snapshot, Infinity);
     const counts = snapshotToCocoCounts(snapshot);
     expect(counts).toEqual(snapshotToCocoCounts(expanded));
-    const decoded = cocoCountsToSnapshot(counts, 403, 601, { maxPixels: Infinity });
+    const decoded = cocoCountsToSnapshot(counts, 403, 601, { maxCells: Infinity });
     // Compared as plain arrays: a deep equality over a typed array is slow.
     expect({ ...decoded, data: Array.from(decoded.data) }).toEqual({
       ...expanded,

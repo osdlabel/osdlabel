@@ -23,7 +23,7 @@ boundary, so adopting another format changes nothing about how painting works.
 `BoundedDenseMaskBuffer` keeps a dense buffer covering **only the painted
 bounding box**, growing on demand. This is the model CVAT and 3D Slicer
 converged on, and it is what makes painting affordable on deep-zoom images:
-cost scales with the area you paint, not the size of the image. A `maxPixels`
+cost scales with the area you paint, not the size of the image. A `maxCells`
 cap guards against a mask whose bounding box balloons.
 
 `MaskBuffer` is an interface, so a tiled sparse implementation can replace the

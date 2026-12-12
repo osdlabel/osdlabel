@@ -98,15 +98,16 @@ export function snapshotImageBox(snapshot: MaskBoxFields): MaskRegion {
  * payload means, at full resolution.
  *
  * For a codec that only understands level-0 snapshots, and for tests. The
- * result is `downsample` squared times larger, so it is bounded by `maxPixels`
- * like any other allocation, and refused when it would not fit.
+ * result is `downsample` squared times larger, so it is bounded by `maxCells`
+ * (counting its cells, one per image pixel) like any other allocation, and
+ * refused when it would not fit.
  */
-export function upsampleSnapshot(input: MaskRasterInput, maxPixels: number): MaskSnapshot {
+export function upsampleSnapshot(input: MaskRasterInput, maxCells: number): MaskSnapshot {
   const d = maskDownsampleOf(input);
-  if (d === 1) return toDenseSnapshot(input, maxPixels);
+  if (d === 1) return toDenseSnapshot(input, maxCells);
   const box = snapshotImageBox(input);
   const area = box.width * box.height;
-  if (area > maxPixels) throw new MaskCapacityExceededError(area, maxPixels);
+  if (area > maxCells) throw new MaskCapacityExceededError(area, maxCells);
   // The cell grid is d^2 smaller than the area just checked.
   const snapshot = toDenseSnapshot(input, Infinity);
   const data = new Uint8Array(area);

@@ -2,7 +2,7 @@ import { MAX_MASK_CELLS } from './bounded-dense-mask-buffer.js';
 import { MaskCapacityExceededError } from './mask-buffer.js';
 
 /**
- * Rejects mask dimensions that would allocate more than `maxPixels`.
+ * Rejects mask dimensions that would allocate more than `maxCells`.
  *
  * Decoders read dimensions straight out of a payload that typically came from
  * disk or the network. Without this, a document claiming a 1e6 x 1e6 mask turns
@@ -34,11 +34,11 @@ export function assertPixelDimensions(width: number, height: number): void {
 export function assertDecodableArea(
   width: number,
   height: number,
-  maxPixels?: number,
+  maxCells?: number,
   downsample = 1,
 ): void {
   assertPixelDimensions(width, height);
-  const cap = maxPixels ?? MAX_MASK_CELLS;
+  const cap = maxCells ?? MAX_MASK_CELLS;
   const area = width * height;
   if (area > cap) throw new MaskCapacityExceededError(area, cap, downsample);
 }
@@ -137,7 +137,7 @@ export function assertBoxInsideImage(
  * They are different numbers for a sparse format like COCO RLE, where the
  * payload names an image size but the decoder only walks the foreground.
  */
-export function assertDecodableCount(pixels: number, maxPixels?: number): void {
-  const cap = maxPixels ?? MAX_MASK_CELLS;
-  if (pixels > cap) throw new MaskCapacityExceededError(pixels, cap);
+export function assertDecodableCount(cells: number, maxCells?: number): void {
+  const cap = maxCells ?? MAX_MASK_CELLS;
+  if (cells > cap) throw new MaskCapacityExceededError(cells, cap);
 }

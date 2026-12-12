@@ -239,7 +239,7 @@ describe('a mask whose box is past the dense cap', () => {
 
     // Raised past the cap, a reader that keeps runs as runs holds it in
     // O(runs), byte for byte: the storage never allocates the box.
-    const runs = decodeCanonicalRaster(payload, { maxPixels: Infinity });
+    const runs = decodeCanonicalRaster(payload, { maxCells: Infinity });
     expect(runs.cellCount).toBe(big.cellCount);
     expect(rasterPixelCount(runs)).toBe(81_000_100);
     expect(encodeCanonicalUncapped(runs)).toEqual(payload);
@@ -268,7 +268,7 @@ describe('a mask whose box is past the dense cap', () => {
     expect((counts.length - 1) / 2).toBe(9010);
     expect(
       snapshotToCocoCounts(
-        decodeCanonicalRaster(encodeCanonicalUncapped(big), { maxPixels: Infinity }),
+        decodeCanonicalRaster(encodeCanonicalUncapped(big), { maxCells: Infinity }),
       ),
     ).toEqual(counts);
   });

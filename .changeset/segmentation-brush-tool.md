@@ -263,7 +263,7 @@ budget at each press from the new optional
   `cocoCountsToSnapshot`, `encodeCocoCountsString`, `decodeCocoCountsString`,
   `cocoBbox`, `cocoArea`, `isCocoInteropSafe`,
   `COCO_MAX_INTEROP_IMAGE_PIXELS`); the decode guards `assertBoxInsideImage` (whose optional last argument names the image and downsample, when the box is in cells) and `assertCountableImage`,
-  for a third-party codec that honours `maxPixels`, and `MAX_IMAGE_SIDE`, the
+  for a third-party codec that honours `maxCells`, and `MAX_IMAGE_SIDE`, the
   longest image side a mask may record (2^26, the same bound the validation
   schema applies); and the COCO payload types
   `CocoRleSegmentation` / `CocoRleUncompressedSegmentation`.
@@ -298,9 +298,9 @@ budget at each press from the new optional
   `buildSegmentationBrushConfig` + `BrushConfigAccessors` /
   `BrushConfigDispatchers`, `nextBrushRadius`, `BrushOptions`,
   `displayBudget` (the budget a `maxCanvasPixels` option means, as the
-  renderer reads it), `DEFAULT_MAX_TOTAL_MASK_PIXELS`, and `SerializeOptions` /
+  renderer reads it), `DEFAULT_MAX_TOTAL_MASK_CELLS`, and `SerializeOptions` /
   `DeserializeOptions` / `ExportedAnnotation` for the new `maskCodec`,
-  `maskCodecs`, `maxMaskCells` and `maxTotalMaskPixels` options on
+  `maskCodecs`, `maxMaskCells` and `maxTotalMaskCells` options on
   `serialize` / `deserialize` (`serialize`'s `maxMaskCells` only lowers the
   cap it re-encodes under). `canAddAnnotation(status, type)` says
   whether a tool may add an annotation, which for the brush is no longer what
@@ -416,8 +416,9 @@ create yourself.
 ## Hardening on the import path
 
 `deserialize` now decodes every mask it is given, canonical ones included, and
-bounds that work: `maxMaskCells` caps any one mask and `maxTotalMaskPixels`
-caps the document. Annotations are grouped into null-prototype maps, so a
+bounds that work: `maxMaskCells` caps any one mask and `maxTotalMaskCells`
+caps the document, charging each mask its decoded box's cells plus its run
+count (`DEFAULT_MAX_TOTAL_MASK_CELLS` is 32 times the per-mask cap). Annotations are grouped into null-prototype maps, so a
 crafted `imageId` can no longer reach `Object.prototype` — that last one fixes
 behaviour that predates this change.
 
@@ -447,7 +448,7 @@ degrades alone instead of blanking its whole grid cell.
   geometry out), rather than loaded as a mask under the brush. Any other
   field that is missing or of the wrong type is left to `OsdAnnotationSchema`,
   which checks every annotation whole once the masks are decoded. Invalid
-  `maxMaskCells` or `maxTotalMaskPixels` options are reported before any of
+  `maxMaskCells` or `maxTotalMaskCells` options are reported before any of
   this.
 - **The run lengths are bounded by the box before they are decoded.** A
   payload for a one-pixel mask could carry tens of megabytes of varints and

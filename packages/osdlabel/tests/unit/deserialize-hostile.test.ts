@@ -139,13 +139,13 @@ describe('deserialize: bounding the work a document can demand', () => {
       id: `mask-${i}`,
     }));
 
-    expect(() => deserialize(doc, { maskCodecs: registry, maxTotalMaskPixels: 50_000 })).toThrow(
+    expect(() => deserialize(doc, { maskCodecs: registry, maxTotalMaskCells: 50_000 })).toThrow(
       SerializationError,
     );
     // The same masks load when the budget covers them — the bound is on the
     // document's total, not on any one of them.
     expect(() =>
-      deserialize(doc, { maskCodecs: registry, maxTotalMaskPixels: 10_000_000 }),
+      deserialize(doc, { maskCodecs: registry, maxTotalMaskCells: 10_000_000 }),
     ).not.toThrow();
   });
 
@@ -159,7 +159,7 @@ describe('deserialize: bounding the work a document can demand', () => {
     };
     const { skipped } = deserialize([empty, empty], {
       maskCodecs: registry,
-      maxTotalMaskPixels: 0,
+      maxTotalMaskCells: 0,
     });
     expect(skipped).toEqual([]);
   });
@@ -187,15 +187,15 @@ describe('deserialize: bounding the work a document can demand', () => {
       id: `mask-${i}`,
     }));
 
-    expect(() => deserialize(doc, { maxTotalMaskPixels: 100_000 })).toThrow(SerializationError);
-    expect(deserialize(doc, { maxTotalMaskPixels: Number.POSITIVE_INFINITY }).skipped).toEqual([]);
+    expect(() => deserialize(doc, { maxTotalMaskCells: 100_000 })).toThrow(SerializationError);
+    expect(deserialize(doc, { maxTotalMaskCells: Number.POSITIVE_INFINITY }).skipped).toEqual([]);
   });
 
   it('still rejects a bound that is not a number at all', () => {
     const doc = [maskAnnotation(solidMask(64))];
-    expect(() => deserialize(doc, { maxTotalMaskPixels: Number.NaN })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxTotalMaskCells: Number.NaN })).toThrow(SerializationError);
     expect(() => deserialize(doc, { maxMaskCells: Number.NaN })).toThrow(SerializationError);
-    expect(() => deserialize(doc, { maxTotalMaskPixels: -1 })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxTotalMaskCells: -1 })).toThrow(SerializationError);
   });
 
   it('lets a host tighten the per-mask cap for an untrusted document', () => {
@@ -320,7 +320,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     // the box. The first decode fails at the budget's cap; the retry at the
     // mask's own cap finds the real fault, and that is what is reported.
     const broken = { ...solidMask(2000), counts: toBase64([0, ...encodeLeb(2000 * 2000 - 1)]) };
-    const { skipped } = deserialize([maskAnnotation(broken)], { maxTotalMaskPixels: 1_000_000 });
+    const { skipped } = deserialize([maskAnnotation(broken)], { maxTotalMaskCells: 1_000_000 });
     expect(skipped).toHaveLength(1);
     expect(skipped[0]!.reason).toMatch(/Run lengths sum to/);
     expect(skipped[0]!.reason).not.toMatch(/limit of 1000000/);
@@ -343,7 +343,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     const opts = {
       maskCodecs: registry,
       maxMaskCells: 400,
-      maxTotalMaskPixels: 1_600,
+      maxTotalMaskCells: 1_600,
     };
 
     for (const doc of [
@@ -366,7 +366,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
       deserialize(doc, {
         maskCodecs: registry,
         maxMaskCells: 400,
-        maxTotalMaskPixels: 600,
+        maxTotalMaskCells: 600,
       }),
     ).toThrow(SerializationError);
   });
@@ -378,9 +378,9 @@ describe('deserialize: attributing a failure to the right cause', () => {
     const custom = {
       format: 'custom',
       encode: () => ({}),
-      decode: (payload: { readonly side: number }, options?: { readonly maxPixels?: number }) => {
+      decode: (payload: { readonly side: number }, options?: { readonly maxCells?: number }) => {
         const px = payload.side * payload.side;
-        if (options?.maxPixels !== undefined && px > options.maxPixels) {
+        if (options?.maxCells !== undefined && px > options.maxCells) {
           throw new RangeError(`custom codec refuses ${px}`);
         }
         return {
@@ -399,7 +399,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     }));
 
     expect(() =>
-      deserialize(doc, { maskCodecs: registry, maxMaskCells: 10_000, maxTotalMaskPixels: 20_000 }),
+      deserialize(doc, { maskCodecs: registry, maxMaskCells: 10_000, maxTotalMaskCells: 20_000 }),
     ).toThrow(SerializationError);
   });
 });
@@ -409,7 +409,7 @@ describe('deserialize: the bounds themselves are validated', () => {
     // `NaN` makes every comparison false, so an unvalidated bound does not
     // misbehave — it disables the only thing bounding this path.
     const doc = [maskAnnotation(solidMask(1024))];
-    expect(() => deserialize(doc, { maxTotalMaskPixels: Number.NaN })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxTotalMaskCells: Number.NaN })).toThrow(SerializationError);
     expect(() => deserialize(doc, { maxMaskCells: Number.NaN })).toThrow(SerializationError);
     expect(() => deserialize(doc, { maxMaskCells: -1 })).toThrow(SerializationError);
   });
@@ -656,7 +656,7 @@ describe('deserialize: the decode bounds reject non-numbers', () => {
     const doc = [maskAnnotation(solidMask(64))];
     for (const bad of ['big', null, {}, []] as unknown[]) {
       expect(() => deserialize(doc, { maxMaskCells: bad as number })).toThrow(SerializationError);
-      expect(() => deserialize(doc, { maxTotalMaskPixels: bad as number })).toThrow(
+      expect(() => deserialize(doc, { maxTotalMaskCells: bad as number })).toThrow(
         SerializationError,
       );
     }
@@ -727,7 +727,7 @@ describe('deserialize: a hostile payload is refused before it costs anything', (
     // box: this used to decode all of it first.
     const doc = [maskAnnotation({ ...solidMask(1), counts: 'AAAA'.repeat(10_000_000) })];
     const started = Date.now();
-    const { skipped } = deserialize(doc, { maxMaskCells: 1, maxTotalMaskPixels: 1 });
+    const { skipped } = deserialize(doc, { maxMaskCells: 1, maxTotalMaskCells: 1 });
     expect(Date.now() - started).toBeLessThan(500);
     expect(skipped).toHaveLength(1);
     expect(skipped[0]!.reason).toMatch(/longer than any encoding of 1 pixels/);
@@ -802,10 +802,10 @@ describe('deserialize: a hostile payload at a downsample', () => {
     };
     expect(16_384 * 16_384).toBeGreaterThan(MAX_MASK_CELLS);
     const doc = [maskAnnotation(data)];
-    const { skipped } = deserialize(doc, { maxTotalMaskPixels: 2_000_000 });
+    const { skipped } = deserialize(doc, { maxTotalMaskCells: 2_000_000 });
     expect(skipped).toEqual([]);
     // And the cells are what the budget bills: below them, the document fails.
-    expect(() => deserialize(doc, { maxTotalMaskPixels: 1024 * 1024 - 1 })).toThrow(
+    expect(() => deserialize(doc, { maxTotalMaskCells: 1024 * 1024 - 1 })).toThrow(
       SerializationError,
     );
   });
@@ -867,20 +867,20 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
       { ...maskAnnotation(solidMask(900)), id: 'big' },
       { ...maskAnnotation(null as unknown as Record<string, unknown>), id: 'null-data' },
     ];
-    const { skipped } = deserialize(doc, { maxTotalMaskPixels: 1_000_000 });
+    const { skipped } = deserialize(doc, { maxTotalMaskCells: 1_000_000 });
     expect(skipped).toEqual([
       { id: 'null-data', reason: 'Mask payload must be an object, got null' },
     ]);
   });
 
   it('skips a mask whose codec throws a value with no string form, on either path', () => {
-    for (const maxTotalMaskPixels of [Infinity, 1_000]) {
+    for (const maxTotalMaskCells of [Infinity, 1_000]) {
       const doc = [{ ...maskAnnotation({ side: 1 }, 'throws'), id: 'm' }];
       const { skipped } = deserialize(doc, {
         maskCodecs: throwing(Object.create(null)),
-        maxTotalMaskPixels,
+        maxTotalMaskCells,
       });
-      expect(skipped, `budget ${maxTotalMaskPixels}`).toEqual([
+      expect(skipped, `budget ${maxTotalMaskCells}`).toEqual([
         {
           id: 'm',
           reason:
@@ -891,10 +891,10 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
   });
 
   it('gives a codec throwing undefined one reason, whichever path it took', () => {
-    const reasons = [Infinity, 1_000].map((maxTotalMaskPixels) =>
+    const reasons = [Infinity, 1_000].map((maxTotalMaskCells) =>
       deserialize([{ ...maskAnnotation({ side: 1 }, 'throws'), id: 'm' }], {
         maskCodecs: throwing(undefined),
-        maxTotalMaskPixels,
+        maxTotalMaskCells,
       }).skipped.map((s) => s.reason),
     );
     expect(reasons[0]).toEqual([
@@ -912,14 +912,14 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
       { ...maskAnnotation(solidMask(1000)), id: 'a' },
       { ...maskAnnotation(solidMask(1)), id: 'b' },
     ];
-    const { byImage, skipped } = deserialize(doc, { maxTotalMaskPixels: 1_000_003 });
+    const { byImage, skipped } = deserialize(doc, { maxTotalMaskCells: 1_000_003 });
     expect(skipped).toEqual([]);
     expect(
       Object.values(byImage)
         .flatMap((forImage) => Object.keys(forImage))
         .sort(),
     ).toEqual(['a', 'b']);
-    expect(() => deserialize(doc, { maxTotalMaskPixels: 1_000_002 })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxTotalMaskCells: 1_000_002 })).toThrow(SerializationError);
   });
 
   it('bills the runs a padded payload holds, not just the spans they decode to (#149 final 8)', () => {
@@ -939,10 +939,10 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
     // The honest pair fits 10,003 (as the test above shows at 1000²); the
     // padded one needs its runs too.
     const honest = [{ ...maskAnnotation(solidMask(100)), id: 'a' }, doc[1]!];
-    expect(deserialize(honest, { maxTotalMaskPixels: 10_003 }).skipped).toEqual([]);
-    expect(() => deserialize(doc, { maxTotalMaskPixels: 10_003 })).toThrow(SerializationError);
-    expect(deserialize(doc, { maxTotalMaskPixels: 10_000 + padding + 3 }).skipped).toEqual([]);
-    expect(() => deserialize(doc, { maxTotalMaskPixels: 10_000 + padding + 2 })).toThrow(
+    expect(deserialize(honest, { maxTotalMaskCells: 10_003 }).skipped).toEqual([]);
+    expect(() => deserialize(doc, { maxTotalMaskCells: 10_003 })).toThrow(SerializationError);
+    expect(deserialize(doc, { maxTotalMaskCells: 10_000 + padding + 3 }).skipped).toEqual([]);
+    expect(() => deserialize(doc, { maxTotalMaskCells: 10_000 + padding + 2 })).toThrow(
       SerializationError,
     );
   });
@@ -962,16 +962,16 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
         downsample: 1,
       }),
     } as never);
-    for (const maxTotalMaskPixels of [Infinity, 1_000_010]) {
+    for (const maxTotalMaskCells of [Infinity, 1_000_010]) {
       const doc = [
         { ...maskAnnotation(solidMask(1000)), id: 'big' },
         { ...maskAnnotation({ any: 'thing' }, 'short-data'), id: 'short' },
         vectorAnnotation('img-1', 'rect'),
       ];
-      const { byImage, skipped } = deserialize(doc, { maskCodecs: shortData, maxTotalMaskPixels });
+      const { byImage, skipped } = deserialize(doc, { maskCodecs: shortData, maxTotalMaskCells });
       expect(
         skipped.map((s) => s.id),
-        `budget ${maxTotalMaskPixels}`,
+        `budget ${maxTotalMaskCells}`,
       ).toEqual(['short']);
       expect(skipped[0]!.reason).toMatch(/Snapshot data has 15 pixels/);
       expect(Object.keys(byImage['img-1' as never]!).sort()).toEqual(['big', 'rect']);
@@ -994,12 +994,12 @@ describe('deserialize: the budget path keeps each mask its own reason (#149 mino
       ['a throwing getter', throwingGetter, 'the codec threw a value with no string form'],
       ['a revoked Proxy', revoked.proxy, 'the codec threw a value with no string form'],
     ] as const) {
-      for (const maxTotalMaskPixels of [Infinity, 1_000]) {
+      for (const maxTotalMaskCells of [Infinity, 1_000]) {
         const { skipped } = deserialize([{ ...maskAnnotation({ side: 1 }, 'throws'), id: 'm' }], {
           maskCodecs: throwing(thrown),
-          maxTotalMaskPixels,
+          maxTotalMaskCells,
         });
-        expect(skipped, `${name}, budget ${maxTotalMaskPixels}`).toEqual([
+        expect(skipped, `${name}, budget ${maxTotalMaskCells}`).toEqual([
           { id: 'm', reason: `Codec "throws" could not decode the mask: ${reason}` },
         ]);
       }

@@ -40,7 +40,7 @@ function toDimension(value: number, name: string): number {
  * downsample 1): 64 Mi, about 64 MB at one byte a cell.
  *
  * Not a default a host can raise. Every option that bounds a mask's cells
- * (`maxPixels` here and on decode, `BrushOptions.maxCells`, `maxMaskCells` on
+ * (`maxCells` here and on decode, `BrushOptions.maxCells`, `maxMaskCells` on
  * `serialize` / `deserialize`) can only lower it, because the validation schema
  * refuses a mask past it. `@osdlabel/validation` holds a copy under the same
  * name; `osdlabel` asserts at compile time that the two agree.
@@ -51,7 +51,7 @@ export interface BoundedDenseMaskBufferOptions {
   readonly imageWidth: number;
   readonly imageHeight: number;
   /** Maximum allocated cells before {@link MaskCapacityExceededError}. */
-  readonly maxPixels?: number | undefined;
+  readonly maxCells?: number | undefined;
   /**
    * Image pixels per cell along each axis: a power of two, default 1. The
    * buffer then addresses the image's `ceil(side / downsample)` cell grid, and
@@ -78,7 +78,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
   readonly downsample: number;
   readonly gridWidth: number;
   readonly gridHeight: number;
-  private readonly maxPixels: number;
+  private readonly maxCells: number;
 
   /** Allocated region (a superset of the set pixels). */
   private ax = 0;
@@ -94,11 +94,11 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     // check and silently disable the capacity cap, so reject it outright.
     this.imageWidth = toDimension(options.imageWidth, 'imageWidth');
     this.imageHeight = toDimension(options.imageHeight, 'imageHeight');
-    const maxPixels = options.maxPixels ?? MAX_MASK_CELLS;
-    if (!Number.isFinite(maxPixels) || maxPixels <= 0) {
-      throw new RangeError(`maxPixels must be a positive finite number, got ${maxPixels}`);
+    const maxCells = options.maxCells ?? MAX_MASK_CELLS;
+    if (!Number.isFinite(maxCells) || maxCells <= 0) {
+      throw new RangeError(`maxCells must be a positive finite number, got ${maxCells}`);
     }
-    this.maxPixels = maxPixels;
+    this.maxCells = maxCells;
     const downsample = options.downsample ?? 1;
     assertMaskDownsample(downsample);
     this.downsample = downsample;
@@ -116,7 +116,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: raster.imageWidth,
       imageHeight: raster.imageHeight,
-      ...(options?.maxPixels !== undefined ? { maxPixels: options.maxPixels } : {}),
+      ...(options?.maxCells !== undefined ? { maxCells: options.maxCells } : {}),
       downsample: raster.downsample,
     });
     if (raster.cells.width > 0 && raster.cells.height > 0) buffer.blit(raster);
@@ -140,7 +140,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     assertDecodableOrigin(box.x, box.y);
     // The dense cap is this buffer's own policy: it is what this
     // implementation allocates, not a property of the mask.
-    assertDecodableArea(box.width, box.height, this.maxPixels, this.downsample);
+    assertDecodableArea(box.width, box.height, this.maxCells, this.downsample);
     // Every in-tree caller arrives via a decoder, which already checked this.
     // A host handing us a snapshot it built itself — a model's output, say —
     // does not, and `reserve` clips the overhang away: the mask would come
@@ -341,7 +341,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     // an earlier growth — so when keeping all of it would pass the cap, keep
     // only the set cells. Otherwise a long thin stroke was refused for the
     // rows a dab's rounding added a hundred cells back.
-    if (hasRegion && (maxX - minX + 1) * (maxY - minY + 1) > this.maxPixels) {
+    if (hasRegion && (maxX - minX + 1) * (maxY - minY + 1) > this.maxCells) {
       const tight = this.count === 0 ? null : this.tightBox();
       minX = tight ? Math.min(this.ax + tight.minCol, x) : x;
       minY = tight ? Math.min(this.ay + tight.minRow, y) : y;
@@ -358,7 +358,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     // overrun the cap, settle for exactly the region asked for. Otherwise a
     // mask that decodes under the cap — the decoder bounds the box, not the
     // allocation — renders but refuses the first stroke that refines it.
-    if ((nRight - nx) * (nBottom - ny) > this.maxPixels) {
+    if ((nRight - nx) * (nBottom - ny) > this.maxCells) {
       nx = minX;
       ny = minY;
       nRight = maxX + 1;
@@ -368,8 +368,8 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     const nh = nBottom - ny;
 
     const requested = nw * nh;
-    if (requested > this.maxPixels) {
-      throw new MaskCapacityExceededError(requested, this.maxPixels, this.downsample);
+    if (requested > this.maxCells) {
+      throw new MaskCapacityExceededError(requested, this.maxCells, this.downsample);
     }
 
     const next = new Uint8Array(requested);

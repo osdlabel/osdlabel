@@ -119,7 +119,7 @@ describe('stroke capacity', () => {
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: 4096,
       imageHeight: 4096,
-      maxPixels: 64 * 64,
+      maxCells: 64 * 64,
     });
     stampCircle(buffer, 32, 32, 4, 1);
     const before = buffer.cellCount;
@@ -134,7 +134,7 @@ describe('stroke capacity', () => {
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: 4096,
       imageHeight: 4096,
-      maxPixels: 64 * 64,
+      maxCells: 64 * 64,
     });
     stampCircle(buffer, 32, 32, 4, 1);
     const before = buffer.cellCount;
@@ -149,7 +149,7 @@ describe('stroke capacity', () => {
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: 4096,
       imageHeight: 4096,
-      maxPixels: 64 * 64,
+      maxCells: 64 * 64,
     });
     stampCircle(buffer, 32, 32, 4, 1);
     expect(() => stampCircle(buffer, 3000, 3000, 300, 0)).not.toThrow();
@@ -202,7 +202,7 @@ describe('buffer coordinate hygiene', () => {
       RangeError,
     );
     expect(
-      () => new BoundedDenseMaskBuffer({ imageWidth: 10, imageHeight: 10, maxPixels: 0 }),
+      () => new BoundedDenseMaskBuffer({ imageWidth: 10, imageHeight: 10, maxCells: 0 }),
     ).toThrow(RangeError);
   });
 });
@@ -273,7 +273,7 @@ describe('an image whose pixels cannot be counted exactly', () => {
     expect(counts.every(Number.isSafeInteger)).toBe(true);
 
     const started = Date.now();
-    expect(() => cocoCountsToSnapshot(counts, h, w, { maxPixels: 1024 })).toThrow(RangeError);
+    expect(() => cocoCountsToSnapshot(counts, h, w, { maxCells: 1024 })).toThrow(RangeError);
     expect(Date.now() - started).toBeLessThan(1000);
   });
 
@@ -283,7 +283,7 @@ describe('an image whose pixels cannot be counted exactly', () => {
     // the foreground missing. Worse than the hang, because it looks fine.
     expect(() =>
       cocoCountsToSnapshot([2 ** 55, 4, 2 ** 56 - 2 ** 55 - 4], 2 ** 28, 2 ** 28, {
-        maxPixels: 1024,
+        maxCells: 1024,
       }),
     ).toThrow(RangeError);
   });
