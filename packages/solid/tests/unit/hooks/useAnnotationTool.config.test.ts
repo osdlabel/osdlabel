@@ -20,7 +20,7 @@ import { createAnnotationId } from '@osdlabel/annotation';
 import {
   BoundedDenseMaskBuffer,
   DEFAULT_MASK_FILL,
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MaskCapacityExceededError,
   createMaskAnnotation,
   majorityCoarsen,
@@ -594,7 +594,7 @@ describe('coarsening through the provider (step 6)', () => {
     expect(h.config.getCoarsenStrategy!()).toBe(majorityCoarsen);
     expect(createdTools.length).toBe(builds);
     // The cap is what the tool is built with: changing it does rebuild.
-    h.setOptions({ maxPixels: 500 });
+    h.setOptions({ maxCells: 500 });
     expect(createdTools.length).toBe(builds + 1);
   });
 
@@ -619,7 +619,7 @@ describe('coarsening through the provider (step 6)', () => {
     h.setOptions({ maxCanvasPixels: 2_000 });
     expect(h.config.getMaxCanvasPixels!()).toBe(2_000);
     h.setOptions({});
-    expect(h.config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
+    expect(h.config.getMaxCanvasPixels!()).toBe(DEFAULT_MAX_MASK_CANVAS_PIXELS);
     expect(createdTools.length).toBe(builds);
   });
 

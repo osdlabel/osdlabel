@@ -55,7 +55,7 @@ export function useAnnotationTool(
   // Read per stroke through a ref, as Solid reads them per stroke through its
   // getters: the selected tint and the capacity callback must not be
   // dependencies of the tool effect, or changing them mid-drag would rebuild
-  // the tool and discard the stroke. Only `maxPixels` sizes the buffer at
+  // the tool and discard the stroke. Only `maxCells` sizes the buffer at
   // construction and so has to rebuild.
   const brushOptionsRef = useRef(brushOptions);
   brushOptionsRef.current = brushOptions;
@@ -156,7 +156,7 @@ export function useAnnotationTool(
           getAnnotationState: () => store.getSnapshot().annotationState,
           getImageId: () => imageId,
           getActiveContextId: () => store.getSnapshot().contextState.activeContextId,
-          maxPixels: brushOptions.maxPixels,
+          maxCells: brushOptions.maxCells,
           getSelectedFill: () => brushOptionsRef.current.maskStyle?.selectedFill,
           // `shortcuts` is already a dependency: the tool is activated with it.
           getNewMaskShortcut: () => shortcuts.newMask,
@@ -305,7 +305,7 @@ export function useAnnotationTool(
     shortcuts,
     vertexEditConfig,
     vertexMarkerOptions,
-    brushOptions.maxPixels,
+    brushOptions.maxCells,
     actions,
     store,
     activeToolKeyHandlerRef,

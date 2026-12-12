@@ -90,8 +90,8 @@ function groundTruth(strokes: readonly Stroke[]): BoundedDenseMaskBuffer {
   return buffer;
 }
 
-/** The strokes painted through the tool under `maxPixels`, coarsening up to 16. */
-function paintProgressively(strokes: readonly Stroke[], maxPixels: number): MaskRaster | null {
+/** The strokes painted through the tool under `maxCells`, coarsening up to 16. */
+function paintProgressively(strokes: readonly Stroke[], maxCells: number): MaskRaster | null {
   let radius = 1;
   let committed: BrushStrokeCommit | null = null;
   const refused: unknown[] = [];
@@ -121,7 +121,7 @@ function paintProgressively(strokes: readonly Stroke[], maxPixels: number): Mask
       committed = commit;
     },
     onCapacityExceeded: (error) => refused.push(error),
-    maxPixels,
+    maxCells,
     getMaxDownsample: () => 16,
   });
   const callbacks = {

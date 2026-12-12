@@ -1373,10 +1373,10 @@ The grid conventions, which every reader and writer shares:
 
 ### How large a mask may be
 
-A mask's box may hold at most 64 Mi **cells** (`MAX_MASK_PIXELS`,
+A mask's box may hold at most 64 Mi **cells** (`MAX_MASK_CELLS`,
 `ceil(width / d) · ceil(height / d)`), so a coarser mask can cover a larger
 region. The bound is the format's, not one reader's: the validation schema
-enforces it, `deserialize` skips a mask past it (whatever `maxMaskPixels`
+enforces it, `deserialize` skips a mask past it (whatever `maxMaskCells`
 says — larger values are clamped), and it is checked on write too —
 `encodeCanonical`, `createMaskAnnotation` and `maskAnnotationFields` throw
 `MaskCapacityExceededError` rather than produce a payload every reader would
@@ -1415,7 +1415,7 @@ actions.loadAnnotations(byImage);
 2. It converts mask payloads written in another format and decodes every mask (see [Importing](/osdlabel/guides/segmentation-brush/#importing) in the Segmentation Brush guide).
 3. It checks every annotation whole with `OsdAnnotationSchema` (see [Validation](#validation)).
 
-If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskPixels` and `maxTotalMaskPixels` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the document holds.
+If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskPixels` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the document holds.
 
 ### Flat out, keyed in
 
@@ -1923,6 +1923,14 @@ State always holds osdlabel's own encoding, never a downstream one:
 }
 ```
 
+Masks the Annotator writes carry **no `fill`**: it records no tint, so every
+such mask renders in the default tint, `DEFAULT_MASK_FILL`
+(`rgba(33, 150, 243, 0.45)`). That makes the default part of how saved
+documents look. osdlabel treats it as fixed, because changing it would recolour
+every mask already saved. If you want a different colour, recolour at display
+time with `brushOptions.maskStyle`, or write `fill` yourself (with
+`createMaskAnnotation`'s `fill` option, say) on masks you create.
+
 A mask may be stored at a power-of-two **downsample**, each cell standing for a
 `d`×`d` block of image pixels. The brush starts every new mask at full
 resolution, whatever the zoom. A stroke on an existing mask paints at that
@@ -1974,7 +1982,7 @@ fields to go with each one.
 
 Re-encoding decodes each mask first, under the 64 Mi-cell cap, which no mask in
 state can exceed: the cap is checked when a mask is painted, created and
-imported. `serialize`'s `maxMaskPixels` can lower it, so export fails fast on a
+imported. `serialize`'s `maxMaskCells` can lower it, so export fails fast on a
 mask larger than you want to write; a higher value changes nothing.
 
 Two COCO codecs ship built in:
@@ -2102,8 +2110,9 @@ skipped with a reason saying so rather than decoded at full resolution or
 rounded. Without a declared downsample, a COCO mask decodes at full
 resolution.
 
-Decoding is bounded. `maxMaskPixels` caps any single mask (64 Mi cells, which
-is also the ceiling — it can only be lowered) and `maxTotalMaskPixels` caps the
+Decoding is bounded. `maxMaskCells` caps the cells any single mask's box may
+span (64 Mi, the saved format's own cap, which it can only lower; at downsample
+`d` each cell is `d`×`d` image pixels) and `maxTotalMaskPixels` caps the
 document as a whole, charging each mask its box's cells (image pixels at
 downsample 1) plus its run count. For a canonical payload that is the runs its
 bytes hold, zero-length ones included, so padding a payload does not make it
@@ -2121,24 +2130,34 @@ minute into milliseconds.
 ```ts
 const { byImage, skipped } = deserialize(json, {
   maskCodecs: registry,
-  maxMaskPixels: 4_000_000,
+  maxMaskCells: 4_000_000,
   maxTotalMaskPixels: 16_000_000,
 });
 ```
 
 A mask whose pixels cannot be decoded is **dropped, not fatal** — one corrupt
-annotation should not cost you the other forty in the file. `skipped` lists what
-was lost and why, and is empty on a clean load, so check it before treating an
+annotation should not cost you the other forty in the file. `deserialize` does
+not throw for it: it leaves the mask out of `byImage` and lists it in
+`result.skipped`, with its `id` and the `reason`. `skipped` is empty on a clean
+load. **A host that does not check `skipped` loses masks silently**: the import
+looks successful, and the masks are simply missing. Check it every time, and
+decide what partial data means for you:
 
 ```ts
+const { byImage, skipped } = deserialize(json, { maskCodecs: registry });
 if (skipped.length > 0) {
-  console.warn(`${skipped.length} mask(s) could not be loaded`, skipped);
+  // Each entry is { id: string | null, reason: string }.
+  for (const { id, reason } of skipped)
+    console.warn(`Mask ${id ?? '(no id)'} not loaded: ${reason}`);
+  // Refuse the import, warn the user, or keep the original file read-only;
+  // do not save over it, or those masks are gone for good.
+  showImportWarning(skipped.length);
 }
 ```
 
 A mask that is skipped is gone from the state you loaded, so **re-saving that
 document drops it** — including a mask skipped only because you lowered
-`maxMaskPixels` below what it needs. Keep the original file if you import with
+`maxMaskCells` below what it needs. Keep the original file if you import with
 tight bounds and save afterwards.
 
 Everything else still throws: a schema violation in an annotation that loads,
@@ -2153,6 +2172,17 @@ loads.
 Round-tripping through a codec is lossless for pixels but not for styling: the
 render tint is an osdlabel field that COCO has nowhere to put, so re-imported
 masks fall back to the default fill.
+
+### Older versions cannot read a document that holds a mask
+
+osdlabel 0.24.0 and every earlier release **throw** on any document that
+contains a mask. Their `deserialize` validates the whole document at once, and
+their schema knows neither `toolType: 'segmentationBrush'`, nor
+`geometry.type: 'mask'`, nor a raw-data `format` other than `'fabric'`. So one
+mask makes `deserialize` throw a `SerializationError`, and the document's vector
+annotations are lost with it. Once users have saved masks, a host cannot roll
+back to 0.24.0 or earlier and still open those documents. If an older consumer
+must read a file, export it without its masks.
 
 ## Writing your own codec
 
@@ -2235,7 +2265,7 @@ const pngCodec: MaskCodec<{ readonly png: string }> = {
 
 :::caution[Honour `maxPixels`, or the import bounds do not apply to your format]
 `options` is optional, so a codec that ignores it still compiles — and then
-`deserialize`'s [`maxMaskPixels` and
+`deserialize`'s [`maxMaskCells` and
 `maxTotalMaskPixels`](#importing) silently do not bind it. `deserialize` passes
 its **remaining budget** as `maxPixels`, so checking it before doing work is
 what makes those limits real. Check early: a codec that scans the payload first
@@ -2252,9 +2282,12 @@ the same model CVAT (bbox-cropped masks) and 3D Slicer (per-segment extent plus
 offset) settled on. Cost scales with what you paint, not with the size of the
 image, which is what makes painting on a deep-zoom slide affordable.
 
-There is a cap, and ordinary work reaches it. `maxPixels` defaults to 64 Mi
-cells (≈64 MB at one byte per cell; at full resolution a cell is a pixel), and
-it bounds a mask's **bounding box**, not what is painted inside it: 8192×8192
+There is a cap, and ordinary work reaches it. `brushOptions.maxCells` defaults
+to 64 Mi cells (≈64 MB at one byte per cell), and it bounds a mask's **bounding
+box**, not what is painted inside it. It counts cells, not image pixels: at
+full resolution a cell is one pixel, and on a mask stored at downsample `d` a
+cell is a `d`×`d` block, so the same cap covers `d`² times the image area. At
+full resolution it is 8192×8192
 image pixels at full resolution, about 2 mm square on a slide scanned at
 0.25 µm a pixel. A solid region that size reaches it, and so do two dabs at
 opposite corners of a larger area, whose bounding box spans everything between
@@ -2263,16 +2296,18 @@ them. A larger region is a separate mask.
 ```tsx
 <Annotator
   brushOptions={{
-    maxPixels: 16 * 1024 * 1024,
+    maxCells: 16 * 1024 * 1024,
     onCapacityExceeded: (error) => toast(error.message),
   }}
 />
 ```
 
-`maxPixels` **lowers** the cap; it cannot raise it. 64 Mi cells is a ceiling
-the whole library shares — rendering, export, and the validation schema all
-enforce it, and the schema's copy is a module constant rather than a per-call
-option. A larger value is clamped, because honouring it would let you paint a
+`maxCells` **lowers** the cap; it cannot raise it. 64 Mi (67,108,864) cells
+per mask, `MAX_MASK_CELLS`, is the cap of the saved format itself, not a
+default: rendering, export, and the validation schema all enforce it, and the
+schema's copy is a module constant rather than a per-call option, so a document
+holding a larger mask is not one osdlabel can read, whatever options the
+reader passes. A larger value is clamped, because honouring it would let you paint a
 mask that could not then be rendered, exported, or loaded back. The same bound
 is checked on write: `encodeCanonical`, `createMaskAnnotation` and
 `maskAnnotationFields` throw `MaskCapacityExceededError` for a box past it, so
@@ -2281,7 +2316,7 @@ no path through the library produces a payload a reader would refuse.
 The cap is on the one-byte pixel buffer. Rendering a mask, and the live preview
 while painting, use a four-byte RGBA raster, and an engine can refuse a canvas
 long before the cap is reached: iOS Safari draws about 16 megapixels of area.
-So a mask is drawn under a **display budget**, `MAX_MASK_CANVAS_PIXELS` (16 Mi,
+So a mask is drawn under a **display budget**, `DEFAULT_MAX_MASK_CANVAS_PIXELS` (16 Mi,
 4,096²). A mask with more cells is drawn from a display mip: halved by the
 majority rule (`majorityCoarsen`) until it fits, and placed at `d · 2^k`, so it
 covers the same image region and is only blockier at high zoom. The stored
@@ -2425,7 +2460,7 @@ than a coarse cell: committed, it would delete the annotation. osdlabel's
 precision bounds are measured for `majorityCoarsen` only: another strategy's
 quality is yours to judge.
 
-On an iPad, also lower `maxPixels` to 16 Mi, the canvas area iOS Safari draws.
+On an iPad, also lower `maxCells` to 16 Mi, the canvas area iOS Safari draws.
 Then a coarsening context coarsens before the preview passes it, instead of
 refusing.
 

@@ -10,7 +10,7 @@ import type {
 import {
   BoundedDenseMaskBuffer,
   DEFAULT_MASK_FILL,
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MaskCapacityExceededError,
   createMaskAnnotation,
   majorityCoarsen,
@@ -338,7 +338,7 @@ describe('useAnnotationTool', () => {
       // The #152 shape itself: a callback that is a new function every render.
       brushOptions: () => ({
         brushOptions: {
-          maxPixels: 1024,
+          maxCells: 1024,
           maskStyle: { selectedFill: '#f00', unselectedOpacity: 0.3 },
           onCapacityExceeded: () => {},
         },
@@ -797,7 +797,7 @@ describe('useAnnotationTool', () => {
       expect(spy).toHaveBeenCalledOnce();
       expect(probe).not.toHaveBeenCalled();
       // The cap is what the tool is built with: changing it does rebuild.
-      h.rerender({ brushOptions: { coarsen: spy, maxPixels: 500 } }, host());
+      h.rerender({ brushOptions: { coarsen: spy, maxCells: 500 } }, host());
       expect(built.length).toBe(builds + 1);
     });
 
@@ -844,7 +844,7 @@ describe('useAnnotationTool', () => {
       h.rerender({ brushOptions: { maxCanvasPixels: 2_000 } }, host());
       expect(config.getMaxCanvasPixels!()).toBe(2_000);
       h.rerender({ brushOptions: {} }, host());
-      expect(config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
+      expect(config.getMaxCanvasPixels!()).toBe(DEFAULT_MAX_MASK_CANVAS_PIXELS);
       expect(built.length).toBe(builds);
     });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_MAX_MASK_PIXELS, decodeCanonicalRaster } from '@osdlabel/mask';
+import { MAX_MASK_CELLS, decodeCanonicalRaster } from '@osdlabel/mask';
 import { deserialize } from '../../src/serialization-configured.js';
 
 /**
@@ -66,7 +66,7 @@ const doc = [
 
 describe('a document holding a mask past the cap', () => {
   it('is a small payload, and well formed but for its size', () => {
-    expect(SIDE * SIDE).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+    expect(SIDE * SIDE).toBeGreaterThan(MAX_MASK_CELLS);
     expect(payload.counts.length).toBeLessThan(32);
     // Only the cap stands between it and a valid mask.
     const raster = decodeCanonicalRaster(payload, { maxPixels: Number.POSITIVE_INFINITY });
@@ -81,9 +81,9 @@ describe('a document holding a mask past the cap', () => {
     expect(skipped[0]!.reason).toMatch(/more than its limit of 67108864/);
   });
 
-  it('is skipped even with maxMaskPixels: Infinity', () => {
+  it('is skipped even with maxMaskCells: Infinity', () => {
     const { byImage, skipped } = deserialize(doc, {
-      maxMaskPixels: Number.POSITIVE_INFINITY,
+      maxMaskCells: Number.POSITIVE_INFINITY,
       maxTotalMaskPixels: Number.POSITIVE_INFINITY,
     });
     expect(Object.keys(byImage['img-1' as never]!)).toEqual(['rect']);

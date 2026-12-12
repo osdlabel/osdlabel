@@ -5,7 +5,7 @@ import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import type { ImageId, KeyboardShortcutMap } from '@osdlabel/viewer-api';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MAX_MASK_DOWNSAMPLE,
   MaskCapacityExceededError,
   isMaskDownsample,
@@ -22,7 +22,7 @@ import {
 } from '@osdlabel/mask';
 import { DEFAULT_MASK_FILL, packRgba } from '../mask-fabric-object.js';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   type BrushCapacityError,
@@ -131,7 +131,11 @@ export interface SegmentationBrushToolConfig {
    * cell cap, or its live preview past what a canvas can draw.
    */
   readonly onCapacityExceeded?: ((error: BrushCapacityError) => void) | undefined;
-  readonly maxPixels?: number | undefined;
+  /**
+   * Cap on the cells one mask's box may hold (a cell is `d`×`d` image pixels at
+   * downsample `d`). Only lowers `MAX_MASK_CELLS`; a larger value is clamped.
+   */
+  readonly maxCells?: number | undefined;
   /**
    * The coarsest downsample a stroke may push its mask to when it would
    * outgrow the cap: on overflow the stroke's buffer is halved by the coarsen
@@ -155,7 +159,7 @@ export interface SegmentationBrushToolConfig {
    * pass it is drawn from a display mip of the stroke, halved by the
    * renderer's majority rule until it fits, as the committed mask would be;
    * the stroke itself stays at full resolution. Omitted,
-   * {@link MAX_MASK_CANVAS_PIXELS}; anything not a positive finite number, no
+   * {@link DEFAULT_MAX_MASK_CANVAS_PIXELS}; anything not a positive finite number, no
    * budget. Read at each press.
    */
   readonly getMaxCanvasPixels?: (() => number) | undefined;
@@ -212,7 +216,7 @@ export class SegmentationBrushTool extends BaseTool {
    */
   private previewMip = 1;
   /** The display budget, in canvas pixels, read at the press. */
-  private strokeBudget = MAX_MASK_CANVAS_PIXELS;
+  private strokeBudget = DEFAULT_MAX_MASK_CANVAS_PIXELS;
   /**
    * Persistent pixels for the preview canvas.
    *
@@ -657,15 +661,15 @@ export class SegmentationBrushTool extends BaseTool {
     // Clamped to the format's cap as `buildSegmentationBrushConfig` does: a
     // host driving the tool directly could otherwise paint a mask that no
     // encoder will write and no reader will load.
-    const cap = this.config.maxPixels;
+    const cap = this.config.maxCells;
     return cap !== undefined && Number.isFinite(cap) && cap > 0
-      ? { maxPixels: Math.min(cap, DEFAULT_MAX_MASK_PIXELS) }
+      ? { maxPixels: Math.min(cap, MAX_MASK_CELLS) }
       : {};
   }
 
   /** The cell cap a stroke's buffer is held to. */
   private capacity(): number {
-    return this.maxPixelsOption().maxPixels ?? DEFAULT_MAX_MASK_PIXELS;
+    return this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS;
   }
 
   /**
@@ -674,7 +678,7 @@ export class SegmentationBrushTool extends BaseTool {
    */
   private displayBudget(): number {
     const value = this.config.getMaxCanvasPixels?.();
-    if (value === undefined) return MAX_MASK_CANVAS_PIXELS;
+    if (value === undefined) return DEFAULT_MAX_MASK_CANVAS_PIXELS;
     return Number.isFinite(value) && value > 0 ? value : Infinity;
   }
 
@@ -916,7 +920,7 @@ export class SegmentationBrushTool extends BaseTool {
           ? error
           : new MaskCapacityExceededError(
               bounds.width * bounds.height,
-              this.maxPixelsOption().maxPixels ?? DEFAULT_MAX_MASK_PIXELS,
+              this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS,
               this.buffer.downsample,
             ),
     );
@@ -1356,7 +1360,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.previewBounds = null;
     this.previewPixels = null;
     this.previewMip = 1;
-    this.strokeBudget = MAX_MASK_CANVAS_PIXELS;
+    this.strokeBudget = DEFAULT_MAX_MASK_CANVAS_PIXELS;
     this.previewRgba = null;
     this.previewFill = null;
     this.targetFill = undefined;

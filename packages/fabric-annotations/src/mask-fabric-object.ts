@@ -8,13 +8,19 @@ import {
   type MaskRaster,
 } from '@osdlabel/mask';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   MaskDisplayMipEmptyError,
 } from './mask-canvas-limit.js';
 
-/** Tint used when a mask envelope carries no `fill` of its own. */
+/**
+ * Tint used when a mask envelope carries no `fill` of its own.
+ *
+ * Treat this value as fixed. The Annotator records no `fill` on the masks it
+ * writes, so every mask a user has saved renders in this tint: changing it
+ * recolours every saved mask, in every document, the next time it is opened.
+ */
 export const DEFAULT_MASK_FILL = 'rgba(33, 150, 243, 0.45)';
 
 export interface BuildMaskFabricObjectOptions {
@@ -24,7 +30,7 @@ export interface BuildMaskFabricObjectOptions {
   readonly fill?: string | undefined;
   /**
    * The most canvas pixels to draw the mask with: past it, the mask is drawn
-   * from a display mip. Defaults to {@link MAX_MASK_CANVAS_PIXELS}.
+   * from a display mip. Defaults to {@link DEFAULT_MAX_MASK_CANVAS_PIXELS}.
    */
   readonly maxCanvasPixels?: number | undefined;
 }
@@ -72,7 +78,7 @@ export function buildMaskFabricObject(
   // over the box. A tiled renderer would draw the same raster per tile.
   const raster = displayRaster(
     decodeCanonicalRaster(raw.data),
-    options.maxCanvasPixels ?? MAX_MASK_CANVAS_PIXELS,
+    options.maxCanvasPixels ?? DEFAULT_MAX_MASK_CANVAS_PIXELS,
   );
   const cells = raster.cells;
   if (cells.width === 0 || cells.height === 0) return null;

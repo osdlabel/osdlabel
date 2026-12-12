@@ -17,13 +17,13 @@ export const MAX_STROKE_DASH_ARRAY_LENGTH = 20;
  * One bound for all four, deliberately. Anything tighter on the mask's own box
  * or origin rejects masks the annotator can produce: a 9x9 dab in the corner
  * of a 1200000x900000 slide, or a 1047993x3 box spanning two far-apart dabs —
- * both well inside {@link MAX_MASK_PIXELS}. Such a mask is written happily by
+ * both well inside {@link MAX_MASK_CELLS}. Such a mask is written happily by
  * `serialize` and then refused by `deserialize`, and refused as a *schema*
  * failure, which throws and takes every other annotation in the document with
  * it rather than landing in `skipped`. Deep-zoom images are the case this
  * feature exists for.
  *
- * The real limit on a mask is its area — {@link MAX_MASK_PIXELS}, checked as a
+ * The real limit on a mask is its area — {@link MAX_MASK_CELLS}, checked as a
  * product — not any single side.
  *
  * 2^26 a side puts the largest expressible image at 2^52 pixels, inside the
@@ -38,14 +38,15 @@ export const MAX_IMAGE_DIMENSION = 67_108_864 as const; // 2 ** 26
 /**
  * Upper bound on a mask's box in cells (`ceil(width / d) * ceil(height / d)`,
  * which is `width * height` at downsample 1), mirroring
- * `DEFAULT_MAX_MASK_PIXELS` in `@osdlabel/mask`.
+ * `MAX_MASK_CELLS` in `@osdlabel/mask` (`osdlabel` asserts at compile time
+ * that they agree).
  *
  * Bounding the sides individually is not enough: two values well inside
  * {@link MAX_IMAGE_DIMENSION} still multiply into an allocation large enough
  * to exhaust memory, so the product is what has to be checked. It is also the
  * only bound a mask's box needs — see {@link MAX_IMAGE_DIMENSION}.
  */
-export const MAX_MASK_PIXELS = 64 * 1024 * 1024;
+export const MAX_MASK_CELLS = 67_108_864 as const; // 64 * 1024 * 1024
 /**
  * Coarsest mask grid: image pixels per cell side, mirroring
  * `MAX_MASK_DOWNSAMPLE` in `@osdlabel/mask` (`osdlabel` asserts at compile
@@ -54,7 +55,7 @@ export const MAX_MASK_PIXELS = 64 * 1024 * 1024;
 export const MAX_MASK_DOWNSAMPLE = 65_536 as const; // 2 ** 16
 /**
  * Upper bound on an encoded mask payload, **derived** from
- * {@link MAX_MASK_PIXELS} rather than chosen.
+ * {@link MAX_MASK_CELLS} rather than chosen.
  *
  * A hand-picked value silently made `serialize` able to emit what `deserialize`
  * would refuse: the worst case is a mask whose every pixel alternates, giving
@@ -63,4 +64,4 @@ export const MAX_MASK_DOWNSAMPLE = 65_536 as const; // 2 ** 16
  * two constants together means any mask inside the pixel cap round-trips, and
  * the string check stays a cheap early filter for payloads far outside it.
  */
-export const MAX_MASK_COUNTS_LENGTH = Math.ceil((MAX_MASK_PIXELS * 4) / 3) + 4;
+export const MAX_MASK_COUNTS_LENGTH = Math.ceil((MAX_MASK_CELLS * 4) / 3) + 4;

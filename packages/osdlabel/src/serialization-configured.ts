@@ -5,7 +5,7 @@ import type { AnnotationState } from '@osdlabel/viewer-api';
 import { getAllAnnotationsFlat } from '@osdlabel/viewer-api';
 import { OsdAnnotationCrossFieldSchema, OsdAnnotationSchema } from '@osdlabel/validation';
 import {
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   asMaskRaster,
   decodeCanonicalRaster,
   isMaskDownsample,
@@ -82,11 +82,11 @@ export interface SerializeOptions {
   readonly maskCodec: MaskCodec;
   /**
    * The largest mask, in cells of bounding box, that re-encoding will decode.
-   * Defaults to `DEFAULT_MAX_MASK_PIXELS`, which no mask in state can exceed:
+   * A cell is `d`×`d` image pixels on a mask at downsample `d`. Defaults to `MAX_MASK_CELLS`, which no mask in state can exceed:
    * the cap is checked when a mask is painted, created and imported. Pass a
    * lower value to fail fast on large masks; a higher one changes nothing.
    */
-  readonly maxMaskPixels?: number | undefined;
+  readonly maxMaskCells?: number | undefined;
 }
 
 /**
@@ -106,8 +106,9 @@ export interface DeserializeOptions {
    */
   readonly maskCodecs?: MaskCodecRegistry | undefined;
   /**
-   * Cap on the cells any one mask's box may span. Defaults to
-   * `DEFAULT_MAX_MASK_PIXELS` (64 Mi cells), which is also the ceiling — a
+   * Cap on the cells any one mask's box may span — not image pixels: at
+   * downsample `d` a cell is `d`×`d` image pixels. Defaults to
+   * `MAX_MASK_CELLS` (64 Mi cells), which is also the ceiling — a
    * larger value is clamped, because the validation schema enforces the same
    * bound and is not per-call configurable. A mask above it is skipped (see
    * {@link DeserializeResult.skipped}) rather than failing the document.
@@ -115,7 +116,7 @@ export interface DeserializeOptions {
    * Worth lowering when the document is genuinely untrusted: the default is
    * sized for what a user can paint, not for what an attacker can declare.
    */
-  readonly maxMaskPixels?: number | undefined;
+  readonly maxMaskCells?: number | undefined;
   /**
    * Cap on the work *all* masks in the document may cost to decode together,
    * charged per mask as its box's cells (image pixels at downsample 1) plus
@@ -157,7 +158,7 @@ export interface DeserializeOptions {
  * explicitly.** Sized to what your own workflow actually needs, it turns the
  * crafted case from a minute into milliseconds.
  */
-export const DEFAULT_MAX_TOTAL_MASK_PIXELS = 32 * DEFAULT_MAX_MASK_PIXELS;
+export const DEFAULT_MAX_TOTAL_MASK_PIXELS = 32 * MAX_MASK_CELLS;
 
 /** Serialize OSD annotation state into a flat array of annotations */
 export function serialize(state: AnnotationState<OsdFields>): Annotation<OsdFields>[];
@@ -185,7 +186,7 @@ export function serialize(
     let encoded: unknown;
     try {
       snapshot = decodeCanonicalRaster(annotation.rawAnnotationData.data, {
-        maxPixels: options.maxMaskPixels,
+        maxPixels: options.maxMaskCells,
       });
       // A codec that has not said it honours `downsample` reads a snapshot's
       // cell box as image pixels, and would export the mask shrunk towards the
@@ -275,7 +276,7 @@ export function serialize(
  * in an earlier one.
  *
  * Before any of that, `options`' decode bounds are checked, since an invalid
- * one is a fault in the call rather than in the document: `maxMaskPixels` or
+ * one is a fault in the call rather than in the document: `maxMaskCells` or
  * `maxTotalMaskPixels` that is not a non-negative number (`NaN`, say) throws
  * whatever the document holds.
  *
@@ -403,7 +404,7 @@ interface DecodeBounds {
  * proportional to the document rather than to what it claims.
  */
 function decodeBounds(options: DeserializeOptions): DecodeBounds {
-  // `perMask` is clamped down to the shared ceiling: `MAX_MASK_PIXELS` in the
+  // `perMask` is clamped down to the shared ceiling: `MAX_MASK_CELLS` in the
   // validation schema is a module constant, so a mask above it would be
   // rejected a moment later no matter what was asked for here, and rejected
   // as a schema failure that costs the whole document. Clamping keeps the
@@ -432,10 +433,7 @@ function decodeBounds(options: DeserializeOptions): DecodeBounds {
     return value;
   };
   return {
-    perMask: Math.min(
-      bound(options.maxMaskPixels, DEFAULT_MAX_MASK_PIXELS, 'maxMaskPixels'),
-      DEFAULT_MAX_MASK_PIXELS,
-    ),
+    perMask: Math.min(bound(options.maxMaskCells, MAX_MASK_CELLS, 'maxMaskCells'), MAX_MASK_CELLS),
     budget: bound(options.maxTotalMaskPixels, DEFAULT_MAX_TOTAL_MASK_PIXELS, 'maxTotalMaskPixels'),
   };
 }

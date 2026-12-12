@@ -1,4 +1,4 @@
-import { DEFAULT_MAX_MASK_PIXELS } from './bounded-dense-mask-buffer.js';
+import { MAX_MASK_CELLS } from './bounded-dense-mask-buffer.js';
 import { MaskCapacityExceededError } from './mask-buffer.js';
 
 /**
@@ -38,7 +38,7 @@ export function assertDecodableArea(
   downsample = 1,
 ): void {
   assertPixelDimensions(width, height);
-  const cap = maxPixels ?? DEFAULT_MAX_MASK_PIXELS;
+  const cap = maxPixels ?? MAX_MASK_CELLS;
   const area = width * height;
   if (area > cap) throw new MaskCapacityExceededError(area, cap, downsample);
 }
@@ -138,6 +138,6 @@ export function assertBoxInsideImage(
  * payload names an image size but the decoder only walks the foreground.
  */
 export function assertDecodableCount(pixels: number, maxPixels?: number): void {
-  const cap = maxPixels ?? DEFAULT_MAX_MASK_PIXELS;
+  const cap = maxPixels ?? MAX_MASK_CELLS;
   if (pixels > cap) throw new MaskCapacityExceededError(pixels, cap);
 }

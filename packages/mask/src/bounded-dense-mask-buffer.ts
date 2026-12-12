@@ -34,8 +34,18 @@ function toDimension(value: number, name: string): number {
   return Math.floor(value);
 }
 
-/** Default cap on allocated pixels (~64 megapixels ≈ 64 MB at one byte each). */
-export const DEFAULT_MAX_MASK_PIXELS = 64 * 1024 * 1024;
+/**
+ * The saved format's hard ceiling on one mask's box, in cells
+ * (`ceil(width / d) * ceil(height / d)`, which is `width * height` only at
+ * downsample 1): 64 Mi, about 64 MB at one byte a cell.
+ *
+ * Not a default a host can raise. Every option that bounds a mask's cells
+ * (`maxPixels` here and on decode, `BrushOptions.maxCells`, `maxMaskCells` on
+ * `serialize` / `deserialize`) can only lower it, because the validation schema
+ * refuses a mask past it. `@osdlabel/validation` holds a copy under the same
+ * name; `osdlabel` asserts at compile time that the two agree.
+ */
+export const MAX_MASK_CELLS = 67_108_864 as const; // 64 * 1024 * 1024
 
 export interface BoundedDenseMaskBufferOptions {
   readonly imageWidth: number;
@@ -84,7 +94,7 @@ export class BoundedDenseMaskBuffer implements MaskBuffer {
     // check and silently disable the capacity cap, so reject it outright.
     this.imageWidth = toDimension(options.imageWidth, 'imageWidth');
     this.imageHeight = toDimension(options.imageHeight, 'imageHeight');
-    const maxPixels = options.maxPixels ?? DEFAULT_MAX_MASK_PIXELS;
+    const maxPixels = options.maxPixels ?? MAX_MASK_CELLS;
     if (!Number.isFinite(maxPixels) || maxPixels <= 0) {
       throw new RangeError(`maxPixels must be a positive finite number, got ${maxPixels}`);
     }

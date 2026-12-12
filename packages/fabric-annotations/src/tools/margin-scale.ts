@@ -1,5 +1,5 @@
 import type { MaskRegion } from '@osdlabel/mask';
-import { MAX_MASK_CANVAS_PIXELS, MAX_MASK_CANVAS_SIDE } from '../mask-canvas-limit.js';
+import { DEFAULT_MAX_MASK_CANVAS_PIXELS, MAX_MASK_CANVAS_SIDE } from '../mask-canvas-limit.js';
 
 /**
  * The largest `s` in [0, 1] for which a `width` x `height` box grown by
@@ -32,16 +32,16 @@ export function marginScale(
  *
  * `budget` is the display budget, in cells: under it the margin never takes
  * the preview past it, so a preview that fits is drawn in full. Above
- * {@link MAX_MASK_CANVAS_PIXELS} the default stands in for it, so a host that
+ * {@link DEFAULT_MAX_MASK_CANVAS_PIXELS} the default stands in for it, so a host that
  * raises the budget does not bring back previews up to 4x their mask.
  */
 export function growPreviewBounds(
   bounds: MaskRegion,
   imageWidth: number,
   imageHeight: number,
-  budget: number = MAX_MASK_CANVAS_PIXELS,
+  budget: number = DEFAULT_MAX_MASK_CANVAS_PIXELS,
 ): MaskRegion {
-  const limit = Math.min(budget, MAX_MASK_CANVAS_PIXELS);
+  const limit = Math.min(budget, DEFAULT_MAX_MASK_CANVAS_PIXELS);
   // Never growing a side past what a canvas can draw: the margin is a
   // convenience, and a preview refused for its margin alone would abandon a
   // stroke whose mask draws fine once committed.

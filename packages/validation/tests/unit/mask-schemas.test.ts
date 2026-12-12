@@ -4,7 +4,7 @@ import {
   MAX_IMAGE_DIMENSION,
   MAX_MASK_COUNTS_LENGTH,
   MAX_MASK_DOWNSAMPLE,
-  MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
 } from '../../src/schemas/constants.js';
 import {
   GeometrySchema,
@@ -276,7 +276,7 @@ describe('downsampled masks', () => {
       imageWidth: 20_000,
       imageHeight: 20_000,
     };
-    expect(16_384 * 16_384).toBeGreaterThan(MAX_MASK_PIXELS);
+    expect(16_384 * 16_384).toBeGreaterThan(MAX_MASK_CELLS);
     expect(() => v.parse(MaskRawAnnotationDataSchema, { ...validRaw, data })).toThrow(/cells/);
     expect(() =>
       v.parse(MaskRawAnnotationDataSchema, { ...validRaw, data: { ...data, downsample: 2 } }),

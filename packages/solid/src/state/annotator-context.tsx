@@ -281,8 +281,8 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   // rebuilt when a setting genuinely changes — and never merely because the
   // host re-rendered.
   const brushOptions: BrushOptions = {
-    get maxPixels() {
-      return props.brushOptions?.maxPixels;
+    get maxCells() {
+      return props.brushOptions?.maxCells;
     },
     get onCapacityExceeded() {
       return props.brushOptions?.onCapacityExceeded;

@@ -26,7 +26,7 @@ export {
 // Mask storage + codecs (re-exported from @osdlabel/mask)
 export {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   emptySnapshot,
   snapshotCellCount,
@@ -146,7 +146,7 @@ export {
   buildMaskFabricObject,
   maskFabricObjectFromCanvas,
   DEFAULT_MASK_FILL,
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   MaskDisplayMipEmptyError,
@@ -263,7 +263,9 @@ export {
   ToolTypeSchema,
   MAX_IMAGE_DIMENSION,
   MAX_MASK_COUNTS_LENGTH,
-  MAX_MASK_PIXELS,
+  // `MAX_MASK_CELLS` is not re-exported from here: `@osdlabel/validation`'s
+  // copy shares its name and value with `@osdlabel/mask`'s, exported above,
+  // and `mask-wire-format.ts` proves at compile time that the two agree.
 } from '@osdlabel/validation';
 
 // Own types

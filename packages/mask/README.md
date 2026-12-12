@@ -41,7 +41,7 @@ allocating its box, and `forEachCheckedSpan` enforces the span contract on any
 raster a host supplies. `forEachLevel0Span` walks the image pixels a raster
 covers, for exporters to formats that know nothing of downsampling.
 
-The box is capped at `DEFAULT_MAX_MASK_PIXELS` (64 Mi) cells. The cap is the
+The box is capped at `MAX_MASK_CELLS` (64 Mi) cells. The cap is the
 format's: the decoders apply it, osdlabel's validation schema applies it, and
 `encodeCanonical` throws `MaskCapacityExceededError` rather than write a payload
 past it.

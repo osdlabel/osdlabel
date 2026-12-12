@@ -212,13 +212,13 @@ describe('ViewerCell selected-mask styling', () => {
       onActivate={() => {}}
     />
   );
-  const providerProps = (maskStyle?: MaskStyle, maxPixels?: number): ProviderProps => ({
+  const providerProps = (maskStyle?: MaskStyle, maxCells?: number): ProviderProps => ({
     initialAnnotations: { [imageId]: { [m1]: mask(m1), [m2]: mask(m2), [r1]: rectAnnotation } },
-    ...(maskStyle || maxPixels !== undefined
+    ...(maskStyle || maxCells !== undefined
       ? {
           brushOptions: {
             ...(maskStyle ? { maskStyle } : {}),
-            ...(maxPixels !== undefined ? { maxPixels } : {}),
+            ...(maxCells !== undefined ? { maxCells } : {}),
           },
         }
       : {}),
@@ -459,8 +459,8 @@ describe('ViewerCell selected-mask styling', () => {
     expect(byId('m2').opacity).toBe(DEFAULT_UNSELECTED_MASK_OPACITY);
   });
 
-  it('does not re-decode the selected mask when only maxPixels changes', async () => {
-    // `maskStyle` has its own memo in the provider, so a `maxPixels` change
+  it('does not re-decode the selected mask when only maxCells changes', async () => {
+    // `maskStyle` has its own memo in the provider, so a `maxCells` change
     // must not hand the selection effect a new object and cost a decode.
     const h = await mountWithMasks({ selectedFill: '#ff0000' });
     h.run((a) => a.setSelectedAnnotation(m1));

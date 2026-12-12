@@ -21,7 +21,7 @@ export interface MaskDecodeOptions {
    * A decoder reads its dimensions out of the payload, so without a ceiling
    * supplied from outside, a document decides for itself how much work it is
    * worth. Importers pass their remaining budget here, never more than the
-   * format's cap (`DEFAULT_MAX_MASK_PIXELS`); a codec should check it
+   * format's cap (`MAX_MASK_CELLS`); a codec should check it
    * **before** allocating or scanning, not after.
    */
   readonly maxPixels?: number | undefined;

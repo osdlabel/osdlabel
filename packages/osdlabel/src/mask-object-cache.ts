@@ -2,7 +2,7 @@ import type { FabricObject } from 'fabric';
 import type { Annotation } from '@osdlabel/annotation';
 import type { MaskObjectSeed } from './brush-config.js';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   type FabricFields,
 } from '@osdlabel/fabric-annotations';
@@ -133,7 +133,7 @@ export class MaskObjectCache {
    * part of a commit on a large mask (#238). Matched by content once, since
    * the store may return a different object for the same payload.
    */
-  seed(seed: MaskObjectSeed, maxCanvasPixels: number = MAX_MASK_CANVAS_PIXELS): void {
+  seed(seed: MaskObjectSeed, maxCanvasPixels: number = DEFAULT_MAX_MASK_CANVAS_PIXELS): void {
     // The preview is at the mask's own resolution; a mask the cell draws from
     // a display mip must not be shown at that resolution instead. Decided
     // from the seed's size, before anything is cropped.

@@ -12,5 +12,5 @@ export {
   MAX_IMAGE_DIMENSION,
   MAX_MASK_COUNTS_LENGTH,
   MAX_MASK_DOWNSAMPLE,
-  MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
 } from './schemas/constants.js';

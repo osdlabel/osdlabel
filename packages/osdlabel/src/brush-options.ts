@@ -55,7 +55,7 @@ export interface BrushOptions {
   readonly maskStyle?: MaskStyle | undefined;
   /**
    * The display budget: the most canvas pixels one mask is drawn with.
-   * Defaults to `MAX_MASK_CANVAS_PIXELS` (16 Mi, 4,096², what iOS Safari
+   * Defaults to `DEFAULT_MAX_MASK_CANVAS_PIXELS` (16 Mi, 4,096², what iOS Safari
    * draws). A mask with more cells is drawn from a display mip — halved by the
    * built-in majority rule until it fits, so slightly blockier at high zoom —
    * and the stored mask is never touched. `Infinity` draws every mask in full,
@@ -63,10 +63,11 @@ export interface BrushOptions {
    */
   readonly maxCanvasPixels?: number | undefined;
   /**
-   * Cap on the cells one mask's box may hold (image pixels at full
-   * resolution).
+   * Cap on the cells one mask's box may hold. A cell is one image pixel at
+   * downsample 1 and a `d`×`d` block of image pixels at downsample `d`, so at
+   * `d` = 4 a cap of 1 Mi cells allows a box of 16 Mi image pixels.
    *
-   * **Lowers** the limit; it cannot raise it. `DEFAULT_MAX_MASK_PIXELS` (64 Mi
+   * **Lowers** the limit; it cannot raise it. `MAX_MASK_CELLS` (64 Mi
    * cells) is a ceiling the whole library shares — the validation schema
    * enforces it on every mask that is loaded, and it is a module constant, not
    * a per-call option. A mask painted above it would render, export, and
@@ -80,9 +81,9 @@ export interface BrushOptions {
    * opposite corners. A larger region is a separate mask. Lower the cap to
    * fail sooner, or below a device's canvas limits.
    */
-  readonly maxPixels?: number | undefined;
+  readonly maxCells?: number | undefined;
   /**
-   * Called when a stroke would exceed {@link BrushOptions.maxPixels}, or would
+   * Called when a stroke would exceed {@link BrushOptions.maxCells}, or would
    * make the mask too wide or tall to draw (`MaskCanvasTooLargeError`: a side
    * past `MAX_MASK_CANVAS_SIDE` cells).
    *

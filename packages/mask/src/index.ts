@@ -37,7 +37,7 @@ export {
   snapshotImageBox,
   upsampleSnapshot,
 } from './downsample.js';
-export { BoundedDenseMaskBuffer, DEFAULT_MAX_MASK_PIXELS } from './bounded-dense-mask-buffer.js';
+export { BoundedDenseMaskBuffer, MAX_MASK_CELLS } from './bounded-dense-mask-buffer.js';
 export {
   assertBoxInsideImage,
   assertCountableImage,

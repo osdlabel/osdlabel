@@ -6,7 +6,7 @@ import {
   assertDecodableOrigin,
   assertPixelDimensions,
 } from './decode-guard.js';
-import { DEFAULT_MAX_MASK_PIXELS } from './bounded-dense-mask-buffer.js';
+import { MAX_MASK_CELLS } from './bounded-dense-mask-buffer.js';
 import { emptySnapshot, snapshotPixelCount, type MaskSnapshot } from './mask-buffer.js';
 import type { MaskCodec, MaskDecodeOptions } from './mask-codec.js';
 import {
@@ -91,7 +91,7 @@ export class CocoRunLimitExceededError extends RangeError {
  * (a one-row box as wide as the cap, alternating). A smaller bound — the cap
  * plus one, say — would refuse masks the brush and the schema accept.
  */
-export const MAX_COCO_RUNS = 2 * DEFAULT_MAX_MASK_PIXELS + 1;
+export const MAX_COCO_RUNS = 2 * MAX_MASK_CELLS + 1;
 
 /**
  * The most runs held as an array: what `snapshotToCocoCounts` and the

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MAX_MASK_DOWNSAMPLE,
   MaskCapacityExceededError,
   cocoArea,
@@ -182,7 +182,7 @@ describe('canonical codec at a downsample', () => {
     } satisfies CanonicalMaskData;
     expect(() => decodeCanonical(big)).toThrow(MaskCapacityExceededError);
     const snapshot = decodeCanonical({ ...big, downsample: 2 });
-    expect(snapshot.cells.width * snapshot.cells.height).toBe(DEFAULT_MAX_MASK_PIXELS);
+    expect(snapshot.cells.width * snapshot.cells.height).toBe(MAX_MASK_CELLS);
   });
 
   it('fails closed for a reader that drops the field', () => {

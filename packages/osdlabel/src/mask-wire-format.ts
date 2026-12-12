@@ -2,11 +2,13 @@ import { MASK_RAW_FORMAT, type MaskRawData } from '@osdlabel/annotation';
 import {
   CANONICAL_MASK_FORMAT,
   MAX_IMAGE_SIDE,
+  MAX_MASK_CELLS,
   MAX_MASK_DOWNSAMPLE,
   type CanonicalMaskData,
 } from '@osdlabel/mask';
 import {
   MAX_IMAGE_DIMENSION,
+  MAX_MASK_CELLS as MAX_SCHEMA_MASK_CELLS,
   MAX_MASK_DOWNSAMPLE as MAX_SCHEMA_DOWNSAMPLE,
 } from '@osdlabel/validation';
 
@@ -77,4 +79,11 @@ export type ImageSideBoundsAgree = Assert<Equal<typeof MAX_IMAGE_SIDE, typeof MA
 // refuses.
 export type DownsampleBoundsAgree = Assert<
   Equal<typeof MAX_MASK_DOWNSAMPLE, typeof MAX_SCHEMA_DOWNSAMPLE>
+>;
+
+// And the cells one mask may span: the cap the encoders, decoders and brush
+// enforce is the one the schema reads back, or `serialize` writes a mask that
+// `deserialize` refuses (or the brush refuses one the schema would accept).
+export type MaskCellBoundsAgree = Assert<
+  Equal<typeof MAX_MASK_CELLS, typeof MAX_SCHEMA_MASK_CELLS>
 >;

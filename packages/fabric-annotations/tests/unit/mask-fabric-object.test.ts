@@ -12,7 +12,7 @@ import {
 } from '@osdlabel/mask';
 import { buildMaskFabricObject } from '../../src/mask-fabric-object.js';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   MaskDisplayMipEmptyError,
@@ -237,7 +237,7 @@ describe('a mask too long for a canvas', () => {
         expect(object.width).toBe(Math.ceil(width / scale));
         expect(object.height).toBe(Math.ceil(height / scale));
         expect(object.width).toBeLessThanOrEqual(MAX_MASK_CANVAS_SIDE);
-        expect(object.width * object.height).toBeLessThanOrEqual(MAX_MASK_CANVAS_PIXELS);
+        expect(object.width * object.height).toBeLessThanOrEqual(DEFAULT_MAX_MASK_CANVAS_PIXELS);
       }
     },
   );

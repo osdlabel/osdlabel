@@ -5,7 +5,7 @@ import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import { MASK_RAW_FORMAT, createAnnotationId } from '@osdlabel/annotation';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   emptySnapshot,
   encodeCanonical,
@@ -31,7 +31,7 @@ import type {
 } from '../../../src/tools/segmentation-brush-tool.js';
 import type { ToolOverlay } from '../../../src/types.js';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   type BrushCapacityError,
@@ -79,7 +79,7 @@ function harness(
     readonly target?: BrushTarget | null;
     readonly canAdd?: boolean;
     readonly imageSize?: { width: number; height: number } | null;
-    readonly maxPixels?: number;
+    readonly maxCells?: number;
     readonly erasing?: boolean;
     readonly radius?: number;
     readonly existingObjects?: FabricObject[];
@@ -151,7 +151,7 @@ function harness(
     isErasing: () => options.erasing ?? false,
     onAdjustRadius: (direction) => radiusAdjustments.push(direction),
     onCapacityExceeded: (error) => capacityErrors.push(error),
-    ...(options.maxPixels !== undefined ? { maxPixels: options.maxPixels } : {}),
+    ...(options.maxCells !== undefined ? { maxCells: options.maxCells } : {}),
     ...(options.peekTarget !== undefined ? { peekTarget: options.peekTarget } : {}),
     ...(options.maxDownsample !== undefined
       ? { getMaxDownsample: () => options.maxDownsample! }
@@ -581,7 +581,7 @@ describe('SegmentationBrushTool: the committed object it hides while painting', 
 
 describe('SegmentationBrushTool: capacity', () => {
   it('reports a stroke that would exceed the cap, and commits nothing', () => {
-    const h = harness({ maxPixels: 64 * 64, radius: 120 });
+    const h = harness({ maxCells: 64 * 64, radius: 120 });
 
     down(h.tool, 200, 150);
     up(h.tool, 200, 150);
@@ -598,7 +598,7 @@ describe('SegmentationBrushTool: capacity', () => {
     stampCircle(big, 2048, 2048, 900, 1);
     const h = harness({
       target: { annotationId: createAnnotationId('mask-1'), snapshot: big.raster() },
-      maxPixels: 64 * 64,
+      maxCells: 64 * 64,
     });
 
     expect(() => down(h.tool, 2048, 2048)).not.toThrow();
@@ -610,7 +610,7 @@ describe('SegmentationBrushTool: capacity', () => {
     // `getTarget` decodes the mask being refined, so it can hit the cap too.
     // Outside the stroke's error handling it escaped into Fabric's dispatch on
     // every pointer-down over that mask, with the host never told.
-    const h = harness({ maxPixels: 64 * 64 });
+    const h = harness({ maxCells: 64 * 64 });
     const config = (h.tool as unknown as { config: { getTarget: () => unknown } }).config;
     config.getTarget = () => {
       throw new MaskCapacityExceededError(1_000_000, 4096);
@@ -626,8 +626,8 @@ describe('SegmentationBrushTool: capacity', () => {
     // cap — not the MaskCapacityExceededError a stroke knows how to abandon —
     // so a bad value escaped the same way. Falling back to the default cap is
     // how the tool treats every other unusable input.
-    for (const maxPixels of [Number.NaN, -1, 0]) {
-      const h = harness({ maxPixels });
+    for (const maxCells of [Number.NaN, -1, 0]) {
+      const h = harness({ maxCells });
       expect(() => down(h.tool, 50, 50)).not.toThrow();
       up(h.tool, 50, 50);
       expect(h.commits).toHaveLength(1);
@@ -639,7 +639,7 @@ describe('SegmentationBrushTool: capacity', () => {
     // format's 64 Mi. Painting it would leave a mask no encoder writes.
     const h = harness({
       imageSize: { width: 10_000, height: 10_000 },
-      maxPixels: 100_000_000,
+      maxCells: 100_000_000,
       radius: 10,
     });
     down(h.tool, 500, 500);
@@ -649,7 +649,7 @@ describe('SegmentationBrushTool: capacity', () => {
     expect(h.capacityErrors).toHaveLength(1);
     const error = h.capacityErrors[0];
     expect(error).toBeInstanceOf(MaskCapacityExceededError);
-    expect((error as MaskCapacityExceededError).maxCells).toBe(DEFAULT_MAX_MASK_PIXELS);
+    expect((error as MaskCapacityExceededError).maxCells).toBe(MAX_MASK_CELLS);
     expect(h.commits).toHaveLength(0);
   });
 
@@ -778,7 +778,7 @@ describe('SegmentationBrushTool: capacity', () => {
     stampCircle(big, 2048, 2048, 900, 1);
     const h = harness({
       target: { annotationId: createAnnotationId('mask-1'), snapshot: big.raster() },
-      maxPixels: 64 * 64,
+      maxCells: 64 * 64,
       existingObjects: [existing],
     });
 
@@ -1074,7 +1074,7 @@ describe('SegmentationBrushTool: when the image and the mask disagree about size
     const preview = h.objects.find((o) => o.type === 'image')!;
     const allocated = 4_096 * 3_072;
     expect(preview.width! * preview.height!).toBeLessThanOrEqual(
-      allocated + Math.max(allocated, MAX_MASK_CANVAS_PIXELS),
+      allocated + Math.max(allocated, DEFAULT_MAX_MASK_CANVAS_PIXELS),
     );
     // It still covers the whole mask, with what margin the budget leaves.
     expect(preview.left!).toBeLessThan(2_997);
@@ -1637,7 +1637,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
     for (const zoom of [4, 0.04]) {
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         viewport: { zoom, width: 800, height: 800 },
       });
       down(h.tool, 5000, 5000);
@@ -1677,7 +1677,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
     // Zoomed out to four image pixels a screen pixel, where it stays at d=4.
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 30,
       target,
       viewport: { zoom: 0.25, width: 800, height: 800 },
@@ -1715,7 +1715,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
       const target = { annotationId: createAnnotationId('mask-4x'), snapshot: buffer.raster() };
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         target,
         viewport: { zoom, width: 800, height: 800 },
       });
@@ -1742,7 +1742,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
       const target = { annotationId: createAnnotationId('mask-4x'), snapshot: buffer.raster() };
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         target,
         viewport: { zoom, width: 800, height: 800 },
       });
@@ -1765,7 +1765,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
     const target = { annotationId: createAnnotationId('mask-4x'), snapshot: buffer.raster() };
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       target,
       viewport: { zoom: 2, width: 800, height: 800 },
     });
@@ -1779,7 +1779,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
     // A context that coarsens may fill the cap: 40,000 cells fit 64 Ki.
     const coarsening = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       target,
       maxDownsample: 8,
       viewport: { zoom: 2, width: 800, height: 800 },
@@ -1794,7 +1794,7 @@ describe('SegmentationBrushTool: resolution of a new mask', () => {
     const cue = (zoom: number) => {
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         radius: 12,
         peekTarget: () => ({ downsample: 4, box }),
         viewport: { zoom, width: 800, height: 800 },
@@ -1834,7 +1834,7 @@ describe('SegmentationBrushTool: re-gridding never turns a stroke that fits into
       for (const zoom of [0.5, 1, 4]) {
         const h = harness({
           imageSize: size,
-          maxPixels: 64 * 1024,
+          maxCells: 64 * 1024,
           radius: 20,
           target,
           viewport: { zoom, width: 800, height: 800 },
@@ -1980,7 +1980,7 @@ describe('SegmentationBrushTool: the preview under the display budget (#243 P5)'
   // default timeout under a parallel run.
   it('stays within the budget for any mask under it', { timeout: 30_000 }, () => {
     // A 3,000-square mask, 9 M cells: the margin rule let its preview reach
-    // 9 M + 16 Mi, past the 16 Mi an iPad draws, though a 16 Mi maxPixels
+    // 9 M + 16 Mi, past the 16 Mi an iPad draws, though a 16 Mi maxCells
     // would never have coarsened it.
     for (const side of [1_000, 2_048, 3_000, 4_000]) {
       const buffer = new BoundedDenseMaskBuffer({ imageWidth: 10_000, imageHeight: 10_000 });
@@ -1994,7 +1994,7 @@ describe('SegmentationBrushTool: the preview under the display budget (#243 P5)'
       down(h.tool, 5_000 + side / 2, 5_000 + side / 2);
       const preview = h.objects.find((o) => o.type === 'image')!;
       expect(preview.width! * preview.height!, `side ${side}`).toBeLessThanOrEqual(
-        MAX_MASK_CANVAS_PIXELS,
+        DEFAULT_MAX_MASK_CANVAS_PIXELS,
       );
       up(h.tool, 5_000 + side / 2, 5_000 + side / 2);
     }
@@ -2014,7 +2014,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
   };
 
   it('coarsens a stroke that outgrows the cap, and painting goes on', () => {
-    const h = harness({ imageSize: BIG, maxPixels: CAP, radius: 8, maxDownsample: 4 });
+    const h = harness({ imageSize: BIG, maxCells: CAP, radius: 8, maxDownsample: 4 });
     // 200 x 18 px: 3,600 cells at d=1 before the chunk rounding outgrows 4,096.
     sweep(h, 200);
     expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
@@ -2037,7 +2037,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const existing = committedObject('mask-1');
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 8,
       maxDownsample: 2,
       target,
@@ -2064,7 +2064,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     let coarsenings = 0;
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 8,
       maxDownsample: 4,
       target,
@@ -2103,7 +2103,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
       const existing = committedObject('mask-1');
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         radius: 8,
         maxDownsample: 4,
         target,
@@ -2130,7 +2130,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const target = { annotationId: createAnnotationId('mask-1'), snapshot: buffer.raster() };
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 8,
       maxDownsample: 4,
       target,
@@ -2192,7 +2192,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const buffer = new BoundedDenseMaskBuffer({ imageWidth: BIG.width, imageHeight: BIG.height });
     stampCircle(buffer, 1000, 1000, 20, 1);
     const target = { annotationId: createAnnotationId('mask-1'), snapshot: buffer.raster() };
-    const h = harness({ imageSize: BIG, maxPixels: CAP, radius: 4, maxDownsample: 4, target });
+    const h = harness({ imageSize: BIG, maxCells: CAP, radius: 4, maxDownsample: 4, target });
     const raster = vi.spyOn(BoundedDenseMaskBuffer.prototype, 'raster');
     try {
       // At the disc's edge, so the tap changes the mask.
@@ -2210,7 +2210,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     for (const maxDownsample of [undefined, 1, 3, Number.NaN, 0]) {
       const h = harness({
         imageSize: BIG,
-        maxPixels: CAP,
+        maxCells: CAP,
         radius: 8,
         ...(maxDownsample !== undefined ? { maxDownsample } : {}),
       });
@@ -2229,7 +2229,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     };
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 8,
       maxDownsample: 16,
       coarsen: strategy,
@@ -2245,7 +2245,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     // A radius-120 dab is 241 x 241 cells at d=1 and 121 x 121 at d=2, both
     // past a 64 x 64 cap; it fits at d=4. The buffer is empty at the second
     // halving, and an empty buffer must still report its own grid.
-    const h = harness({ imageSize: BIG, maxPixels: CAP, radius: 120, maxDownsample: 4 });
+    const h = harness({ imageSize: BIG, maxCells: CAP, radius: 120, maxDownsample: 4 });
     down(h.tool, 2000, 2000);
     up(h.tool, 2000, 2000);
     expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
@@ -2266,7 +2266,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const target = { annotationId: createAnnotationId('sparse'), snapshot: buffer.raster() };
     const h = harness({
       imageSize: BIG,
-      maxPixels: CAP,
+      maxCells: CAP,
       radius: 3,
       maxDownsample: 4,
       target,
@@ -2292,7 +2292,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const existing = committedObject('sparse');
     const h = harness({
       imageSize: { width: 100, height: 100 },
-      maxPixels: 2_700,
+      maxCells: 2_700,
       radius: 1.5,
       maxDownsample: 4,
       target,
@@ -2318,7 +2318,7 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     const target = { annotationId: createAnnotationId('mask-1'), snapshot: buffer.raster() };
     const h = harness({
       imageSize: BIG,
-      maxPixels: 2_150,
+      maxCells: 2_150,
       radius: 4,
       maxDownsample: 4,
       target,
@@ -2539,7 +2539,7 @@ describe('SegmentationBrushTool: the preview past the display budget (I8)', () =
     const options = {
       imageSize: size,
       radius: 10,
-      maxPixels: 120_000,
+      maxCells: 120_000,
       maxDownsample: 4,
       viewport: { zoom: 1, width: 800, height: 800 },
     } as const;
@@ -2651,7 +2651,7 @@ describe('SegmentationBrushTool: the preview past the display budget (I8)', () =
       h.tool as unknown as { config: { getMaxCanvasPixels?: () => number | undefined } }
     ).config.getMaxCanvasPixels = () => budget;
     for (const [value, screened] of [
-      [undefined, MAX_MASK_CANVAS_PIXELS],
+      [undefined, DEFAULT_MAX_MASK_CANVAS_PIXELS],
       [1_000, 1_000],
       [Number.NaN, Infinity],
       [0, Infinity],

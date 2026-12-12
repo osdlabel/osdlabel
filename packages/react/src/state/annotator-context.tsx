@@ -364,7 +364,7 @@ export function AnnotatorProvider({
   // each render *is* the unstable identity, so it was the memo's own dependency
   // that kept invalidating it. The callback goes through a ref instead and only
   // the primitive participates.
-  const maxPixels = brushOptionsProp?.maxPixels;
+  const maxCells = brushOptionsProp?.maxCells;
   const maxCanvasPixels = brushOptionsProp?.maxCanvasPixels;
   const selectedFill = brushOptionsProp?.maskStyle?.selectedFill;
   const unselectedOpacity = brushOptionsProp?.maskStyle?.unselectedOpacity;
@@ -376,7 +376,7 @@ export function AnnotatorProvider({
   coarsenRef.current = brushOptionsProp?.coarsen;
   const onCoarsenRef = useRef(brushOptionsProp?.onCoarsen);
   onCoarsenRef.current = brushOptionsProp?.onCoarsen;
-  // Its own memo, so a `maxPixels` change does not hand `ViewerCell`'s
+  // Its own memo, so a `maxCells` change does not hand `ViewerCell`'s
   // selection effect a new `maskStyle` and make it re-decode the selected mask.
   const maskStyle = useMemo<MaskStyle>(
     () => ({ selectedFill, unselectedOpacity }),
@@ -384,14 +384,14 @@ export function AnnotatorProvider({
   );
   const brushOptions = useMemo<BrushOptions>(
     () => ({
-      maxPixels,
+      maxCells,
       maskStyle,
       maxCanvasPixels,
       onCapacityExceeded: (error) => onCapacityExceededRef.current?.(error),
       coarsen: (source) => (coarsenRef.current ?? majorityCoarsen)(source),
       onCoarsen: (event) => onCoarsenRef.current?.(event),
     }),
-    [maxPixels, maskStyle, maxCanvasPixels],
+    [maxCells, maskStyle, maxCanvasPixels],
   );
 
   // Fire onAnnotationsChange when annotations change (skip initial render)

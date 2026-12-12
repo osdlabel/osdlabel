@@ -5,7 +5,7 @@ import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   denseRaster,
   emptySnapshot,
@@ -16,7 +16,7 @@ import {
 } from '@osdlabel/mask';
 import { MASK_RAW_FORMAT, createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
 import {
-  MAX_MASK_CANVAS_PIXELS,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MaskCanvasTooLargeError,
   type BrushCapacityError,
 } from '@osdlabel/fabric-annotations';
@@ -280,7 +280,7 @@ describe('buildSegmentationBrushConfig commit', () => {
 });
 
 describe('buildSegmentationBrushConfig host settings', () => {
-  it('passes maxPixels and onCapacityExceeded through to the tool config', () => {
+  it('passes maxCells and onCapacityExceeded through to the tool config', () => {
     const onCapacityExceeded = vi.fn();
     const config = buildSegmentationBrushConfig(
       {
@@ -291,7 +291,7 @@ describe('buildSegmentationBrushConfig host settings', () => {
         getAnnotationState: () => stateWith(),
         getImageId: () => imageId,
         getActiveContextId: () => contextId,
-        maxPixels: 1024,
+        maxCells: 1024,
       },
       {
         addAnnotation: vi.fn(),
@@ -303,14 +303,14 @@ describe('buildSegmentationBrushConfig host settings', () => {
       },
     );
 
-    expect(config.maxPixels).toBe(1024);
+    expect(config.maxCells).toBe(1024);
     config.onCapacityExceeded?.(new MaskCapacityExceededError(2048, 1024));
     expect(onCapacityExceeded).toHaveBeenCalledOnce();
   });
 
   it('omits both when the host does not configure them', () => {
     const { config } = harness({ selectedId: null });
-    expect('maxPixels' in config).toBe(false);
+    expect('maxCells' in config).toBe(false);
     expect('onCapacityExceeded' in config).toBe(false);
   });
 });
@@ -359,7 +359,7 @@ describe('buildSegmentationBrushConfig target fill', () => {
 });
 
 describe('buildSegmentationBrushConfig pixel cap handling', () => {
-  function configWith(maxPixels: number | undefined) {
+  function configWith(maxCells: number | undefined) {
     return buildSegmentationBrushConfig(
       {
         getBrushRadius: () => 10,
@@ -369,7 +369,7 @@ describe('buildSegmentationBrushConfig pixel cap handling', () => {
         getAnnotationState: () => stateWith(),
         getImageId: () => imageId,
         getActiveContextId: () => contextId,
-        ...(maxPixels !== undefined ? { maxPixels } : {}),
+        ...(maxCells !== undefined ? { maxCells } : {}),
       },
       {
         addAnnotation: vi.fn(),
@@ -388,7 +388,7 @@ describe('buildSegmentationBrushConfig pixel cap handling', () => {
     // every pointer-down. Falling back to the default is the same treatment the
     // brush radius gets a few lines away.
     for (const bad of [Number.NaN, 0, -1, Number.NEGATIVE_INFINITY]) {
-      expect(configWith(bad).maxPixels).toBeUndefined();
+      expect(configWith(bad).maxCells).toBeUndefined();
     }
   });
 
@@ -396,12 +396,12 @@ describe('buildSegmentationBrushConfig pixel cap handling', () => {
     // Painting above the ceiling produces a mask that cannot be rendered,
     // exported, or re-imported: rendering and the validation schema both
     // enforce it, and the schema's copy is a module constant.
-    expect(configWith(4 * DEFAULT_MAX_MASK_PIXELS).maxPixels).toBe(DEFAULT_MAX_MASK_PIXELS);
+    expect(configWith(4 * MAX_MASK_CELLS).maxCells).toBe(MAX_MASK_CELLS);
   });
 
   it('passes a usable cap through unchanged', () => {
-    expect(configWith(5000).maxPixels).toBe(5000);
-    expect(configWith(undefined).maxPixels).toBeUndefined();
+    expect(configWith(5000).maxCells).toBe(5000);
+    expect(configWith(undefined).maxCells).toBeUndefined();
   });
 });
 
@@ -664,7 +664,7 @@ describe('coarsening, through the brush config', () => {
 
   it("hands the tool the host's display budget for the live preview, as the renderer reads it (I8)", () => {
     expect(harness({ maxCanvasPixels: 1_000 }).config.getMaxCanvasPixels!()).toBe(1_000);
-    expect(harness({}).config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
+    expect(harness({}).config.getMaxCanvasPixels!()).toBe(DEFAULT_MAX_MASK_CANVAS_PIXELS);
     expect(harness({ maxCanvasPixels: Number.NaN }).config.getMaxCanvasPixels!()).toBe(Infinity);
   });
 

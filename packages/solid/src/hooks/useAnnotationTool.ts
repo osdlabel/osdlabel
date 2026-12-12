@@ -53,7 +53,7 @@ export function useAnnotationTool(
   // reading the provider's getter in the effect tracked the whole
   // `brushOptions` prop, so a host passing a new object — to change only its
   // strategy or a callback — rebuilt the tool and dropped a stroke in progress.
-  const brushMaxPixels = createMemo(() => annotator.brushOptions.maxPixels);
+  const brushMaxCells = createMemo(() => annotator.brushOptions.maxCells);
 
   /** The active context's brush constraint, read where it is needed and never tracked. */
   const activeBrushConstraint = () => {
@@ -158,7 +158,7 @@ export function useAnnotationTool(
           getAnnotationState: () => annotationState,
           getImageId: () => imgId,
           getActiveContextId: () => contextState.activeContextId,
-          maxPixels: brushMaxPixels(),
+          maxCells: brushMaxCells(),
           // Read per stroke, inside the accessor, so it is not a dependency here.
           getSelectedFill: () => annotator.brushOptions.maskStyle?.selectedFill,
           // Read when a capacity failure is reported, not a dependency here.

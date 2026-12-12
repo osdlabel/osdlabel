@@ -7,7 +7,7 @@ import {
   denseRaster,
   encodeCanonical,
 } from '@osdlabel/mask';
-import { MAX_MASK_COUNTS_LENGTH, MAX_MASK_PIXELS } from '@osdlabel/validation';
+import { MAX_MASK_COUNTS_LENGTH, MAX_MASK_CELLS } from '@osdlabel/validation';
 import { deserialize, serialize, SerializationError } from '../../src/serialization-configured.js';
 import { createMaskAnnotation } from '../../src/create-mask-annotation.js';
 
@@ -194,7 +194,7 @@ describe('deserialize: bounding the work a document can demand', () => {
   it('still rejects a bound that is not a number at all', () => {
     const doc = [maskAnnotation(solidMask(64))];
     expect(() => deserialize(doc, { maxTotalMaskPixels: Number.NaN })).toThrow(SerializationError);
-    expect(() => deserialize(doc, { maxMaskPixels: Number.NaN })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxMaskCells: Number.NaN })).toThrow(SerializationError);
     expect(() => deserialize(doc, { maxTotalMaskPixels: -1 })).toThrow(SerializationError);
   });
 
@@ -206,7 +206,7 @@ describe('deserialize: bounding the work a document can demand', () => {
       maskAnnotation({ size: [100, 100], counts: [0, 10_000] }, 'coco-rle-uncompressed'),
     ];
 
-    expect(deserialize(doc, { maskCodecs: registry, maxMaskPixels: 1000 }).skipped).toHaveLength(1);
+    expect(deserialize(doc, { maskCodecs: registry, maxMaskCells: 1000 }).skipped).toHaveLength(1);
     expect(deserialize(doc, { maskCodecs: registry }).skipped).toEqual([]);
   });
 });
@@ -342,7 +342,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     const hostile = oversized(300, 'hostile');
     const opts = {
       maskCodecs: registry,
-      maxMaskPixels: 400,
+      maxMaskCells: 400,
       maxTotalMaskPixels: 1_600,
     };
 
@@ -365,7 +365,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     expect(() =>
       deserialize(doc, {
         maskCodecs: registry,
-        maxMaskPixels: 400,
+        maxMaskCells: 400,
         maxTotalMaskPixels: 600,
       }),
     ).toThrow(SerializationError);
@@ -399,7 +399,7 @@ describe('deserialize: attributing a failure to the right cause', () => {
     }));
 
     expect(() =>
-      deserialize(doc, { maskCodecs: registry, maxMaskPixels: 10_000, maxTotalMaskPixels: 20_000 }),
+      deserialize(doc, { maskCodecs: registry, maxMaskCells: 10_000, maxTotalMaskPixels: 20_000 }),
     ).toThrow(SerializationError);
   });
 });
@@ -410,8 +410,8 @@ describe('deserialize: the bounds themselves are validated', () => {
     // misbehave — it disables the only thing bounding this path.
     const doc = [maskAnnotation(solidMask(1024))];
     expect(() => deserialize(doc, { maxTotalMaskPixels: Number.NaN })).toThrow(SerializationError);
-    expect(() => deserialize(doc, { maxMaskPixels: Number.NaN })).toThrow(SerializationError);
-    expect(() => deserialize(doc, { maxMaskPixels: -1 })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxMaskCells: Number.NaN })).toThrow(SerializationError);
+    expect(() => deserialize(doc, { maxMaskCells: -1 })).toThrow(SerializationError);
   });
 });
 
@@ -485,7 +485,7 @@ describe('the pixel cap and the counts cap agree', () => {
     expect(charsPerPixel).toBeLessThanOrEqual(4 / 3);
     // ...and the cap covers that ratio across the *whole* pixel range, which
     // is the property the two constants exist to hold together.
-    expect(MAX_MASK_COUNTS_LENGTH).toBeGreaterThanOrEqual(Math.ceil((MAX_MASK_PIXELS * 4) / 3));
+    expect(MAX_MASK_COUNTS_LENGTH).toBeGreaterThanOrEqual(Math.ceil((MAX_MASK_CELLS * 4) / 3));
 
     const doc = [
       {
@@ -655,7 +655,7 @@ describe('deserialize: the decode bounds reject non-numbers', () => {
     // reaches this; a TypeScript one does not.
     const doc = [maskAnnotation(solidMask(64))];
     for (const bad of ['big', null, {}, []] as unknown[]) {
-      expect(() => deserialize(doc, { maxMaskPixels: bad as number })).toThrow(SerializationError);
+      expect(() => deserialize(doc, { maxMaskCells: bad as number })).toThrow(SerializationError);
       expect(() => deserialize(doc, { maxTotalMaskPixels: bad as number })).toThrow(
         SerializationError,
       );
@@ -706,10 +706,10 @@ describe('serialize: the decode cap follows the host', () => {
     // A host may export under a tighter cap than the default; a mask past it
     // fails the export rather than being silently dropped from it.
     expect(() =>
-      serialize(state(), { maskCodec: cocoRleUncompressedCodec, maxMaskPixels: 1 }),
+      serialize(state(), { maskCodec: cocoRleUncompressedCodec, maxMaskCells: 1 }),
     ).toThrow(SerializationError);
     expect(
-      serialize(state(), { maskCodec: cocoRleUncompressedCodec, maxMaskPixels: 4 }),
+      serialize(state(), { maskCodec: cocoRleUncompressedCodec, maxMaskCells: 4 }),
     ).toHaveLength(1);
     expect(serialize(state(), { maskCodec: cocoRleUncompressedCodec })).toHaveLength(1);
   });
@@ -727,7 +727,7 @@ describe('deserialize: a hostile payload is refused before it costs anything', (
     // box: this used to decode all of it first.
     const doc = [maskAnnotation({ ...solidMask(1), counts: 'AAAA'.repeat(10_000_000) })];
     const started = Date.now();
-    const { skipped } = deserialize(doc, { maxMaskPixels: 1, maxTotalMaskPixels: 1 });
+    const { skipped } = deserialize(doc, { maxMaskCells: 1, maxTotalMaskPixels: 1 });
     expect(Date.now() - started).toBeLessThan(500);
     expect(skipped).toHaveLength(1);
     expect(skipped[0]!.reason).toMatch(/longer than any encoding of 1 pixels/);
@@ -800,7 +800,7 @@ describe('deserialize: a hostile payload at a downsample', () => {
       imageWidth: 16_384,
       imageHeight: 16_384,
     };
-    expect(16_384 * 16_384).toBeGreaterThan(MAX_MASK_PIXELS);
+    expect(16_384 * 16_384).toBeGreaterThan(MAX_MASK_CELLS);
     const doc = [maskAnnotation(data)];
     const { skipped } = deserialize(doc, { maxTotalMaskPixels: 2_000_000 });
     expect(skipped).toEqual([]);

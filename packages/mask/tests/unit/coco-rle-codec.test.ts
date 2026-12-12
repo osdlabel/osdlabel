@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   BoundedDenseMaskBuffer,
   CocoRunLimitExceededError,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MAX_COCO_ARRAY_RUNS,
   MAX_COCO_RUNS,
   MaskCapacityExceededError,
@@ -442,12 +442,12 @@ describe('COCO export cost', () => {
     // pixel set, on a taller image — exactly MAX_COCO_RUNS, one past 2^27.
     const line = runRaster(
       {
-        cells: { x: 0, y: 1, width: DEFAULT_MAX_MASK_PIXELS, height: 1 },
-        imageWidth: DEFAULT_MAX_MASK_PIXELS,
+        cells: { x: 0, y: 1, width: MAX_MASK_CELLS, height: 1 },
+        imageWidth: MAX_MASK_CELLS,
         imageHeight: 3,
         downsample: 1,
       },
-      [0, DEFAULT_MAX_MASK_PIXELS],
+      [0, MAX_MASK_CELLS],
     );
     for (const exportIt of [
       () => snapshotToCocoCounts(line),
@@ -541,17 +541,17 @@ describe('COCO export cost', () => {
   }, 60_000);
 
   it('bounds a full-resolution mask at its true worst case, so none is refused', () => {
-    expect(MAX_COCO_RUNS).toBe(2 * DEFAULT_MAX_MASK_PIXELS + 1);
+    expect(MAX_COCO_RUNS).toBe(2 * MAX_MASK_CELLS + 1);
     // A one-row box as wide as the cap, every pixel set, on a taller image:
     // two transitions a column, so exactly the bound.
     const line = runRaster(
       {
-        cells: { x: 0, y: 1, width: DEFAULT_MAX_MASK_PIXELS, height: 1 },
-        imageWidth: DEFAULT_MAX_MASK_PIXELS,
+        cells: { x: 0, y: 1, width: MAX_MASK_CELLS, height: 1 },
+        imageWidth: MAX_MASK_CELLS,
         imageHeight: 3,
         downsample: 1,
       },
-      [0, DEFAULT_MAX_MASK_PIXELS],
+      [0, MAX_MASK_CELLS],
     );
     expect(countCocoRuns(line)).toBe(MAX_COCO_RUNS);
   });
@@ -562,7 +562,7 @@ describe('COCO export cost', () => {
     // transition per row (the last row is clear, so it leaves on the last).
     const width = 671;
     const height = 100_000;
-    expect(width * height).toBeLessThanOrEqual(DEFAULT_MAX_MASK_PIXELS);
+    expect(width * height).toBeLessThanOrEqual(MAX_MASK_CELLS);
     const runs = [0, ...Array.from({ length: height }, () => width)];
     const raster = runRaster(
       {
@@ -628,7 +628,7 @@ describe('COCO import at a declared downsample', () => {
       [0, 1314 * 1064],
     );
     const payload = cocoRleCodec.encode(raster);
-    expect(21_024 * 17_024).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+    expect(21_024 * 17_024).toBeGreaterThan(MAX_MASK_CELLS);
     expect(() => cocoRleCodec.decode!(payload)).toThrow(MaskCapacityExceededError);
     const decoded = cocoRleCodec.decode!(payload, { downsample: 16 });
     expect(decoded.downsample).toBe(16);

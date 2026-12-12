@@ -32,10 +32,22 @@ Three behaviour changes: two on the import path, and one for older readers:
   map are now `Object.create(null)`, so a crafted `imageId` cannot reach
   `Object.prototype`. Code calling `byImage.hasOwnProperty(id)` will now throw;
   use `Object.hasOwn(byImage, id)` or `id in byImage`.
-- **A mask whose pixels cannot be decoded no longer fails the import.** It is
-  dropped and reported in the new `DeserializeResult.skipped`, so one corrupt
-  annotation does not cost you the rest of the document. Check `skipped` if
-  partial data is not acceptable for your use — it is empty on a clean load.
+- **A mask whose pixels cannot be decoded no longer fails the import.**
+  `deserialize` does not throw for it: it leaves the mask out of `byImage` and
+  lists it, with its `id` and a `reason`, in the new
+  `DeserializeResult.skipped`, so one corrupt annotation does not cost you the
+  rest of the document. **A host that does not check `skipped` loses those
+  masks silently**, and loses them for good if it then saves over the file.
+  `skipped` is empty on a clean load:
+
+  ```ts
+  const { byImage, skipped } = deserialize(json, { maskCodecs });
+  if (skipped.length > 0) {
+    // [{ id, reason }, ...]: warn, refuse the import, or keep the file read-only.
+    reportUnloadedMasks(skipped);
+  }
+  ```
+
   Schema violations in an annotation that loads and a blown decode budget
   still throw, and so does an annotation whose declared geometry disagrees
   with its payload or its tool (a mask payload under vector geometry, say, or
@@ -49,10 +61,15 @@ Three behaviour changes: two on the import path, and one for older readers:
   annotation rebuilt from a COCO segmentation keeps its downsample as
   `geometry: { type: 'mask', downsample: 4 }`, or omits `geometry` to load at
   full resolution.
-- **Earlier releases cannot read a document that holds a mask.** Their schema
-  rejects `geometry.type: 'mask'` and `toolType: 'segmentationBrush'`, and a
-  schema failure costs the whole document, vector annotations included. Export
-  without masks if an older consumer must read the file.
+
+- **0.24.0 and every earlier release throw on a document that holds a
+  mask.** Their `deserialize` validates the whole array at once, and their
+  schema knows neither `toolType: 'segmentationBrush'`, nor
+  `geometry.type: 'mask'`, nor a raw-data `format` other than `'fabric'`, so one
+  mask makes it throw `SerializationError` and the document's vector
+  annotations are lost with it. Once users have saved masks, a host cannot roll
+  back to 0.24.0 or earlier and still open those documents. Export without
+  masks if an older consumer must read the file.
 
 ## Breaking for TypeScript consumers
 
@@ -163,18 +180,22 @@ into cells, and `deserialize` passes the `downsample` of the annotation's mask
 geometry, so a coarse mask comes back coarse; a payload that is not constant
 within each cell is skipped with that reason.
 
-The mask cap is counted in cells: 64 Mi cells (`DEFAULT_MAX_MASK_PIXELS`,
-`MAX_MASK_PIXELS`), enforced by the validation schema and the decoders, and on
-write — `encodeCanonical`, `createMaskAnnotation` and `maskAnnotationFields`
+The mask cap is counted in cells: 64 Mi (67,108,864) cells per mask. It is
+the cap of the saved format, not a default a host can raise: `MAX_MASK_CELLS`
+(in `@osdlabel/mask`, with a copy of the same name and value in
+`@osdlabel/validation` that `osdlabel` checks at compile time), enforced by the
+validation schema and the decoders, and on write — `encodeCanonical`, `createMaskAnnotation` and `maskAnnotationFields`
 throw `MaskCapacityExceededError` past it, so the library never writes a
-payload a reader would refuse. `deserialize` clamps `maxMaskPixels` to it, and
-the brush tool clamps its own `maxPixels`.
+payload a reader would refuse. Every option that bounds a mask's cells only
+lowers it: `deserialize` clamps `maxMaskCells` to it, and the brush clamps
+`brushOptions.maxCells`. These count cells, not image pixels: at downsample
+`d` a cell is `d`×`d` image pixels, so the same cap covers `d`² times the area.
 `MaskCapacityExceededError` reports in the same terms — `requestedCells`,
 `maxCells` and `downsample` — and its message gives the cells asked for, the
 downsample, and the image-pixel box the limit allows there; it no longer
 suggests raising a cap that cannot be raised.
 
-A mask past the **display budget**, `MAX_MASK_CANVAS_PIXELS` (16 Mi, what iOS
+A mask past the **display budget**, `DEFAULT_MAX_MASK_CANVAS_PIXELS` (16 Mi, what iOS
 Safari draws), or more than `MAX_MASK_CANVAS_SIDE` (32,767, Firefox's limit)
 cells wide or tall, is drawn from a display mip instead of blank or refused:
 halved by `majorityCoarsen` until it fits, placed at `d · 2^k`, and never
@@ -221,7 +242,7 @@ budget at each press from the new optional
   strategy against the contract the brush relies on, and `refineRaster`, which
   re-grids a mask finer without loss);
   `stampCircle`, `strokeSegment`, `MaskCapacityExceededError`,
-  `DEFAULT_MAX_MASK_PIXELS`, `assertDecodableArea`, `assertDecodableCount`,
+  `MAX_MASK_CELLS`, `assertDecodableArea`, `assertDecodableCount`,
   `assertDecodableOrigin`; the canonical codec
   (`canonicalMaskCodec`, `CanonicalMaskData`, `CANONICAL_MASK_FORMAT`,
   `encodeCanonical`, `decodeCanonical`, `toRuns`, `fromRuns`); the codec
@@ -246,14 +267,14 @@ budget at each press from the new optional
   `SegmentationBrushToolConfig`, `BrushStrokeCommit`, `BrushTarget`,
   `buildMaskFabricObject`, `BuildMaskFabricObjectOptions`,
   `DEFAULT_MASK_FILL`, `AnnotationRawData`, and the canvas limits
-  `MAX_MASK_CANVAS_SIDE`, `MAX_MASK_CANVAS_PIXELS`, `MaskCanvasTooLargeError`
+  `MAX_MASK_CANVAS_SIDE`, `DEFAULT_MAX_MASK_CANVAS_PIXELS`, `MaskCanvasTooLargeError`
   and `BrushCapacityError`.
 - **`@osdlabel/fabric-osd`**: the `'paint'` `OverlayMode`;
   `FabricOverlay.applyModeToObject(obj, readOnly)`, now the single authority for
   an object's interaction flags and needed by any host with a custom cell
   renderer; and `FabricOverlay.getImageSize()`.
 - **`@osdlabel/validation`**: `MaskGeometrySchema`,
-  `MaskRawAnnotationDataSchema`, the bounds `MAX_MASK_PIXELS`,
+  `MaskRawAnnotationDataSchema`, the bounds `MAX_MASK_CELLS`,
   `MAX_MASK_COUNTS_LENGTH`, `MAX_IMAGE_DIMENSION`, `MAX_MASK_DOWNSAMPLE`, and
   `OsdAnnotationCrossFieldSchema`, the cross-field checks of
   `OsdAnnotationSchema` run alone on an entry as written, which `deserialize`
@@ -271,8 +292,8 @@ budget at each press from the new optional
   `displayBudget` (the budget a `maxCanvasPixels` option means, as the
   renderer reads it), `DEFAULT_MAX_TOTAL_MASK_PIXELS`, and `SerializeOptions` /
   `DeserializeOptions` / `ExportedAnnotation` for the new `maskCodec`,
-  `maskCodecs`, `maxMaskPixels` and `maxTotalMaskPixels` options on
-  `serialize` / `deserialize` (`serialize`'s `maxMaskPixels` only lowers the
+  `maskCodecs`, `maxMaskCells` and `maxTotalMaskPixels` options on
+  `serialize` / `deserialize` (`serialize`'s `maxMaskCells` only lowers the
   cap it re-encodes under). `canAddAnnotation(status, type)` says
   whether a tool may add an annotation, which for the brush is no longer what
   `enabled` says (below). The selected-mask styling helpers `MaskTintState`,
@@ -280,7 +301,7 @@ budget at each press from the new optional
   host rendering masks itself. Most of `@osdlabel/mask` and the mask types from
   `@osdlabel/annotation` are re-exported here too.
 - **`@osdlabel/solid` and `@osdlabel/react`**: a `brushOptions` prop on
-  `Annotator` and `AnnotatorProvider` (`maxPixels`, `onCapacityExceeded`,
+  `Annotator` and `AnnotatorProvider` (`maxCells`, `onCapacityExceeded`,
   `maskStyle`), plus `setBrushRadius`, `setBrushErasing`, and
   `adjustBrushRadius` actions.
 
@@ -334,8 +355,8 @@ For a host building the tool's config directly:
 `BrushConfigDispatchers.onCoarsen`.
 
 In Solid, a host passing a new `brushOptions` object, even with the same
-`maxPixels`, rebuilt the brush tool and dropped a stroke in progress, because
-the hook's effect tracked the whole prop. It now compares `maxPixels` by value,
+`maxCells`, rebuilt the brush tool and dropped a stroke in progress, because
+the hook's effect tracked the whole prop. It now compares `maxCells` by value,
 as React's provider already did.
 
 ## Committing a stroke on a large mask is cheaper (#238)
@@ -371,13 +392,23 @@ For hosts with their own cell renderer, `osdlabel` exports the pieces:
 and `unselectedMaskOpacity`; `createFabricObjectFromRawData` takes an optional
 `{ maskFill }` (`CreateFabricObjectOptions`); and `BrushConfigAccessors` gained
 `getSelectedFill`. `osdlabel` also now exports `DeserializeSkip` (the element
-type of `DeserializeResult.skipped`) and the mask bounds `MAX_MASK_PIXELS`,
-`MAX_MASK_COUNTS_LENGTH` and `MAX_IMAGE_DIMENSION` from `@osdlabel/validation`.
+type of `DeserializeResult.skipped`), `MAX_MASK_CELLS` from `@osdlabel/mask`,
+and the mask bounds `MAX_MASK_COUNTS_LENGTH` and `MAX_IMAGE_DIMENSION` from
+`@osdlabel/validation`.
+
+## The default mask tint is fixed
+
+Masks the Annotator writes carry no `fill`, so every one renders in the default
+tint, `DEFAULT_MASK_FILL` (`rgba(33, 150, 243, 0.45)`). That makes the default
+part of how saved documents look, and it is treated as fixed: changing it would
+recolour every mask already saved. Recolour at display time with
+`brushOptions.maskStyle`, or pass `fill` to `createMaskAnnotation` for masks you
+create yourself.
 
 ## Hardening on the import path
 
 `deserialize` now decodes every mask it is given, canonical ones included, and
-bounds that work: `maxMaskPixels` caps any one mask and `maxTotalMaskPixels`
+bounds that work: `maxMaskCells` caps any one mask and `maxTotalMaskPixels`
 caps the document. Annotations are grouped into null-prototype maps, so a
 crafted `imageId` can no longer reach `Object.prototype` — that last one fixes
 behaviour that predates this change.
@@ -408,7 +439,7 @@ degrades alone instead of blanking its whole grid cell.
   geometry out), rather than loaded as a mask under the brush. Any other
   field that is missing or of the wrong type is left to `OsdAnnotationSchema`,
   which checks every annotation whole once the masks are decoded. Invalid
-  `maxMaskPixels` or `maxTotalMaskPixels` options are reported before any of
+  `maxMaskCells` or `maxTotalMaskPixels` options are reported before any of
   this.
 - **The run lengths are bounded by the box before they are decoded.** A
   payload for a one-pixel mask could carry tens of megabytes of varints and

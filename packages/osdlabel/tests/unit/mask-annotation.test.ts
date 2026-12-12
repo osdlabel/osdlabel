@@ -4,7 +4,7 @@ import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import {
   BoundedDenseMaskBuffer,
   CocoRunLimitExceededError,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MAX_COCO_RUNS,
   MaskCapacityExceededError,
   cocoRleCodec,
@@ -113,7 +113,7 @@ describe('a mask past the format cap', () => {
   );
 
   it('is refused on write, so the annotator never holds a mask a reader refuses', () => {
-    expect(SIDE * SIDE).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+    expect(SIDE * SIDE).toBeGreaterThan(MAX_MASK_CELLS);
     expect(() => createMaskAnnotation(over, { imageId, contextId })).toThrow(
       MaskCapacityExceededError,
     );
@@ -383,7 +383,7 @@ describe('a downsampled mask', () => {
         [0, 1314 * 1064],
       );
       const mask = createMaskAnnotation(raster, { imageId, contextId });
-      expect(21_024 * 17_024).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+      expect(21_024 * 17_024).toBeGreaterThan(MAX_MASK_CELLS);
       const restored = throughCoco(mask);
       expect(restored.skipped).toEqual([]);
       const back = restored.byImage[imageId]![mask.id]!;

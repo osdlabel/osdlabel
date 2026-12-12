@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import goldenJson from '../fixtures/pycocotools-golden.json';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   canonicalMaskCodec,
   cocoArea,
@@ -217,7 +217,7 @@ describe('a mask whose box is past the dense cap', () => {
   big.fillRect(12_990, 12_990, 10, 10);
 
   it('is past the cap the dense readers apply', () => {
-    expect(box.width * box.height).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+    expect(box.width * box.height).toBeGreaterThan(MAX_MASK_CELLS);
     expect(big.cellCount).toBe(81_000_000 + 100);
   });
 

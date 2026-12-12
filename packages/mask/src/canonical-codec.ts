@@ -252,7 +252,7 @@ function assertCountsFitBox(counts: unknown, area: number): void {
  * Payloads routinely arrive from disk or the network, so the dimensions are
  * treated as untrusted, and the run lengths are bounded by the box before
  * they are decoded. The box's size in cells is checked against
- * `options.maxPixels` (default `DEFAULT_MAX_MASK_PIXELS`, the format's cap,
+ * `options.maxPixels` (default `MAX_MASK_CELLS`, the format's cap,
  * which the validation schema and the encoder also apply).
  */
 export function decodeCanonicalRaster(

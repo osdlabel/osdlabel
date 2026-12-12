@@ -7,7 +7,7 @@ import {
   MAX_IMAGE_DIMENSION,
   MAX_MASK_COUNTS_LENGTH,
   MAX_MASK_DOWNSAMPLE,
-  MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MAX_STRING_LENGTH,
 } from './constants.js';
 
@@ -60,7 +60,7 @@ function cellArea(width: number, height: number, downsample: number | undefined)
  * checks only an entry's cross fields before it converts foreign mask formats
  * to canonical and decodes them, and runs the full schema after.
  *
- * The box is bounded by {@link MAX_MASK_PIXELS} **cells**: a downsampled mask
+ * The box is bounded by {@link MAX_MASK_CELLS} **cells**: a downsampled mask
  * allocates its cell grid, not its image-pixel box. Moving this bound out of
  * the schema waits for the cap to be raised (#155); until then osdlabel's own
  * reader skips an over-cap mask before the full schema runs, so it costs that
@@ -85,8 +85,8 @@ export const MaskRawAnnotationDataSchema = v.object({
     // Cells, not image pixels: the cap bounds what a decode allocates, and a
     // downsampled mask allocates its cell grid.
     v.check(
-      (d) => cellArea(d.width, d.height, d.downsample) <= MAX_MASK_PIXELS,
-      `Mask box must not exceed ${MAX_MASK_PIXELS} cells`,
+      (d) => cellArea(d.width, d.height, d.downsample) <= MAX_MASK_CELLS,
+      `Mask box must not exceed ${MAX_MASK_CELLS} cells`,
     ),
   ),
 });

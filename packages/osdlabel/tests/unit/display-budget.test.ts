@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_MASK_CANVAS_PIXELS } from '@osdlabel/fabric-annotations';
+import { DEFAULT_MAX_MASK_CANVAS_PIXELS } from '@osdlabel/fabric-annotations';
 import { displayBudget } from '../../src/display-budget.js';
 
 describe('displayBudget', () => {
   it('reads an absent budget as the default', () => {
-    expect(displayBudget(undefined)).toBe(MAX_MASK_CANVAS_PIXELS);
+    expect(displayBudget(undefined)).toBe(DEFAULT_MAX_MASK_CANVAS_PIXELS);
   });
 
   it('keeps a positive finite budget as given', () => {

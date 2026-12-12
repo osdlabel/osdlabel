@@ -531,9 +531,9 @@ describe('deserialize: what is reported first', () => {
     const [m] = saved([mask('m1')]);
     const doc = [m!, edited(m!, { id: 'm2', toolType: 'point' })];
     expect(rejection(doc).message).toMatch(/^Validation failed: Annotation "m2" has mask/);
-    for (const options of [{ maxTotalMaskPixels: Number.NaN }, { maxMaskPixels: -1 }]) {
+    for (const options of [{ maxTotalMaskPixels: Number.NaN }, { maxMaskCells: -1 }]) {
       expect(rejection(doc, options).message).toMatch(
-        /^Failed to decode mask payload: max(Total)?MaskPixels must be a non-negative number/,
+        /^Failed to decode mask payload: max(MaskCells|TotalMaskPixels) must be a non-negative number/,
       );
     }
   });

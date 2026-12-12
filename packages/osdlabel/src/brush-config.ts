@@ -10,7 +10,7 @@ import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import type { AnnotationState, ImageId } from '@osdlabel/viewer-api';
 import { MAX_BRUSH_RADIUS, MIN_BRUSH_RADIUS } from '@osdlabel/viewer-api';
 import {
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   decodeCanonicalRaster,
   majorityCoarsen,
@@ -57,10 +57,10 @@ export interface BrushConfigAccessors {
    */
   readonly getSelectedFill?: (() => string | undefined) | undefined;
   /**
-   * Cap on the pixels one mask may allocate. Only ever lowers the shared
-   * `DEFAULT_MAX_MASK_PIXELS` ceiling — see {@link BrushOptions.maxPixels}.
+   * Cap on the cells one mask's box may hold. Only ever lowers the shared
+   * `MAX_MASK_CELLS` ceiling — see {@link BrushOptions.maxCells}.
    */
-  readonly maxPixels?: number | undefined;
+  readonly maxCells?: number | undefined;
   /**
    * The key bound to the New mask shortcut (`KeyboardShortcutMap.newMask`), so
    * the capacity message can point to it: "Start a separate mask with New
@@ -104,7 +104,7 @@ export interface BrushConfigDispatchers {
   readonly adjustBrushRadius: (direction: 1 | -1) => void;
   /**
    * Called when a stroke would push the mask past {@link
-   * BrushConfigAccessors.maxPixels}. The stroke is abandoned with the mask
+   * BrushConfigAccessors.maxCells}. The stroke is abandoned with the mask
    * unchanged, so this is the only chance to tell the user why nothing
    * happened.
    */
@@ -153,18 +153,18 @@ export function buildSegmentationBrushConfig(
 ): SegmentationBrushToolConfig {
   // Clamped *and* validated, not trusted. Clamped because painting above the
   // shared ceiling would produce a mask that cannot be rendered, exported, or
-  // re-imported — every one of those paths enforces `DEFAULT_MAX_MASK_PIXELS`,
+  // re-imported — every one of those paths enforces `MAX_MASK_CELLS`,
   // and the validation schema's copy is a module constant with no per-call
   // override. Validated because `Math.min` passes `NaN` and negatives straight
   // through to the buffer's constructor, which raises a plain `RangeError` —
   // not the `MaskCapacityExceededError` the tool knows to catch — so it escaped
   // into Fabric's dispatch on every pointer-down. The brush radius is screened
   // for the same reason a few lines from here.
-  const requested = accessors.maxPixels;
-  const maxPixels =
+  const requested = accessors.maxCells;
+  const maxCells =
     requested === undefined || !Number.isFinite(requested) || requested <= 0
       ? undefined
-      : Math.min(requested, DEFAULT_MAX_MASK_PIXELS);
+      : Math.min(requested, MAX_MASK_CELLS);
 
   /** The fill recorded on the mask currently being refined, if any. */
   let targetFill: string | undefined;
@@ -205,7 +205,7 @@ export function buildSegmentationBrushConfig(
       // The same cap the buffer will use, so a mask the host's lowered cap
       // cannot hold is refused here, where it costs one decode, rather than by
       // the buffer after it.
-      snapshot: decodeCanonicalRaster(selected.data, { maxPixels }),
+      snapshot: decodeCanonicalRaster(selected.data, { maxPixels: maxCells }),
       ...(previewFill !== undefined ? { fill: previewFill } : {}),
     };
   };
@@ -323,7 +323,7 @@ export function buildSegmentationBrushConfig(
     getCoarsenStrategy: () => accessors.getCoarsenStrategy?.() ?? majorityCoarsen,
     getMaxCanvasPixels: () => displayBudget(accessors.getMaxCanvasPixels?.()),
     ...(accessors.getFill !== undefined ? { getFill: accessors.getFill } : {}),
-    ...(maxPixels !== undefined ? { maxPixels } : {}),
+    ...(maxCells !== undefined ? { maxCells } : {}),
     ...(dispatchers.onCapacityExceeded !== undefined
       ? {
           onCapacityExceeded: withNewMaskAdvice(

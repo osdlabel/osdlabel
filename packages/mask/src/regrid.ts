@@ -1,6 +1,6 @@
 import { assertMaskDownsample, maskGridSize } from './downsample.js';
 import { MaskCapacityExceededError } from './mask-buffer.js';
-import { DEFAULT_MAX_MASK_PIXELS } from './bounded-dense-mask-buffer.js';
+import { MAX_MASK_CELLS } from './bounded-dense-mask-buffer.js';
 import {
   assertRasterOnGrid,
   denseRaster,
@@ -22,7 +22,7 @@ import {
 export function refineRaster(
   source: MaskRaster,
   downsample: number,
-  maxCells: number = DEFAULT_MAX_MASK_PIXELS,
+  maxCells: number = MAX_MASK_CELLS,
 ): MaskRaster {
   assertMaskDownsample(downsample);
   // An off-grid box was re-gridded as it came, clipped: b6ecb55's 37 x 23

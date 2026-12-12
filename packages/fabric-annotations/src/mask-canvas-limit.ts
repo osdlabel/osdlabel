@@ -14,7 +14,7 @@ export const MAX_MASK_CANVAS_SIDE = 32_767;
  * a display mip (see `buildMaskFabricObject`), slightly blockier at high zoom
  * and never stored. A host may raise or lower it (`BrushOptions.maxCanvasPixels`).
  */
-export const MAX_MASK_CANVAS_PIXELS = 16 * 1024 * 1024;
+export const DEFAULT_MAX_MASK_CANVAS_PIXELS = 16 * 1024 * 1024;
 
 /**
  * Thrown instead of drawing a brush stroke's live preview on a canvas too long

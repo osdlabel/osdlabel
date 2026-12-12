@@ -629,7 +629,7 @@ export default function App() {
       // callback is the only chance to say why — a harness that omits it is
       // showing consumers a silent failure.
       brushOptions={{
-        ...(BRUSH_MAX_PIXELS !== undefined ? { maxPixels: BRUSH_MAX_PIXELS } : {}),
+        ...(BRUSH_MAX_PIXELS !== undefined ? { maxCells: BRUSH_MAX_PIXELS } : {}),
         onCapacityExceeded: (error) => {
           console.warn('osdlabel: brush stroke exceeded its pixel cap', error);
           alert(`Stroke too large: ${error.message}`);

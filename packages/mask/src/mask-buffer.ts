@@ -147,7 +147,7 @@ export interface MaskBuffer {
  * The cap counts cells, which are image pixels only at downsample 1, so the
  * message gives both: the cells asked for, the limit, and the image-pixel box
  * that limit allows at this downsample. It does not suggest raising the cap —
- * `DEFAULT_MAX_MASK_PIXELS` is a ceiling every reader enforces.
+ * `MAX_MASK_CELLS` is a ceiling every reader enforces.
  */
 export class MaskCapacityExceededError extends Error {
   /** Cells the mask's box would hold. */

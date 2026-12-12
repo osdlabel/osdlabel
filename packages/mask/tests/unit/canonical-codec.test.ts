@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   BoundedDenseMaskBuffer,
-  DEFAULT_MAX_MASK_PIXELS,
+  MAX_MASK_CELLS,
   MaskCapacityExceededError,
   decodeCanonical,
   decodeCanonicalRaster,
@@ -74,7 +74,7 @@ describe('the cap on write', () => {
 
   it('refuses a box past the cap, as every reader would refuse the payload', () => {
     const over = oneCellAt(8193, 8193, 1);
-    expect(8193 * 8193).toBeGreaterThan(DEFAULT_MAX_MASK_PIXELS);
+    expect(8193 * 8193).toBeGreaterThan(MAX_MASK_CELLS);
     expect(() => encodeCanonical(over)).toThrow(MaskCapacityExceededError);
   });
 
@@ -88,11 +88,11 @@ describe('the cap on write', () => {
     expect(caught).toBeInstanceOf(MaskCapacityExceededError);
     const error = caught as MaskCapacityExceededError;
     expect(error.requestedCells).toBe(8193 * 8193);
-    expect(error.maxCells).toBe(DEFAULT_MAX_MASK_PIXELS);
+    expect(error.maxCells).toBe(MAX_MASK_CELLS);
     expect(error.downsample).toBe(2);
     expect(error.message).toContain(`${8193 * 8193} cells at downsample 2`);
     // 64 Mi cells at downsample 2 is a 256 Mi-pixel box of the image.
-    expect(error.message).toContain(`${DEFAULT_MAX_MASK_PIXELS * 4}`);
+    expect(error.message).toContain(`${MAX_MASK_CELLS * 4}`);
     // The cap is a ceiling every reader applies; raising it is not advice.
     expect(error.message).not.toMatch(/raise/i);
     expect(error.message).toMatch(/separate mask/);
@@ -100,7 +100,7 @@ describe('the cap on write', () => {
 
   it('counts the box in cells: a 16384-square box at downsample 2 is at the cap, not past it', () => {
     const atCap = oneCellAt(8192, 16_384, 2);
-    expect(8192 * 8192).toBe(DEFAULT_MAX_MASK_PIXELS);
+    expect(8192 * 8192).toBe(MAX_MASK_CELLS);
     const payload = encodeCanonical(atCap);
     expect(payload).toMatchObject({ width: 16_384, height: 16_384, downsample: 2 });
     expect(decodeCanonicalRaster(payload).cellCount).toBe(1);

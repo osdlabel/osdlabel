@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { growPreviewBounds, marginScale } from '../../../src/tools/margin-scale.js';
-import { MAX_MASK_CANVAS_PIXELS } from '../../../src/mask-canvas-limit.js';
+import { DEFAULT_MAX_MASK_CANVAS_PIXELS } from '../../../src/mask-canvas-limit.js';
 
 describe('marginScale', () => {
   it('keeps the full margin when the grown box fits', () => {
@@ -38,7 +38,7 @@ describe('growPreviewBounds', () => {
     expect([grown.x, grown.y, grown.height]).toEqual([0, 0, 2_000]);
     // The budget's whole remainder goes right: 16 Mi / 2,000 - 7,000 = 1,388.
     expect(grown.width - box.width).toBe(1_388);
-    expect(grown.width * grown.height).toBeLessThanOrEqual(MAX_MASK_CANVAS_PIXELS);
+    expect(grown.width * grown.height).toBeLessThanOrEqual(DEFAULT_MAX_MASK_CANVAS_PIXELS);
   });
 
   it('always contains the box, and stays in the grid', () => {
