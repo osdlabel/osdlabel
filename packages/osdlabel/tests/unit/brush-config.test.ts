@@ -15,7 +15,11 @@ import {
   type CoarsenStrategy,
 } from '@osdlabel/mask';
 import { MASK_RAW_FORMAT, createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
-import { MaskCanvasTooLargeError, type BrushCapacityError } from '@osdlabel/fabric-annotations';
+import {
+  MAX_MASK_CANVAS_PIXELS,
+  MaskCanvasTooLargeError,
+  type BrushCapacityError,
+} from '@osdlabel/fabric-annotations';
 import { buildSegmentationBrushConfig, nextBrushRadius } from '../../src/brush-config.js';
 import { applyUIAction } from '../../src/actions.js';
 import { createInitialUIState } from '../../src/initial-state.js';
@@ -45,6 +49,7 @@ function harness(options: {
   selectedFill?: string | undefined;
   maxDownsample?: number | undefined;
   coarsen?: CoarsenStrategy | undefined;
+  maxCanvasPixels?: number | undefined;
 }) {
   const dispatchers = {
     addAnnotation: vi.fn(),
@@ -70,6 +75,7 @@ function harness(options: {
         : {}),
       getMaxDownsample: () => options.maxDownsample,
       getCoarsenStrategy: () => options.coarsen,
+      getMaxCanvasPixels: () => options.maxCanvasPixels,
     },
     dispatchers,
   );
@@ -654,6 +660,12 @@ describe('coarsening, through the brush config', () => {
     const unset = harness({});
     expect(unset.config.getMaxDownsample!()).toBe(1);
     expect(unset.config.getCoarsenStrategy!()).toBe(majorityCoarsen);
+  });
+
+  it("hands the tool the host's display budget for the live preview, as the renderer reads it (I8)", () => {
+    expect(harness({ maxCanvasPixels: 1_000 }).config.getMaxCanvasPixels!()).toBe(1_000);
+    expect(harness({}).config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
+    expect(harness({ maxCanvasPixels: Number.NaN }).config.getMaxCanvasPixels!()).toBe(Infinity);
   });
 
   it('reports a refining stroke that coarsened its mask, after writing it', () => {

@@ -10,6 +10,7 @@ import type {
 import {
   BoundedDenseMaskBuffer,
   DEFAULT_MASK_FILL,
+  MAX_MASK_CANVAS_PIXELS,
   MaskCapacityExceededError,
   createMaskAnnotation,
   majorityCoarsen,
@@ -832,6 +833,18 @@ describe('useAnnotationTool', () => {
         );
         expect(config.getMaxDownsample!()).toBe(maxDownsample);
       }
+      expect(built.length).toBe(builds);
+    });
+
+    it("reads the provider's display budget at each press, without rebuilding the tool (I8)", () => {
+      const h = setup('segmentationBrush', { brushOptions: { maxCanvasPixels: 1_000 } });
+      const config = brushConfig();
+      expect(config.getMaxCanvasPixels!()).toBe(1_000);
+      const builds = built.length;
+      h.rerender({ brushOptions: { maxCanvasPixels: 2_000 } }, host());
+      expect(config.getMaxCanvasPixels!()).toBe(2_000);
+      h.rerender({ brushOptions: {} }, host());
+      expect(config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
       expect(built.length).toBe(builds);
     });
 

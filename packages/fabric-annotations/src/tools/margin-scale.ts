@@ -29,12 +29,19 @@ export function marginScale(
  * by a margin so the preview is not rebuilt at every step, clipped to the
  * `imageWidth` x `imageHeight` cell grid, and always containing `bounds`.
  * Pure, so the margin rule can be tested without drawing a preview.
+ *
+ * `budget` is the display budget, in cells: under it the margin never takes
+ * the preview past it, so a preview that fits is drawn in full. Above
+ * {@link MAX_MASK_CANVAS_PIXELS} the default stands in for it, so a host that
+ * raises the budget does not bring back previews up to 4x their mask.
  */
 export function growPreviewBounds(
   bounds: MaskRegion,
   imageWidth: number,
   imageHeight: number,
+  budget: number = MAX_MASK_CANVAS_PIXELS,
 ): MaskRegion {
+  const limit = Math.min(budget, MAX_MASK_CANVAS_PIXELS);
   // Never growing a side past what a canvas can draw: the margin is a
   // convenience, and a preview refused for its margin alone would abandon a
   // stroke whose mask draws fine once committed.
@@ -46,7 +53,7 @@ export function growPreviewBounds(
     0,
     Math.min(Math.ceil(bounds.height / 2), Math.floor((MAX_MASK_CANVAS_SIDE - bounds.height) / 2)),
   );
-  // Nor letting the margin take the preview past 16 Mi while the buffer's
+  // Nor letting the margin take the preview past the budget while the buffer's
   // box (the mask rounded out to growth chunks, which the preview always
   // covers) is within it, or cost more than that box once past it
   // (#158, #243 P5): half the extent on every side made a preview up to 4x
@@ -73,7 +80,7 @@ export function growPreviewBounds(
     bounds.height,
     (room.left + room.right) / 2,
     (room.top + room.bottom) / 2,
-    area <= MAX_MASK_CANVAS_PIXELS ? MAX_MASK_CANVAS_PIXELS : 2 * area,
+    area <= limit ? limit : 2 * area,
   );
 
   // `min`/`max` against `bounds` on both sides, so containment is structural

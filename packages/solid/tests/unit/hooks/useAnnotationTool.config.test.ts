@@ -20,6 +20,7 @@ import { createAnnotationId } from '@osdlabel/annotation';
 import {
   BoundedDenseMaskBuffer,
   DEFAULT_MASK_FILL,
+  MAX_MASK_CANVAS_PIXELS,
   MaskCapacityExceededError,
   createMaskAnnotation,
   majorityCoarsen,
@@ -609,6 +610,17 @@ describe('coarsening through the provider (step 6)', () => {
     h.config.onCommit(coarsenedCommit());
     expect(second).toHaveBeenCalledOnce();
     expect(first).toHaveBeenCalledOnce();
+  });
+
+  it("reads the provider's display budget at each press, without rebuilding the tool (I8)", () => {
+    const h = mountBrush({ options: { maxCanvasPixels: 1_000 } });
+    expect(h.config.getMaxCanvasPixels!()).toBe(1_000);
+    const builds = createdTools.length;
+    h.setOptions({ maxCanvasPixels: 2_000 });
+    expect(h.config.getMaxCanvasPixels!()).toBe(2_000);
+    h.setOptions({});
+    expect(h.config.getMaxCanvasPixels!()).toBe(MAX_MASK_CANVAS_PIXELS);
+    expect(createdTools.length).toBe(builds);
   });
 
   it("reads maxDownsample from the active context's brush constraint at each press", () => {

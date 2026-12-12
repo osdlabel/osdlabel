@@ -601,12 +601,24 @@ proper fix, and belongs with
 
 The live preview grows ahead of the stroke, so it is not rebuilt at every step.
 While the stroke's buffer (the mask rounded out to 64-cell growth chunks, which
-the preview always covers) is within 16 Mi cells, the margin keeps the preview
-within 16 Mi too; past that, the margin costs at most the buffer's own area, so
-growth stays geometric. No margin is spent on a side the image edge clips. The
-bound is the constant 16 Mi, not `brushOptions.maxCanvasPixels`: a 4,090² mask
-is under 16 Mi, but its buffer rounds out to 4,160², and its preview is larger
-than that. A preview the engine refuses to allocate is reported through
+the preview always covers) is within the display budget, the margin keeps the
+preview within it too; past that, the margin costs at most the buffer's own
+area, so growth stays geometric. No margin is spent on a side the image edge
+clips. A budget raised past 16 Mi does not widen the margin.
+
+The preview never draws a canvas past the display budget either. Once its
+region would pass it, the preview is drawn from a display mip of the stroke,
+exactly as the committed mask is: the smallest power of two that fits, each
+mip cell decided by the same majority rule, and scaled up to the image pixels
+it covers. Only what is drawn is coarser; the stroke paints into its buffer at
+full resolution, and what it commits is the same as with no budget at all.
+Each move redraws only the mip cells it touched, and a growth that moves the
+preview to a coarser level redraws it from the buffer. The preview's level can
+be coarser than the committed mask's, since the preview's margin counts
+against the budget, so a stroke may look a little blockier while painting
+than once lifted. On an iPad this is what keeps a stroke past 4,096² visible
+while the pointer is down: a canvas past the budget is drawn blank there. A
+preview the engine still refuses to allocate is reported through
 `onCapacityExceeded`, and the stroke is abandoned with the mask unchanged.
 
 A canvas also has a longest side: Firefox draws none past 32,767 pixels
@@ -614,8 +626,9 @@ A canvas also has a longest side: Firefox draws none past 32,767 pixels
 blank. A mask is one canvas pixel per cell, so a long strip can reach that well
 inside the cell cap — 70,000×900 is 63 million cells, about 60 Mi. The
 renderer draws such a mask from a mip as well, coarse enough that each side
-fits (`MAX_MASK_CANVAS_SIDE`). The brush's live preview is drawn at the mask's
-own resolution, so a stroke on a mask past that side is refused, through
+fits (`MAX_MASK_CANVAS_SIDE`). The brush's live preview takes a mip for the
+area budget only, never for the side, so a stroke on a mask past that side is
+refused, through
 `onCapacityExceeded`, whose argument is a `BrushCapacityError` (a
 `MaskCapacityExceededError` or a `MaskCanvasTooLargeError`). The preview's room
 to grow gives way first, so only a mask that is itself too long is refused.

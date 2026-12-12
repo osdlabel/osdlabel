@@ -17,6 +17,7 @@ import {
   toDenseSnapshot,
   denseRaster,
   type CoarsenStrategy,
+  type MaskBuffer,
   type MaskRaster,
   type MaskRegion,
 } from '@osdlabel/mask';
@@ -97,6 +98,8 @@ function harness(
     readonly maxDownsample?: number;
     /** The coarsen strategy; absent, the built-in one. */
     readonly coarsen?: CoarsenStrategy;
+    /** The display budget; absent, the default. */
+    readonly maxCanvasPixels?: number;
   } = {},
 ): Harness {
   const objects: FabricObject[] = [...(options.existingObjects ?? [])];
@@ -154,6 +157,9 @@ function harness(
       ? { getMaxDownsample: () => options.maxDownsample! }
       : {}),
     ...(options.coarsen !== undefined ? { getCoarsenStrategy: () => options.coarsen! } : {}),
+    ...(options.maxCanvasPixels !== undefined
+      ? { getMaxCanvasPixels: () => options.maxCanvasPixels! }
+      : {}),
   };
 
   const callbacks: ToolCallbacks = {
@@ -2324,5 +2330,338 @@ describe('SegmentationBrushTool: coarsening on overflow', () => {
     expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
     expect(h.commits).toHaveLength(1);
     expect(h.commits[0]!.snapshot.downsample).toBe(2);
+  });
+});
+
+describe('SegmentationBrushTool: the preview past the display budget (I8)', () => {
+  /** The tool's preview state, read where the user would see it. */
+  interface PreviewInternals {
+    readonly buffer: MaskBuffer | null;
+    readonly previewPixels: ImageData | null;
+    readonly previewBounds: MaskRegion | null;
+    readonly previewMip: number;
+    readonly strokeBudget: number;
+  }
+  const internals = (h: Harness) => h.tool as unknown as PreviewInternals;
+  const previewImage = (h: Harness) => {
+    const images = h.objects.filter((o) => o.type === 'image');
+    expect(images).toHaveLength(1);
+    return images[0] as FabricImage;
+  };
+
+  /**
+   * Checks the preview on screen against the stroke's buffer: within the
+   * budget, placed where the committed mask's display mip would be, and every
+   * pixel set exactly where the renderer's majority rule sets its mip cell.
+   * Returns the mip factor.
+   */
+  function expectPreviewOfBuffer(h: Harness, budget: number, label = ''): number {
+    const t = internals(h);
+    const buffer = t.buffer!;
+    const bounds = t.previewBounds!;
+    const pixels = t.previewPixels!;
+    const mip = t.previewMip;
+    expect(buffer, label).not.toBeNull();
+    const image = previewImage(h);
+    const canvas = image.getElement() as HTMLCanvasElement;
+    expect(canvas.width * canvas.height, `${label} canvas within the budget`).toBeLessThanOrEqual(
+      budget,
+    );
+    expect([canvas.width, canvas.height]).toEqual([bounds.width, bounds.height]);
+    const scale = buffer.downsample * mip;
+    expect([image.left, image.top, image.scaleX, image.scaleY], label).toEqual([
+      bounds.x * scale,
+      bounds.y * scale,
+      scale,
+      scale,
+    ]);
+    let expected: MaskRaster = buffer.raster();
+    for (let f = 1; f < mip; f *= 2) expected = majorityCoarsen(expected);
+    const dense = toDenseSnapshot(expected);
+    const c = dense.cells;
+    let mismatches = 0;
+    for (let row = 0; row < bounds.height; row++) {
+      for (let col = 0; col < bounds.width; col++) {
+        const mx = bounds.x + col;
+        const my = bounds.y + row;
+        const set =
+          mx >= c.x &&
+          my >= c.y &&
+          mx < c.x + c.width &&
+          my < c.y + c.height &&
+          dense.data[(my - c.y) * c.width + (mx - c.x)] === 1;
+        const shown = pixels.data[(row * bounds.width + col) * 4 + 3]! > 0;
+        if (set !== shown) mismatches++;
+      }
+    }
+    expect(mismatches, `${label} preview pixels unlike the buffer's mip`).toBe(0);
+    return mip;
+  }
+
+  /** Two commits' masks, cell for cell. */
+  function expectSameMask(a: BrushStrokeCommit, b: BrushStrokeCommit): void {
+    const x = toDenseSnapshot(a.snapshot);
+    const y = toDenseSnapshot(b.snapshot);
+    expect(x.downsample).toBe(y.downsample);
+    expect(x.cells).toEqual(y.cells);
+    expect(snapshotPixelCount(x)).toBe(snapshotPixelCount(y));
+    expect(x.data).toEqual(y.data);
+  }
+
+  const BUDGET = 2_500;
+
+  it(
+    'never draws a canvas past the budget as the stroke grows, stepping up a level at a time',
+    { timeout: 30_000 },
+    () => {
+      const stroke = (h: Harness, check: (step: number) => void) => {
+        down(h.tool, 100, 100);
+        check(0);
+        for (let i = 1; i <= 30; i++) {
+          move(h.tool, 100 + 45 * i, 100 + 35 * i);
+          check(i);
+        }
+        up(h.tool, 100 + 45 * 30, 100 + 35 * 30);
+      };
+      const size = { width: 3_000, height: 3_000 };
+      // Room for the first dab's allocation, so the stroke starts in full.
+      const budget = 20_000;
+      const h = harness({ imageSize: size, radius: 8, maxCanvasPixels: budget });
+      const levels: number[] = [];
+      stroke(h, (step) => levels.push(expectPreviewOfBuffer(h, budget, `step ${step}`)));
+      expect(levels[0]).toBe(1);
+      for (let i = 1; i < levels.length; i++)
+        expect(levels[i]).toBeGreaterThanOrEqual(levels[i - 1]!);
+      expect(new Set(levels).size).toBeGreaterThanOrEqual(3);
+      expect(levels.at(-1)).toBeGreaterThanOrEqual(8);
+
+      // The stroke itself is untouched: the same commit as with no budget at all.
+      const reference = harness({ imageSize: size, radius: 8 });
+      stroke(reference, () => {});
+      expect(h.commits).toHaveLength(1);
+      expect(reference.commits).toHaveLength(1);
+      expectSameMask(h.commits[0]!, reference.commits[0]!);
+      expect(h.commits[0]!.snapshot.downsample).toBe(1);
+      // A mip has no pixel per cell to crop: the host draws the commit itself.
+      expect(h.commits[0]!.preview).toBeUndefined();
+      expect(reference.commits[0]!.preview).toBeDefined();
+    },
+  );
+
+  it('draws a preview within the budget in full, as before', () => {
+    const h = harness({
+      imageSize: { width: 1_000, height: 1_000 },
+      radius: 5,
+      maxCanvasPixels: 1e6,
+    });
+    down(h.tool, 100, 100);
+    move(h.tool, 300, 200);
+    expect(expectPreviewOfBuffer(h, 1e6)).toBe(1);
+    up(h.tool, 300, 200);
+    expect(h.commits[0]!.preview).toBeDefined();
+  });
+
+  /** A solid `box` on a `size` image, at `downsample`, as a refined target. */
+  function solidTarget(
+    size: { width: number; height: number },
+    box: MaskRegion,
+    downsample = 1,
+  ): BrushTarget {
+    const buffer = new BoundedDenseMaskBuffer({
+      imageWidth: size.width,
+      imageHeight: size.height,
+      downsample,
+    });
+    for (let y = box.y; y < box.y + box.height; y++) {
+      for (let x = box.x; x < box.x + box.width; x++) buffer.set(x, y, 1);
+    }
+    return { annotationId: createAnnotationId('solid'), snapshot: buffer.raster() };
+  }
+
+  it('erases across a mask past the budget, clearing the mip cells the buffer clears', () => {
+    const size = { width: 1_000, height: 1_000 };
+    const box = { x: 100, y: 100, width: 300, height: 300 };
+    const stroke = (h: Harness, check: () => void) => {
+      down(h.tool, 50, 250, true);
+      check();
+      for (let x = 70; x <= 450; x += 20) {
+        move(h.tool, x, 250);
+        check();
+      }
+      up(h.tool, 450, 250);
+    };
+    const h = harness({
+      imageSize: size,
+      radius: 20,
+      target: solidTarget(size, box),
+      existingObjects: [committedObject('solid')],
+      maxCanvasPixels: BUDGET,
+    });
+    let mip = 1;
+    stroke(h, () => {
+      mip = expectPreviewOfBuffer(h, BUDGET);
+      // The mask it refines is shown whole from the press: its committed
+      // object is hidden for the stroke.
+      expect(h.objects.find((o) => o.id === 'solid')!.visible).toBe(false);
+    });
+    expect(mip).toBeGreaterThan(1);
+
+    const reference = harness({ imageSize: size, radius: 20, target: solidTarget(size, box) });
+    stroke(reference, () => {});
+    expectSameMask(h.commits[0]!, reference.commits[0]!);
+    // A band was erased through it.
+    expect(snapshotPixelCount(h.commits[0]!.snapshot)).toBeLessThan(300 * 300 - 300 * 35);
+  });
+
+  it("refines a coarse mask at its own grid, its mip scaled by the mask's downsample", () => {
+    const size = { width: 2_000, height: 2_000 };
+    const target = solidTarget(size, { x: 50, y: 50, width: 200, height: 200 }, 2);
+    const h = harness({
+      imageSize: size,
+      radius: 10,
+      target,
+      maxCanvasPixels: BUDGET,
+      // Two image pixels a screen pixel: the stroke paints on the mask's own grid.
+      viewport: { zoom: 0.5, width: 800, height: 800 },
+    });
+    down(h.tool, 300, 300);
+    move(h.tool, 500, 520);
+    expect(internals(h).buffer!.downsample).toBe(2);
+    const mip = expectPreviewOfBuffer(h, BUDGET);
+    expect(mip).toBeGreaterThan(1);
+    expect(previewImage(h).scaleX).toBe(2 * mip);
+    up(h.tool, 500, 520);
+    expect(h.commits[0]!.snapshot.downsample).toBe(2);
+  });
+
+  it('redraws a stroke that coarsens mid-way at its new grid, still within the budget', () => {
+    const size = { width: 4_000, height: 4_000 };
+    const options = {
+      imageSize: size,
+      radius: 10,
+      maxPixels: 120_000,
+      maxDownsample: 4,
+      viewport: { zoom: 1, width: 800, height: 800 },
+    } as const;
+    const stroke = (h: Harness, check: () => void) => {
+      down(h.tool, 200, 200);
+      check();
+      for (let i = 1; i <= 20; i++) {
+        move(h.tool, 200 + 25 * i, 200 + 25 * i);
+        check();
+      }
+      up(h.tool, 700, 700);
+    };
+    const h = harness({ ...options, maxCanvasPixels: BUDGET });
+    const grids = new Set<number>();
+    stroke(h, () => {
+      expectPreviewOfBuffer(h, BUDGET);
+      grids.add(internals(h).buffer!.downsample);
+    });
+    expect(grids).toEqual(new Set([1, 2]));
+    expect(h.capacityErrors).toEqual([]);
+    const reference = harness(options);
+    stroke(reference, () => {});
+    expectSameMask(h.commits[0]!, reference.commits[0]!);
+    expect(h.commits[0]!.snapshot.downsample).toBe(2);
+  });
+
+  it('repaints only the rows a move touches, not the whole mask', () => {
+    const h = harness({
+      imageSize: { width: 4_000, height: 4_000 },
+      radius: 6,
+      maxCanvasPixels: BUDGET,
+    });
+    down(h.tool, 100, 100);
+    for (let i = 1; i <= 10; i++) move(h.tool, 100 + 150 * i, 100 + 150 * i);
+    const mip = internals(h).previewMip;
+    expect(mip).toBeGreaterThanOrEqual(16);
+    const buffer = internals(h).buffer as BoundedDenseMaskBuffer;
+    expect(buffer.cellBounds.height).toBeGreaterThan(1_400);
+    let rows = 0;
+    const copyRow = buffer.copyRow.bind(buffer);
+    buffer.copyRow = (cy, x0, x1, into) => {
+      rows++;
+      copyRow(cy, x0, x1, into);
+    };
+    // A short move inside the preview it has: no rebuild, one touched box.
+    move(h.tool, 1_590, 1_595);
+    expect(internals(h).previewMip).toBe(mip);
+    // The swept box, about 2 · 7 + 5 rows, rounded out to whole mip cells.
+    expect(rows).toBeGreaterThan(0);
+    expect(rows).toBeLessThanOrEqual(2 * mip + 24);
+    expectPreviewOfBuffer(h, BUDGET);
+    up(h.tool, 1_590, 1_595);
+  });
+
+  it('keeps the preview it had when a mip canvas is refused, and gives back every one it replaced', () => {
+    const made: { canvas: HTMLCanvasElement; refused: boolean }[] = [];
+    const realCreate = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+      const el = realCreate(tag) as HTMLCanvasElement;
+      if (tag === 'canvas') {
+        // The third canvas, the first growth past the budget here, is refused.
+        const entry = { canvas: el, refused: made.length === 2 };
+        made.push(entry);
+        const getContext = el.getContext.bind(el);
+        el.getContext = ((kind: string) =>
+          entry.refused ? null : getContext(kind as '2d')) as unknown as typeof el.getContext;
+      }
+      return el;
+    }) as typeof document.createElement);
+    try {
+      const h = harness({
+        imageSize: { width: 3_000, height: 3_000 },
+        radius: 8,
+        maxCanvasPixels: BUDGET,
+      });
+      down(h.tool, 100, 100);
+      let refusedAt = -1;
+      for (let i = 1; i <= 30 && refusedAt < 0; i++) {
+        const before = previewImage(h);
+        move(h.tool, 100 + 45 * i, 100 + 35 * i);
+        if (made[2] !== undefined) {
+          refusedAt = i;
+          // The old preview stays on screen, and the stroke goes on.
+          expect(previewImage(h)).toBe(before);
+          expect(made[2].canvas.width * made[2].canvas.height).toBe(0);
+        }
+      }
+      expect(refusedAt).toBeGreaterThan(0);
+      expect(h.capacityErrors).toEqual([]);
+      for (let i = refusedAt + 1; i <= 30; i++) {
+        move(h.tool, 100 + 45 * i, 100 + 35 * i);
+        expectPreviewOfBuffer(h, BUDGET, `step ${i}`);
+      }
+      expect(internals(h).previewMip).toBeGreaterThan(1);
+      const live = made.filter((m) => m.canvas.width * m.canvas.height > 0);
+      expect(live.map((m) => m.canvas)).toEqual([previewImage(h).getElement()]);
+      up(h.tool, 1_450, 1_150);
+      expect(h.commits).toHaveLength(1);
+      expect(made.every((m) => m.canvas.width * m.canvas.height === 0)).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('reads the budget at each press, screened as the renderer screens it', () => {
+    let budget: number | undefined;
+    const h = harness({ imageSize: { width: 1_000, height: 1_000 } });
+    (
+      h.tool as unknown as { config: { getMaxCanvasPixels?: () => number | undefined } }
+    ).config.getMaxCanvasPixels = () => budget;
+    for (const [value, screened] of [
+      [undefined, MAX_MASK_CANVAS_PIXELS],
+      [1_000, 1_000],
+      [Number.NaN, Infinity],
+      [0, Infinity],
+      [-5, Infinity],
+      [Infinity, Infinity],
+    ] as const) {
+      budget = value;
+      down(h.tool, 500, 500);
+      expect(internals(h).strokeBudget, String(value)).toBe(screened);
+      up(h.tool, 500, 500);
+    }
   });
 });

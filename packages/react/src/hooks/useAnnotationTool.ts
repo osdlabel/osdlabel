@@ -168,6 +168,7 @@ export function useAnnotationTool(
             return context?.tools.find((t) => t.type === 'segmentationBrush')?.brush?.maxDownsample;
           },
           getCoarsenStrategy: () => brushOptionsRef.current.coarsen,
+          getMaxCanvasPixels: () => brushOptionsRef.current.maxCanvasPixels,
         },
         {
           addAnnotation: (annotation) => actions.addAnnotation(annotation),

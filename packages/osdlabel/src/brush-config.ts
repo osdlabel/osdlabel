@@ -24,6 +24,7 @@ import type {
   SegmentationBrushToolConfig,
 } from '@osdlabel/fabric-annotations';
 import { createMaskAnnotation, maskAnnotationFields } from './create-mask-annotation.js';
+import { displayBudget } from './display-budget.js';
 import type { CoarsenEvent } from './brush-options.js';
 import type { OsdAnnotation, OsdFields } from './types.js';
 
@@ -81,6 +82,13 @@ export interface BrushConfigAccessors {
   readonly getMaxDownsample?: (() => number | undefined) | undefined;
   /** The host's coarsen strategy (`BrushOptions.coarsen`), read at each overflow. */
   readonly getCoarsenStrategy?: (() => CoarsenStrategy | undefined) | undefined;
+  /**
+   * The host's display budget (`BrushOptions.maxCanvasPixels`), read at each
+   * press: a stroke's live preview past it is drawn from a display mip, as
+   * the committed mask is, so no preview canvas is larger than a committed
+   * mask's.
+   */
+  readonly getMaxCanvasPixels?: (() => number | undefined) | undefined;
 }
 
 /** State mutations the brush triggers. */
@@ -313,6 +321,7 @@ export function buildSegmentationBrushConfig(
     // rebuilds the tool. A missing value means the tool's own default.
     getMaxDownsample: () => accessors.getMaxDownsample?.() ?? 1,
     getCoarsenStrategy: () => accessors.getCoarsenStrategy?.() ?? majorityCoarsen,
+    getMaxCanvasPixels: () => displayBudget(accessors.getMaxCanvasPixels?.()),
     ...(accessors.getFill !== undefined ? { getFill: accessors.getFill } : {}),
     ...(maxPixels !== undefined ? { maxPixels } : {}),
     ...(dispatchers.onCapacityExceeded !== undefined

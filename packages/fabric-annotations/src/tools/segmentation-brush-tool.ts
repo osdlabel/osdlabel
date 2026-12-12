@@ -22,6 +22,7 @@ import {
 } from '@osdlabel/mask';
 import { DEFAULT_MASK_FILL, packRgba } from '../mask-fabric-object.js';
 import {
+  MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
   MaskCanvasTooLargeError,
   type BrushCapacityError,
@@ -29,6 +30,7 @@ import {
 import type { ToolOverlay } from '../types.js';
 import { describeThrown } from '../describe-thrown.js';
 import { growPreviewBounds } from './margin-scale.js';
+import { forEachMipSpan, mipBox, previewMipFactor } from './preview-mip.js';
 
 /** The painted result of one stroke, handed to the host to persist. */
 export interface BrushStrokeCommit {
@@ -146,6 +148,17 @@ export interface SegmentationBrushToolConfig {
    * contract `verifyCoarsenStrategy` checks.
    */
   readonly getCoarsenStrategy?: (() => CoarsenStrategy) | undefined;
+  /**
+   * The display budget, the most canvas pixels the stroke's live preview is
+   * drawn with: the one committed masks are drawn under
+   * (`BuildMaskFabricObjectOptions.maxCanvasPixels`). A preview that would
+   * pass it is drawn from a display mip of the stroke, halved by the
+   * renderer's majority rule until it fits, as the committed mask would be;
+   * the stroke itself stays at full resolution. Omitted,
+   * {@link MAX_MASK_CANVAS_PIXELS}; anything not a positive finite number, no
+   * budget. Read at each press.
+   */
+  readonly getMaxCanvasPixels?: (() => number) | undefined;
 }
 
 /** The cursor cue's line width, in screen pixels whatever the zoom. */
@@ -187,7 +200,19 @@ export class SegmentationBrushTool extends BaseTool {
   /** Live rendering of the in-progress mask. */
   private preview: FabricImage | null = null;
   private previewCanvas: HTMLCanvasElement | null = null;
+  /**
+   * The preview's box, in cells of its own grid: the buffer's, or past the
+   * display budget a display mip of it {@link previewMip} times coarser.
+   */
   private previewBounds: MaskRegion | null = null;
+  /**
+   * How many buffer cells a side one preview pixel stands for: 1, or past the
+   * display budget the power of two the committed mask's display mip would
+   * use, so no preview canvas is larger than the budget (I8).
+   */
+  private previewMip = 1;
+  /** The display budget, in canvas pixels, read at the press. */
+  private strokeBudget = MAX_MASK_CANVAS_PIXELS;
   /**
    * Persistent pixels for the preview canvas.
    *
@@ -336,6 +361,7 @@ export class SegmentationBrushTool extends BaseTool {
       // resolution, unless the view is close enough to paint it finer and the
       // finer box fits; re-gridding finer replicates cells, so it loses nothing.
       this.strokeMaxDownsample = this.maxDownsample();
+      this.strokeBudget = this.displayBudget();
       this.startDownsample = target?.snapshot.downsample ?? 1;
       // The refined mask's box, read from the raster the buffer loads rather
       // than from the buffer, whose `raster()` copies the whole mask (#243
@@ -519,6 +545,9 @@ export class SegmentationBrushTool extends BaseTool {
     const pixels = this.previewPixels;
     const bounds = this.previewBounds;
     if (!pixels || !bounds || cells.width === 0 || cells.height === 0) return null;
+    // A preview drawn from a display mip has no pixel per cell to crop: the
+    // host draws the committed mask itself, under its own budget.
+    if (this.previewMip !== 1) return null;
     if (
       cells.x < bounds.x ||
       cells.y < bounds.y ||
@@ -637,6 +666,16 @@ export class SegmentationBrushTool extends BaseTool {
   /** The cell cap a stroke's buffer is held to. */
   private capacity(): number {
     return this.maxPixelsOption().maxPixels ?? DEFAULT_MAX_MASK_PIXELS;
+  }
+
+  /**
+   * The host's display budget, screened as the renderer screens it: absent,
+   * the default; anything not a positive finite number, none.
+   */
+  private displayBudget(): number {
+    const value = this.config.getMaxCanvasPixels?.();
+    if (value === undefined) return MAX_MASK_CANVAS_PIXELS;
+    return Number.isFinite(value) && value > 0 ? value : Infinity;
   }
 
   /** The host's `maxDownsample`, screened: a power of two, else 1. */
@@ -784,6 +823,7 @@ export class SegmentationBrushTool extends BaseTool {
     }
     this.previewBounds = null;
     this.previewPixels = null;
+    this.previewMip = 1;
     return true;
   }
 
@@ -861,7 +901,7 @@ export class SegmentationBrushTool extends BaseTool {
     // Safari at about 16 megapixels of area) with a plain `RangeError`.
     // That is a capacity failure in every way that matters to the host:
     // report it as one and abandon the stroke with the mask unchanged.
-    const bounds = this.previewBounds ?? this.buffer.cellBounds;
+    const bounds = this.previewCover() ?? this.buffer.cellBounds;
     // A re-gridded stroke whose coarsening back failed: say so, and carry
     // the failure, rather than advising a narrower region (#243 minor 1).
     const cause = this.coarsenFailure;
@@ -967,7 +1007,7 @@ export class SegmentationBrushTool extends BaseTool {
     // The preview may be *larger* than the buffer's allocated region — the
     // surplus is transparent — so it only has to be rebuilt when the buffer
     // grows past it, not every time the buffer grows at all.
-    const current = this.previewBounds;
+    const current = this.previewCover();
     const resized =
       !current ||
       bounds.x < current.x ||
@@ -995,7 +1035,7 @@ export class SegmentationBrushTool extends BaseTool {
       // on screen and `touched` is drawn where it reaches; the next move asks
       // again, since the buffer still outgrows it.
       const rebuilt = this.rebuildPreview(this.nextPreviewBounds(bounds));
-      if (rebuilt === 'fresh') repaint = this.previewBounds ?? bounds;
+      if (rebuilt === 'fresh') repaint = this.previewCover() ?? bounds;
     }
     this.repaintPreview(repaint);
     this.overlay.canvas.requestRenderAll();
@@ -1053,7 +1093,19 @@ export class SegmentationBrushTool extends BaseTool {
     // In cells, like `bounds`: the buffer's grid is the space it writes in.
     const imageWidth = this.buffer?.gridWidth ?? bounds.x + bounds.width;
     const imageHeight = this.buffer?.gridHeight ?? bounds.y + bounds.height;
-    return growPreviewBounds(bounds, imageWidth, imageHeight);
+    return growPreviewBounds(bounds, imageWidth, imageHeight, this.strokeBudget);
+  }
+
+  /**
+   * The buffer cells the preview covers: its box scaled up by its mip factor,
+   * which at a grid edge may reach past the grid by under one mip cell.
+   */
+  private previewCover(): MaskRegion | null {
+    const bounds = this.previewBounds;
+    if (!bounds) return null;
+    const m = this.previewMip;
+    if (m === 1) return bounds;
+    return { x: bounds.x * m, y: bounds.y * m, width: bounds.width * m, height: bounds.height * m };
   }
 
   /**
@@ -1063,14 +1115,23 @@ export class SegmentationBrushTool extends BaseTool {
    * the engine refused the new canvas and the previous preview was left in
    * place.
    */
-  private rebuildPreview(bounds: MaskRegion): 'carried' | 'fresh' | 'kept' {
+  private rebuildPreview(cover: MaskRegion): 'carried' | 'fresh' | 'kept' {
     if (!this.overlay) return 'fresh';
     // The committed mask would be refused by the renderer at this size, and
     // an engine draws such a canvas blank rather than failing, so the stroke
     // would paint nothing visible. Refuse it as a capacity failure instead.
-    if (bounds.width > MAX_MASK_CANVAS_SIDE || bounds.height > MAX_MASK_CANVAS_SIDE) {
-      throw new MaskCanvasTooLargeError(bounds.width, bounds.height);
+    if (cover.width > MAX_MASK_CANVAS_SIDE || cover.height > MAX_MASK_CANVAS_SIDE) {
+      throw new MaskCanvasTooLargeError(cover.width, cover.height);
     }
+    // Past the display budget, drawn from a display mip of the stroke rather
+    // than in full: one canvas past it is what an iPad draws blank (I8). The
+    // smallest power of two that fits, as the renderer chooses its mip.
+    const downsample = this.buffer?.downsample ?? 1;
+    const mip = previewMipFactor(cover, downsample, this.strokeBudget);
+    if (mip === null) {
+      throw new MaskCanvasTooLargeError(cover.width, cover.height, this.strokeBudget);
+    }
+    const bounds = mipBox(cover, mip);
 
     const canvas = document.createElement('canvas');
     canvas.width = bounds.width;
@@ -1099,12 +1160,15 @@ export class SegmentationBrushTool extends BaseTool {
     // change under a stroke (a cell swapping its image, `getImageSize()`
     // returning null), and then the carry would read past the end of the new
     // buffer and throw out of a pointer handler.
+    // Within one mip level only: a preview at another level is repainted from
+    // the buffer, which holds every cell at full resolution.
     const previous = this.previewPixels;
     const previousBounds = this.previewBounds;
     const carryable =
       pixels !== null &&
       previous !== null &&
       previousBounds !== null &&
+      this.previewMip === mip &&
       previousBounds.width > 0 &&
       previousBounds.x >= bounds.x &&
       previousBounds.y >= bounds.y &&
@@ -1136,15 +1200,17 @@ export class SegmentationBrushTool extends BaseTool {
     this.previewCanvas = canvas;
     this.previewBounds = bounds;
     this.previewPixels = pixels;
-    // One preview pixel per cell, scaled to the image pixels it covers — the
-    // same placement `buildMaskFabricObject` gives the committed mask, so the
-    // stroke does not shift when it is committed.
-    const downsample = this.buffer?.downsample ?? 1;
+    this.previewMip = mip;
+    // One preview pixel per cell, or per mip cell, scaled to the image pixels
+    // it covers — the same placement `buildMaskFabricObject` gives the
+    // committed mask and its display mip, so the stroke does not shift when it
+    // is committed.
+    const scale = downsample * mip;
     this.preview = new FabricImage(canvas, {
-      left: bounds.x * downsample,
-      top: bounds.y * downsample,
-      scaleX: downsample,
-      scaleY: downsample,
+      left: bounds.x * scale,
+      top: bounds.y * scale,
+      scaleX: scale,
+      scaleY: scale,
       originX: 'left',
       originY: 'top',
       selectable: false,
@@ -1159,13 +1225,13 @@ export class SegmentationBrushTool extends BaseTool {
   }
 
   /**
-   * Redraws `touched` (clipped to the preview) from the buffer.
+   * Redraws `cells` (buffer cells, clipped to the preview) from the buffer.
    *
    * Both directions are written, not just the painted ones: an erase has to
    * clear pixels that were opaque a frame ago, so a pixel the buffer no longer
    * holds is zeroed rather than skipped.
    */
-  private repaintPreview(touched: MaskRegion): void {
+  private repaintPreview(cells: MaskRegion): void {
     const canvas = this.previewCanvas;
     const bounds = this.previewBounds;
     const image = this.previewPixels;
@@ -1173,6 +1239,10 @@ export class SegmentationBrushTool extends BaseTool {
     const context = canvas.getContext('2d');
     if (!context) return;
 
+    // In the preview's own cells: past the budget, the mip cells `cells`
+    // touches, each recomputed whole from the buffer.
+    const mip = this.previewMip;
+    const touched = mipBox(cells, mip);
     const fromCol = Math.max(0, Math.floor(touched.x) - bounds.x);
     const fromRow = Math.max(0, Math.floor(touched.y) - bounds.y);
     const toCol = Math.min(bounds.width, Math.ceil(touched.x + touched.width) - bounds.x);
@@ -1185,14 +1255,32 @@ export class SegmentationBrushTool extends BaseTool {
     const words = new Uint32Array(image.data.buffer);
     const tint = packRgba(red, green, blue, alphaByte);
     const width = toCol - fromCol;
-    const cells = new Uint8Array(width);
     const buffer = this.buffer;
-    for (let row = fromRow; row < toRow; row++) {
-      const cy = bounds.y + row;
-      if (buffer.copyRow) buffer.copyRow(cy, bounds.x + fromCol, bounds.x + toCol, cells);
-      else for (let i = 0; i < width; i++) cells[i] = buffer.get(bounds.x + fromCol + i, cy);
-      const offset = row * bounds.width + fromCol;
-      for (let i = 0; i < width; i++) words[offset + i] = cells[i]! * tint;
+    if (mip === 1) {
+      const row = new Uint8Array(width);
+      for (let r = fromRow; r < toRow; r++) {
+        const cy = bounds.y + r;
+        if (buffer.copyRow) buffer.copyRow(cy, bounds.x + fromCol, bounds.x + toCol, row);
+        else for (let i = 0; i < width; i++) row[i] = buffer.get(bounds.x + fromCol + i, cy);
+        const offset = r * bounds.width + fromCol;
+        for (let i = 0; i < width; i++) words[offset + i] = row[i]! * tint;
+      }
+    } else {
+      // Cleared, then the set mip cells filled: an erase must clear what was
+      // drawn a frame ago, and the majority rule decides each mip cell.
+      for (let r = fromRow; r < toRow; r++) {
+        const offset = r * bounds.width;
+        words.fill(0, offset + fromCol, offset + toCol);
+      }
+      forEachMipSpan(
+        buffer,
+        mip,
+        { x: bounds.x + fromCol, y: bounds.y + fromRow, width, height: toRow - fromRow },
+        (my, mx0, mx1) => {
+          const offset = (my - bounds.y) * bounds.width - bounds.x;
+          words.fill(tint, offset + mx0, offset + mx1);
+        },
+      );
     }
 
     context.putImageData(image, 0, 0, fromCol, fromRow, toCol - fromCol, toRow - fromRow);
@@ -1267,6 +1355,8 @@ export class SegmentationBrushTool extends BaseTool {
     this.previewCanvas = null;
     this.previewBounds = null;
     this.previewPixels = null;
+    this.previewMip = 1;
+    this.strokeBudget = MAX_MASK_CANVAS_PIXELS;
     this.previewRgba = null;
     this.previewFill = null;
     this.targetFill = undefined;

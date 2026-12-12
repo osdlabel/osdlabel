@@ -168,6 +168,8 @@ export function useAnnotationTool(
           // changing either never rebuilds the tool or drops a stroke.
           getMaxDownsample: () => activeBrushConstraint()?.brush?.maxDownsample,
           getCoarsenStrategy: () => annotator.brushOptions.coarsen,
+          // The display budget the live preview is drawn under, read at each press.
+          getMaxCanvasPixels: () => annotator.brushOptions.maxCanvasPixels,
         },
         {
           addAnnotation: (annotation) => actions.addAnnotation(annotation),

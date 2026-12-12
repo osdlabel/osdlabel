@@ -191,10 +191,18 @@ whose live preview would pass the side limit is refused through
 `onCapacityExceeded`, whose argument is now `BrushCapacityError`
 (`MaskCapacityExceededError | MaskCanvasTooLargeError`). While the stroke's
 buffer (the mask rounded out to 64-cell growth chunks, which the preview always
-covers) is within 16 Mi cells, the preview's margin keeps it within 16 Mi too;
-past that, the margin costs at most the buffer's own area, and none is spent on
-sides the image edge clips (#158). The bound is the constant 16 Mi, not the
-host's `maxCanvasPixels`.
+covers) is within the display budget, the preview's margin keeps it within the
+budget too; past that, the margin costs at most the buffer's own area, and none
+is spent on sides the image edge clips (#158). Past the budget the live preview
+is drawn from a display mip of the stroke, by the renderer's rule (the smallest
+power of two that fits, `majorityCoarsen` cell for cell), so no preview canvas
+passes the budget and a stroke past 4,096² stays visible on an iPad while the
+pointer is down; the stroke's buffer and its commit stay at full resolution. A
+commit whose preview was a mip carries no `preview` to crop. The tool reads the
+budget at each press from the new optional
+`SegmentationBrushToolConfig.getMaxCanvasPixels` (and
+`BrushConfigAccessors.getMaxCanvasPixels`), which both bindings feed from
+`brushOptions.maxCanvasPixels`.
 
 ## New API
 

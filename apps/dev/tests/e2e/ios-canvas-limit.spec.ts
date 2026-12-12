@@ -28,17 +28,14 @@ import { waitForStableView } from './rectangle/helpers.js';
  * What is on screen is read from screenshots (`helpers/screen-colour.ts`), so a
  * canvas drawn blank shows as blank, whichever layer it is on.
  *
- * Two tests here are expected failures, for one known bug, "I8": a mask whose
- * box passes 4,096² has its live preview drawn on one canvas of the box's size
- * or more (`rebuildPreview()` in
- * `packages/fabric-annotations/src/tools/segmentation-brush-tool.ts`, sized by
- * `growPreviewBounds()` in `.../tools/margin-scale.ts`, up to twice the box),
- * while the committed mask is hidden for the stroke. On iOS that canvas draws
- * blank, so everything the stroke covers disappears until the pointer lifts.
- * Each is marked `test.fail`, so the suite stays green and turns red the day
- * the bug is fixed: remove the mark then. Their setup is shared with a passing
- * sibling that checks the same stroke after lift, so a broken setup fails that
- * one too, rather than hiding behind the expected failure.
+ * The mid-stroke tests here pin "I8": a mask whose box passes 4,096² once had
+ * its live preview drawn on one canvas of the box's size or more, while the
+ * committed mask was hidden for the stroke, so on iOS everything the stroke
+ * covered went blank until the pointer lifted. The preview past the display
+ * budget is now drawn from a display mip, as the committed mask is
+ * (`rebuildPreview()` and `tools/preview-mip.ts` in `packages/fabric-annotations`),
+ * so no canvas it asks for passes the limit. Each mid-stroke test shares its
+ * setup with a sibling that checks the same stroke after lift.
  */
 
 const LARGE = { width: 100_000, height: 80_000 } as const;
@@ -204,9 +201,9 @@ for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitV
         return background;
       }
 
-      // Expected to fail until I8 is fixed: the preview past 4,096² is one
-      // over-limit canvas, so the stroke goes blank mid-stroke.
-      test.fail('stays visible while the pointer is down', async ({ page }) => {
+      // I8: the preview past 4,096² was one over-limit canvas, so the stroke
+      // went blank mid-stroke. It is drawn from a display mip now.
+      test('stays visible while the pointer is down', async ({ page }) => {
         const [startBackground, referenceBackground] = await begin(page);
         await pressAndDrag(page, from, to);
 
@@ -299,10 +296,10 @@ for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitV
         return background;
       }
 
-      // Expected to fail until I8 is fixed: the committed mask is hidden for
-      // the stroke and its preview is one 5,000²-plus canvas, so the whole
-      // mask goes blank mid-stroke.
-      test.fail('keeps the mask visible while the pointer is down', async ({ page }) => {
+      // I8: the committed mask is hidden for the stroke, and its preview was
+      // one 5,000²-plus canvas, so the whole mask went blank mid-stroke. It is
+      // drawn from a display mip now.
+      test('keeps the mask visible while the pointer is down', async ({ page }) => {
         const [keptBackground] = await begin(page);
         await pressAndDrag(page, from, to);
 
@@ -340,6 +337,106 @@ for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitV
         const full = OVER_BUDGET.width * OVER_BUDGET.height;
         expect(g.pixelCount!).toBeLessThan(full - 900 * OVER_BUDGET.width);
         expect(g.pixelCount!).toBeGreaterThan(full - 1_100 * OVER_BUDGET.width);
+      });
+    });
+
+    test.describe('visible after every step of the stroke (I8)', () => {
+      /**
+       * Drags from `from` to `to` in `steps` moves, and after each one reads
+       * the Fabric canvas at every probe: the image points that must be drawn
+       * by then. Returns where each probe was blank.
+       */
+      async function stepAndProbe(
+        page: Page,
+        from: Point,
+        to: Point,
+        steps: number,
+        probes: (p: Point) => readonly Point[],
+      ): Promise<string[]> {
+        const blank: string[] = [];
+        const a = await imageToClient(page, from);
+        await page.mouse.move(a.x, a.y);
+        await page.mouse.down();
+        for (let i = 1; i <= steps; i++) {
+          const p = {
+            x: Math.round(from.x + ((to.x - from.x) * i) / steps),
+            y: Math.round(from.y + ((to.y - from.y) * i) / steps),
+          };
+          const c = await imageToClient(page, p);
+          await page.mouse.move(c.x, c.y);
+          await frames(page);
+          for (const probe of probes(p)) {
+            const client = await imageToClient(page, probe);
+            if ((await fabricAlphaAt(page, client.x, client.y)) === 0) {
+              blank.push(`(${probe.x}, ${probe.y}) with the pointer at (${p.x}, ${p.y})`);
+            }
+          }
+        }
+        await page.mouse.up();
+        return blank;
+      }
+
+      test('a fresh stroke past 4,096² (L6 b)', async ({ page }) => {
+        // The stroke the iPad blanked at about (44,000, 34,000): its preview
+        // passed 4,096² near (43,000, 33,000) and reached 8,688 x 8,598.
+        const from = { x: 40_000, y: 30_000 };
+        const to = { x: 45_000, y: 35_000 };
+        const start = { x: 39_750, y: 29_750 };
+        await openLarge(page, 'General');
+        await zoomToImageScale(page, { x: 42_500, y: 32_500 }, 1 / 20);
+        await takeBrush(page);
+        await resetCanvasLimitReport(page);
+
+        // The start, and the pointer's own dab, a quarter radius behind it.
+        const blank = await stepAndProbe(page, from, to, 40, (p) => [
+          start,
+          { x: p.x - RADIUS / 4, y: p.y - RADIUS / 4 },
+        ]);
+        expect(blank, 'the stroke was blank').toEqual([]);
+        expect((await canvasLimitReport(page)).overLimit, 'a canvas past 4,096²').toEqual([]);
+        await expect.poll(async () => (await readAnnotations(page)).length).toBe(1);
+      });
+
+      test('refining an imported mask past the display budget (L7)', async ({ page }) => {
+        // From inside the 5,000² mask out past its bottom-right corner: the
+        // mask, hidden for the stroke, must stay drawn by the preview, and so
+        // must the new paint outside it.
+        const from = { x: 48_000, y: 38_000 };
+        const to = { x: 52_000, y: 41_500 };
+        // Inside the mask, far from the stroke.
+        const kept = { x: 46_000, y: 36_000 };
+        await openLarge(page, 'General');
+        await zoomToImageScale(page, { x: 48_500, y: 38_500 }, 1 / 20);
+        await importDocument(page, solidMasks([{ id: 'over-budget', box: OVER_BUDGET }]));
+        await expect
+          .poll(async () => {
+            const c = await imageToClient(page, kept);
+            return fabricAlphaAt(page, c.x, c.y);
+          })
+          .toBeGreaterThan(0);
+        await page.getByTestId('tool-select').click();
+        const click = await imageToClient(page, kept);
+        await page.mouse.click(click.x, click.y);
+        await takeBrush(page);
+        await resetCanvasLimitReport(page);
+
+        const blank = await stepAndProbe(page, from, to, 32, (p) => [
+          kept,
+          { x: p.x - RADIUS / 4, y: p.y - RADIUS / 4 },
+        ]);
+        expect(blank, 'the mask or the stroke was blank').toEqual([]);
+        expect((await canvasLimitReport(page)).overLimit, 'a canvas past 4,096²').toEqual([]);
+
+        // Committed into the same mask, at full resolution, grown past its box.
+        await expect
+          .poll(async () => {
+            const masks = await readAnnotations(page);
+            return masks.length === 1 ? masks[0]!.geometry.width : 0;
+          })
+          .toBeGreaterThan(OVER_BUDGET.width);
+        const g = (await readAnnotations(page))[0]!.geometry;
+        expect(g.downsample).toBeUndefined();
+        expect(g.origin).toEqual({ x: OVER_BUDGET.x, y: OVER_BUDGET.y });
       });
     });
 
