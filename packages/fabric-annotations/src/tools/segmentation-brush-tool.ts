@@ -265,6 +265,14 @@ export class SegmentationBrushTool extends BaseTool {
   /** Why the last coarsening failed, when it threw rather than declined. */
   private coarsenFailure: unknown = undefined;
   /**
+   * Coarsening a re-gridded stroke back for the canvas side failed on the
+   * buffer's current grid. Each attempt copies the whole mask and runs the
+   * host's strategy, and on the same grid it fails the same way, so it is not
+   * tried again until the grid changes or the stroke ends: the preview is
+   * drawn from a mip meanwhile.
+   */
+  private coarsenBackFailed = false;
+  /**
    * The overflow that last made this stroke coarsen, and whether the target
    * had cells when the stroke began: together they let the release refuse a
    * paint stroke that coarsened its target away (#243 Q1).
@@ -835,6 +843,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.previewBounds = null;
     this.previewPixels = null;
     this.previewMip = 1;
+    this.coarsenBackFailed = false;
     return true;
   }
 
@@ -869,10 +878,9 @@ export class SegmentationBrushTool extends BaseTool {
     // cells that were never set. Measured on the buffer's grid now, after any
     // coarsening.
     if (!this.erasing) this.growPaintedBounds(this.footprint(from, to));
-    let coarsenBack = true;
     for (;;) {
       try {
-        this.syncPreview(this.cellsOf(touched), coarsenBack);
+        this.syncPreview(this.cellsOf(touched), !this.coarsenBackFailed);
         return;
       } catch (error) {
         // A stroke that re-gridded finer may find its mask longer than a
@@ -885,7 +893,7 @@ export class SegmentationBrushTool extends BaseTool {
         if (error instanceof SideOverflow) {
           if (this.coarsenBuffer()) continue;
           this.coarsenFailure = undefined;
-          coarsenBack = false;
+          this.coarsenBackFailed = true;
           continue;
         }
         this.refusePreview(error);
@@ -1374,6 +1382,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.changesAtStart = undefined;
     this.startDownsample = 1;
     this.coarsenFailure = undefined;
+    this.coarsenBackFailed = false;
     this.lastOverflow = null;
     this.targetHadCells = false;
     this.strokeMaxDownsample = 1;

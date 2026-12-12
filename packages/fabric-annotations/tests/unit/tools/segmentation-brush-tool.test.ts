@@ -1955,6 +1955,7 @@ describe('SegmentationBrushTool: the canvas side limit, at the press and mid-str
     // draws a mask past the canvas side from a mip, so the preview does the
     // same and the stroke commits at the finer grid it was painted on.
     const thrown = new Error('host strategy broke');
+    let strategyCalls = 0;
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: BIG.width,
       imageHeight: BIG.height,
@@ -1968,11 +1969,16 @@ describe('SegmentationBrushTool: the canvas side limit, at the press and mid-str
       target,
       viewport: { zoom: 1, width: 800, height: 800 },
       coarsen: () => {
+        strategyCalls++;
         throw thrown;
       },
     });
     down(h.tool, 20_990, 502);
     for (let x = 21_000; x <= 36_000; x += 500) move(h.tool, x, 502);
+    // Tried once, when the mask first passed the side. On the same grid it
+    // fails the same way, so later moves draw from the mip without copying
+    // the whole mask into the strategy again.
+    expect(strategyCalls).toBe(1);
     const t = h.tool as unknown as { previewMip: number; coarsenFailure: unknown };
     expect(t.previewMip).toBe(2);
     // The failure is not left to be reported against a later, unrelated refusal.
