@@ -26,6 +26,13 @@ import type { Page } from '@playwright/test';
  * Every time a canvas is sized past the limit, or a context is asked of one,
  * the size is recorded, and every suppressed call is counted; read both with
  * {@link canvasLimitReport}.
+ *
+ * With `totalPixels`, it also emulates WebKit's total canvas memory ("Total
+ * canvas memory use exceeds the maximum limit"): a canvas sized while the
+ * pixels of every other sized canvas, plus its own, pass the budget is treated
+ * as past the limit, until it is resized within it. Pessimistically, nothing
+ * is ever collected: a canvas counts until it is resized to nothing
+ * (`width = 0`), the one way a page can give its memory back at once.
  */
 
 export type CanvasLimitVariant = 'blank' | 'null';
@@ -36,8 +43,11 @@ export const IOS_CANVAS_PIXEL_LIMIT = 16_777_216;
 export interface OverLimitCanvas {
   readonly width: number;
   readonly height: number;
-  /** What met the over-limit size: a `width`/`height` write, or `getContext`. */
-  readonly via: 'resize' | 'getContext';
+  /**
+   * What met the over-limit size: a `width`/`height` write, `getContext`, or
+   * a write that passed the total budget (`'budget'`).
+   */
+  readonly via: 'resize' | 'getContext' | 'budget';
 }
 
 export interface CanvasLimitReport {
@@ -57,8 +67,14 @@ interface Shim {
 export async function emulateIosCanvasLimit(
   page: Page,
   variant: CanvasLimitVariant,
+  options: { readonly limit?: number; readonly totalPixels?: number } = {},
 ): Promise<void> {
-  await page.addInitScript(installShim, { variant, limit: IOS_CANVAS_PIXEL_LIMIT });
+  await page.addInitScript(installShim, {
+    variant,
+    limit: options.limit ?? IOS_CANVAS_PIXEL_LIMIT,
+    // `Infinity` does not survive serialization into the page.
+    totalPixels: options.totalPixels ?? -1,
+  });
 }
 
 /** What the shim has recorded on the page's current document. */
@@ -83,15 +99,23 @@ export function resetCanvasLimitReport(page: Page): Promise<void> {
  * The shim itself. Serialized into the page by `addInitScript`, so it must not
  * close over anything in this module.
  */
-function installShim(args: { variant: CanvasLimitVariant; limit: number }): void {
-  const { variant, limit } = args;
+function installShim(args: {
+  variant: CanvasLimitVariant;
+  limit: number;
+  totalPixels: number;
+}): void {
+  const { variant, limit, totalPixels } = args;
   const overLimit: OverLimitCanvas[] = [];
   const suppressed: Record<string, number> = {};
   const count = (name: string): void => {
     suppressed[name] = (suppressed[name] ?? 0) + 1;
   };
+  // Every canvas ever sized, for the total budget; and those it refused.
+  const sized = new Set<HTMLCanvasElement>();
+  const refused = new WeakSet<HTMLCanvasElement>();
   const isOver = (source: unknown): boolean =>
-    source instanceof HTMLCanvasElement && source.width * source.height > limit;
+    source instanceof HTMLCanvasElement &&
+    (source.width * source.height > limit || refused.has(source));
   // Recorded once per canvas and size, so a context asked of the same canvas
   // on every frame is one entry.
   let recorded = new WeakMap<HTMLCanvasElement, string>();
@@ -123,6 +147,19 @@ function installShim(args: { variant: CanvasLimitVariant; limit: number }): void
       ...descriptor,
       set(this: HTMLCanvasElement, value: number) {
         set.call(this, value);
+        if (totalPixels >= 0) {
+          sized.add(this);
+          refused.delete(this);
+          let total = 0;
+          for (const canvas of sized) {
+            if (!refused.has(canvas)) total += canvas.width * canvas.height;
+          }
+          if (total > totalPixels && this.width * this.height > 0) {
+            refused.add(this);
+            record(this, 'budget');
+            return;
+          }
+        }
         if (isOver(this)) record(this, 'resize');
       },
     });

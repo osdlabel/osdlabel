@@ -400,6 +400,55 @@ for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitV
   });
 }
 
+for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitVariant[]) {
+  test.describe(`WebKit's total canvas memory, emulated (${variant} context)`, () => {
+    // 384 MB of RGBA, the total iOS Safari has reported refusing past, and
+    // 8,192² a canvas, the iOS simulator's limit (`apps/ios-sim/README.md`):
+    // a per-canvas limit this stroke's previews stay under until it ends
+    // (they reach 7,150² by (44,000, 34,000)), so only the total is tested.
+    test.beforeEach(async ({ page }) => {
+      await emulateIosCanvasLimit(page, variant, {
+        limit: 8_192 * 8_192,
+        totalPixels: (384 * 1024 * 1024) / 4,
+      });
+    });
+
+    test('a stroke past 4,096² never goes blank while the pointer is down', async ({ page }) => {
+      // L6 on the iPad: the stroke flashed out and back near (43,100, 33,100),
+      // where the preview is rebuilt six times in a few hundred image pixels
+      // (four 4,096² canvases, then 5,882²). Each replaced canvas held its
+      // memory until collected, about 160 Mpx by then; the swap to a canvas
+      // refused for it blanked the whole stroke until the next growth.
+      const from = { x: 40_000, y: 30_000 };
+      const start = { x: 39_750, y: 29_750 };
+      const steps = 90;
+      await openLarge(page, 'General');
+      await zoomToImageScale(page, { x: 42_500, y: 32_500 }, 1 / 20);
+      await takeBrush(page);
+      await resetCanvasLimitReport(page);
+
+      const a = await imageToClient(page, from);
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      const blank: string[] = [];
+      for (let i = 1; i <= steps; i++) {
+        const p = { x: from.x + 50 * i, y: from.y + 50 * i };
+        const c = await imageToClient(page, p);
+        await page.mouse.move(c.x, c.y);
+        await frames(page);
+        const probe = await imageToClient(page, start);
+        if ((await fabricAlphaAt(page, probe.x, probe.y)) === 0) blank.push(`(${p.x}, ${p.y})`);
+      }
+      await page.mouse.up();
+      expect(blank, 'the stroke was blank with the pointer at').toEqual([]);
+      expect(
+        (await canvasLimitReport(page)).overLimit.filter((c) => c.via !== 'budget'),
+        'a canvas past 8,192² was needed',
+      ).toEqual([]);
+    });
+  });
+}
+
 test.describe('a stroke past the 64 Mi cell cap on the large image', () => {
   // (40,000, 30,000) to (55,000, 45,000) at radius 512: about 16,026² cells,
   // 245 Mi at full resolution, 61 Mi at downsample 2.

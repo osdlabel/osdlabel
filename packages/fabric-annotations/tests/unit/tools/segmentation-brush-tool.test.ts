@@ -1466,6 +1466,86 @@ describe('a preview the engine refuses to allocate', () => {
   });
 });
 
+describe('a preview growth the engine refuses mid-stroke', () => {
+  /**
+   * Canvases whose 2D context works, except those `refuse` picks, which get
+   * none, as WebKit answers a canvas past its total canvas memory.
+   */
+  function canvases(refuse: (index: number) => boolean) {
+    const made: { canvas: HTMLCanvasElement; refused: boolean }[] = [];
+    const realCreate = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+      const el = realCreate(tag) as HTMLCanvasElement;
+      if (tag === 'canvas') {
+        const entry = { canvas: el, refused: refuse(made.length) };
+        made.push(entry);
+        el.getContext = (() =>
+          entry.refused
+            ? null
+            : ({
+                createImageData: (w: number, h: number) => ({
+                  width: w,
+                  height: h,
+                  data: new Uint8ClampedArray(w * h * 4),
+                }),
+                putImageData: () => {},
+              } as unknown as CanvasRenderingContext2D)) as unknown as typeof el.getContext;
+      }
+      return el;
+    }) as typeof document.createElement);
+    return { made, restore: () => spy.mockRestore() };
+  }
+
+  const previews = (h: Harness) => h.objects.filter((o) => o.type === 'image');
+  const shown = (h: Harness) => (previews(h)[0] as FabricImage).getElement() as HTMLCanvasElement;
+
+  it('keeps showing the preview it had, and grows it at the next move', () => {
+    // The press's preview is canvas 0; the first growth asks for canvas 1,
+    // which is refused. Swapping to it blanked the whole stroke until the
+    // next growth.
+    const c = canvases((index) => index === 1);
+    try {
+      const h = harness({ imageSize: { width: 4_000, height: 4_000 }, radius: 5 });
+      down(h.tool, 100, 100);
+      expect(previews(h)).toHaveLength(1);
+      const first = previews(h)[0]!;
+      move(h.tool, 1_500, 1_500);
+      expect(c.made[1]?.refused).toBe(true);
+      expect(previews(h)).toHaveLength(1);
+      expect(previews(h)[0]).toBe(first);
+      expect(shown(h)).toBe(c.made[0]!.canvas);
+      expect(h.capacityErrors).toEqual([]);
+      // The refused canvas holds no memory.
+      expect(c.made[1]!.canvas.width * c.made[1]!.canvas.height).toBe(0);
+
+      // Asked again at the next move, and granted.
+      move(h.tool, 1_510, 1_510);
+      expect(previews(h)).toHaveLength(1);
+      expect(shown(h)).toBe(c.made[2]!.canvas);
+      up(h.tool, 1_510, 1_510);
+      expect(h.commits).toHaveLength(1);
+    } finally {
+      c.restore();
+    }
+  });
+
+  it('gives back each replaced preview canvas at once, and the last at the end', () => {
+    const c = canvases(() => false);
+    try {
+      const h = harness({ imageSize: { width: 4_000, height: 4_000 }, radius: 5 });
+      down(h.tool, 100, 100);
+      for (let i = 1; i <= 10; i++) move(h.tool, 100 + 300 * i, 100 + 300 * i);
+      expect(c.made.length).toBeGreaterThan(2);
+      const live = c.made.filter((m) => m.canvas.width * m.canvas.height > 0);
+      expect(live.map((m) => m.canvas)).toEqual([shown(h)]);
+      up(h.tool, 3_100, 3_100);
+      expect(c.made.every((m) => m.canvas.width * m.canvas.height === 0)).toBe(true);
+    } finally {
+      c.restore();
+    }
+  });
+});
+
 describe('a stroke whose press the platform cancelled', () => {
   // Palm rejection on an iPad cancels the palm a moment after it lands, and
   // `FabricOverlay` cancels a touch press itself when a pen or a mouse presses

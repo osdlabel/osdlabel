@@ -991,8 +991,11 @@ export class SegmentationBrushTool extends BaseTool {
     // existing mask, the buffer already holds all of it.
     let repaint = touched;
     if (resized) {
-      const carried = this.rebuildPreview(this.nextPreviewBounds(bounds));
-      if (!carried) repaint = this.previewBounds ?? bounds;
+      // 'kept': the engine refused the larger canvas, so the old preview stays
+      // on screen and `touched` is drawn where it reaches; the next move asks
+      // again, since the buffer still outgrows it.
+      const rebuilt = this.rebuildPreview(this.nextPreviewBounds(bounds));
+      if (rebuilt === 'fresh') repaint = this.previewBounds ?? bounds;
     }
     this.repaintPreview(repaint);
     this.overlay.canvas.requestRenderAll();
@@ -1053,16 +1056,21 @@ export class SegmentationBrushTool extends BaseTool {
     return growPreviewBounds(bounds, imageWidth, imageHeight);
   }
 
-  /** Returns whether the previous preview's pixels were carried into the new one. */
-  private rebuildPreview(bounds: MaskRegion): boolean {
-    if (!this.overlay) return false;
+  /**
+   * Swaps the preview for one of `bounds`. Returns `'carried'` when the
+   * previous preview's pixels were carried into the new one, `'fresh'` when
+   * the new one starts blank and must be read back whole, and `'kept'` when
+   * the engine refused the new canvas and the previous preview was left in
+   * place.
+   */
+  private rebuildPreview(bounds: MaskRegion): 'carried' | 'fresh' | 'kept' {
+    if (!this.overlay) return 'fresh';
     // The committed mask would be refused by the renderer at this size, and
     // an engine draws such a canvas blank rather than failing, so the stroke
     // would paint nothing visible. Refuse it as a capacity failure instead.
     if (bounds.width > MAX_MASK_CANVAS_SIDE || bounds.height > MAX_MASK_CANVAS_SIDE) {
       throw new MaskCanvasTooLargeError(bounds.width, bounds.height);
     }
-    if (this.preview) this.overlay.canvas.remove(this.preview);
 
     const canvas = document.createElement('canvas');
     canvas.width = bounds.width;
@@ -1072,7 +1080,15 @@ export class SegmentationBrushTool extends BaseTool {
     // is not a jsdom global, and this is the only thing that kept the tool from
     // being unit-testable outside a browser.
     const context = canvas.getContext('2d');
-    const pixels = context?.createImageData(bounds.width, bounds.height) ?? null;
+    // An engine short of canvas memory refuses the context (WebKit: "Total
+    // canvas memory use exceeds the maximum limit"). Swapping to that canvas
+    // blanked the whole stroke until the next growth; keep showing the old
+    // preview instead, and give the refused canvas's memory straight back.
+    if (!context && this.preview) {
+      releaseCanvas(canvas);
+      return 'kept';
+    }
+    const pixels = createPixels(canvas, context, bounds);
 
     // Carry what the old preview already held into its place in the new one.
     // `grow()` does exactly this for the pixel buffer; without it the enlarged
@@ -1110,6 +1126,13 @@ export class SegmentationBrushTool extends BaseTool {
       if (context) context.putImageData(pixels, 0, 0);
     }
 
+    // Only now is the old preview taken down, and its canvas's memory given
+    // back at once rather than at the next collection: a stroke past the 16 Mi
+    // budget rebuilds a preview of tens of megapixels several times in a few
+    // hundred image pixels, and WebKit refuses a new canvas while the old
+    // ones, unreachable but uncollected, still count against its total.
+    if (this.preview) this.overlay.canvas.remove(this.preview);
+    if (this.previewCanvas) releaseCanvas(this.previewCanvas);
     this.previewCanvas = canvas;
     this.previewBounds = bounds;
     this.previewPixels = pixels;
@@ -1132,7 +1155,7 @@ export class SegmentationBrushTool extends BaseTool {
       objectCaching: false,
     });
     this.overlay.canvas.add(this.preview);
-    return carryable;
+    return carryable ? 'carried' : 'fresh';
   }
 
   /**
@@ -1238,6 +1261,8 @@ export class SegmentationBrushTool extends BaseTool {
     this.targetId = null;
     this.contextId = null;
     if (this.overlay && this.preview) this.overlay.canvas.remove(this.preview);
+    // The commit's crop reads `previewPixels`, never this canvas.
+    if (this.previewCanvas) releaseCanvas(this.previewCanvas);
     this.preview = null;
     this.previewCanvas = null;
     this.previewBounds = null;
@@ -1396,5 +1421,29 @@ export class SegmentationBrushTool extends BaseTool {
     this.cursor = null;
     this.cursorCells = null;
     this.cursorPoint = null;
+  }
+}
+
+/**
+ * Gives a canvas's backing store back now, rather than when the element is
+ * collected. WebKit counts every canvas not yet collected against one total,
+ * and refuses a new one past it.
+ */
+function releaseCanvas(canvas: HTMLCanvasElement): void {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+/** `context`'s `createImageData` for `bounds`, releasing `canvas` if it throws. */
+function createPixels(
+  canvas: HTMLCanvasElement,
+  context: CanvasRenderingContext2D | null,
+  bounds: MaskRegion,
+): ImageData | null {
+  try {
+    return context?.createImageData(bounds.width, bounds.height) ?? null;
+  } catch (error) {
+    releaseCanvas(canvas);
+    throw error;
   }
 }
