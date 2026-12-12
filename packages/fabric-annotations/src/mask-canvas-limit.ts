@@ -17,9 +17,11 @@ export const MAX_MASK_CANVAS_SIDE = 32_767;
 export const DEFAULT_MAX_MASK_CANVAS_PIXELS = 16 * 1024 * 1024;
 
 /**
- * Thrown instead of drawing a brush stroke's live preview on a canvas too long
- * to draw, and by the renderer when not even its coarsest display mip fits —
- * which a valid mask reaches only under a host display budget of a few pixels.
+ * Thrown when not even the coarsest display mip of a mask fits a canvas: by
+ * the renderer for a committed mask, and by the brush, which refuses the
+ * stroke, for its live preview. Both draw a mask past the display budget or
+ * the canvas side from a display mip, so a valid mask reaches this only under
+ * a host display budget of a few pixels.
  */
 export class MaskCanvasTooLargeError extends RangeError {
   /** The canvas asked for, in canvas pixels (one per cell). */
@@ -33,7 +35,9 @@ export class MaskCanvasTooLargeError extends RangeError {
   /**
    * @param options `cause`: what made the limit final, such as a coarsening
    * strategy that threw where coarsening back would have fitted the canvas;
-   * `causeText` describes it, and replaces the generic advice.
+   * `causeText` describes it, and replaces the generic advice. The brush no
+   * longer raises it this way (a stroke it cannot coarsen back is drawn from a
+   * display mip instead); it is kept for hosts that do.
    */
   constructor(
     width: number,

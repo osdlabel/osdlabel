@@ -5,6 +5,7 @@ import {
   type MaskBuffer,
   type MaskRegion,
 } from '@osdlabel/mask';
+import { MAX_MASK_CANVAS_SIDE } from '../mask-canvas-limit.js';
 
 /**
  * The brush's live preview past the display budget (I8): drawn from a display
@@ -32,9 +33,16 @@ export function mipBox(box: MaskRegion, factor: number): MaskRegion {
 /**
  * The factor a preview of `box` (cells at `downsample`) is drawn at under a
  * display budget of `budget` canvas pixels: 1 when the box fits, else the
- * smallest power of two whose mip box fits — the level the renderer's display
- * mip reaches by halving until it fits. `null` when even the coarsest grid
+ * smallest power of two whose mip box fits — the level `buildMaskFabricObject`
+ * reaches by halving the committed mask until it fits. Fitting is the
+ * renderer's test: the budget's area, and no side past
+ * {@link MAX_MASK_CANVAS_SIDE}, so a stroke too long for one canvas is drawn
+ * coarser rather than refused. `null` when even the coarsest grid
  * (`MAX_MASK_DOWNSAMPLE`) does not fit, which takes a budget of a few pixels.
+ *
+ * The brush passes the mask's own box, never the preview's cover with its
+ * growth margin: the margin is sized to fit at this level, so it never makes
+ * the preview coarser than the committed mask.
  */
 export function previewMipFactor(
   box: MaskRegion,
@@ -43,11 +51,19 @@ export function previewMipFactor(
 ): number | null {
   let factor = 1;
   for (;;) {
-    const mip = mipBox(box, factor);
-    if (mip.width * mip.height <= budget) return factor;
+    if (fitsCanvas(mipBox(box, factor), budget)) return factor;
     if (downsample * factor * 2 > MAX_MASK_DOWNSAMPLE) return null;
     factor *= 2;
   }
+}
+
+/** Whether a canvas over `box` fits `budget` pixels, with no side past what a canvas draws. */
+export function fitsCanvas(box: MaskRegion, budget: number): boolean {
+  return (
+    box.width <= MAX_MASK_CANVAS_SIDE &&
+    box.height <= MAX_MASK_CANVAS_SIDE &&
+    box.width * box.height <= budget
+  );
 }
 
 /** The most buffer cells one band of a mip repaint reads at a time: bounds its scratch memory. */

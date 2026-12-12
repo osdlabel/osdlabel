@@ -56,6 +56,14 @@ describe('previewMipFactor', () => {
     expect(previewMipFactor({ x: 0, y: 0, width: 4_096, height: 4_096 }, 1, Infinity)).toBe(1);
   });
 
+  it('also halves for the canvas side, as the renderer does, whatever the budget', () => {
+    expect(previewMipFactor({ x: 0, y: 0, width: 32_767, height: 1 }, 1, Infinity)).toBe(1);
+    expect(previewMipFactor({ x: 0, y: 0, width: 32_768, height: 1 }, 1, Infinity)).toBe(2);
+    expect(previewMipFactor({ x: 0, y: 0, width: 11, height: 40_000 }, 1, Infinity)).toBe(2);
+    // 70,000 wide needs a quarter to come within the side.
+    expect(previewMipFactor({ x: 0, y: 0, width: 70_000, height: 900 }, 1, Infinity)).toBe(4);
+  });
+
   it('is null when not even the coarsest grid fits', () => {
     const box = { x: 0, y: 0, width: 100_000, height: 100_000 };
     // 100,000 cells a side needs a factor past MAX_MASK_DOWNSAMPLE to fit one pixel.

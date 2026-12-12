@@ -207,19 +207,27 @@ a new options object with an equal budget redraws nothing), and `createFabricObj
 `MaskCanvasTooLargeError` only if not even the coarsest mip fits, and
 `MaskDisplayMipEmptyError` rather than drawing a set mask blank when the mip
 that fits keeps none of its cells (a one-pixel strip, say), each reported
-through `onAnnotationRenderError` while the other annotations render. A stroke
-whose live preview would pass the side limit is refused through
-`onCapacityExceeded`, whose argument is now `BrushCapacityError`
-(`MaskCapacityExceededError | MaskCanvasTooLargeError`). While the stroke's
-buffer (the mask rounded out to 64-cell growth chunks, which the preview always
-covers) is within the display budget, the preview's margin keeps it within the
-budget too; past that, the margin costs at most the buffer's own area, and none
-is spent on sides the image edge clips (#158). Past the budget the live preview
-is drawn from a display mip of the stroke, by the renderer's rule (the smallest
-power of two that fits, `majorityCoarsen` cell for cell), so no preview canvas
-passes the budget and a stroke past 4,096² stays visible on an iPad while the
-pointer is down; the stroke's buffer and its commit stay at full resolution. A
-commit whose preview was a mip carries no `preview` to crop. The tool reads the
+through `onAnnotationRenderError` while the other annotations render. The
+brush's `onCapacityExceeded` now receives a `BrushCapacityError`
+(`MaskCapacityExceededError | MaskCanvasTooLargeError`). Past the budget or the
+canvas side the live preview is drawn from a display mip of the stroke, by the
+renderer's rule (the smallest power of two that fits both, `majorityCoarsen`
+cell for cell), chosen from the mask's own box, so it is drawn at the level the
+committed mask will be: no preview canvas passes the budget or the side, a
+stroke past 4,096² stays visible on an iPad while the pointer is down, and a
+long drag zoomed far out on a whole-slide image is drawn coarser rather than
+refused; the stroke's buffer and its commit stay at full resolution. The brush
+refuses a stroke with `MaskCanvasTooLargeError` only when, as for the
+renderer, not even the coarsest mip fits. The preview's margin is measured at
+that level and never costs it one, under any budget: it stays within the
+budget, and within twice the mask's own canvas or 16 Mi, whichever is more, so
+a raised budget does not bring back previews many times their mask, and none
+is spent on sides the image edge clips (#158). A mask that fits the budget is
+previewed in full whatever the budget, and its commit carries the preview to
+crop; a commit whose preview was a mip carries no `preview`. A stroke past the
+budget whose mip keeps no cell (features all thinner than a mip cell) shows
+nothing while painting, as its committed mask would show nothing, and is
+reported as a `MaskDisplayMipEmptyError` once committed. The tool reads the
 budget at each press from the new optional
 `SegmentationBrushToolConfig.getMaxCanvasPixels` (and
 `BrushConfigAccessors.getMaxCanvasPixels`), which both bindings feed from
@@ -341,8 +349,8 @@ as before, with a message naming `maxDownsample`. A strategy that throws, or
 whose result is at the wrong downsample, on another image, outside the
 source's box rounded out to the coarse grid, or refused by the buffer, refuses
 the stroke the same way, once, with its error as the refusal's `cause` (a
-re-gridded stroke that cannot coarsen back within the canvas side carries it on
-its `MaskCanvasTooLargeError`). The rest of the contract is
+re-gridded stroke that outgrows the canvas side and cannot coarsen back is
+drawn from a display mip instead, and kept). The rest of the contract is
 `verifyCoarsenStrategy`'s to check. So is a paint stroke whose coarsening would leave its
 target empty (a sparse mask whose features are all smaller than a coarse
 cell), which would otherwise delete the annotation. `BrushOptions.onCoarsen`

@@ -653,18 +653,45 @@ describe('SegmentationBrushTool: capacity', () => {
     expect(h.commits).toHaveLength(0);
   });
 
-  it('refuses a stroke too wide for any canvas to draw, through onCapacityExceeded', () => {
+  it('draws a stroke too wide for any canvas from a display mip, and commits it', () => {
     // 40,000 x 11 cells is far inside the cell cap, but no browser draws a
-    // canvas that wide: the stroke would paint nothing visible.
+    // canvas that wide. The renderer draws the committed mask from its
+    // half-resolution mip, so the preview does too, rather than abandoning
+    // the stroke (it used to be refused here).
     const h = harness({ imageSize: { width: 50_000, height: 200 }, radius: 5 });
     down(h.tool, 100, 100);
     move(h.tool, 40_000, 100);
+    const preview = h.objects.find((o) => o.type === 'image') as FabricImage;
+    const canvas = preview.getElement() as HTMLCanvasElement;
+    expect(canvas.width).toBeLessThanOrEqual(MAX_MASK_CANVAS_SIDE);
+    expect((h.tool as unknown as { previewMip: number }).previewMip).toBe(2);
+    expect(preview.scaleX).toBe(2);
     up(h.tool, 40_000, 100);
 
+    expect(h.capacityErrors).toEqual([]);
+    expect(h.commits).toHaveLength(1);
+    const commit = h.commits[0]!;
+    expect(commit.snapshot.cells.width).toBeGreaterThan(MAX_MASK_CANVAS_SIDE);
+    expect(commit.snapshot.downsample).toBe(1);
+    // A mip has no pixel per cell to crop.
+    expect(commit.preview).toBeUndefined();
+    // And the renderer draws it at the level the preview was drawn at.
+    const rendered = buildMaskFabricObject(
+      { format: MASK_RAW_FORMAT, data: { ...encodeCanonical(commit.snapshot) } },
+      { id: 'x' },
+    )!;
+    expect(rendered.scaleX).toBe(2);
+  });
+
+  it('refuses a stroke only when no display mip fits, as the renderer would', () => {
+    // A budget of half a pixel: not even the coarsest grid fits, so the
+    // committed mask could never be drawn either.
+    const h = harness({ imageSize: { width: 1_000, height: 1_000 }, maxCanvasPixels: 0.5 });
+    down(h.tool, 100, 100);
+    up(h.tool, 100, 100);
     expect(h.capacityErrors).toHaveLength(1);
-    const error = h.capacityErrors[0];
-    expect(error).toBeInstanceOf(MaskCanvasTooLargeError);
-    expect((error as MaskCanvasTooLargeError).width).toBeGreaterThan(MAX_MASK_CANVAS_SIDE);
+    expect(h.capacityErrors[0]).toBeInstanceOf(MaskCanvasTooLargeError);
+    expect((h.capacityErrors[0] as MaskCanvasTooLargeError).maxPixels).toBe(0.5);
     expect(h.commits).toHaveLength(0);
   });
 
@@ -693,6 +720,8 @@ describe('SegmentationBrushTool: capacity', () => {
     expect(h.capacityErrors).toEqual([]);
     expect(h.commits).toHaveLength(1);
     expect(h.commits[0]!.snapshot.cells.width).toBe(32_700);
+    // In full: the rounding does not cost it a display level either.
+    expect(h.commits[0]!.preview).toBeDefined();
   });
 
   /** The 32,700-cell strip at `x`, for the near-limit cases below. */
@@ -739,23 +768,28 @@ describe('SegmentationBrushTool: capacity', () => {
     up(h.tool, 32_763, 10);
     expect(h.capacityErrors).toEqual([]);
     expect(h.commits[0]!.snapshot.cells.width).toBe(32_766);
+    // Drawn in full, so the commit carries its preview to crop.
+    expect(h.commits[0]!.preview).toBeDefined();
   });
 
-  it('refuses a dab whose result is just past the limit (#149 final 11)', () => {
+  it('draws a dab whose result is just past the limit from a mip (#149 final 11)', () => {
     // The other side of the footprint bound: an r=3 dab at x=32,766 on the
-    // strip at 0 sets cells up to 32,768, so the mask would be 32,769 wide.
-    // A footprint that undercounted would let it through, and commit a mask
-    // no canvas draws.
+    // strip at 0 sets cells up to 32,768, so the mask is 32,769 wide. A
+    // footprint that undercounted would draw it in full, on a canvas no
+    // browser draws; it is drawn from the half-resolution mip the renderer
+    // will draw the committed mask from (it used to be refused).
     const h = harness({
       imageSize: { width: 40_000, height: 100 },
       radius: 3,
       target: { annotationId: createAnnotationId('long'), snapshot: strip(0) },
     });
     down(h.tool, 32_766, 10);
+    expect((h.tool as unknown as { previewMip: number }).previewMip).toBe(2);
     up(h.tool, 32_766, 10);
-    expect(h.commits).toHaveLength(0);
-    expect(h.capacityErrors).toHaveLength(1);
-    expect(h.capacityErrors[0]).toBeInstanceOf(MaskCanvasTooLargeError);
+    expect(h.capacityErrors).toEqual([]);
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.snapshot.cells.width).toBe(32_769);
+    expect(h.commits[0]!.preview).toBeUndefined();
   });
 
   it('does not refuse a stroke for the room its preview leaves to grow', () => {
@@ -1914,9 +1948,12 @@ describe('SegmentationBrushTool: the canvas side limit, at the press and mid-str
     expect(corners.some((n) => n % 4 === 2)).toBe(true);
   });
 
-  it('carries a failed coarsening back as the cause of the canvas refusal (#243 round 2, minor 1)', () => {
-    // The stroke below commits with a working strategy. With one that throws,
-    // the refusal named only the canvas side and advised a narrower region.
+  it('draws a re-gridded stroke from a mip when coarsening it back fails', () => {
+    // The stroke below commits at d=2 with a working strategy. With one that
+    // throws it cannot go back, and it used to be refused (carrying the
+    // strategy's error as the cause, #243 round 2, minor 1). The renderer
+    // draws a mask past the canvas side from a mip, so the preview does the
+    // same and the stroke commits at the finer grid it was painted on.
     const thrown = new Error('host strategy broke');
     const buffer = new BoundedDenseMaskBuffer({
       imageWidth: BIG.width,
@@ -1936,16 +1973,15 @@ describe('SegmentationBrushTool: the canvas side limit, at the press and mid-str
     });
     down(h.tool, 20_990, 502);
     for (let x = 21_000; x <= 36_000; x += 500) move(h.tool, x, 502);
+    const t = h.tool as unknown as { previewMip: number; coarsenFailure: unknown };
+    expect(t.previewMip).toBe(2);
+    // The failure is not left to be reported against a later, unrelated refusal.
+    expect(t.coarsenFailure).toBeUndefined();
     up(h.tool, 36_000, 502);
-    expect(h.commits).toHaveLength(0);
-    expect(h.capacityErrors).toHaveLength(1);
-    const error = h.capacityErrors[0]!;
-    expect(error).toBeInstanceOf(MaskCanvasTooLargeError);
-    expect(error.cause).toBe(thrown);
-    expect(error.message).toMatch(
-      /coarsening it back to a grid that can failed: host strategy broke/,
-    );
-    expect(error.message).not.toMatch(/narrower region/);
+    expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.snapshot.downsample).toBe(1);
+    expect(h.commits[0]!.snapshot.cells.width).toBeGreaterThan(MAX_MASK_CANVAS_SIDE);
   });
 
   it('coarsens a re-gridded stroke back when it grows past the limit mid-stroke', () => {
@@ -2663,5 +2699,124 @@ describe('SegmentationBrushTool: the preview past the display budget (I8)', () =
       expect(internals(h).strokeBudget, String(value)).toBe(screened);
       up(h.tool, 500, 500);
     }
+  });
+
+  /**
+   * The level the committed-mask renderer draws a mask over `cells` at, under
+   * `budget`: what `buildMaskFabricObject` itself chooses, read off its scale.
+   * A solid mask, so no display mip comes out empty.
+   */
+  function rendererLevel(
+    cells: MaskRegion,
+    size: { width: number; height: number },
+    budget: number | undefined,
+  ): number {
+    const solid = runRaster(
+      { cells, imageWidth: size.width, imageHeight: size.height, downsample: 1 },
+      [0, cells.width * cells.height],
+    );
+    const rendered = buildMaskFabricObject(
+      { format: MASK_RAW_FORMAT, data: { ...encodeCanonical(solid) } },
+      { id: 'level', ...(budget !== undefined ? { maxCanvasPixels: budget } : {}) },
+    )!;
+    return rendered.scaleX;
+  }
+
+  it(
+    "draws the preview at the committed mask's level, never coarser for its margin, under any budget",
+    { timeout: 180_000 },
+    () => {
+      // The review's cases: under the default budget a 6,000–8,000-cell box is
+      // drawn at level 2, but its preview's margin took it to level 4; under a
+      // 32 Mi budget a 4,500–5,700-cell box fits in full once committed, but
+      // its preview was drawn at level 2 and lost the crop shortcut (#238).
+      const size = { width: 12_000, height: 12_000 };
+      const RAISED = 32 * 1024 * 1024;
+      const cases: [budget: number | undefined, side: number, offset: number][] = [
+        [1_000_000, 900, 1_000],
+        [1_000_000, 1_000, 1_000],
+        [1_000_000, 1_001, 1_001],
+        [1_000_000, 1_100, 1_000],
+        [1_000_000, 2_500, 1_001],
+        [undefined, 4_000, 1_000],
+        [undefined, 4_096, 1_000],
+        [undefined, 4_200, 1_000],
+        [undefined, 6_000, 1_000],
+        [undefined, 8_000, 1_000],
+        [RAISED, 4_500, 1_000],
+        [RAISED, 5_700, 1_000],
+        [RAISED, 5_792, 1_000],
+        [RAISED, 6_000, 1_000],
+        [RAISED, 8_000, 1_000],
+      ];
+      for (const [budget, side, offset] of cases) {
+        const label = `budget ${budget ?? 'default'}, ${side} cells at ${offset}`;
+        const buffer = new BoundedDenseMaskBuffer({
+          imageWidth: size.width,
+          imageHeight: size.height,
+        });
+        stampCircle(buffer, offset + 2, offset + 2, 2, 1);
+        stampCircle(buffer, offset + side - 2, offset + side - 2, 2, 1);
+        const h = harness({
+          imageSize: size,
+          radius: 3,
+          target: { annotationId: createAnnotationId('m'), snapshot: buffer.raster() },
+          ...(budget !== undefined ? { maxCanvasPixels: budget } : {}),
+        });
+        const middle = offset + side / 2;
+        down(h.tool, middle, middle);
+        const mip = internals(h).previewMip;
+        const canvas = previewImage(h).getElement() as HTMLCanvasElement;
+        expect(
+          canvas.width * canvas.height,
+          `${label}: canvas within the budget`,
+        ).toBeLessThanOrEqual(budget ?? DEFAULT_MAX_MASK_CANVAS_PIXELS);
+        up(h.tool, middle, middle);
+        expect(h.commits, label).toHaveLength(1);
+        const commit = h.commits[0]!;
+        expect(commit.snapshot.cells, label).toEqual({
+          x: offset,
+          y: offset,
+          width: side,
+          height: side,
+        });
+        expect(mip, label).toBe(rendererLevel(commit.snapshot.cells, size, budget));
+        // A mask that fits is previewed in full, so the host crops the preview
+        // rather than decoding and re-rasterizing the commit.
+        if (mip === 1) expect(commit.preview, label).toBeDefined();
+      }
+    },
+  );
+
+  it('carries no pixels across a change of level, even at the image origin', () => {
+    // Containment is checked in each level's own cells. A stroke growing
+    // steadily changes level only once its cover is full, and the new level's
+    // cover is then no larger in its own cells, so it rarely contains the old
+    // one. Here it does: a solid 32-cell block at the origin, refined with a
+    // dab beside it (a level-1 preview about 66 cells square), then one long
+    // move, whose box needs level 16 and whose level-16 cover, about 141 mip
+    // cells square, contains the level-1 one numerically. The move repaints
+    // only the mip cells it sweeps, from column 2 on, so without the level
+    // check the block's level-1 pixels would stay in columns 0 and 1 as
+    // level-16 cells the mask does not have (120 wrong pixels, measured).
+    const size = { width: 3_000, height: 3_000 };
+    const h = harness({
+      imageSize: size,
+      radius: 3,
+      target: solidTarget(size, { x: 0, y: 0, width: 32, height: 32 }),
+      maxCanvasPixels: 20_000,
+    });
+    down(h.tool, 40, 40);
+    expect(expectPreviewOfBuffer(h, 20_000, 'press')).toBe(1);
+    const first = internals(h).previewBounds!;
+    move(h.tool, 1_500, 1_500);
+    expect(expectPreviewOfBuffer(h, 20_000, 'after the move')).toBe(16);
+    // The case the check exists for: the new box contains the old one.
+    const second = internals(h).previewBounds!;
+    expect([second.x, second.y]).toEqual([0, 0]);
+    expect(second.width).toBeGreaterThanOrEqual(first.x + first.width);
+    expect(second.height).toBeGreaterThanOrEqual(first.y + first.height);
+    up(h.tool, 1_500, 1_500);
+    expect(h.commits).toHaveLength(1);
   });
 });

@@ -1939,10 +1939,13 @@ the press, the brush picks the finest power of two no finer than an image pixel
 per screen pixel, as long as the mask's box and the first dab fit the cap there,
 and each side fits the 32,767 cells a canvas draws. In a context that does not
 coarsen, the finer box must also leave three quarters of the cap free. If a
-re-gridded stroke still outgrows the cap, or its preview the canvas side, the
-brush coarsens it back toward the grid it started from rather than refusing
-it, so re-gridding never turns a stroke that would have fitted into a refusal;
-that is lossless, and `onCoarsen` is not called for it. Re-gridding replicates
+re-gridded stroke still outgrows the cap, the brush coarsens it back toward
+the grid it started from rather than refusing it, so re-gridding never turns a
+stroke that would have fitted into a refusal; that is lossless, and
+`onCoarsen` is not called for it. One that outgrows the canvas side is
+coarsened back the same way, rather than kept at the finer grid and drawn from
+a mip, which would store four times the cells to show none of them; if
+coarsening back fails, it is drawn from a mip and kept. Re-gridding replicates
 each cell into the finer cells it covers, so the mask loses nothing. A coarse mask refined zoomed out stays
 coarse, and the cursor's cells show the grid the press will paint on.
 The box stays in image pixels at every downsample; the grid conventions are in
@@ -2334,41 +2337,58 @@ proper fix, and belongs with
 [#158](https://github.com/osdlabel/osdlabel/issues/158).
 
 The live preview grows ahead of the stroke, so it is not rebuilt at every step.
-While the stroke's buffer (the mask rounded out to 64-cell growth chunks, which
-the preview always covers) is within the display budget, the margin keeps the
-preview within it too; past that, the margin costs at most the buffer's own
-area, so growth stays geometric. No margin is spent on a side the image edge
-clips. A budget raised past 16 Mi does not widen the margin.
+Its level is chosen first, from the mask's own box (the stroke's buffer rounded
+out to its growth chunks, or what can have been painted when that rounding alone
+would cost a level): the level the renderer will draw the committed mask at.
+The margin is then measured in that level's cells and never takes the
+preview's canvas past the display budget or the canvas side, so the margin
+never makes the preview coarser than the committed mask, under any budget. It
+is also capped at twice the canvas the mask itself is drawn on, or 16 Mi when
+that is more, so a raised budget does not buy a preview many times its mask;
+at or under the default budget that cap is the budget itself. Within the cap
+the margin still scales with the mask, so growth stays geometric. No margin is
+spent on a side the image edge clips.
 
-The preview never draws a canvas past the display budget either. Once its
-region would pass it, the preview is drawn from a display mip of the stroke,
-exactly as the committed mask is: the smallest power of two that fits, each
-mip cell decided by the same majority rule, and scaled up to the image pixels
-it covers. Only what is drawn is coarser; the stroke paints into its buffer at
-full resolution, and what it commits is the same as with no budget at all.
-Each move redraws only the mip cells it touched, and a growth that moves the
-preview to a coarser level redraws it from the buffer. The preview's level can
-be coarser than the committed mask's, since the preview's margin counts
-against the budget, so a stroke may look a little blockier while painting
-than once lifted. On an iPad this is what keeps a stroke past 4,096² visible
-while the pointer is down: a canvas past the budget is drawn blank there. A
-preview the engine still refuses to allocate is reported through
-`onCapacityExceeded`, and the stroke is abandoned with the mask unchanged.
+The preview never draws a canvas past the display budget or the canvas side
+either. A mask that fits the budget is previewed in full, whatever the budget,
+so the commit is drawn from the preview's own pixels rather than decoded and
+re-rasterized. Once the mask's box would pass the budget, the preview is drawn
+from a display mip of the stroke, exactly as the committed mask is: the
+smallest power of two that fits, each mip cell decided by the same majority
+rule, and scaled up to the image pixels it covers. Only what is drawn is
+coarser; the stroke paints into its buffer at full resolution, and what it
+commits is the same as with no budget at all. Each move redraws only the mip
+cells it touched, and a growth that moves the preview to a coarser level
+redraws it from the buffer. A paint stroke is previewed at the committed
+mask's level; an erase that shrinks the mask's box can leave the committed
+mask a level finer than its preview was. On an iPad this is what keeps a
+stroke past 4,096² visible while the pointer is down: a canvas past the budget
+is drawn blank there. A preview the engine still refuses to allocate is
+reported through `onCapacityExceeded`, and the stroke is abandoned with the
+mask unchanged.
+
+Because the preview is the committed mask's display mip, it shares that mip's
+limit: a stroke past the budget made only of features thinner than a mip cell
+(a one-pixel line drawn zoomed far out, say) shows nothing while the pointer is
+down, since its mip keeps no cell. It is still committed on release, at full
+resolution, and the cell then reports it through `onAnnotationRenderError` as
+a `MaskDisplayMipEmptyError`, like any such mask. Drawing the preview's mip
+more generously would make the stroke look different while painting from once
+lifted, so it is not done.
 
 A canvas also has a longest side: Firefox draws none past 32,767 pixels
 (Chromium's limit is 65,535), and past it a canvas is allocated but drawn
 blank. A mask is one canvas pixel per cell, so a long strip can reach that well
 inside the cell cap — 70,000×900 is 63 million cells, about 60 Mi. The
 renderer draws such a mask from a mip as well, coarse enough that each side
-fits (`MAX_MASK_CANVAS_SIDE`). The brush's live preview takes a mip for the
-area budget only, never for the side, so a stroke on a mask past that side is
-refused, through
-`onCapacityExceeded`, whose argument is a `BrushCapacityError` (a
-`MaskCapacityExceededError` or a `MaskCanvasTooLargeError`). The preview's room
-to grow gives way first, so only a mask that is itself too long is refused.
-The renderer throws `MaskCanvasTooLargeError` only when not even its coarsest
-mip fits, which a valid mask reaches only under a budget of a few pixels. The
-cell reports that through `onAnnotationRenderError` and renders the rest.
+fits (`MAX_MASK_CANVAS_SIDE`), and so does the brush's live preview: a long
+drag zoomed far out on a whole-slide image is drawn coarser while painting,
+then committed at full resolution, rather than refused. `onCapacityExceeded`'s
+argument is a `BrushCapacityError` (a `MaskCapacityExceededError` or a
+`MaskCanvasTooLargeError`). Both the brush and the renderer throw
+`MaskCanvasTooLargeError` only when not even the coarsest mip fits, which a
+valid mask reaches only under a budget of a few pixels. The cell reports the
+renderer's through `onAnnotationRenderError` and renders the rest.
 
 A stroke that would exceed the cap is **abandoned whole** — the buffer is grown
 before any pixel is written, so the mask is left exactly as it was rather than

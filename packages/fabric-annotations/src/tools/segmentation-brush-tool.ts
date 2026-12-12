@@ -165,6 +165,13 @@ export interface SegmentationBrushToolConfig {
   readonly getMaxCanvasPixels?: (() => number) | undefined;
 }
 
+/**
+ * Internal: a re-gridded stroke's mask outgrew the canvas side, and should
+ * coarsen back toward its own grid before being drawn from a mip. Never
+ * escapes `paint`.
+ */
+class SideOverflow extends Error {}
+
 /** The cursor cue's line width, in screen pixels whatever the zoom. */
 const CURSOR_STROKE_SCREEN_PX = 1;
 /** The dash of a cue for a stroke that will create a mask, in screen pixels. */
@@ -862,19 +869,23 @@ export class SegmentationBrushTool extends BaseTool {
     // cells that were never set. Measured on the buffer's grid now, after any
     // coarsening.
     if (!this.erasing) this.growPaintedBounds(this.footprint(from, to));
+    let coarsenBack = true;
     for (;;) {
       try {
-        this.syncPreview(this.cellsOf(touched));
+        this.syncPreview(this.cellsOf(touched), coarsenBack);
         return;
       } catch (error) {
-        // A stroke that re-gridded finer may find its preview longer than a
+        // A stroke that re-gridded finer may find its mask longer than a
         // canvas draws, where the mask's own grid was not: coarsen back
-        // toward it, as on an overflow, and draw again (#243 P2).
-        if (
-          error instanceof MaskCanvasTooLargeError &&
-          this.buffer.downsample < this.startDownsample &&
-          this.coarsenBuffer()
-        ) {
+        // toward it, as on an overflow, and draw again (#243 P2). It could
+        // be drawn from a display mip instead, but the finer grid was chosen
+        // at the press only because its box fitted a canvas side, and going
+        // back is lossless; a mip would store four times the cells to show
+        // no more of them. When going back fails, the mip it is.
+        if (error instanceof SideOverflow) {
+          if (this.coarsenBuffer()) continue;
+          this.coarsenFailure = undefined;
+          coarsenBack = false;
           continue;
         }
         this.refusePreview(error);
@@ -900,29 +911,23 @@ export class SegmentationBrushTool extends BaseTool {
   private refusePreview(error: unknown): void {
     if (!this.buffer) return;
     // The pixel cap bounds the one-byte buffer, but the preview is a
-    // four-byte RGBA raster over up to 2x the buffer's box in each axis,
-    // and an engine refuses a canvas or `ImageData` past its own limit (iOS
+    // four-byte RGBA raster over the mask's box and its margin (or its
+    // display mip), and an engine refuses a canvas or `ImageData` past its own limit (iOS
     // Safari at about 16 megapixels of area) with a plain `RangeError`.
     // That is a capacity failure in every way that matters to the host:
     // report it as one and abandon the stroke with the mask unchanged.
     const bounds = this.previewCover() ?? this.buffer.cellBounds;
-    // A re-gridded stroke whose coarsening back failed: say so, and carry
-    // the failure, rather than advising a narrower region (#243 minor 1).
-    const cause = this.coarsenFailure;
-    this.coarsenFailure = undefined;
+    // No coarsening failure reaches here: a failed coarsening back for the
+    // canvas side draws from a mip instead (`paint`), and one on overflow is
+    // reported by `refusal`.
     this.config.onCapacityExceeded?.(
-      error instanceof MaskCanvasTooLargeError && cause !== undefined
-        ? new MaskCanvasTooLargeError(error.width, error.height, error.maxPixels, {
-            cause,
-            causeText: describeThrown(cause),
-          })
-        : error instanceof MaskCapacityExceededError || error instanceof MaskCanvasTooLargeError
-          ? error
-          : new MaskCapacityExceededError(
-              bounds.width * bounds.height,
-              this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS,
-              this.buffer.downsample,
-            ),
+      error instanceof MaskCapacityExceededError || error instanceof MaskCanvasTooLargeError
+        ? error
+        : new MaskCapacityExceededError(
+            bounds.width * bounds.height,
+            this.maxPixelsOption().maxPixels ?? MAX_MASK_CELLS,
+            this.buffer.downsample,
+          ),
     );
     this.endStroke();
   }
@@ -994,23 +999,53 @@ export class SegmentationBrushTool extends BaseTool {
     };
   }
 
-  private syncPreview(touched: MaskRegion): void {
+  /**
+   * Mirrors `touched` (buffer cells) onto the preview, rebuilding it first when
+   * the mask has outgrown it or needs another display level. `coarsenBack`:
+   * a re-gridded stroke whose mask is longer than a canvas side throws
+   * {@link SideOverflow} rather than drawing from a mip, for `paint` to
+   * coarsen it back toward its own grid first.
+   */
+  private syncPreview(touched: MaskRegion, coarsenBack: boolean): void {
     if (!this.overlay || !this.buffer) return;
     if (this.hiddenTargetId !== null) this.hideCommittedTarget(this.hiddenTargetId);
     // The buffer's allocation is rounded out to its growth chunks, up to 126
-    // cells past the mask; past the canvas limit, size the preview from what
-    // can be painted instead, so only a mask that is itself too long is refused.
-    const allocated = this.buffer.cellBounds;
-    const bounds =
-      (allocated.width > MAX_MASK_CANVAS_SIDE || allocated.height > MAX_MASK_CANVAS_SIDE) &&
-      this.paintedBounds
-        ? this.paintedBounds
-        : allocated;
+    // cells past the mask. Where it would need a coarser display level than
+    // what can be painted, the preview is sized and levelled from what can be
+    // painted instead: the committed mask's renderer sees its tight box, so
+    // the chunk rounding must not make the preview blockier than the commit
+    // (a mask just under the canvas side whose allocation passes it, say).
+    const downsample = this.buffer.downsample;
+    const budget = this.strokeBudget;
+    let bounds: MaskRegion = this.buffer.cellBounds;
+    let mip = previewMipFactor(bounds, downsample, budget);
+    const painted = this.paintedBounds;
+    if (painted && mip !== 1) {
+      const paintedMip = previewMipFactor(painted, downsample, budget);
+      if (paintedMip !== null && (mip === null || paintedMip < mip)) {
+        bounds = painted;
+        mip = paintedMip;
+      }
+    }
     if (bounds.width === 0 || bounds.height === 0) return;
+    if (
+      coarsenBack &&
+      downsample < this.startDownsample &&
+      (bounds.width > MAX_MASK_CANVAS_SIDE || bounds.height > MAX_MASK_CANVAS_SIDE)
+    ) {
+      throw new SideOverflow();
+    }
+    // Not even the coarsest grid fits: the renderer would refuse the
+    // committed mask too, so the stroke is refused as a capacity failure.
+    if (mip === null) throw new MaskCanvasTooLargeError(bounds.width, bounds.height, budget);
 
     // The preview may be *larger* than the buffer's allocated region — the
     // surplus is transparent — so it only has to be rebuilt when the buffer
     // grows past it, not every time the buffer grows at all.
+    // No separate check for the level: the cover was sized so its mip fits
+    // at the level its box needed, so any box inside it needs no coarser
+    // one, and the box only grows during a stroke, so never a finer one. A
+    // new level is reached only by growing past the cover.
     const current = this.previewCover();
     const resized =
       !current ||
@@ -1038,7 +1073,7 @@ export class SegmentationBrushTool extends BaseTool {
       // 'kept': the engine refused the larger canvas, so the old preview stays
       // on screen and `touched` is drawn where it reaches; the next move asks
       // again, since the buffer still outgrows it.
-      const rebuilt = this.rebuildPreview(this.nextPreviewBounds(bounds));
+      const rebuilt = this.rebuildPreview(this.nextPreviewBounds(bounds, mip), mip);
       if (rebuilt === 'fresh') repaint = this.previewCover() ?? bounds;
     }
     this.repaintPreview(repaint);
@@ -1073,7 +1108,7 @@ export class SegmentationBrushTool extends BaseTool {
    * in each direction makes the reallocations geometric, so a stroke across a
    * whole image pays for a handful rather than fifty.
    */
-  private nextPreviewBounds(bounds: MaskRegion): MaskRegion {
+  private nextPreviewBounds(bounds: MaskRegion, mip: number): MaskRegion {
     // Clamped to the *buffer's* image size, not `getImageSize()`.
     //
     // Those are two different numbers. The buffer's is fixed when the stroke
@@ -1097,7 +1132,7 @@ export class SegmentationBrushTool extends BaseTool {
     // In cells, like `bounds`: the buffer's grid is the space it writes in.
     const imageWidth = this.buffer?.gridWidth ?? bounds.x + bounds.width;
     const imageHeight = this.buffer?.gridHeight ?? bounds.y + bounds.height;
-    return growPreviewBounds(bounds, imageWidth, imageHeight, this.strokeBudget);
+    return growPreviewBounds(bounds, imageWidth, imageHeight, this.strokeBudget, mip);
   }
 
   /**
@@ -1119,22 +1154,14 @@ export class SegmentationBrushTool extends BaseTool {
    * the engine refused the new canvas and the previous preview was left in
    * place.
    */
-  private rebuildPreview(cover: MaskRegion): 'carried' | 'fresh' | 'kept' {
+  private rebuildPreview(cover: MaskRegion, mip: number): 'carried' | 'fresh' | 'kept' {
     if (!this.overlay) return 'fresh';
-    // The committed mask would be refused by the renderer at this size, and
-    // an engine draws such a canvas blank rather than failing, so the stroke
-    // would paint nothing visible. Refuse it as a capacity failure instead.
-    if (cover.width > MAX_MASK_CANVAS_SIDE || cover.height > MAX_MASK_CANVAS_SIDE) {
-      throw new MaskCanvasTooLargeError(cover.width, cover.height);
-    }
-    // Past the display budget, drawn from a display mip of the stroke rather
-    // than in full: one canvas past it is what an iPad draws blank (I8). The
-    // smallest power of two that fits, as the renderer chooses its mip.
+    // Past the display budget or the canvas side, drawn from a display mip of
+    // the stroke rather than in full: one canvas past the budget is what an
+    // iPad draws blank (I8), and one past the side every browser draws blank.
+    // `mip` is the level the mask's own box needs, as the renderer chooses
+    // its mip, and `cover`'s margin was sized to fit at it.
     const downsample = this.buffer?.downsample ?? 1;
-    const mip = previewMipFactor(cover, downsample, this.strokeBudget);
-    if (mip === null) {
-      throw new MaskCanvasTooLargeError(cover.width, cover.height, this.strokeBudget);
-    }
     const bounds = mipBox(cover, mip);
 
     const canvas = document.createElement('canvas');

@@ -546,6 +546,78 @@ for (const variant of ['blank', 'null'] as const satisfies readonly CanvasLimitV
   });
 }
 
+test.describe('a stroke longer than a canvas side, zoomed far out', () => {
+  // (30,000, 40,000) to (70,000, 40,000) at radius 128: about 40,256 x 257
+  // cells, 10 M, inside the 16 Mi display budget but past the 32,767 pixels a
+  // canvas side may have in Firefox. The committed mask's renderer draws it
+  // from its half-resolution display mip, so the live preview does too; the
+  // stroke used to be refused ("Stroke too large") at the press of a long
+  // drag on a whole-slide image.
+  const from = { x: 30_000, y: 40_000 };
+  const to = { x: 70_000, y: 40_000 };
+  const radius = 128;
+
+  /** Records the longest side any canvas on the page is given. */
+  async function recordCanvasSides(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+      const record = { longest: 0 };
+      (window as unknown as { __canvasSides: typeof record }).__canvasSides = record;
+      for (const key of ['width', 'height'] as const) {
+        const descriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, key)!;
+        Object.defineProperty(HTMLCanvasElement.prototype, key, {
+          ...descriptor,
+          set(this: HTMLCanvasElement, value: number) {
+            record.longest = Math.max(record.longest, value);
+            descriptor.set!.call(this, value);
+          },
+        });
+      }
+    });
+  }
+
+  const longestCanvasSide = (page: Page) =>
+    page.evaluate(
+      () => (window as unknown as { __canvasSides: { longest: number } }).__canvasSides.longest,
+    );
+
+  test('is drawn from a display mip while painting, and commits whole', async ({ page }) => {
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog: Dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await recordCanvasSides(page);
+    await openLarge(page, 'General');
+    // 60 image pixels a screen pixel: the drag spans about 667 screen pixels,
+    // and the stroke is about 4 thick.
+    await zoomToImageScale(page, { x: 50_000, y: 40_000 }, 1 / 60);
+    await takeBrush(page, radius);
+
+    await pressAndDrag(page, from, to, 20);
+    // The start of the stroke is drawn while the pointer is down.
+    const start = await imageToClient(page, { x: from.x + 300, y: from.y });
+    await expect.poll(() => fabricAlphaAt(page, start.x, start.y)).toBeGreaterThan(0);
+    expect(dialogs).toEqual([]);
+    await page.mouse.up();
+
+    await expect.poll(async () => (await readAnnotations(page)).length).toBe(1);
+    expect(dialogs).toEqual([]);
+    const g = (await readAnnotations(page))[0]!.geometry;
+    // Stored at full resolution and full length: only the drawing is coarser.
+    expect(g.downsample).toBeUndefined();
+    expect(g.width!).toBeGreaterThan(32_767);
+    // Drawn once committed, at both ends.
+    for (const x of [from.x + 300, to.x - 300]) {
+      const client = await imageToClient(page, { x, y: from.y });
+      await expect
+        .poll(() => fabricAlphaAt(page, client.x, client.y), { message: `at x = ${x}` })
+        .toBeGreaterThan(0);
+    }
+    // No canvas, preview or committed, was given a side past the limit.
+    expect(await longestCanvasSide(page)).toBeLessThanOrEqual(32_767);
+  });
+});
+
 test.describe('a stroke past the 64 Mi cell cap on the large image', () => {
   // (40,000, 30,000) to (55,000, 45,000) at radius 512: about 16,026² cells,
   // 245 Mi at full resolution, 61 Mi at downsample 2.
