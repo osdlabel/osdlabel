@@ -726,11 +726,16 @@ describe('deserialize: a hostile payload is refused before it costs anything', (
     // Both caps at 1 pixel, and a 40-megabyte string of varints for a 1x1
     // box: this used to decode all of it first.
     const doc = [maskAnnotation({ ...solidMask(1), counts: 'AAAA'.repeat(10_000_000) })];
-    const started = Date.now();
     const { skipped } = deserialize(doc, { maxMaskCells: 1, maxTotalMaskCells: 1 });
-    expect(Date.now() - started).toBeLessThan(500);
     expect(skipped).toHaveLength(1);
     expect(skipped[0]!.reason).toMatch(/longer than any encoding of 1 pixels/);
+    // Refused before any of it is decoded, shown by order rather than by the
+    // clock: the same length of characters that are not base64 at all gets
+    // the same reason, where decoding first would call it invalid base64.
+    const garbage = [maskAnnotation({ ...solidMask(1), counts: '!!!!'.repeat(10_000_000) })];
+    const refused = deserialize(garbage, { maxMaskCells: 1, maxTotalMaskCells: 1 }).skipped;
+    expect(refused).toHaveLength(1);
+    expect(refused[0]!.reason).toMatch(/longer than any encoding of 1 pixels/);
   });
 });
 
@@ -766,10 +771,10 @@ describe('deserialize: a hostile payload at a downsample', () => {
   it('refuses a huge downsample before it costs anything', () => {
     // At 2^30 a one-cell box would stand for an exabyte-pixel image box; the
     // factor is refused before the box is ever multiplied out.
+    // The reason shows the order, with no clock: refused by the box guard
+    // instead, it would read "Mask box 67108864x67108864 …".
     const doc = [maskAnnotation(solidAt(2 ** 30, 1, { width: 2 ** 26, height: 2 ** 26 }))];
-    const started = Date.now();
     const { skipped } = deserialize(doc);
-    expect(Date.now() - started).toBeLessThan(100);
     expect(skipped).toHaveLength(1);
     expect(skipped[0]!.reason).toMatch(/power of two/);
   });

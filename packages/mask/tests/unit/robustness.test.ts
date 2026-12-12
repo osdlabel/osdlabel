@@ -213,12 +213,22 @@ describe('stampCircle clipping', () => {
     // 1e6 on a small image iterated trillions of times to no effect. The brush
     // UI clamps to MAX_BRUSH_RADIUS; a caller driving the rasterizer directly
     // does not.
+    //
+    // Counted rather than timed: every write is counted, and one past the
+    // image's own cells aborts the stamp, so an unclipped loop fails at once
+    // instead of running for hours (and a slow runner cannot fail it).
+    const cells = 200 * 160;
     const buffer = new BoundedDenseMaskBuffer({ imageWidth: 200, imageHeight: 160 });
-    const started = Date.now();
+    const set = buffer.set.bind(buffer);
+    let writes = 0;
+    buffer.set = (x, y, value) => {
+      if (++writes > cells) throw new Error('stampCircle wrote outside the image');
+      set(x, y, value);
+    };
     stampCircle(buffer, 100, 80, 1e6, 1);
-    expect(Date.now() - started).toBeLessThan(2000);
-    // Everything inside the image is covered.
-    expect(buffer.cellCount).toBe(200 * 160);
+    // One write per image cell, none outside it, and everything is covered.
+    expect(writes).toBe(cells);
+    expect(buffer.cellCount).toBe(cells);
   });
 });
 
@@ -231,13 +241,32 @@ describe('cocoCountsToSnapshot bounds the work before doing it', () => {
     // just one and the payload is still refused quickly — remove both and this
     // decode walks 1e8 pixels first. Verified by mutation in both directions.
     //
-    // Elapsed time is the only observable difference (the two guards throw the
-    // same error on the same inputs, since foreground > cap implies bbox area >
-    // cap). It is not a close call: sub-millisecond against seconds, so the
-    // threshold has ~1000x headroom and will not flake on a loaded runner.
-    const started = Date.now();
-    expect(() => cocoCountsToSnapshot([0, 1e8], 10_000, 10_000)).toThrow(MaskCapacityExceededError);
-    expect(Date.now() - started).toBeLessThan(500);
+    // Each guard is told apart by the number it refuses: the foreground
+    // count is summed from the runs before anything is scanned, and the box is
+    // what the bound found, so a payload whose foreground and box differ
+    // names which guard fired. That pins each one by itself, deterministically,
+    // where elapsed time (which once flaked) could only pin the pair.
+    const refusal = (counts: number[], side: number, maxCells?: number) => {
+      let caught: unknown;
+      try {
+        cocoCountsToSnapshot(counts, side, side, maxCells !== undefined ? { maxCells } : {});
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(MaskCapacityExceededError);
+      return (caught as MaskCapacityExceededError).requestedCells;
+    };
+    // The hostile payload: 1e8 foreground pixels, refused by their count,
+    // read off two runs, before a single pixel is visited.
+    expect(refusal([0, 1e8], 10_000)).toBe(1e8);
+    // Foreground in the first and last columns only: 1,200 pixels against a
+    // 100 x 100 box. Over a 1,000-cell cap the count refuses it (1,200), never
+    // the box (10,000).
+    const corners = [0, 600, 8_800, 600];
+    expect(refusal(corners, 100, 1_000)).toBe(1_200);
+    // Under a 2,000-cell cap the count passes it, and the box, found from the
+    // run boundaries, refuses it before anything is allocated.
+    expect(refusal(corners, 100, 2_000)).toBe(10_000);
   });
 
   it('still decodes a large image whose mask is small', () => {
@@ -272,9 +301,13 @@ describe('an image whose pixels cannot be counted exactly', () => {
     expect(counts.reduce((a, b) => a + b, 0)).toBe(area);
     expect(counts.every(Number.isSafeInteger)).toBe(true);
 
-    const started = Date.now();
-    expect(() => cocoCountsToSnapshot(counts, h, w, { maxCells: 1024 })).toThrow(RangeError);
-    expect(Date.now() - started).toBeLessThan(1000);
+    // Refused by the image-side guard, before the walk: no other guard can
+    // refuse it (the foreground is 8 pixels, its box 1 x 8), and without that
+    // one the walk never ends, so the test hangs rather than passes. No timing
+    // is needed to tell a refusal from an endless loop.
+    expect(() => cocoCountsToSnapshot(counts, h, w, { maxCells: 1024 })).toThrow(
+      /^Image of 134217728x134217728 exceeds 67108864 pixels a side$/,
+    );
   });
 
   it('refuses the variant that returns a silently truncated mask', () => {
@@ -391,13 +424,18 @@ describe('decodeCanonical bounds the run lengths by the box', () => {
     // The area cap bounds what is allocated for the pixels, but the runs were
     // decoded in full before being compared with the box: forty megabytes of
     // varints for a one-pixel mask cost seconds and half a gigabyte under a
-    // cap of 1. Pinned by elapsed time as the COCO guard is: the decode this
-    // skips takes seconds, so the threshold has large headroom.
-    const started = Date.now();
+    // cap of 1.
     expect(() => decodeCanonical({ ...box, counts: 'AAAA'.repeat(1_000_000) })).toThrow(
       /longer than any encoding of 1 pixels/,
     );
-    expect(Date.now() - started).toBeLessThan(500);
+    // Refused *before* decoding, shown by order rather than elapsed time: the
+    // same length in characters outside base64's alphabet is refused for its
+    // length, so the string was never handed to the base64 decoder, which
+    // would have refused it as not base64 first.
+    expect(() => decodeCanonical({ ...box, counts: '!!!!'.repeat(1_000_000) })).toThrow(
+      /longer than any encoding of 1 pixels/,
+    );
+    expect(() => decodeCanonical({ ...box, counts: '!!!!' })).toThrow(/not valid base64/);
   });
 
   it('still admits the longest legitimate encoding', () => {

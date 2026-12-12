@@ -298,14 +298,37 @@ describe('pycocotools interop limits', () => {
       },
       runs,
     );
-    // Counted first, as the exporter counts: emitting every run up to the
-    // bound took 2-2.7 s, against 1-7 ms for the exporter's refusal.
-    const started = performance.now();
-    expect(isCocoInteropSafe(alternating)).toBe(false);
-    expect(performance.now() - started).toBeLessThan(500);
     // The exporter refuses it too, so "not safe" is the honest answer.
+    expect(isCocoInteropSafe(alternating)).toBe(false);
     expect(() => cocoRleCodec.encode(alternating)).toThrow(CocoRunLimitExceededError);
-  });
+    // Counted first, as the exporter counts: emitting every run up to the
+    // bound took 2-2.7 s, against 1-7 ms for the exporter's refusal. Neither
+    // the counter nor the emitter is reachable from here, so this is timed,
+    // but as a ratio to that refusal on the same machine in the same test,
+    // not against the clock: the best of a few of each, so one stall in
+    // either does not decide it. Counting first keeps it near 1; emitting
+    // first makes it a few hundred.
+    const best = (run: () => void): number => {
+      let fastest = Infinity;
+      for (let rep = 0; rep < 3; rep++) {
+        const started = performance.now();
+        run();
+        fastest = Math.min(fastest, performance.now() - started);
+      }
+      return fastest;
+    };
+    const answer = best(() => isCocoInteropSafe(alternating));
+    const refusal = best(() => {
+      try {
+        cocoRleCodec.encode(alternating);
+      } catch {
+        // Refused, as asserted above.
+      }
+    });
+    // A floor of 1 ms under the refusal, so a sub-millisecond timer
+    // quantum cannot turn two equal costs into a large ratio.
+    expect(answer / Math.max(refusal, 1)).toBeLessThan(20);
+  }, 60_000);
 
   it('is still unaffected for our own round trip', () => {
     // Compared as counts: the mask's box is far past the cell cap, which a
@@ -378,6 +401,39 @@ describe('COCO export cost', () => {
    * level-0 runs: every cell row becomes a run in each of 16 image columns.
    */
   /** `width` x `height` cells of alternating rows at downsample 16 on 100k x 80k. */
+  /**
+   * Runs `run`, counting every run written to the counts string's writer and
+   * every element pushed onto an array (the counts array, and anything else)
+   * meanwhile. Past `ceiling` array pushes it throws, so a regression that
+   * emits every run fails at once rather than after seconds.
+   */
+  function countingRunWrites(
+    run: () => unknown,
+    ceiling = 100_000,
+  ): { caught: unknown; writes: number } {
+    const { push: writerPush } = CocoCountsStringWriter.prototype;
+    const arrayPush = Array.prototype.push;
+    let writes = 0;
+    let caught: unknown;
+    CocoCountsStringWriter.prototype.push = function () {
+      writes++;
+    };
+    Array.prototype.push = function (this: unknown[], ...items: unknown[]): number {
+      writes += items.length;
+      if (writes > ceiling) throw new Error(`more than ${ceiling} runs written`);
+      return arrayPush.apply(this, items);
+    };
+    try {
+      run();
+    } catch (error) {
+      caught = error;
+    } finally {
+      Array.prototype.push = arrayPush;
+      CocoCountsStringWriter.prototype.push = writerPush;
+    }
+    return { caught, writes };
+  }
+
   function stripes(width: number, height: number) {
     const runs = [0, ...Array.from({ length: height }, () => width)];
     const payload = encodeCanonical(
@@ -419,14 +475,13 @@ describe('COCO export cost', () => {
       () => cocoRleUncompressedCodec.encode(raster),
       () => snapshotToCocoCounts(raster),
     ]) {
-      const started = performance.now();
-      let caught: unknown;
-      try {
-        exportIt();
-      } catch (error) {
-        caught = error;
-      }
-      expect(performance.now() - started).toBeLessThan(100);
+      // Quickly means refused by counting, before a run is written: the
+      // counts string's writer and the counts array are where the runs go.
+      // The array count also sees the sweep's own setup, one entry per cell
+      // row (2,700 here, measured), which is not a run; emitting first would
+      // push about 138 M.
+      const { caught, writes } = countingRunWrites(exportIt);
+      expect(writes).toBeLessThanOrEqual(raster.cells.height);
       expect(caught).toBeInstanceOf(CocoRunLimitExceededError);
       const error = caught as CocoRunLimitExceededError;
       expect(error.runs).toBeGreaterThan(error.maxRuns);
@@ -494,13 +549,18 @@ describe('COCO export cost', () => {
   it('refuses to decode more runs than the array limit, by name, before allocating', () => {
     // One character per run: '0' is a delta of zero, so every run is 0 long.
     // Counted in one pass over the string: building the array first took
-    // 4-13 s and 1.65 GB to refuse it.
+    // 4-13 s and 1.65 GB to refuse it. Before allocating means no run is
+    // pushed before the refusal; a decoder that builds first fails here on
+    // its first push, not seconds later.
     const encoded = '0'.repeat(MAX_COCO_ARRAY_RUNS + 1);
-    const started = performance.now();
-    expect(() => decodeCocoCountsString(encoded)).toThrow(/MAX_COCO_ARRAY_RUNS/);
-    expect(performance.now() - started).toBeLessThan(2_000);
+    const { caught, writes } = countingRunWrites(() => decodeCocoCountsString(encoded), 0);
+    expect(writes).toBe(0);
+    expect(caught).toBeInstanceOf(RangeError);
+    expect((caught as RangeError).message).toMatch(/MAX_COCO_ARRAY_RUNS/);
     expect(decodeCocoCountsString('0'.repeat(10))).toHaveLength(10);
-  });
+    // The one pass over 112 M characters is all that is left; the timeout
+    // is for a loaded runner, not a bound on it.
+  }, 30_000);
 
   it('stops counting at the bound, rather than counting a staircase to the end', () => {
     // Row 2k is set from column k on, odd rows are clear: column x holds x + 1
