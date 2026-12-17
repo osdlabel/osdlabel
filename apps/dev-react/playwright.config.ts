@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { browserProjects } from '../dev/tests/e2e/helpers/browser-projects.js';
 
 // One above the Solid dev app's port, which `apps/dev` reads from `PORT`
 // (default 5173), so the two suites never contend for a port even when run by
@@ -29,4 +30,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
   },
+  // The same engines as the Solid suite, from the same helper: Chromium only
+  // unless `E2E_BROWSERS` asks for more; CI adds WebKit.
+  projects: browserProjects(process.env.E2E_BROWSERS),
 });

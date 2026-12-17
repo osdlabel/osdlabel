@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { FabricObject } from 'fabric';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationTool, AddAnnotationParams } from '@osdlabel/fabric-annotations';
@@ -6,16 +6,18 @@ import type { AnnotationId, Point, ToolType } from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import {
+  buildSegmentationBrushConfig,
   createAnnotationTool,
   createDragVectorControl,
+  enableObjectModifiedCommits,
   getScenePointFromEvent,
   getToneValue,
   processToolAddAnnotation,
   processToolUpdateAnnotation,
-  processObjectModified,
   VIEWER_CONTROL_SPECS,
+  canAddAnnotation,
 } from 'osdlabel';
-import type { DragAxisBehavior, ViewerControlAxisSpec } from 'osdlabel';
+import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 
@@ -30,6 +32,13 @@ export function useAnnotationTool(
   overlay: FabricOverlay | undefined,
   imageId: ImageId | undefined,
   isActive: boolean,
+  /**
+   * The cell's hooks into a brush commit: `seedMaskObject` receives the
+   * committed mask's object before the write, so the cell can show it
+   * without re-rasterizing (see `BrushConfigDispatchers.seedMaskObject`).
+   * Read through a ref, so a new callback never rebuilds the tool.
+   */
+  cell?: { readonly seedMaskObject?: (seed: MaskObjectSeed) => void },
 ) {
   const {
     uiState,
@@ -40,7 +49,18 @@ export function useAnnotationTool(
     shortcuts,
     vertexEditConfig,
     vertexMarkerOptions,
+    brushOptions,
   } = useAnnotator();
+
+  // Read per stroke through a ref, as Solid reads them per stroke through its
+  // getters: the selected tint and the capacity callback must not be
+  // dependencies of the tool effect, or changing them mid-drag would rebuild
+  // the tool and discard the stroke. Only `maxCells` sizes the buffer at
+  // construction and so has to rebuild.
+  const brushOptionsRef = useRef(brushOptions);
+  brushOptionsRef.current = brushOptions;
+  const seedRef = useRef(cell?.seedMaskObject);
+  seedRef.current = cell?.seedMaskObject;
 
   // Auto-switch to select tool when active drawing tool becomes disabled
   useEffect(() => {
@@ -58,24 +78,19 @@ export function useAnnotationTool(
   // store, which already holds every write, not the last rendered state (#217).
   // `store` is stable, so depending on it never rebuilds the tool.
 
-  // Handle object:modified events
+  // Save every edit Fabric reports (move, resize, rotate), whatever the tool,
+  // of one annotation or of a multi-selection. Shared with Solid, including
+  // why a commit waits for a microtask: see enableObjectModifiedCommits.
   useEffect(() => {
     if (!overlay || !imageId) return;
 
-    const handleObjectModified = (e: { target: FabricObject }) => {
-      const result = processObjectModified(e.target, store.getSnapshot().annotationState, imageId);
-      if (result) {
-        actions.updateAnnotation(result.id, imageId, {
-          geometry: result.geometry!,
-          rawAnnotationData: result.rawAnnotationData,
-        });
-      }
-    };
-
-    overlay.canvas.on('object:modified', handleObjectModified);
-    return () => {
-      overlay.canvas.off('object:modified', handleObjectModified);
-    };
+    return enableObjectModifiedCommits({
+      overlay,
+      imageId,
+      getAnnotationState: () => store.getSnapshot().annotationState,
+      updateAnnotation: (id, patch) => actions.updateAnnotation(id, imageId, patch),
+      updateAnnotations: (updates) => actions.updateAnnotations(imageId, updates),
+    });
   }, [overlay, imageId, actions, store]);
 
   // Main tool lifecycle effect
@@ -129,6 +144,44 @@ export function useAnnotationTool(
     const tool: AnnotationTool | null = createAnnotationTool(uiState.activeTool, {
       vertexEdit: vertexEditConfig,
       vertexMarkers: vertexMarkerOptions,
+      // Reads the store, not rendered state: the brush asks for the radius,
+      // eraser flag and selection on every pointer event, and must see the
+      // write it made a moment ago (#217).
+      segmentationBrush: buildSegmentationBrushConfig(
+        {
+          getBrushRadius: () => store.getSnapshot().uiState.brushRadius,
+          isErasing: () => store.getSnapshot().uiState.brushErasing,
+          getImageSize: () => overlay.getImageSize(),
+          getSelectedAnnotationId: () => store.getSnapshot().uiState.selectedAnnotationId,
+          getAnnotationState: () => store.getSnapshot().annotationState,
+          getImageId: () => imageId,
+          getActiveContextId: () => store.getSnapshot().contextState.activeContextId,
+          maxCells: brushOptions.maxCells,
+          getSelectedFill: () => brushOptionsRef.current.maskStyle?.selectedFill,
+          // `shortcuts` is already a dependency: the tool is activated with it.
+          getNewMaskShortcut: () => shortcuts.newMask,
+          canStartNewMask: () => canAddAnnotation(store.getConstraintStatus(), 'segmentationBrush'),
+          // Read at the press and at an overflow, so neither is a dependency.
+          getMaxDownsample: () => {
+            const cs = store.getSnapshot().contextState;
+            const context = cs.contexts.find((c) => c.id === cs.activeContextId);
+            return context?.tools.find((t) => t.type === 'segmentationBrush')?.brush?.maxDownsample;
+          },
+          getCoarsenStrategy: () => brushOptionsRef.current.coarsen,
+          getMaxCanvasPixels: () => brushOptionsRef.current.maxCanvasPixels,
+        },
+        {
+          addAnnotation: (annotation) => actions.addAnnotation(annotation),
+          updateAnnotation: (id, imageIdArg, patch) =>
+            actions.updateAnnotation(id, imageIdArg, patch),
+          deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
+          setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+          adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
+          onCapacityExceeded: (error) => brushOptionsRef.current.onCapacityExceeded?.(error),
+          seedMaskObject: (seed) => seedRef.current?.(seed),
+          onCoarsen: (event) => brushOptionsRef.current.onCoarsen?.(event),
+        },
+      ),
     });
 
     if (!tool) {
@@ -145,9 +198,8 @@ export function useAnnotationTool(
         const activeContext = cs.contexts.find((c) => c.id === activeContextId);
         return activeContext?.tools.find((t) => t.type === toolType);
       },
-      canAddAnnotation: (toolType: ToolType) => {
-        return store.getConstraintStatus()[toolType].enabled;
-      },
+      canAddAnnotation: (toolType: ToolType) =>
+        canAddAnnotation(store.getConstraintStatus(), toolType),
       addAnnotation: (params: AddAnnotationParams) => {
         const processed = processToolAddAnnotation(params);
         if (!processed) return;
@@ -171,13 +223,17 @@ export function useAnnotationTool(
       },
     };
 
-    overlay.setMode('annotation');
+    // The brush writes into an annotation rather than transforming one, so
+    // objects stay inert while it is active — a stroke over an existing shape
+    // must paint, not drag it.
+    overlay.setMode(uiState.activeTool === 'segmentationBrush' ? 'paint' : 'annotation');
     tool.activate(overlay, imageId, callbacks, shortcuts);
 
     const keyHandler = (e: KeyboardEvent) => tool.onKeyDown(e);
     activeToolKeyHandlerRef.handler = keyHandler;
 
-    const isDrawingTool = uiState.activeTool !== 'select';
+    const isDrawingTool =
+      uiState.activeTool !== 'select' && uiState.activeTool !== 'segmentationBrush';
     let suppressedDown = false;
 
     const handleDown = (opt: FabricPointerEvent) => {
@@ -216,6 +272,15 @@ export function useAnnotationTool(
       tool.onDoubleClick?.(e, p, pressSeqs);
     });
 
+    // Fabric has no pointercancel handling: the overlay hears a cancelled
+    // press, puts back what Fabric was moving, and tells us here, before it
+    // ends Fabric's gesture with a release that reaches handleUp. The tool
+    // drops what the press began (a preview, a polyline's vertex) first, so
+    // that release finds nothing to commit. The sequence names the press.
+    const unsubscribePointerCancel = overlay.onPointerCancel((e, pressSeq) => {
+      tool.onPointerCancel?.(e, pressSeq);
+    });
+
     overlay.canvas.on('mouse:down', handleDown);
     overlay.canvas.on('mouse:move', handleMove);
     overlay.canvas.on('mouse:up', handleUp);
@@ -225,6 +290,7 @@ export function useAnnotationTool(
         activeToolKeyHandlerRef.handler = null;
       }
       unsubscribeDoubleClick();
+      unsubscribePointerCancel();
       overlay.canvas.off('mouse:down', handleDown);
       overlay.canvas.off('mouse:move', handleMove);
       overlay.canvas.off('mouse:up', handleUp);
@@ -239,6 +305,7 @@ export function useAnnotationTool(
     shortcuts,
     vertexEditConfig,
     vertexMarkerOptions,
+    brushOptions.maxCells,
     actions,
     store,
     activeToolKeyHandlerRef,

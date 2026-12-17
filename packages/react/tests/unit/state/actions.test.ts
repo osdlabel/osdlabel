@@ -157,6 +157,35 @@ describe('State Management', () => {
     expect(h.current.uiState.gridRows).toBe(2);
   });
 
+  it('setBrushRadius stores a rounded, clamped radius', () => {
+    const h = createTestStore();
+    h.run((a) => a.setBrushRadius(7.6));
+    expect(h.current.uiState.brushRadius).toBe(8);
+    h.run((a) => a.setBrushRadius(100_000));
+    expect(h.current.uiState.brushRadius).toBe(512);
+  });
+
+  it('adjustBrushRadius steps proportionally from the current radius', () => {
+    // Two steps in one batch: the second must read the first's write (#217).
+    const h = createTestStore();
+    h.run((a) => a.setBrushRadius(12));
+    h.run((a) => {
+      a.adjustBrushRadius(1);
+      a.adjustBrushRadius(1);
+    });
+    expect(h.current.uiState.brushRadius).toBe(19);
+    h.run((a) => a.adjustBrushRadius(-1));
+    expect(h.current.uiState.brushRadius).toBe(14);
+  });
+
+  it('setBrushErasing toggles the eraser', () => {
+    const h = createTestStore();
+    h.run((a) => a.setBrushErasing(true));
+    expect(h.current.uiState.brushErasing).toBe(true);
+    h.run((a) => a.setBrushErasing(false));
+    expect(h.current.uiState.brushErasing).toBe(false);
+  });
+
   it('setSelectedAnnotation updates selected annotation ID', () => {
     const h = createTestStore();
     h.run((a) => a.setSelectedAnnotation(annId));
@@ -169,6 +198,36 @@ describe('State Management', () => {
     h.run((a) => a.setContexts([context]));
     expect(h.current.contextState.contexts).toHaveLength(1);
     expect(h.current.contextState.contexts[0]).toEqual(context);
+  });
+
+  it('updateAnnotations updates several annotations as one change, skipping unknown ids', () => {
+    const h = createTestStore();
+    const secondId = createAnnotationId('ann2');
+    h.run((a) => {
+      a.addAnnotation(dummyAnnotation);
+      a.addAnnotation(rect('ann2'));
+    });
+    const before = h.current.annotationState.changeCounter;
+    // One store write: a listener on the store hears it once.
+    let writes = 0;
+    const unsubscribe = h.current.store.subscribe(() => (writes += 1));
+
+    h.run((a) =>
+      a.updateAnnotations(imageId, [
+        { id: annId, patch: { label: 'first' } },
+        { id: createAnnotationId('missing'), patch: { label: 'nobody' } },
+        { id: secondId, patch: { label: 'second' } },
+      ]),
+    );
+    unsubscribe();
+
+    const bucket = h.current.annotationState.byImage[imageId];
+    expect(bucket).toBeDefined();
+    expect(bucket![annId]!.label).toBe('first');
+    expect(bucket![secondId]!.label).toBe('second');
+    expect(bucket![createAnnotationId('missing')]).toBeUndefined();
+    expect(h.current.annotationState.changeCounter).toBe(before + 1);
+    expect(writes).toBe(1);
   });
 
   it('updateAnnotation handles non-existent annotation gracefully', () => {

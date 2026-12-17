@@ -1,4 +1,7 @@
-import { createSignal, createEffect } from 'solid-js';
+import { createSignal, createEffect, Show } from 'solid-js';
+import { BRUSH_MAX_PIXELS, coarsenNotice } from './brush-query.js';
+import { QUERY_IMAGES } from './large-image.js';
+import { installPointerRecorder } from './pointer-recorder.js';
 import { render } from 'solid-js/web';
 import {
   Toolbar,
@@ -12,6 +15,9 @@ import {
   useAnnotator,
   serialize,
   deserialize,
+  cocoRleCodec,
+  cocoRleUncompressedCodec,
+  createMaskCodecRegistry,
   createMeasurementProvider,
   createLabelProvider,
   createDistanceProvider,
@@ -50,6 +56,13 @@ import { FabricObject } from 'fabric';
  * filmstrip offers to be local. The docs demos keep their remote DZIs
  * deliberately; that site is deployed and read online, and a live deep-zoom
  * demo is the library's headline capability.
+ *
+ * Two opt-in query parameters append entries for testing by hand at
+ * whole-slide scale (see `large-image.ts`): `?largeImage[=WxH]` adds a
+ * synthetic deep-zoom image, 100,000 x 80,000 px by default, and `?image=<url>`
+ * (repeatable) adds any URL. Neither breaks the local-only rule: the synthetic
+ * image's tiles are drawn in the page, so it makes no request at all, and
+ * `?image=` is never passed by default or by any spec except with a local URL.
  */
 const IMAGES: ImageSource[] = [
   {
@@ -74,6 +87,7 @@ const IMAGES: ImageSource[] = [
     tileSource: './sample-data/tiled.dzi',
     label: 'Tiled (DZI)',
   },
+  ...QUERY_IMAGES,
 ];
 
 const CONTEXTS: AnnotationContext[] = [
@@ -107,12 +121,31 @@ const CONTEXTS: AnnotationContext[] = [
       // in-progress preview and vertex markers, not just the committed shape.
       { type: 'polyline', defaultStyle: { strokeColor: '#00e5ff', strokeWidth: 3 } },
       { type: 'freeHandPath' },
+      { type: 'segmentationBrush' },
     ],
+  },
+  {
+    // One mask per image: the brush's New mask control is disabled once it
+    // exists, and a stroke may only refine it.
+    id: 'ctx-4' as AnnotationContextId,
+    label: 'Single mask',
+    tools: [{ type: 'segmentationBrush', maxCount: 1, countScope: 'per-image' }],
+  },
+  {
+    // A stroke past the cap coarsens the mask, up to 16x, instead of being
+    // refused; the notice below says when it happened.
+    id: 'ctx-5' as AnnotationContextId,
+    label: 'Brush (coarsen)',
+    tools: [{ type: 'segmentationBrush', brush: { maxDownsample: 16 } }],
   },
 ];
 
+/** Mask formats the import panel can read back in, beyond the canonical one. */
+const MASK_CODECS = createMaskCodecRegistry(cocoRleCodec, cocoRleUncompressedCodec);
+
 function AppContent() {
-  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef } = useAnnotator();
+  const { uiState, contextState, annotationState, actions, activeImageId, fullscreenTargetRef } =
+    useAnnotator();
   const [copyLabel, setCopyLabel] = createSignal('Copy JSON');
   const [activeCtxIdx, setActiveCtxIdx] = createSignal(0);
   const [exportedJson, setExportedJson] = createSignal('');
@@ -146,6 +179,14 @@ function AppContent() {
     fabricCustomProperties: () => [...(FabricObject.customProperties ?? [])],
   };
 
+  // `?record` only: the pointer recorder (see `pointer-recorder.ts`). The
+  // React app installs the same at module load.
+  installPointerRecorder({
+    state: () => ({ uiState, contextState }),
+    exportAnnotations: () => serialize(annotationState),
+    actions,
+  });
+
   const copyAnnotationsToClipboard = () => {
     const json = JSON.stringify(annotationState.byImage, null, 2);
     navigator.clipboard
@@ -166,6 +207,19 @@ function AppContent() {
     setExportedJson(json);
   };
 
+  /**
+   * Exports osdlabel annotations with mask payloads re-encoded as COCO RLE, so
+   * the codec path can be eyeballed by hand. Vector annotations are untouched.
+   *
+   * This is **not** a COCO dataset document — there are no `images`,
+   * `annotations`, or `categories` sections. Assembling one from these
+   * segmentations is the consumer's job.
+   */
+  const handleExportCoco = () => {
+    const doc = serialize(annotationState, { maskCodec: cocoRleCodec });
+    setExportedJson(JSON.stringify(doc, null, 2));
+  };
+
   const openImportPanel = () => {
     setImportJsonText('');
     setShowImportPanel(true);
@@ -176,7 +230,15 @@ function AppContent() {
     if (!json.trim()) return;
     try {
       const parsed: unknown = JSON.parse(json);
-      const { byImage } = deserialize(parsed);
+      const { byImage, skipped } = deserialize(parsed, { maskCodecs: MASK_CODECS });
+      // A mask whose pixels cannot be decoded is dropped rather than failing
+      // the import, so a silent partial load is possible unless this is checked.
+      if (skipped.length > 0) {
+        alert(
+          `${skipped.length} annotation(s) could not be loaded:\n` +
+            skipped.map((s) => `  ${s.id ?? '(no id)'}: ${s.reason}`).join('\n'),
+        );
+      }
       actions.loadAnnotations(byImage);
       setShowImportPanel(false);
       setImportJsonText('');
@@ -285,6 +347,9 @@ function AppContent() {
           </button>
           <button onClick={handleExportJson} style={buttonStyle}>
             Export JSON
+          </button>
+          <button data-testid="export-coco" onClick={handleExportCoco} style={buttonStyle}>
+            Export COCO RLE
           </button>
           <button onClick={openImportPanel} style={buttonStyle}>
             Import JSON
@@ -422,6 +487,7 @@ function AppContent() {
             </button>
           </div>
           <textarea
+            data-testid="exported-json"
             value={exportedJson()}
             onInput={(e) => setExportedJson(e.currentTarget.value)}
             style={{
@@ -493,8 +559,22 @@ const lineRatioHudProvider: DecorationProvider<OsdFields> = ({ annotations, pixe
 };
 
 function App() {
+  const [notice, setNotice] = createSignal<string | null>(null);
   return (
     <AnnotatorProvider
+      // The brush's pixel cap and what to do when a stroke exceeds it. The
+      // stroke is abandoned whole and nothing on screen changes, so this
+      // callback is the only chance to say why — a harness that omits it is
+      // showing consumers a silent failure.
+      brushOptions={{
+        ...(BRUSH_MAX_PIXELS !== undefined ? { maxCells: BRUSH_MAX_PIXELS } : {}),
+        onCapacityExceeded: (error) => {
+          console.warn('osdlabel: brush stroke exceeded its pixel cap', error);
+          alert(`Stroke too large: ${error.message}`);
+        },
+        // A coarsened mask lost resolution: say so, as a host should.
+        onCoarsen: ({ from, to }) => setNotice(coarsenNotice(from, to)),
+      }}
       renderDomDecoration={(decoration) => {
         const content = decoration.content as BadgeContent;
         return (
@@ -553,6 +633,23 @@ function App() {
       ]}
     >
       <AppContent />
+      <Show when={notice()}>
+        <div
+          data-testid="brush-coarsen-notice"
+          style={{
+            position: 'fixed',
+            bottom: '12px',
+            left: '12px',
+            padding: '6px 10px',
+            background: '#ff9800',
+            color: '#000',
+            'border-radius': '4px',
+            'z-index': 1000,
+          }}
+        >
+          {notice()}
+        </div>
+      </Show>
     </AnnotatorProvider>
   );
 }

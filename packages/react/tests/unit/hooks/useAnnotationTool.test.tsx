@@ -1,7 +1,23 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { act } from 'react';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
-import type { AnnotationTool, ToolCallbacks } from '@osdlabel/fabric-annotations';
+import type {
+  AnnotationTool,
+  BrushCapacityError,
+  SegmentationBrushToolConfig,
+  ToolCallbacks,
+} from '@osdlabel/fabric-annotations';
+import {
+  BoundedDenseMaskBuffer,
+  DEFAULT_MASK_FILL,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
+  MaskCapacityExceededError,
+  createMaskAnnotation,
+  majorityCoarsen,
+  stampCircle,
+  type CoarsenStrategy,
+  type MaskObjectSeed,
+} from 'osdlabel';
 import { createAnnotationId, type Geometry } from '@osdlabel/annotation';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
@@ -91,10 +107,13 @@ type DoubleClickListener = (
   pressSeqs?: readonly [number, number],
 ) => void;
 
+type PointerCancelListener = (event: PointerEvent, pressSeq: number) => void;
+
 /** Structural stand-in for the overlay: only what the hook and the real tools touch. */
 function createMockOverlay() {
   const listeners = new Map<string, Set<Listener>>();
   let doubleClickListeners: DoubleClickListener[] = [];
+  let pointerCancelListeners: PointerCancelListener[] = [];
   const canvas = {
     on: vi.fn((event: string, cb: Listener) => {
       const set = listeners.get(event) ?? new Set<Listener>();
@@ -106,6 +125,9 @@ function createMockOverlay() {
     }),
     requestRenderAll: vi.fn(),
     discardActiveObject: vi.fn(),
+    bringObjectToFront: vi.fn(),
+    // The brush's cursor cue sizes itself in screen pixels.
+    getZoom: () => 1,
     getObjects: vi.fn(() => []),
     remove: vi.fn(),
     add: vi.fn(),
@@ -113,6 +135,8 @@ function createMockOverlay() {
   const overlay = {
     canvas,
     setMode: vi.fn(),
+    // Read by the brush on pointer-down to size its mask buffer.
+    getImageSize: vi.fn(() => ({ width: 400, height: 300 })),
     setCustomControlHandler: vi.fn(),
     screenToImage: vi.fn((p: { x: number; y: number }) => p),
     imageToScreen: vi.fn((p: { x: number; y: number }) => p),
@@ -121,6 +145,12 @@ function createMockOverlay() {
       doubleClickListeners.push(cb);
       return () => {
         doubleClickListeners = doubleClickListeners.filter((l) => l !== cb);
+      };
+    }),
+    onPointerCancel: vi.fn((cb: PointerCancelListener) => {
+      pointerCancelListeners.push(cb);
+      return () => {
+        pointerCancelListeners = pointerCancelListeners.filter((l) => l !== cb);
       };
     }),
   };
@@ -137,9 +167,21 @@ function createMockOverlay() {
         emit(event, payload);
       });
     },
+    /**
+     * Fires `event` and lets the commit it causes land: `object:modified` is
+     * committed a microtask later, once Fabric has finished the release (see
+     * `enableObjectModifiedCommits`).
+     */
+    async fireAndCommit(event: string, payload: unknown): Promise<void> {
+      await act(async () => {
+        emit(event, payload);
+        await Promise.resolve();
+      });
+    },
     emit,
     listenerCount: (event: string) => listeners.get(event)?.size ?? 0,
     doubleClickListeners: () => doubleClickListeners,
+    pointerCancelListeners: () => pointerCancelListeners,
   };
 }
 
@@ -149,8 +191,9 @@ function ToolHost(props: {
   readonly overlay: FabricOverlay | undefined;
   readonly imageId: ImageId | undefined;
   readonly isActive: boolean;
+  readonly cell?: { readonly seedMaskObject?: (seed: MaskObjectSeed) => void };
 }) {
-  useAnnotationTool(props.overlay, props.imageId, props.isActive);
+  useAnnotationTool(props.overlay, props.imageId, props.isActive, props.cell);
   return null;
 }
 
@@ -170,17 +213,23 @@ describe('useAnnotationTool', () => {
 
   /** A provider with a context allowing every tool, the given tool active. */
   function setup(
-    tool: 'select' | 'polyline' | 'rectangle' = 'polyline',
+    tool: 'select' | 'polyline' | 'rectangle' | 'segmentationBrush' = 'polyline',
     props: ProviderProps = {},
+    hostProps: Partial<Parameters<typeof ToolHost>[0]> = {},
   ): AnnotatorHarness {
-    const h = renderAnnotator(props, host());
+    const h = renderAnnotator(props, host(hostProps));
     h.run((a) => {
       a.assignImageToCell(0, imageId);
       a.setContexts([
         {
           id: contextId,
           label: 'All',
-          tools: [{ type: 'rectangle' }, { type: 'circle' }, { type: 'polyline' }],
+          tools: [
+            { type: 'rectangle' },
+            { type: 'circle' },
+            { type: 'polyline' },
+            { type: 'segmentationBrush' },
+          ],
         },
       ]);
       a.setActiveContext(contextId);
@@ -189,24 +238,24 @@ describe('useAnnotationTool', () => {
     return h;
   }
 
-  it('should register object:modified handler and update annotation', () => {
+  it('should register object:modified handler and update annotation', async () => {
     const h = setup('rectangle', { initialAnnotations: byImage(rect('ann-1')) });
     expect(mo.overlay.canvas.on).toHaveBeenCalledWith('object:modified', expect.any(Function));
 
-    mo.fire('object:modified', { target: { id: 'ann-1' } });
+    await mo.fireAndCommit('object:modified', { target: { id: 'ann-1' } });
 
     const ann = h.current.annotationState.byImage[imageId]?.[createAnnotationId('ann-1')];
     expect(ann).toBeDefined();
     expect(ann!.geometry).toEqual(movedGeometry);
   });
 
-  it('object:modified sees an annotation added after the handler was registered', () => {
+  it('object:modified sees an annotation added after the handler was registered', async () => {
     // The handler is registered once per overlay/image and reads the store;
     // a value captured at registration would find nothing to update.
     const h = setup('select');
     h.run((a) => a.addAnnotation(rect('late')));
 
-    mo.fire('object:modified', { target: { id: 'late' } });
+    await mo.fireAndCommit('object:modified', { target: { id: 'late' } });
 
     expect(
       h.current.annotationState.byImage[imageId]![createAnnotationId('late')]!.geometry,
@@ -241,6 +290,33 @@ describe('useAnnotationTool', () => {
     expect(mo.doubleClickListeners()).toHaveLength(0);
   });
 
+  /**
+   * The hook is the only thing joining `FabricOverlay.onPointerCancel` to the
+   * active tool. Fabric has no `pointercancel` handling of its own, so without
+   * this wiring a drawing tool never hears that its press was taken away, and
+   * the release the overlay forwards next commits the preview it left.
+   */
+  it('routes a cancelled press to the active tool, with its sequence, and unsubscribes on cleanup', () => {
+    const h = setup('polyline');
+    expect(mo.overlay.onPointerCancel).toHaveBeenCalledWith(expect.any(Function));
+    expect(mo.pointerCancelListeners()).toHaveLength(1);
+
+    const entry = built.at(-1);
+    expect(entry).toBeDefined();
+    expect(entry!.tool.type).toBe('polyline');
+    const spy = vi.spyOn(entry!.tool, 'onPointerCancel');
+
+    const event = { type: 'pointercancel' } as PointerEvent;
+    // The sequence is relayed too: a polyline takes back only the vertex the
+    // cancelled press placed, which it finds by it.
+    mo.pointerCancelListeners()[0]!(event, 9);
+
+    expect(spy).toHaveBeenCalledWith(event, 9);
+
+    h.unmount();
+    expect(mo.pointerCancelListeners()).toHaveLength(0);
+  });
+
   describe('is not rebuilt when the host merely re-renders', () => {
     /**
      * Each case re-renders the provider with a prop whose value is equal but
@@ -259,6 +335,14 @@ describe('useAnnotationTool', () => {
         shouldSkipKeyboardShortcutPredicate: () => false,
       }),
       defaultPixelSpacing: () => ({ defaultPixelSpacing: { x: 0.5, y: 0.5, unit: 'mm' } }),
+      // The #152 shape itself: a callback that is a new function every render.
+      brushOptions: () => ({
+        brushOptions: {
+          maxCells: 1024,
+          maskStyle: { selectedFill: '#f00', unselectedOpacity: 0.3 },
+          onCapacityExceeded: () => {},
+        },
+      }),
     };
 
     for (const [name, make] of Object.entries(inlineProps)) {
@@ -280,9 +364,67 @@ describe('useAnnotationTool', () => {
       h.run((a) => a.setSelectedAnnotation(createAnnotationId('r1')));
       h.run((a) => a.rotateActiveImageCW());
       h.run((a) => a.setDisplayedContexts([contextId]));
+      h.run((a) => a.setBrushRadius(20));
+      h.run((a) => a.setBrushErasing(true));
 
       expect(built).toHaveLength(1);
       expect(built[0]!.deactivate).not.toHaveBeenCalled();
+    });
+
+    it('when the brush radius or eraser changes while the brush is active', () => {
+      // The brush reads both on every pointer event; rebuilding on a change
+      // would cancel the stroke in progress (see the mid-stroke E2E test).
+      const h = setup('segmentationBrush');
+      h.run((a) => a.setBrushRadius(20));
+      h.run((a) => a.adjustBrushRadius(1));
+      h.run((a) => a.setBrushErasing(true));
+
+      expect(built).toHaveLength(1);
+      expect(built[0]!.deactivate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the segmentation brush', () => {
+    /** One complete stroke, as Fabric would deliver it, without an `act` between events. */
+    function stroke(x: number, y: number): void {
+      const e = { altKey: false } as PointerEvent;
+      mo.emit('mouse:down', { e, scenePoint: { x, y } });
+      mo.emit('mouse:move', { e, scenePoint: { x: x + 20, y } });
+      mo.emit('mouse:up', { e, scenePoint: { x: x + 20, y } });
+    }
+
+    it('puts the overlay in paint mode, and other tools in annotation mode', () => {
+      // Paint mode keeps every object inert, so a stroke over a shape paints
+      // rather than dragging it. Any other tool needs the objects interactive.
+      const h = setup('segmentationBrush');
+      expect(mo.overlay.setMode).toHaveBeenLastCalledWith('paint');
+      h.run((a) => a.setActiveTool('rectangle'));
+      expect(mo.overlay.setMode).toHaveBeenLastCalledWith('annotation');
+    });
+
+    it('refines the mask it just created when the next stroke lands in the same task (#159)', () => {
+      // A create-commit selects the new mask so the next stroke refines it.
+      // The brush reads the selection back through the store, which already
+      // holds the write (#217) — rendered state would still say `null` until
+      // React committed, and three synchronous strokes made three masks.
+      const h = setup('segmentationBrush');
+      // The hook calls these through the stable `actions` object, so spying on
+      // its properties observes the brush's commits without a re-render.
+      const add = vi.spyOn(h.current.actions, 'addAnnotation');
+      const update = vi.spyOn(h.current.actions, 'updateAnnotation');
+      act(() => {
+        stroke(100, 100);
+        stroke(100, 140);
+        stroke(100, 180);
+      });
+
+      // One mask created, then refined twice — never a second mask.
+      expect(add).toHaveBeenCalledTimes(1);
+      expect(update).toHaveBeenCalledTimes(2);
+      const masks = Object.values(h.current.annotationState.byImage[imageId] ?? {});
+      expect(masks).toHaveLength(1);
+      expect(masks[0]!.geometry.type).toBe('mask');
+      expect(h.current.uiState.selectedAnnotationId).toBe(masks[0]!.id);
     });
   });
 
@@ -464,12 +606,14 @@ describe('useAnnotationTool', () => {
       expect(activeContextId).toBe(otherContext);
     });
 
-    it('object:modified, for an annotation added earlier in the task', () => {
+    it('object:modified, for an annotation added earlier in the task', async () => {
       const h = setup('select');
 
-      act(() => {
+      await act(async () => {
         h.current.actions.addAnnotation(rect('late'));
         mo.emit('object:modified', { target: { id: 'late' } });
+        // The commit waits for Fabric to finish the release (a microtask).
+        await Promise.resolve();
       });
 
       expect(
@@ -490,6 +634,45 @@ describe('useAnnotationTool', () => {
     expect(h.current.uiState.activeTool).toBe('select');
   });
 
+  it('stays on the brush at its limit while a mask it can refine is selected (#154)', () => {
+    // The limit used to switch the brush off and the tool to select the moment
+    // the first mask committed, so a context limited to n masks could paint
+    // them but never refine them. The brush stays enabled while the selection
+    // is a mask it can refine; it may still not start another.
+    const h = setup('segmentationBrush');
+    h.run((a) =>
+      a.setContexts([
+        { id: contextId, label: 'One', tools: [{ type: 'segmentationBrush', maxCount: 1 }] },
+      ]),
+    );
+    const add = vi.spyOn(h.current.actions, 'addAnnotation');
+    act(() => {
+      // The commit adds the mask and selects it, in one task.
+      const e = { altKey: false } as PointerEvent;
+      mo.emit('mouse:down', { e, scenePoint: { x: 100, y: 100 } });
+      mo.emit('mouse:up', { e, scenePoint: { x: 100, y: 100 } });
+    });
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(h.current.uiState.activeTool).toBe('segmentationBrush');
+    expect(h.current.constraintStatus.segmentationBrush).toEqual({
+      enabled: true,
+      currentCount: 1,
+      maxCount: 1,
+    });
+
+    // A stroke on empty canvas may refine the selection, never start a second mask.
+    act(() => {
+      const e = { altKey: false } as PointerEvent;
+      mo.emit('mouse:down', { e, scenePoint: { x: 200, y: 200 } });
+      mo.emit('mouse:up', { e, scenePoint: { x: 200, y: 200 } });
+    });
+    expect(add).toHaveBeenCalledTimes(1);
+
+    // With nothing refinable selected it is a tool at its limit like any other.
+    h.run((a) => a.setSelectedAnnotation(null));
+    expect(h.current.uiState.activeTool).toBe('select');
+  });
+
   it('claims the shared key-handler slot, and releases it on cleanup', () => {
     const h = setup('polyline');
     const slot = h.current.activeToolKeyHandlerRef;
@@ -498,5 +681,244 @@ describe('useAnnotationTool', () => {
     h.rerender({}, host({ isActive: false }));
 
     expect(slot.handler).toBeNull();
+  });
+
+  it('the brush config leaves New mask out of the advice at the limit (#149 minor 10)', () => {
+    // The parity of Solid's case: with the one allowed mask present, New mask
+    // is disabled, so the refusal keeps the default advice.
+    const reported: BrushCapacityError[] = [];
+    const brushOptions = {
+      onCapacityExceeded: (error: BrushCapacityError) => reported.push(error),
+    };
+    const h = setup('segmentationBrush', { keyboardShortcuts: { newMask: 'm' }, brushOptions });
+    const buffer = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+    buffer.set(10, 10, 1);
+    const mask = createMaskAnnotation(buffer.raster(), {
+      id: createAnnotationId('m1'),
+      imageId,
+      contextId,
+    });
+    h.run((a) => {
+      a.setContexts([
+        { id: contextId, label: 'All', tools: [{ type: 'segmentationBrush', maxCount: 1 }] },
+      ]);
+      a.addAnnotation(mask);
+      a.setSelectedAnnotation(mask.id);
+    });
+    const tool = built.at(-1)?.tool;
+    expect(tool).toBeDefined();
+    const config = (tool as unknown as { config: SegmentationBrushToolConfig }).config;
+    expect(config.getTarget()?.annotationId).toBe(mask.id);
+    config.onCapacityExceeded!(new MaskCapacityExceededError(100, 50));
+    expect(reported).toHaveLength(1);
+    expect(reported[0]!.message).not.toMatch(/New mask/);
+    expect(reported[0]!.message).toMatch(/Paint a smaller region/);
+  });
+
+  it('the brush config names the bound New mask key in a capacity failure (m19)', () => {
+    // The parity of Solid's `useAnnotationTool.config.test.ts` case, plus a
+    // rebinding: the shortcut map is a dependency, so the rebuilt config
+    // names the new key.
+    const reported: BrushCapacityError[] = [];
+    const brushOptions = {
+      onCapacityExceeded: (error: BrushCapacityError) => reported.push(error),
+    };
+    const h = setup('segmentationBrush', { keyboardShortcuts: { newMask: 'm' }, brushOptions });
+    const buffer = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+    buffer.set(10, 10, 1);
+    const mask = createMaskAnnotation(buffer.raster(), {
+      id: createAnnotationId('m1'),
+      imageId,
+      contextId,
+    });
+    h.run((a) => {
+      a.addAnnotation(mask);
+      a.setSelectedAnnotation(mask.id);
+    });
+    const configOf = () => {
+      const tool = built.at(-1)?.tool;
+      expect(tool).toBeDefined();
+      return (tool as unknown as { config: SegmentationBrushToolConfig }).config;
+    };
+    const refuseRefining = () => {
+      const config = configOf();
+      expect(config.getTarget()?.annotationId).toBe(mask.id);
+      config.onCapacityExceeded!(new MaskCapacityExceededError(100, 50));
+      return reported.at(-1)!.message;
+    };
+    expect(refuseRefining()).toMatch(/Start a separate mask with New mask \(m\)\.$/);
+
+    h.rerender({ keyboardShortcuts: { newMask: 'k' }, brushOptions }, host());
+    expect(refuseRefining()).toMatch(/Start a separate mask with New mask \(k\)\.$/);
+  });
+
+  describe('coarsening through the provider (step 6)', () => {
+    // The parity of Solid's `useAnnotationTool.config.test.ts` cases. React
+    // passes the strategy and the callback through refs, so a new one reaches
+    // the surviving tool without rebuilding it.
+    const brushConfig = () => {
+      const tool = built.at(-1)?.tool;
+      expect(tool).toBeDefined();
+      return (tool as unknown as { config: SegmentationBrushToolConfig }).config;
+    };
+    const coarsenedCommit = () => {
+      const buffer = new BoundedDenseMaskBuffer({
+        imageWidth: 100,
+        imageHeight: 100,
+        downsample: 2,
+      });
+      buffer.set(10, 10, 1);
+      return {
+        annotationId: null,
+        imageId,
+        contextId,
+        snapshot: buffer.raster(),
+        startDownsample: 1,
+      };
+    };
+
+    it("uses the provider's strategy, and a changed one without rebuilding the tool", () => {
+      const first: CoarsenStrategy = (source) => majorityCoarsen(source);
+      const second: CoarsenStrategy = (source) => majorityCoarsen(source);
+      const h = setup('segmentationBrush', { brushOptions: { coarsen: first } });
+      const config = brushConfig();
+      expect(config.getCoarsenStrategy!()(coarsenedCommit().snapshot)).toBeDefined();
+      const probe = vi.fn(first);
+      h.rerender({ brushOptions: { coarsen: probe } }, host());
+      const builds = built.length;
+      h.rerender({ brushOptions: { coarsen: second } }, host());
+      expect(built.length).toBe(builds);
+      const spy = vi.fn(second);
+      h.rerender({ brushOptions: { coarsen: spy } }, host());
+      expect(built.length).toBe(builds);
+      // The surviving tool's strategy calls the latest one.
+      expect(brushConfig()).toBe(config);
+      config.getCoarsenStrategy!()(coarsenedCommit().snapshot);
+      expect(spy).toHaveBeenCalledOnce();
+      expect(probe).not.toHaveBeenCalled();
+      // The cap is what the tool is built with: changing it does rebuild.
+      h.rerender({ brushOptions: { coarsen: spy, maxCells: 500 } }, host());
+      expect(built.length).toBe(builds + 1);
+    });
+
+    it('calls onCoarsen through, and a changed one without rebuilding the tool', () => {
+      const first = vi.fn();
+      const second = vi.fn();
+      const h = setup('segmentationBrush', { brushOptions: { onCoarsen: first } });
+      const config = brushConfig();
+      act(() => config.onCommit(coarsenedCommit()));
+      expect(first).toHaveBeenCalledWith(expect.objectContaining({ from: 1, to: 2, imageId }));
+      const builds = built.length;
+      h.rerender({ brushOptions: { onCoarsen: second } }, host());
+      expect(built.length).toBe(builds);
+      act(() => config.onCommit(coarsenedCommit()));
+      expect(second).toHaveBeenCalledOnce();
+      expect(first).toHaveBeenCalledOnce();
+    });
+
+    it("reads maxDownsample from the active context's brush constraint at each press", () => {
+      const h = setup('segmentationBrush');
+      const config = brushConfig();
+      expect(config.getMaxDownsample!()).toBe(1);
+      const builds = built.length;
+      for (const maxDownsample of [8, 4]) {
+        h.run((a) =>
+          a.setContexts([
+            {
+              id: contextId,
+              label: 'All',
+              tools: [{ type: 'segmentationBrush', brush: { maxDownsample } }],
+            },
+          ]),
+        );
+        expect(config.getMaxDownsample!()).toBe(maxDownsample);
+      }
+      expect(built.length).toBe(builds);
+    });
+
+    it("reads the provider's display budget at each press, without rebuilding the tool (I8)", () => {
+      const h = setup('segmentationBrush', { brushOptions: { maxCanvasPixels: 1_000 } });
+      const config = brushConfig();
+      expect(config.getMaxCanvasPixels!()).toBe(1_000);
+      const builds = built.length;
+      h.rerender({ brushOptions: { maxCanvasPixels: 2_000 } }, host());
+      expect(config.getMaxCanvasPixels!()).toBe(2_000);
+      h.rerender({ brushOptions: {} }, host());
+      expect(config.getMaxCanvasPixels!()).toBe(DEFAULT_MAX_MASK_CANVAS_PIXELS);
+      expect(built.length).toBe(builds);
+    });
+
+    it('falls back to majorityCoarsen when the provider sets no strategy (#243 minor 17)', () => {
+      // The provider hands the tool one stable wrapper, which falls back
+      // inside; so compare what it returns, not which function it is.
+      const fine = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+      stampCircle(fine, 50.5, 50.5, 7, 1);
+      const source = fine.raster();
+      const majority = majorityCoarsen(source);
+      const sameCells = (a: typeof majority, b: typeof majority) =>
+        a.downsample === b.downsample &&
+        a.cellCount === b.cellCount &&
+        JSON.stringify(a.cells) === JSON.stringify(b.cells);
+      const h = setup('segmentationBrush');
+      const config = brushConfig();
+      expect(sameCells(config.getCoarsenStrategy!()(source), majority)).toBe(true);
+      const marker = majorityCoarsen(majorityCoarsen(source));
+      const strategy = vi.fn<CoarsenStrategy>(() => marker);
+      const builds = built.length;
+      h.rerender({ brushOptions: { coarsen: strategy } }, host());
+      expect(config.getCoarsenStrategy!()(source)).toBe(marker);
+      h.rerender({ brushOptions: {} }, host());
+      expect(sameCells(config.getCoarsenStrategy!()(source), majority)).toBe(true);
+      expect(strategy).toHaveBeenCalledOnce();
+      expect(built.length).toBe(builds);
+    });
+  });
+
+  describe("the cell's seed (#243 minor 15)", () => {
+    const commitWithPreview = () => {
+      const buffer = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+      stampCircle(buffer, 50.5, 50.5, 4, 1);
+      return {
+        annotationId: null,
+        imageId,
+        contextId,
+        snapshot: buffer.raster(),
+        startDownsample: 1,
+        preview: { fill: DEFAULT_MASK_FILL, crop: () => null },
+      };
+    };
+    const brushConfig = () => {
+      const tool = built.at(-1)?.tool;
+      expect(tool).toBeDefined();
+      return (tool as unknown as { config: SegmentationBrushToolConfig }).config;
+    };
+
+    it("hands a commit's preview to the cell it serves", () => {
+      const seeds: MaskObjectSeed[] = [];
+      setup('segmentationBrush', {}, { cell: { seedMaskObject: (seed) => seeds.push(seed) } });
+      act(() => brushConfig().onCommit(commitWithPreview()));
+      expect(seeds).toHaveLength(1);
+      expect([seeds[0]!.width, seeds[0]!.height]).toEqual([9, 9]);
+    });
+
+    it('reaches the latest cell without rebuilding the tool for a new cell object', () => {
+      // ViewerCell passes a new object on every render; depending on it would
+      // rebuild the tool, and drop a stroke in progress, on every render.
+      const first: MaskObjectSeed[] = [];
+      const h = setup(
+        'segmentationBrush',
+        {},
+        { cell: { seedMaskObject: (seed) => first.push(seed) } },
+      );
+      const config = brushConfig();
+      const builds = built.length;
+      const latest: MaskObjectSeed[] = [];
+      h.rerender({}, host({ cell: { seedMaskObject: (seed) => first.push(seed) } }));
+      h.rerender({}, host({ cell: { seedMaskObject: (seed) => latest.push(seed) } }));
+      expect(built.length).toBe(builds);
+      act(() => config.onCommit(commitWithPreview()));
+      expect(latest).toHaveLength(1);
+      expect(first).toHaveLength(0);
+    });
   });
 });

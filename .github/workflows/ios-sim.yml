@@ -1,0 +1,147 @@
+name: iOS simulator
+
+# Finger-driven scenarios on Mobile Safari in the Xcode iPad simulator
+# (apps/ios-sim). By hand only for now: on the hosted runner gestures arrive
+# 4-8 times slower than planned and are sometimes lost, so a different pair of
+# scenarios fails each run (#257). The nightly schedule and the `ios-sim`
+# pull-request label come back once a hosted run is reliable. Locally (Intel Mac mini,
+# WebDriverAgent already built) Solid takes about 8 minutes and React about 5,
+# each plus 2-3 minutes of simulator and Safari startup; a cold runner adds
+# the WebDriverAgent build (5-10 minutes) and possibly a runtime download.
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Dev apps to run against (solid, react, or both comma-separated)'
+        default: 'solid,react'
+        required: false
+      scenarios:
+        description: 'Only scenarios whose id matches this regex, e.g. ^(I5|L4)$ (IOS_SIM_ONLY)'
+        default: ''
+        required: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-sim:
+    # Apple silicon. Xcode 26 lives on the macos-26 image.
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      SIM_DEVICE: 'iPad Pro 11-inch (M5)'
+      WDA_DERIVED_DATA_PATH: ${{ github.workspace }}/.wda-derived-data
+      IOS_SIM_RUN_ID: ci
+      IOS_SIM_APPS: ${{ github.event.inputs.apps || 'solid,react' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          echo "XCODE_VERSION=$(xcodebuild -version | head -n 1 | awk '{print $2}')" >> "$GITHUB_ENV"
+
+      # The suite wants an iOS 26 runtime (SIM_OS, default 26.3; any 26.x is
+      # accepted by prefix below). Hosted images usually ship the runtime that
+      # matches their newest Xcode. If none is installed, download it (several
+      # GB, about 10 minutes); if that also fails the job stops here with the
+      # list of what is installed.
+      - name: Check the iOS simulator runtime
+        run: |
+          xcrun simctl list runtimes
+          if ! xcrun simctl list runtimes | grep -q 'iOS 26\.'; then
+            echo "::warning::No iOS 26 simulator runtime on this image; downloading one"
+            xcodebuild -downloadPlatform iOS
+            xcrun simctl list runtimes | grep 'iOS 26\.'
+          fi
+          OS=$(xcrun simctl list runtimes | grep -o 'iOS 26\.[0-9.]*' | sort -V | tail -n 1 | cut -d' ' -f2)
+          echo "SIM_OS=$OS" >> "$GITHUB_ENV"
+          echo "Using iOS $OS"
+          xcrun simctl list devicetypes | grep -F "$SIM_DEVICE" || echo "::warning::No device type '$SIM_DEVICE'; the suite will fail to create it"
+
+      # Same pnpm/node setup as ci.yml.
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+      - name: Install workspace dependencies
+        run: pnpm install
+      - name: Build packages
+        run: pnpm run build
+
+      # apps/ios-sim is not a workspace package: it installs with npm, from its own lockfile.
+      # Both caches are restored and saved in separate steps. actions/cache
+      # saves in a post step that is skipped when the job fails, and a failing
+      # scenario fails the job, so the single-step form saved nothing on the
+      # first run (every later run would have rebuilt WebDriverAgent).
+      - name: Restore ios-sim node_modules and Appium driver
+        id: npm-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            apps/ios-sim/node_modules
+            apps/ios-sim/.appium
+          key: ios-sim-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ios-sim/package-lock.json', 'apps/ios-sim/package.json') }}
+      - name: Install ios-sim dependencies
+        working-directory: apps/ios-sim
+        run: |
+          npm ci
+          test -d .appium/node_modules/appium-xcuitest-driver || npm run driver:install
+      - name: Save ios-sim node_modules and Appium driver
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            apps/ios-sim/node_modules
+            apps/ios-sim/.appium
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
+      - name: Typecheck ios-sim
+        working-directory: apps/ios-sim
+        run: npm run typecheck
+      - name: Unit-test the gesture builder
+        working-directory: apps/ios-sim
+        run: npm run test:unit
+
+      # WebDriverAgent takes 5-10 minutes to build the first time.
+      - name: Restore WebDriverAgent build
+        id: wda-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WDA_DERIVED_DATA_PATH }}
+          key: wda-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('apps/ios-sim/package.json') }}
+
+      - name: Run the simulator suite
+        working-directory: apps/ios-sim
+        # Passed through the environment, never spliced into the script.
+        env:
+          IOS_SIM_ONLY: ${{ github.event.inputs.scenarios }}
+        run: npm run test:ci
+
+      # Saved whether or not a scenario failed, once the build exists.
+      - name: Check for a WebDriverAgent build
+        id: wda-built
+        if: always() && steps.wda-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ -d "$WDA_DERIVED_DATA_PATH/Build/Products" ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Save WebDriverAgent build
+        if: always() && steps.wda-built.outputs.built == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WDA_DERIVED_DATA_PATH }}
+          key: ${{ steps.wda-cache.outputs.cache-primary-key }}
+
+      # On failure only: a failing test's screenshots, pointer log, Appium and
+      # Vite logs and results.json are all under artifacts/.
+      - name: Upload screenshots, logs and results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sim-artifacts
+          path: apps/ios-sim/artifacts/
+          retention-days: 14
+          if-no-files-found: ignore

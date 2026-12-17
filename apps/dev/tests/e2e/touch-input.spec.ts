@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { CDP_INPUT_ONLY } from './helpers/engines.js';
 
 /**
  * Touch input in annotation mode (issue #175).
@@ -120,6 +121,7 @@ async function openAnnotator(page: Page): Promise<{ x: number; y: number }> {
 
 test.describe('Touch input in annotation mode', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', CDP_INPUT_ONLY);
 
   test('a touch drag draws an annotation', async ({ page }) => {
     const origin = await openAnnotator(page);
@@ -225,7 +227,8 @@ test.describe('OSD gesture bookkeeping', () => {
     expect(warnings).toEqual([]);
   });
 
-  test('touch input does not corrupt the tracked gesture points', async ({ page }) => {
+  test('touch input does not corrupt the tracked gesture points', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -270,7 +273,8 @@ test.describe('Forwarding regressions the touch fix could cause', () => {
    * time. The bug is narrower than "touch is inert": it is "touch gestures
    * that need a release are inert".
    */
-  test('a touch tap still selects an existing annotation', async ({ page }) => {
+  test('a touch tap still selects an existing annotation', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     const origin = await openAnnotator(page);
     const cdp = await page.context().newCDPSession(page);
 
@@ -332,7 +336,8 @@ test.describe('Forwarding regressions the touch fix could cause', () => {
     expect(after!.geometry.origin!.y).toBeGreaterThan(before!.geometry.origin!.y + 20);
   });
 
-  test('touch still pans the viewer in navigation mode', async ({ page }) => {
+  test('touch still pans the viewer in navigation mode', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', CDP_INPUT_ONLY);
     const origin = await openAnnotator(page);
     const cdp = await page.context().newCDPSession(page);
     await page.getByTestId('tool-navigate').click();

@@ -17,3 +17,7 @@ apps/bench/.worktrees/
 # reverted by the next build.
 apps/docs/src/content/docs/llm.md
 apps/docs/public/llms.txt
+
+# Pointer recordings, saved as the recorder wrote them (on an iPad, or by
+# pointer-recordings.spec.ts). Machine output, compact on purpose.
+apps/dev/tests/e2e/fixtures/pointer-recordings/*.json

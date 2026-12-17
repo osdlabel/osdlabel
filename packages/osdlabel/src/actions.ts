@@ -6,6 +6,7 @@ import type {
   UIState,
   ViewerControlId,
 } from '@osdlabel/viewer-api';
+import { MAX_BRUSH_RADIUS, MIN_BRUSH_RADIUS } from '@osdlabel/viewer-api';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import type {
   AnnotationContext,
@@ -19,6 +20,17 @@ import type { OsdAnnotation, OsdFields } from './types.js';
 // Action type discriminated unions
 // ---------------------------------------------------------------------------
 
+/** The fields of an annotation an update may change, any subset of them. */
+export type AnnotationPatch = Partial<
+  Omit<OsdAnnotation, 'id' | 'imageId' | 'createdAt' | 'updatedAt'>
+>;
+
+/** One annotation's part of an `UPDATE_ANNOTATIONS`. */
+export interface AnnotationUpdate {
+  readonly id: AnnotationId;
+  readonly patch: AnnotationPatch;
+}
+
 export type AnnotationAction =
   | {
       readonly type: 'ADD_ANNOTATION';
@@ -29,7 +41,19 @@ export type AnnotationAction =
       readonly payload: {
         readonly id: AnnotationId;
         readonly imageId: ImageId;
-        readonly patch: Partial<Omit<OsdAnnotation, 'id' | 'imageId' | 'createdAt' | 'updatedAt'>>;
+        readonly patch: AnnotationPatch;
+      };
+    }
+  | {
+      /**
+       * Several annotations on one image changed by one edit, such as a moved
+       * multi-selection: applied as one change, so it is one rebuild and one
+       * `onAnnotationsChange`. Ids the image does not hold are skipped.
+       */
+      readonly type: 'UPDATE_ANNOTATIONS';
+      readonly payload: {
+        readonly imageId: ImageId;
+        readonly updates: readonly AnnotationUpdate[];
       };
     }
   | {
@@ -46,6 +70,8 @@ export type UIAction =
   | { readonly type: 'SET_ACTIVE_VIEWER_CONTROL'; readonly payload: ViewerControlId | null }
   | { readonly type: 'SET_ACTIVE_CELL'; readonly payload: number }
   | { readonly type: 'SET_SELECTED_ANNOTATION'; readonly payload: AnnotationId | null }
+  | { readonly type: 'SET_BRUSH_RADIUS'; readonly payload: number }
+  | { readonly type: 'SET_BRUSH_ERASING'; readonly payload: boolean }
   | {
       readonly type: 'ASSIGN_IMAGE_TO_CELL';
       readonly payload: {
@@ -204,6 +230,21 @@ export function applyAnnotationAction(
       }
       break;
     }
+    case 'UPDATE_ANNOTATIONS': {
+      const { imageId, updates } = action.payload;
+      const imageAnns = draft.byImage[imageId];
+      if (!imageAnns) break;
+      const now = new Date().toISOString();
+      let changed = false;
+      for (const { id, patch } of updates) {
+        const current = imageAnns[id];
+        if (!current) continue;
+        imageAnns[id] = { ...current, ...patch, updatedAt: now };
+        changed = true;
+      }
+      if (changed) draft.changeCounter += 1;
+      break;
+    }
     case 'DELETE_ANNOTATION': {
       const { id, imageId } = action.payload;
       const imageAnns = draft.byImage[imageId];
@@ -359,6 +400,26 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
         : Math.max(0, Math.min(requested, maxIndex));
       break;
     }
+    case 'SET_BRUSH_RADIUS':
+      // Clamped here so every caller — toolbar, keyboard, host code — gets the
+      // same guarantee without repeating the bounds.
+      //
+      // NaN has to be screened before the clamp, not by it: it survives both
+      // Math.round and the min/max pair. A host binding a text field
+      // (`setBrushRadius(Number(value))`) would otherwise put NaN into state,
+      // and every subsequent stroke would silently no-op on the rasterizer's
+      // finiteness guards — with the resize keys unable to recover it, since
+      // they step from the current value.
+      if (Number.isFinite(action.payload)) {
+        draft.brushRadius = Math.min(
+          MAX_BRUSH_RADIUS,
+          Math.max(MIN_BRUSH_RADIUS, Math.round(action.payload)),
+        );
+      }
+      break;
+    case 'SET_BRUSH_ERASING':
+      draft.brushErasing = action.payload;
+      break;
     case 'SET_SELECTED_ANNOTATION':
       draft.selectedAnnotationId = action.payload;
       break;

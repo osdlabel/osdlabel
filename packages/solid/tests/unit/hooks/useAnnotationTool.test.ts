@@ -86,6 +86,8 @@ interface MockCanvas {
   setMode: ReturnType<typeof vi.fn>;
   requestRenderAll: ReturnType<typeof vi.fn>;
   discardActiveObject: ReturnType<typeof vi.fn>;
+  bringObjectToFront: ReturnType<typeof vi.fn>;
+  getZoom: () => number;
   getObjects: ReturnType<typeof vi.fn>;
   remove: ReturnType<typeof vi.fn>;
   add: ReturnType<typeof vi.fn>;
@@ -105,11 +107,16 @@ type DoubleClickListener = (
   pressSeqs?: readonly [number, number],
 ) => void;
 
+type PointerCancelListener = (event: PointerEvent, pressSeq: number) => void;
+
 interface MockOverlay {
   canvas: MockCanvas;
   setMode: ReturnType<typeof vi.fn>;
   screenToImage: ReturnType<typeof vi.fn>;
   onDoubleClick: ReturnType<typeof vi.fn>;
+  /** Read by the brush on pointer-down to size its mask buffer. */
+  getImageSize: ReturnType<typeof vi.fn>;
+  onPointerCancel: ReturnType<typeof vi.fn>;
 }
 
 describe('useAnnotationTool', () => {
@@ -119,6 +126,7 @@ describe('useAnnotationTool', () => {
   let mockCanvas: MockCanvas;
   let listeners: Record<string, (...args: unknown[]) => unknown> = {};
   let doubleClickListeners: DoubleClickListener[] = [];
+  let pointerCancelListeners: PointerCancelListener[] = [];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -134,20 +142,32 @@ describe('useAnnotationTool', () => {
       setMode: vi.fn(),
       requestRenderAll: vi.fn(),
       discardActiveObject: vi.fn(),
+      bringObjectToFront: vi.fn(),
+      // The brush's cursor cue sizes itself in screen pixels.
+      getZoom: () => 1,
       getObjects: vi.fn().mockReturnValue([]),
       remove: vi.fn(),
       add: vi.fn(),
     };
     doubleClickListeners = [];
+    pointerCancelListeners = [];
     mockOverlay = {
       canvas: mockCanvas,
       setMode: vi.fn(),
       screenToImage: vi.fn(),
+      getImageSize: vi.fn(() => ({ width: 400, height: 300 })),
       // Mirrors FabricOverlay.onDoubleClick: registers and returns unsubscribe.
       onDoubleClick: vi.fn((cb: DoubleClickListener) => {
         doubleClickListeners.push(cb);
         return () => {
           doubleClickListeners = doubleClickListeners.filter((l) => l !== cb);
+        };
+      }),
+      // Mirrors FabricOverlay.onPointerCancel: registers and returns unsubscribe.
+      onPointerCancel: vi.fn((cb: PointerCancelListener) => {
+        pointerCancelListeners.push(cb);
+        return () => {
+          pointerCancelListeners = pointerCancelListeners.filter((l) => l !== cb);
         };
       }),
     };
@@ -169,7 +189,7 @@ describe('useAnnotationTool', () => {
         // Wait for effect to run. Reject rather than let an assertion escape
         // the timer callback, where it would surface as a 5s test timeout
         // naming nothing instead of a failed expectation.
-        setTimeout(() => {
+        setTimeout(async () => {
           try {
             // Verify listener is registered
             expect(mockCanvas.on).toHaveBeenCalledWith('object:modified', expect.any(Function));
@@ -181,6 +201,10 @@ describe('useAnnotationTool', () => {
             if (handler) {
               handler({ target: mockObj });
             }
+            // Committed once Fabric is done with the release, a microtask
+            // later (see enableObjectModifiedCommits).
+            expect(mockActions.updateAnnotation).not.toHaveBeenCalled();
+            await Promise.resolve();
 
             // Verify action called
             expect(mockActions.updateAnnotation).toHaveBeenCalledWith(
@@ -258,6 +282,141 @@ describe('useAnnotationTool', () => {
           mockState.uiState.activeTool = previousTool;
           resolve();
         }, 0);
+      });
+    });
+  });
+
+  /**
+   * The hook is the only thing joining `FabricOverlay.onPointerCancel` to the
+   * active tool. Fabric has no `pointercancel` handling of its own, so without
+   * this wiring a drawing tool never hears that its press was taken away, and
+   * the release the overlay forwards next commits the preview it left.
+   */
+  it('routes a cancelled press to the active tool, with its sequence, and unsubscribes on cleanup', () => {
+    return new Promise<void>((resolve, reject) => {
+      createRoot((dispose) => {
+        const [overlay] = createSignal(mockOverlay as unknown as FabricOverlay);
+        const [imageId] = createSignal(createImageId('img-1'));
+        const [isActive] = createSignal(true);
+
+        useAnnotationTool(overlay, imageId, isActive);
+        const previousTool = mockState.uiState.activeTool;
+        mockState.uiState.activeTool = 'polyline';
+
+        setTimeout(() => {
+          try {
+            expect(mockOverlay.onPointerCancel).toHaveBeenCalledWith(expect.any(Function));
+            expect(pointerCancelListeners).toHaveLength(1);
+
+            const tool = createdTools.at(-1);
+            expect(tool).toBeDefined();
+            const spy = vi.spyOn(tool!, 'onPointerCancel');
+
+            const event = { type: 'pointercancel' } as PointerEvent;
+            // The sequence is relayed too: a polyline takes back only the
+            // vertex the cancelled press placed, which it finds by it.
+            pointerCancelListeners[0]!(event, 9);
+
+            expect(spy).toHaveBeenCalledWith(event, 9);
+
+            dispose();
+            // Released with the effect, so a later cancel cannot reach a
+            // deactivated tool.
+            expect(pointerCancelListeners).toHaveLength(0);
+          } catch (error) {
+            mockState.uiState.activeTool = previousTool;
+            reject(error instanceof Error ? error : new Error(String(error)));
+            return;
+          }
+          mockState.uiState.activeTool = previousTool;
+          resolve();
+        }, 0);
+      });
+    });
+  });
+
+  describe('the segmentation brush', () => {
+    /** One complete stroke, as Fabric would deliver it, with no turn of the event loop between. */
+    function stroke(x: number, y: number): void {
+      const e = { altKey: false } as PointerEvent;
+      listeners['mouse:down']!({ e, scenePoint: { x, y } });
+      listeners['mouse:move']!({ e, scenePoint: { x: x + 20, y } });
+      listeners['mouse:up']!({ e, scenePoint: { x: x + 20, y } });
+    }
+
+    it('puts the overlay in paint mode', () => {
+      return new Promise<void>((resolve, reject) => {
+        createRoot((dispose) => {
+          const [overlay] = createSignal(mockOverlay as unknown as FabricOverlay);
+          const [imageId] = createSignal(createImageId('img-1'));
+          const [isActive] = createSignal(true);
+          const previousTool = mockState.uiState.activeTool;
+          mockState.uiState.activeTool = 'segmentationBrush';
+          useAnnotationTool(overlay, imageId, isActive);
+
+          setTimeout(() => {
+            try {
+              // Paint mode keeps every object inert, so a stroke over a shape
+              // paints rather than dragging it.
+              expect(mockOverlay.setMode).toHaveBeenLastCalledWith('paint');
+              resolve();
+            } catch (error) {
+              reject(error instanceof Error ? error : new Error(String(error)));
+            } finally {
+              mockState.uiState.activeTool = previousTool;
+              dispose();
+            }
+          }, 0);
+        });
+      });
+    });
+
+    it('refines the mask it just created when the next stroke lands in the same task (#159)', () => {
+      // The mock's actions are spies, so wire the two the brush depends on to
+      // write into the mock state the way Solid's store proxy would:
+      // synchronously, before the next read.
+      const imgId = createImageId('img-1');
+      vi.mocked(mockActions.addAnnotation).mockImplementation((annotation) => {
+        mockState.annotationState.byImage[imgId] = {
+          ...mockState.annotationState.byImage[imgId],
+          [annotation.id]: { ...annotation, createdAt: 'now', updatedAt: 'now' },
+        };
+      });
+      vi.mocked(mockActions.setSelectedAnnotation).mockImplementation((id) => {
+        mockState.uiState.selectedAnnotationId = id;
+      });
+      const previousSelection = mockState.uiState.selectedAnnotationId;
+      mockState.uiState.selectedAnnotationId = null;
+
+      return new Promise<void>((resolve, reject) => {
+        createRoot((dispose) => {
+          const [overlay] = createSignal(mockOverlay as unknown as FabricOverlay);
+          const [imageId] = createSignal(imgId);
+          const [isActive] = createSignal(true);
+          const previousTool = mockState.uiState.activeTool;
+          mockState.uiState.activeTool = 'segmentationBrush';
+          useAnnotationTool(overlay, imageId, isActive);
+
+          setTimeout(() => {
+            try {
+              stroke(100, 100);
+              stroke(100, 140);
+              stroke(100, 180);
+              // One mask created, then refined twice — never a second mask.
+              expect(mockActions.addAnnotation).toHaveBeenCalledTimes(1);
+              expect(mockActions.updateAnnotation).toHaveBeenCalledTimes(2);
+              resolve();
+            } catch (error) {
+              reject(error instanceof Error ? error : new Error(String(error)));
+            } finally {
+              mockState.uiState.activeTool = previousTool;
+              mockState.uiState.selectedAnnotationId = previousSelection;
+              vi.mocked(mockActions.addAnnotation).mockReset();
+              vi.mocked(mockActions.setSelectedAnnotation).mockReset();
+              dispose();
+            }
+          }, 0);
+        });
       });
     });
   });

@@ -9,6 +9,10 @@ export type {
   BaseAnnotation,
   Annotation,
   RawAnnotationData,
+  MaskGeometry,
+  MaskRawAnnotationData,
+  MaskRawData,
+  VectorGeometry,
 } from '@osdlabel/annotation';
 
 export {
@@ -16,7 +20,64 @@ export {
   DEFAULT_ANNOTATION_STYLE,
   DEFAULT_POINT_RADIUS,
   toolTypeToGeometryType,
+  MASK_RAW_FORMAT,
 } from '@osdlabel/annotation';
+
+// Mask storage + codecs (re-exported from @osdlabel/mask)
+export {
+  BoundedDenseMaskBuffer,
+  MAX_MASK_CELLS,
+  MaskCapacityExceededError,
+  emptySnapshot,
+  snapshotCellCount,
+  snapshotPixelCount,
+  MAX_MASK_DOWNSAMPLE,
+  isMaskDownsample,
+  maskGridSize,
+  snapshotImageBox,
+  upsampleSnapshot,
+  stampCircle,
+  strokeSegment,
+  createMaskCodecRegistry,
+  canonicalMaskCodec,
+  encodeCanonical,
+  decodeCanonical,
+  decodeCanonicalRaster,
+  denseRaster,
+  toDenseSnapshot,
+  isMaskRaster,
+  cocoRleCodec,
+  cocoRleUncompressedCodec,
+  CocoRunLimitExceededError,
+  MAX_COCO_RUNS,
+  MAX_COCO_ARRAY_RUNS,
+  cocoBbox,
+  cocoArea,
+  isCocoInteropSafe,
+  COCO_MAX_INTEROP_IMAGE_PIXELS,
+  CANONICAL_MASK_FORMAT,
+  COCO_RLE_FORMAT,
+  COCO_RLE_UNCOMPRESSED_FORMAT,
+  majorityCoarsen,
+  verifyCoarsenStrategy,
+  refineRaster,
+} from '@osdlabel/mask';
+export type {
+  MaskBuffer,
+  MaskRegion,
+  MaskSnapshot,
+  MaskRaster,
+  MaskRasterInput,
+  MaskSpanVisitor,
+  MaskCodec,
+  MaskCodecRegistry,
+  MaskDecodeOptions,
+  BoundedDenseMaskBufferOptions,
+  CanonicalMaskData,
+  CocoRleSegmentation,
+  CocoRleUncompressedSegmentation,
+  CoarsenStrategy,
+} from '@osdlabel/mask';
 
 // Viewer API (re-exported from @osdlabel/viewer-api)
 export type {
@@ -30,7 +91,14 @@ export type {
   ImageSource,
   TileSourceSpec,
 } from '@osdlabel/viewer-api';
-export { createImageId, DEFAULT_CELL_TRANSFORM, getAllAnnotationsFlat } from '@osdlabel/viewer-api';
+export {
+  createImageId,
+  DEFAULT_CELL_TRANSFORM,
+  getAllAnnotationsFlat,
+  MIN_BRUSH_RADIUS,
+  MAX_BRUSH_RADIUS,
+  DEFAULT_BRUSH_RADIUS,
+} from '@osdlabel/viewer-api';
 export type { PixelSpacing } from '@osdlabel/viewer-api';
 
 // Annotation context (re-exported from @osdlabel/annotation-context)
@@ -38,6 +106,7 @@ export type {
   AnnotationContext,
   AnnotationContextId,
   ToolConstraint,
+  BrushContextOptions,
   ConstraintStatus,
   ContextState,
   CountScope,
@@ -55,6 +124,7 @@ export {
   initFabricModule,
   BaseTool,
   ShapeTool,
+  MIN_SHAPE_SCREEN_PX,
   RectangleTool,
   CircleTool,
   LineTool,
@@ -62,12 +132,25 @@ export {
   PolylineTool,
   FreeHandPathTool,
   SelectTool,
+  SegmentationBrushTool,
+  isGroupSelection,
+  configureGroupSelection,
+  dissolveGroupSelection,
+  reselectWhenAdded,
   getFabricOptions,
   serializeFabricObject,
   deserializeFabricObject,
   createFabricObjectFromRawData,
   getGeometryFromFabricObject,
   buildFabricObjectFromGeometry,
+  buildMaskFabricObject,
+  maskFabricObjectFromCanvas,
+  DEFAULT_MASK_FILL,
+  DEFAULT_MAX_MASK_CANVAS_PIXELS,
+  MAX_MASK_CANVAS_SIDE,
+  MaskCanvasTooLargeError,
+  MaskDisplayMipEmptyError,
+  applyShapeControls,
   migrateLegacyRectangle,
   PolyVertexEditor,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
@@ -81,10 +164,19 @@ export {
 export type {
   ToolOverlay,
   FabricFields,
+  AnnotationRawData,
+  FabricRawAnnotationData,
   FabricShapeOptions,
   AnnotationTool,
   ToolCallbacks,
   AddAnnotationParams,
+  SegmentationBrushToolConfig,
+  BrushCapacityError,
+  BrushStrokeCommit,
+  BrushTarget,
+  BrushTargetPreview,
+  BuildMaskFabricObjectOptions,
+  CreateFabricObjectOptions,
   PolyVertexEditorOptions,
   VertexEditConfig,
   VertexMarkerOptions,
@@ -107,6 +199,7 @@ export type {
   CustomControlEvent,
   CustomControlHandler,
   DoubleClickCallback,
+  PointerCancelCallback,
   DragValueControlConfig,
   DragVectorControlConfig,
   DragAxisBehavior,
@@ -165,7 +258,14 @@ export {
   PointSchema,
   BaseAnnotationSchema,
   FabricRawAnnotationDataSchema,
+  MaskGeometrySchema,
+  MaskRawAnnotationDataSchema,
   ToolTypeSchema,
+  MAX_IMAGE_DIMENSION,
+  MAX_MASK_COUNTS_LENGTH,
+  // `MAX_MASK_CELLS` is not re-exported from here: `@osdlabel/validation`'s
+  // copy shares its name and value with `@osdlabel/mask`'s, exported above,
+  // and `mask-wire-format.ts` proves at compile time that the two agree.
 } from '@osdlabel/validation';
 
 // Own types
@@ -173,6 +273,34 @@ export type { OsdAnnotation, OsdFields } from './types.js';
 
 // Annotation construction helpers
 export { createAnnotationFromGeometry } from './create-annotation.js';
+export { createMaskAnnotation, maskAnnotationFields } from './create-mask-annotation.js';
+export { buildSegmentationBrushConfig, nextBrushRadius } from './brush-config.js';
+export type { BrushOptions, CoarsenEvent, MaskStyle } from './brush-options.js';
+export { displayBudget } from './display-budget.js';
+export {
+  DEFAULT_UNSELECTED_MASK_OPACITY,
+  applyMaskSelectionStyle,
+  desiredMaskTint,
+  maskFillFor,
+  maskOpacityFor,
+  planMaskTintSwaps,
+  replaceMaskObject,
+  swapMaskTints,
+  MaskTintState,
+  selectedMaskOn,
+  unselectedMaskOpacity,
+} from './mask-style.js';
+export type { MaskSwapOutcome, MaskTintOverride, MaskTintSwapHost } from './mask-style.js';
+export { MaskObjectCache } from './mask-object-cache.js';
+export type {
+  BrushConfigAccessors,
+  BrushConfigDispatchers,
+  MaskObjectSeed,
+} from './brush-config.js';
+export type {
+  CreateMaskAnnotationOptions,
+  MaskAnnotationFields,
+} from './create-mask-annotation.js';
 export type { CreateAnnotationFromGeometryOptions } from './create-annotation.js';
 
 // Rebuilding canvas objects from stored annotations
@@ -187,8 +315,19 @@ export type {
 } from './annotation-render-failure.js';
 
 // Pre-configured serialization (uses OSD validators)
-export { serialize, deserialize, SerializationError } from './serialization-configured.js';
-export type { DeserializeResult } from './serialization-configured.js';
+export {
+  serialize,
+  deserialize,
+  SerializationError,
+  DEFAULT_MAX_TOTAL_MASK_CELLS,
+} from './serialization-configured.js';
+export type {
+  DeserializeResult,
+  DeserializeSkip,
+  SerializeOptions,
+  DeserializeOptions,
+  ExportedAnnotation,
+} from './serialization-configured.js';
 
 // Pure action types and reducers
 export {
@@ -199,7 +338,13 @@ export {
   resolveInitialCellTransform,
   isSameCellTransform,
 } from './actions.js';
-export type { AnnotationAction, UIAction, ContextAction } from './actions.js';
+export type {
+  AnnotationAction,
+  AnnotationPatch,
+  AnnotationUpdate,
+  UIAction,
+  ContextAction,
+} from './actions.js';
 
 // Initial state factories
 export {
@@ -209,7 +354,12 @@ export {
 } from './initial-state.js';
 
 // Pure constraint computation
-export { computeConstraintStatus, countAnnotationsForContextAndType } from './constraints.js';
+export {
+  computeConstraintStatus,
+  countAnnotationsForContextAndType,
+  canAddAnnotation,
+  canRefineSelectedMask,
+} from './constraints.js';
 
 // Drag-driven viewer control registry
 export { VIEWER_CONTROL_SPECS, getToneValue } from './viewer-controls.js';
@@ -249,6 +399,14 @@ export {
   processConvertCircleToRectangle,
 } from './tool-factory.js';
 export type { CreateAnnotationToolOptions } from './tool-factory.js';
+
+// Saving what Fabric reports as edited, multi-selections included
+export { enableObjectModifiedCommits, processGroupModified } from './object-modified.js';
+export type {
+  ObjectModifiedCommitOptions,
+  ObjectModifiedPatch,
+  ObjectModifiedUpdate,
+} from './object-modified.js';
 
 // Live decoration update wiring
 export { enableLiveDecorationUpdates } from './live-decoration-updates.js';

@@ -1,4 +1,7 @@
 import { useCallback, useState, useEffect, useLayoutEffect } from 'react';
+import { BRUSH_MAX_PIXELS, coarsenNotice } from '../../dev/src/brush-query.js';
+import { QUERY_IMAGES } from '../../dev/src/large-image.js';
+import { installPointerRecorder } from '../../dev/src/pointer-recorder.js';
 import {
   Toolbar,
   StatusBar,
@@ -13,6 +16,9 @@ import {
   serialize,
   deserialize,
   createMeasurementProvider,
+  cocoRleCodec,
+  cocoRleUncompressedCodec,
+  createMaskCodecRegistry,
   createLabelProvider,
   createDistanceProvider,
   withSelectionEmphasis,
@@ -56,6 +62,36 @@ let latestAnnotationState: AnnotationState<OsdFields> = createInitialAnnotationS
   serialize: () => serialize(latestAnnotationState),
   fabricCustomProperties: () => [...(FabricObject.customProperties ?? [])],
 };
+
+// `?record` only: the pointer recorder (see `apps/dev/src/pointer-recorder.ts`),
+// installed at module load for the same reason as `__osdTest`. It reads the
+// provider's store, which is current even mid-batch, and calls the actions
+// of the latest render; `AppContent` keeps `recorderSource` set.
+let recorderSource: {
+  store: ReturnType<typeof useAnnotator>['store'];
+  actions: ReturnType<typeof useAnnotator>['actions'];
+} | null = null;
+const mounted = () => {
+  if (!recorderSource) throw new Error('the annotator has not mounted yet');
+  return recorderSource;
+};
+installPointerRecorder({
+  state: () => mounted().store.getSnapshot(),
+  exportAnnotations: () => serialize(mounted().store.getSnapshot().annotationState),
+  actions: {
+    loadAnnotations: (byImage) => mounted().actions.loadAnnotations(byImage),
+    assignImageToCell: (cell, id) => mounted().actions.assignImageToCell(cell, id),
+    setActiveContext: (id) => mounted().actions.setActiveContext(id),
+    setActiveTool: (tool) => mounted().actions.setActiveTool(tool),
+    setBrushRadius: (radius) => mounted().actions.setBrushRadius(radius),
+    setBrushErasing: (erasing) => mounted().actions.setBrushErasing(erasing),
+    setSelectedAnnotation: (id) => mounted().actions.setSelectedAnnotation(id),
+    resetActiveImageView: () => mounted().actions.resetActiveImageView(),
+    rotateActiveImageCW: () => mounted().actions.rotateActiveImageCW(),
+    flipActiveImageH: () => mounted().actions.flipActiveImageH(),
+    flipActiveImageV: () => mounted().actions.flipActiveImageV(),
+  },
+});
 
 // Example DOM-decoration content payload (stable config).
 interface BadgeContent {
@@ -133,7 +169,13 @@ const DECORATION_PROVIDERS: readonly DecorationProvider<OsdFields>[] = [
   lineRatioHudProvider,
 ];
 
-/** Local images only, matching `apps/dev` — see the note there and issue #144. */
+/**
+ * Local images only, matching `apps/dev` — see the note there and issue #144.
+ * The same two opt-in query parameters append entries for testing by hand at
+ * whole-slide scale, from the same module: `?largeImage[=WxH]` (a synthetic
+ * image drawn in the page, so no request) and `?image=<url>` (never passed by
+ * default or by any spec except with a local URL).
+ */
 const IMAGES: ImageSource[] = [
   {
     id: createImageId('landscape'),
@@ -157,6 +199,7 @@ const IMAGES: ImageSource[] = [
     tileSource: './sample-data/tiled.dzi',
     label: 'Tiled (DZI)',
   },
+  ...QUERY_IMAGES,
 ];
 
 const CONTEXTS: AnnotationContext[] = [
@@ -190,12 +233,34 @@ const CONTEXTS: AnnotationContext[] = [
       // in-progress preview and vertex markers, not just the committed shape.
       { type: 'polyline', defaultStyle: { strokeColor: '#00e5ff', strokeWidth: 3 } },
       { type: 'freeHandPath' },
+      { type: 'segmentationBrush' },
     ],
+  },
+  {
+    // One mask per image: the brush's New mask control is disabled once it
+    // exists, and a stroke may only refine it.
+    id: 'ctx-4' as AnnotationContextId,
+    label: 'Single mask',
+    tools: [{ type: 'segmentationBrush', maxCount: 1, countScope: 'per-image' }],
+  },
+  {
+    // A stroke past the cap coarsens the mask, up to 16x, instead of being
+    // refused; the notice below says when it happened.
+    id: 'ctx-5' as AnnotationContextId,
+    label: 'Brush (coarsen)',
+    tools: [{ type: 'segmentationBrush', brush: { maxDownsample: 16 } }],
   },
 ];
 
+/** Mask formats the import panel can read back in, beyond the canonical one. */
+const MASK_CODECS = createMaskCodecRegistry(cocoRleCodec, cocoRleUncompressedCodec);
+
 function AppContent() {
-  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef } = useAnnotator();
+  const { uiState, annotationState, actions, activeImageId, fullscreenTargetRef, store } =
+    useAnnotator();
+  useLayoutEffect(() => {
+    recorderSource = { store, actions };
+  }, [store, actions]);
 
   // Claim this component's root as the fullscreen target. <Annotator> does the
   // same with its own root; a hand-composed layout registers whichever element
@@ -252,6 +317,19 @@ function AppContent() {
     setExportedJson(json);
   };
 
+  /**
+   * Exports osdlabel annotations with mask payloads re-encoded as COCO RLE, so
+   * the codec path can be eyeballed by hand. Vector annotations are untouched.
+   *
+   * This is **not** a COCO dataset document — there are no `images`,
+   * `annotations`, or `categories` sections. Assembling one from these
+   * segmentations is the consumer's job.
+   */
+  const handleExportCoco = () => {
+    const doc = serialize(annotationState, { maskCodec: cocoRleCodec });
+    setExportedJson(JSON.stringify(doc, null, 2));
+  };
+
   const openImportPanel = () => {
     setImportJsonText('');
     setShowImportPanel(true);
@@ -262,7 +340,15 @@ function AppContent() {
     if (!json.trim()) return;
     try {
       const parsed: unknown = JSON.parse(json);
-      const { byImage } = deserialize(parsed);
+      const { byImage, skipped } = deserialize(parsed, { maskCodecs: MASK_CODECS });
+      // A mask whose pixels cannot be decoded is dropped rather than failing
+      // the import, so a silent partial load is possible unless this is checked.
+      if (skipped.length > 0) {
+        alert(
+          `${skipped.length} annotation(s) could not be loaded:\n` +
+            skipped.map((s) => `  ${s.id ?? '(no id)'}: ${s.reason}`).join('\n'),
+        );
+      }
       actions.loadAnnotations(byImage);
       setShowImportPanel(false);
       setImportJsonText('');
@@ -370,6 +456,14 @@ function AppContent() {
           </button>
           <button type="button" onClick={handleExportJson} style={buttonStyle}>
             Export JSON
+          </button>
+          <button
+            type="button"
+            data-testid="export-coco"
+            onClick={handleExportCoco}
+            style={buttonStyle}
+          >
+            Export COCO RLE
           </button>
           <button type="button" onClick={openImportPanel} style={buttonStyle}>
             Import JSON
@@ -504,6 +598,7 @@ function AppContent() {
             </button>
           </div>
           <textarea
+            data-testid="exported-json"
             value={exportedJson}
             onChange={(e) => setExportedJson(e.currentTarget.value)}
             style={{
@@ -526,8 +621,22 @@ function AppContent() {
 }
 
 export default function App() {
+  const [notice, setNotice] = useState<string | null>(null);
   return (
     <AnnotatorProvider
+      // The brush's pixel cap and what to do when a stroke exceeds it. The
+      // stroke is abandoned whole and nothing on screen changes, so this
+      // callback is the only chance to say why — a harness that omits it is
+      // showing consumers a silent failure.
+      brushOptions={{
+        ...(BRUSH_MAX_PIXELS !== undefined ? { maxCells: BRUSH_MAX_PIXELS } : {}),
+        onCapacityExceeded: (error) => {
+          console.warn('osdlabel: brush stroke exceeded its pixel cap', error);
+          alert(`Stroke too large: ${error.message}`);
+        },
+        // A coarsened mask lost resolution: say so, as a host should.
+        onCoarsen: ({ from, to }) => setNotice(coarsenNotice(from, to)),
+      }}
       onAnnotationsChange={(anns) => console.log('Annotations changed:', anns.length, 'total')}
       onConstraintChange={(status) => console.log('Constraint status changed:', status)}
       testMode={true}
@@ -557,6 +666,23 @@ export default function App() {
       }}
     >
       <AppContent />
+      {notice !== null && (
+        <div
+          data-testid="brush-coarsen-notice"
+          style={{
+            position: 'fixed',
+            bottom: '12px',
+            left: '12px',
+            padding: '6px 10px',
+            background: '#ff9800',
+            color: '#000',
+            borderRadius: '4px',
+            zIndex: 1000,
+          }}
+        >
+          {notice}
+        </div>
+      )}
     </AnnotatorProvider>
   );
 }

@@ -1,31 +1,40 @@
 import { Rect, Circle, Line, Polyline, Polygon, type FabricObject } from 'fabric';
-import { DEFAULT_POINT_RADIUS, type Geometry } from '@osdlabel/annotation';
+import { DEFAULT_POINT_RADIUS, type VectorGeometry } from '@osdlabel/annotation';
 import type { FabricShapeOptions } from './fabric-utils.js';
 import { rectangleCenter } from './rectangle-anchor.js';
+import { applyShapeControls } from './shape-controls.js';
 
 /**
- * Construct a Fabric object from image-space {@link Geometry}. This is the
+ * Construct a Fabric object from image-space {@link VectorGeometry}. This is the
  * inverse of {@link getGeometryFromFabricObject}: feeding the result back
  * through that function reproduces the input geometry.
+ *
+ * Mask geometry is deliberately outside the parameter type. A mask's pixels
+ * live in the annotation's `rawAnnotationData`, so there is nothing to build
+ * from its geometry — use `buildMaskFabricObject` or
+ * `createFabricObjectFromRawData` instead. Narrowing here means a caller
+ * holding a general `Geometry` has to decide which branch it is in, at compile
+ * time, rather than discovering it as a throw at runtime.
  *
  * Construction mirrors the per-shape tools (`RectangleTool`, `CircleTool`,
  * `LineTool`, `PointTool`, `PolylineTool`, `FreeHandPathTool`) so imported
  * geometry behaves identically to user-drawn geometry. The object is created
  * committed (`selectable`/`evented` true) — callers that need a preview object
- * should adjust those flags afterwards.
+ * should adjust those flags afterwards. Rectangles and circles get the handles
+ * {@link applyShapeControls} gives them.
  *
  * @param pointRadius Radius (image pixels) for `point` geometry, mirroring
  *   `AnnotationStyle.pointRadius`. Defaults to {@link DEFAULT_POINT_RADIUS}.
  */
 export function buildFabricObjectFromGeometry(
-  geometry: Geometry,
+  geometry: VectorGeometry,
   options: FabricShapeOptions,
   pointRadius: number = DEFAULT_POINT_RADIUS,
 ): FabricObject {
   switch (geometry.type) {
     case 'rectangle': {
       const center = rectangleCenter(geometry.origin, geometry.width, geometry.height);
-      return new Rect({
+      const rect = new Rect({
         ...options,
         left: center.x,
         top: center.y,
@@ -37,9 +46,11 @@ export function buildFabricObjectFromGeometry(
         selectable: true,
         evented: true,
       });
+      applyShapeControls(rect, 'rectangle');
+      return rect;
     }
-    case 'circle':
-      return new Circle({
+    case 'circle': {
+      const circle = new Circle({
         ...options,
         left: geometry.center.x,
         top: geometry.center.y,
@@ -49,6 +60,9 @@ export function buildFabricObjectFromGeometry(
         selectable: true,
         evented: true,
       });
+      applyShapeControls(circle, 'circle');
+      return circle;
+    }
     case 'line':
       return new Line([geometry.start.x, geometry.start.y, geometry.end.x, geometry.end.y], {
         ...options,
@@ -79,5 +93,19 @@ export function buildFabricObjectFromGeometry(
         geometry.points.map((p) => ({ x: p.x, y: p.y })),
         { ...options, selectable: true, evented: true },
       );
+    default: {
+      // Unreachable for a `VectorGeometry`, which is the point: the parameter
+      // type already excludes masks, so a TypeScript caller gets a compile
+      // error naming `createMaskAnnotation`. A JavaScript one gets nothing,
+      // and used to fall out of this switch with `undefined` and fail several
+      // frames later on `undefined.toObject()`. Naming the cause here costs a
+      // branch that types prove is dead.
+      const unsupported: never = geometry;
+      throw new TypeError(
+        `Cannot build a Fabric object from ${String((unsupported as { type?: unknown }).type)} ` +
+          `geometry — a mask's pixels are not in its geometry. Use createMaskAnnotation / ` +
+          `buildMaskFabricObject instead.`,
+      );
+    }
   }
 }

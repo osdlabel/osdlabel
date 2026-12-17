@@ -18,8 +18,11 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@osdlabel/mask": "workspace:*",
     "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
+    "valibot": "catalog:",
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:"
   }
