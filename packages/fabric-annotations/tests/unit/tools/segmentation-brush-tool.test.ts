@@ -1990,6 +1990,97 @@ describe('SegmentationBrushTool: the canvas side limit, at the press and mid-str
     expect(h.commits[0]!.snapshot.cells.width).toBeGreaterThan(MAX_MASK_CANVAS_SIDE);
   });
 
+  it('tries coarsening back again on the next stroke after it failed on one', () => {
+    // The failure is remembered for the stroke's grid, not for the tool: a
+    // stroke that ends must not leave the next one drawing from a mip without
+    // trying. Two strokes alike, the first with a strategy that throws, the
+    // second with one that works.
+    let failing = true;
+    let strategyCalls = 0;
+    const buffer = new BoundedDenseMaskBuffer({
+      imageWidth: BIG.width,
+      imageHeight: BIG.height,
+      downsample: 4,
+    });
+    for (let x = 250; x < 5_250; x++) buffer.set(x, 125, 1);
+    const target = { annotationId: createAnnotationId('long'), snapshot: buffer.raster() };
+    const h = harness({
+      imageSize: BIG,
+      radius: 3,
+      target,
+      viewport: { zoom: 1, width: 800, height: 800 },
+      coarsen: (source) => {
+        strategyCalls++;
+        if (failing) throw new Error('host strategy broke');
+        return majorityCoarsen(source);
+      },
+    });
+    const stroke = () => {
+      down(h.tool, 20_990, 502);
+      for (let x = 21_000; x <= 36_000; x += 500) move(h.tool, x, 502);
+      up(h.tool, 36_000, 502);
+    };
+    stroke();
+    expect(strategyCalls).toBe(1);
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.snapshot.downsample).toBe(1);
+
+    failing = false;
+    strategyCalls = 0;
+    stroke();
+    expect(strategyCalls).toBeGreaterThan(0);
+    expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
+    expect(h.commits).toHaveLength(2);
+    expect(h.commits[1]!.snapshot.downsample).toBe(2);
+    expect(h.commits[1]!.snapshot.cells.width).toBeLessThanOrEqual(MAX_MASK_CANVAS_SIDE);
+  });
+
+  it('tries coarsening back again once an overflow has changed the grid', () => {
+    // Within one stroke: going back from d=1 fails once (a strategy that
+    // fails transiently), so the preview draws from a mip. Dragged on, the
+    // stroke reaches its cap and the overflow path coarsens it to d=2, which
+    // is still wider than a canvas draws. The grid has changed, so going back
+    // to d=4 is tried again, and succeeds, rather than staying on the mip.
+    let strategyCalls = 0;
+    const buffer = new BoundedDenseMaskBuffer({
+      imageWidth: BIG.width,
+      imageHeight: BIG.height,
+      downsample: 4,
+    });
+    for (let x = 250; x < 5_250; x++) buffer.set(x, 125, 1);
+    const target = { annotationId: createAnnotationId('long'), snapshot: buffer.raster() };
+    const h = harness({
+      imageSize: BIG,
+      radius: 3,
+      target,
+      maxCells: 800_000,
+      viewport: { zoom: 1, width: 800, height: 800 },
+      coarsen: (source) => {
+        strategyCalls++;
+        if (strategyCalls === 1) throw new Error('host strategy broke once');
+        return majorityCoarsen(source);
+      },
+    });
+    const t = h.tool as unknown as { buffer: { downsample: number } | null; previewMip: number };
+    down(h.tool, 20_990, 502);
+    expect(t.buffer!.downsample).toBe(1);
+    let x = 21_000;
+    // Past the canvas side at d=1: going back fails, and the mip draws it.
+    for (; x <= 36_000; x += 500) move(h.tool, x, 502);
+    expect(strategyCalls).toBe(1);
+    expect(t.buffer!.downsample).toBe(1);
+    expect(t.previewMip).toBe(2);
+    // On to the cap: the overflow coarsens to d=2, then going back to d=4.
+    for (; x <= 90_000 && t.buffer!.downsample === 1; x += 500) move(h.tool, x, 502);
+    expect(strategyCalls).toBe(3);
+    expect(t.buffer!.downsample).toBe(4);
+    expect(t.previewMip).toBe(1);
+    up(h.tool, x - 500, 502);
+    expect(h.capacityErrors.map((e) => e.message)).toEqual([]);
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.snapshot.downsample).toBe(4);
+  });
+
   it('coarsens a re-gridded stroke back when it grows past the limit mid-stroke', () => {
     // 20,000 px wide at d=4 re-grids to d=1 at zoom 1, which fits. Dragged on
     // past the end, it reaches 35,000 cells wide: past what a canvas draws at
