@@ -1,5 +1,13 @@
 # @osdlabel/dev
 
+## 0.0.34
+
+### Patch Changes
+
+- Updated dependencies [88631ff]
+  - @osdlabel/solid@0.25.0
+  - osdlabel@0.25.0
+
 ## 0.0.33
 
 ### Patch Changes

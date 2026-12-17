@@ -1,5 +1,16 @@
 # @osdlabel/shell-bridge
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [88631ff]
+  - @osdlabel/annotation@0.25.0
+  - @osdlabel/annotation-context@0.25.0
+  - @osdlabel/solid@0.25.0
+  - @osdlabel/viewer-api@0.25.0
+  - osdlabel@0.25.0
+
 ## 0.0.2
 
 ### Patch Changes
