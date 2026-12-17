@@ -1,5 +1,12 @@
 # @osdlabel/bench
 
+## 0.0.32
+
+### Patch Changes
+
+- Updated dependencies [88631ff]
+  - @osdlabel/fabric-osd@0.25.0
+
 ## 0.0.31
 
 ### Patch Changes
