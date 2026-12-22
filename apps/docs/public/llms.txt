@@ -406,7 +406,7 @@ The `AnnotatorProvider` is the context provider that manages all state stores. U
 </AnnotatorProvider>;
 ```
 
-Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/guides/basic-controls/#fullscreen).
+Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
 
 Both `Annotator` and `AnnotatorProvider` accept two decoration-related props: `decorationProviders` (a `readonly DecorationProvider<OsdFields>[]` composed in array order) and `defaultPixelSpacing` (a fallback `PixelSpacing` used when an `ImageSource` does not specify its own). See the [Decorations](/osdlabel/guides/decorations/) and [Measurements](/osdlabel/guides/measurements/) guides for usage.
 
@@ -441,7 +441,7 @@ A tool selector that respects the active context's constraints and shows availab
 
 ### Filmstrip
 
-A thumbnail sidebar for assigning images to grid cells. Clicking a thumbnail assigns that image to the active cell — or clears the cell, if it is the image that cell is already showing. See [Viewer grid](/guides/viewer-grid/) for the border states that tell the two apart.
+A thumbnail sidebar for assigning images to grid cells. Clicking a thumbnail assigns that image to the active cell — or clears the cell, if it is the image that cell is already showing. See [Viewer grid](/osdlabel/guides/viewer-grid/) for the border states that tell the two apart.
 
 ```tsx
 
@@ -599,7 +599,7 @@ The hook itself takes no target — pass whichever element you want displayed. `
 
 The browser is the source of truth here — `Escape`, F11 and the browser's own exit affordance all change fullscreen state without going through an action — so this reads `document` and stays in sync via `fullscreenchange` rather than mirroring into `UIState`.
 
-`toggle` must be called from within a user gesture, or the browser will reject the request. It resolves `false` when refused rather than throwing. See [Fullscreen](/guides/basic-controls/#fullscreen) for the built-in toggle and how the target element is chosen.
+`toggle` must be called from within a user gesture, or the browser will reject the request. It resolves `false` when refused rather than throwing. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen) for the built-in toggle and how the target element is chosen.
 
 ## `useKeyboard`
 
@@ -1188,7 +1188,7 @@ Or enable the built-in UI in the `Annotator` component:
 <Annotator images={images} contexts={contexts} showContextSwitcher={true} />
 ```
 
-The `ContextSwitcher` component can also be used independently in custom layouts. See [Components](/osdlabel/api/components/#contextswitcher).
+The `ContextSwitcher` component can also be used independently in custom layouts. See [Components](/osdlabel/guides/components/#contextswitcher).
 
 ## Displaying multiple contexts
 
@@ -2576,7 +2576,7 @@ still `toggleNegative`, mid-stroke too.
 
 `.` and `,` step through the `contexts` array in the order you configured it,
 wrapping around at both ends. This is the keyboard equivalent of picking an
-entry in the [`ContextSwitcher`](/osdlabel/api/components/) — nothing else about
+entry in the [`ContextSwitcher`](/osdlabel/guides/components/#contextswitcher) — nothing else about
 the session changes.
 
 Contexts scoped to other images (via `AnnotationContext.imageIds`) are skipped,
@@ -2635,7 +2635,7 @@ Or via the `Annotator` component:
 <Annotator images={images} contexts={contexts} keyboardShortcuts={{ rectangleTool: 'b' }} />
 ```
 
-Unspecified keys keep their default bindings. See [`KeyboardShortcutMap`](/osdlabel/api/types/#keyboardshortcutmap) for all available keys.
+Unspecified keys keep their default bindings. See [`KeyboardShortcutMap`](/osdlabel/api/reference/osdlabel/viewer-api/interfaces/keyboardshortcutmap/) for all available keys.
 
 The prop can change after mount, so a host can let users rebind keys. A new binding takes effect on the next keypress, in SolidJS and React alike. The bindings are compared by value, so an inline object literal that a re-rendering parent re-creates with the same keys changes nothing. A genuine change rebuilds the active tool, which discards a path being drawn, so change bindings from settled state, such as a settings dialog, rather than mid-stroke.
 
@@ -2666,7 +2666,7 @@ The browser may draw its default focus ring around the image when the viewer tak
 }
 ```
 
-`Escape` is additionally ignored whenever an element is displayed fullscreen, including one your own app put there. The browser exits fullscreen on `Escape` and the keypress cannot be intercepted, so acting on it as well would make one press do two unrelated things. Every other shortcut keeps working while fullscreen. See [Fullscreen](/guides/basic-controls/#fullscreen).
+`Escape` is additionally ignored whenever an element is displayed fullscreen, including one your own app put there. The browser exits fullscreen on `Escape` and the keypress cannot be intercepted, so acting on it as well would make one press do two unrelated things. Every other shortcut keeps working while fullscreen. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
 
 ## Toolbar buttons and focus
 
@@ -3322,7 +3322,7 @@ For custom shells that bypass the built-in `ViewerCell`, [`enableLiveDecorationU
 - [Coordinate Systems](/osdlabel/guides/coordinate-systems/) — refresher on image-space vs. screen-space
 - [Components](/osdlabel/guides/components/) — `Annotator` / `AnnotatorProvider` prop reference
 - [Interactive Demo](/osdlabel/demo/) — see all three built-in providers running live
-- [`@osdlabel/decoration` API reference](/osdlabel/api/reference/osdlabel/) — full TypeDoc for every symbol
+- [`@osdlabel/decoration` API reference](/osdlabel/api/reference/osdlabel/decoration/readme/) — full TypeDoc for every symbol
 
 ---
 
@@ -3547,7 +3547,8 @@ If you later open a second image that lacks `pixelSpacing`, decorations on that 
 
 - [Decorations](/osdlabel/guides/decorations/) — provider model, composition, selection emphasis
 - [Decorations example](/osdlabel/examples/decorations/) — full wiring with measurements
-- [`PixelSpacing` API reference](/osdlabel/api/reference/osdlabel/) — full TypeDoc for `PixelSpacing`, `Measurement`, `SpacingAxis`, `measureDistance`, `measureLength`, `measurePerimeter`, `toPhysicalLength`, `toPhysicalArea`, `formatMeasurement`
+- [`PixelSpacing` API reference](/osdlabel/api/reference/osdlabel/viewer-api/interfaces/pixelspacing/)
+- [`@osdlabel/decoration` API reference](/osdlabel/api/reference/osdlabel/decoration/readme/) — full TypeDoc for `Measurement`, `SpacingAxis`, `measureDistance`, `measureLength`, `measurePerimeter`, `toPhysicalLength`, `toPhysicalArea`, `formatMeasurement`
 
 ---
 

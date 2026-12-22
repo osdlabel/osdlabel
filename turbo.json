@@ -46,6 +46,7 @@
         "typedoc.config.*",
         "package.json",
         "$TURBO_ROOT$/packages/*/typedoc.json",
+        "$TURBO_ROOT$/packages/*/README.md",
         "$TURBO_ROOT$/packages/*/package.json"
       ]
     },

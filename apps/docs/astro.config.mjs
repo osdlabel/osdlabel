@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
@@ -33,7 +34,15 @@ export default defineConfig({
           entryPoints: typeDocEntryPoints,
           tsconfig: typeDocTsconfig,
           output: 'api/reference',
-          typeDoc,
+          typeDoc: {
+            ...typeDoc,
+            // Keeps the introduction and the package list on one index page.
+            mergeReadme: true,
+            plugin: [
+              ...typeDoc.plugin,
+              fileURLToPath(new URL('./scripts/typedoc-plugin-overviews.mjs', import.meta.url)),
+            ],
+          },
           sidebar: {
             label: 'Package Reference',
             collapsed: true,

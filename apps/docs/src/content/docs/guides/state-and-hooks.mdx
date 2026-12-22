@@ -125,7 +125,7 @@ The hook itself takes no target — pass whichever element you want displayed. `
 
 The browser is the source of truth here — `Escape`, F11 and the browser's own exit affordance all change fullscreen state without going through an action — so this reads `document` and stays in sync via `fullscreenchange` rather than mirroring into `UIState`.
 
-`toggle` must be called from within a user gesture, or the browser will reject the request. It resolves `false` when refused rather than throwing. See [Fullscreen](/guides/basic-controls/#fullscreen) for the built-in toggle and how the target element is chosen.
+`toggle` must be called from within a user gesture, or the browser will reject the request. It resolves `false` when refused rather than throwing. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen) for the built-in toggle and how the target element is chosen.
 
 ## `useKeyboard`
 
