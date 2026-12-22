@@ -4,11 +4,11 @@ How to repeat every benchmark in this folder, on this machine or another. Three 
 
 | Script          | What it measures                                       | Time to run                               | Results so far              |
 | --------------- | ------------------------------------------------------ | ----------------------------------------- | --------------------------- |
-| `run-drawer.sh` | Canvas against WebGL on a whole-slide image            | NVIDIA 51 min, Intel 40 min               | [drawer/](drawer/README.md) |
+| `run-drawer.sh` | Canvas against WebGL on a whole-slide image            | NVIDIA about 70 min, Intel about 55 min   | [drawer/](drawer/README.md) |
 | `run-ct.sh`     | Larger CT volumes: 2D views, 3D view, 16-bit windowing | 27 min, plus 5 min for `niivue`           | [ct/](ct/README.md)         |
 | `run.sh`        | The five proof-of-concept benches                      | 69 min, plus under 3 min for `sam-webgpu` | [README.md](README.md)      |
 
-Times are from the first machine, a ThinkPad P15 Gen 2i.
+Times are from the first machine, a ThinkPad P15 Gen 2i. The drawer ones are scaled up from its 51 and 40 minutes, because the bench now does 4 repetitions instead of 3.
 
 ## Before you start
 
@@ -72,7 +72,9 @@ EXTRA=--quick ./run-ct.sh bench pixel-highres
 | SAM                 | `claude/poc-sam`               | 39579b8         | 13 min          |
 | Video               | `claude/poc-video`             | 0616a9a         | 18 min          |
 
-The scripts pin these commits, except for the drawer bench, which follows its branch. `DRAWER_REF=<commit> ./run-drawer.sh prepare` pins it. c4e2522 itself expects another slide, so it also needs `fetch-data --from` and `--dzi`; later commits measure the same thing.
+The scripts pin these commits, except for the drawer bench: `run-drawer.sh` pins 68847ff, the reviewed version (pull request #265). `prepare` moves an existing checkout to the pinned commit. `DRAWER_REF=<commit> ./run-drawer.sh prepare` picks another, which you must have fetched.
+
+68847ff times the same gestures as c4e2522, but defaults to 4 repetitions so that each drawer goes first equally often. The results in `drawer/` have 3, so each drawer went first twice in some cases and once in others: treat their small differences, such as the 5-12% on NVIDIA, as provisional. c4e2522 itself expects another slide, so it also needs `fetch-data --from` and `--dzi`.
 
 The proof-of-concept branches cannot merge to main. If one is deleted, its commit goes with it, so keep the branches.
 

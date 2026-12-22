@@ -2,18 +2,20 @@
 # Canvas against WebGL drawer on a whole-slide image. See RUNBOOK.md.
 #   ./run-drawer.sh prepare
 #   ./run-drawer.sh probe  nvidia|intel        which GPU does Chrome get? (seconds)
-#   ./run-drawer.sh bench  nvidia|intel        40-51 minutes
+#   ./run-drawer.sh bench  nvidia|intel        about 55-70 minutes
 #   ./run-drawer.sh tables <run folder>        the averages in drawer/README.md
-# DRAWER_REF picks another commit of the bench; EXTRA adds bench options.
+# DRAWER_REF picks another commit of the bench (fetch it first); EXTRA adds bench options.
 set -uo pipefail
 . "$(dirname "$0")/bench-lib.sh"
 D=$BENCH_HOME/wt/drawer
+# Fetched through its pull request, so it stays available if the branch is deleted.
+PIN=68847ffa0c9044499c9830698a91e74156fde78d
 db() { ( cd "$D" && pnpm --filter @osdlabel/bench-drawer bench "$@" ${EXTRA:-} ); }
 cmd=${1:-}; gpu=${2:-}
 case $cmd in probe | bench) [[ $gpu =~ ^(nvidia|intel)$ ]] || cmd= ;; esac
 case $cmd in
 prepare)
-  checkout drawer claude/bench-drawer "${DRAWER_REF:-origin/claude/bench-drawer}" || exit 1
+  checkout drawer refs/pull/265/head "${DRAWER_REF:-$PIN}" || exit 1
   cd "$D" && pnpm install --frozen-lockfile &&
     pnpm exec turbo build --filter='@osdlabel/bench-drawer^...' &&
     pnpm --filter @osdlabel/bench-drawer fetch-data ;;

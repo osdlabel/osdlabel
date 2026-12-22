@@ -19,11 +19,16 @@ keep_awake() {
   else say "cannot hold the screen awake here: turn off blanking and locking yourself"; fi
 }
 
-# checkout <name> <branch> <commit>: a detached worktree in $BENCH_HOME/wt/<name>.
+# checkout <name> <ref to fetch> <commit>: a detached worktree in $BENCH_HOME/wt/<name>.
+# One that is already there moves to <commit>; git refuses if that would lose edits.
 checkout() {
-  local d=$BENCH_HOME/wt/$1
+  local d=$BENCH_HOME/wt/$1 want
+  git -C "$REPO" rev-parse -q --verify "$3^{commit}" >/dev/null || git -C "$REPO" fetch -q origin "$2" || return 1
+  want=$(git -C "$REPO" rev-parse -q --verify "$3^{commit}") || { say "no commit $3"; return 1; }
   if [ ! -d "$d" ]; then
-    git -C "$REPO" fetch -q origin "$2" && git -C "$REPO" worktree add --detach "$d" "$3" || return 1
+    git -C "$REPO" worktree add --detach "$d" "$want" || return 1
+  elif [ "$(git -C "$d" rev-parse HEAD)" != "$want" ]; then
+    git -C "$d" checkout -q --detach "$want" || return 1
   fi
   say "$1 at $(git -C "$d" log -1 --format='%h %s')"
 }
