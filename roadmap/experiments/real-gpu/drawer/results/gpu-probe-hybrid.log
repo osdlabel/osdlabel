@@ -1,0 +1,21 @@
+== --gpu intel
+browser flags: --hide-scrollbars --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --render-node-override=/dev/dri/renderD128
+GPU environment: {"__GLX_VENDOR_LIBRARY_NAME":"mesa","__EGL_VENDOR_LIBRARY_FILENAMES":"/usr/share/glvnd/egl_vendor.d/50_mesa.json"}
+159.0.8154.112: ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)
+idle frame 16.71 ms, device pixel ratio 1, 2D canvas enabled
+== --gpu intel --uncapped
+browser flags: --hide-scrollbars --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-frame-rate-limit --disable-gpu-vsync --render-node-override=/dev/dri/renderD128
+GPU environment: {"__GLX_VENDOR_LIBRARY_NAME":"mesa","__EGL_VENDOR_LIBRARY_FILENAMES":"/usr/share/glvnd/egl_vendor.d/50_mesa.json"}
+159.0.8154.112: ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)
+idle frame 0.06 ms, device pixel ratio 1, 2D canvas enabled
+== --gpu nvidia
+browser flags: --hide-scrollbars --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+GPU environment: {"__NV_PRIME_RENDER_OFFLOAD":"1","__GLX_VENDOR_LIBRARY_NAME":"nvidia"}
+159.0.8154.112: ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)
+idle frame 16.70 ms, device pixel ratio 1, 2D canvas enabled
+Asked for nvidia, but Chrome is using the GPU above. Stopping.
+[ELIFECYCLE] Command failed with exit code 3.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/USER/development/osdlabel-gpu-bench/wt/drawer/apps/bench-drawer
+

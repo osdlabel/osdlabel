@@ -1,0 +1,6345 @@
+{
+  "meta": {
+    "startedAt": "2026-12-22T12:27:15.216Z",
+    "commit": "c4e2522815e04b2beb2ab221e240792974d5278a",
+    "software": false,
+    "host": {
+      "cpu": "11th Gen Intel(R) Core(TM) i9-11950H @ 2.60GHz",
+      "threads": 16,
+      "memoryGB": 31,
+      "kernel": "7.3.10-200.fc44.x86_64",
+      "sessionType": "wayland",
+      "loadAtStart": 2.74
+    },
+    "browser": {
+      "version": "159.0.8154.112",
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "idleFrameMs": 0.06999999999993634,
+      "devicePixelRatio": 2,
+      "windowCss": [
+        1920,
+        1080
+      ],
+      "screenCss": [
+        1920,
+        1080
+      ],
+      "crossOriginIsolated": true,
+      "visibility": "visible",
+      "features": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "disabled_software",
+        "vulkan": "disabled_off",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webgpu_on_vk_via_gl_interop": "enabled",
+        "webnn": "disabled_off"
+      },
+      "gpuDevices": [
+        {
+          "vendorId": 32902,
+          "deviceId": 39520,
+          "vendorString": "",
+          "deviceString": "",
+          "driverVendor": "Mesa",
+          "driverVersion": "26.3.2"
+        },
+        {
+          "vendorId": 4318,
+          "deviceId": 9656,
+          "vendorString": "",
+          "deviceString": "",
+          "driverVendor": "",
+          "driverVersion": ""
+        }
+      ],
+      "args": [
+        "--hide-scrollbars",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--disable-frame-rate-limit",
+        "--disable-gpu-vsync",
+        "--render-node-override=/dev/dri/renderD128"
+      ],
+      "env": {
+        "__GLX_VENDOR_LIBRARY_NAME": "mesa",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+      }
+    },
+    "image": {
+      "name": "normal_108.dzi",
+      "size": [
+        45056,
+        35840
+      ]
+    },
+    "options": {
+      "gpu": "intel",
+      "uncapped": true,
+      "headless": false,
+      "dpr": 2,
+      "window": [
+        1920,
+        1080
+      ],
+      "center": [
+        0.5,
+        0.5
+      ],
+      "cells": [
+        1,
+        4,
+        9
+      ],
+      "gestures": [
+        "pan-fast",
+        "pan-slow",
+        "zoom",
+        "pan-deep",
+        "pan-magnified"
+      ],
+      "reps": 3,
+      "durationMs": 2000,
+      "tileCache": 2000
+    }
+  },
+  "runs": [
+    {
+      "order": 0,
+      "seconds": 44.327,
+      "rep": 0,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2700.2299999999814,
+          "tilesLoaded": 450
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1601.4949999999953,
+          "tilesLoaded": 280
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 881.0599999999395,
+          "tilesLoaded": 179
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 4.699999999953434,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 253,
+          "frameMedian": 4.164999999999964,
+          "frameP95": 7.385000000000218,
+          "frameP99": 17.645000000000437,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 1.0899999999674037,
+          "drawP95": 3.6300000000046566,
+          "overlayMedian": 0.375,
+          "tilesMean": 124.50592885375494,
+          "drawsPerFrame": 0.9841897233201581,
+          "tilesLoaded": 120,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 302,
+          "frameMedian": 6.650000000000546,
+          "frameP95": 9.145000000000437,
+          "frameP99": 15.069999999999709,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.790000000037253,
+          "drawP95": 4.474999999976717,
+          "overlayMedian": 0.10499999998137355,
+          "tilesMean": 248.80794701986756,
+          "drawsPerFrame": 0.9966887417218543,
+          "tilesLoaded": 294,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 258,
+          "frameMedian": 7.4099999999998545,
+          "frameP95": 10.400000000001455,
+          "frameP99": 12.665000000000873,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 4.710000000079162,
+          "drawP95": 6.48499999998603,
+          "overlayMedian": 0.09000000008381903,
+          "tilesMean": 300.55426356589146,
+          "drawsPerFrame": 0.9961240310077519,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 252,
+          "frameMedian": 7.525000000001455,
+          "frameP95": 10.420000000001892,
+          "frameP99": 13.340000000000146,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 4.744999999995343,
+          "drawP95": 6.665000000037253,
+          "overlayMedian": 0.08999999996740371,
+          "tilesMean": 301.234126984127,
+          "drawsPerFrame": 0.996031746031746,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 355,
+          "frameMedian": 4.510000000002037,
+          "frameP95": 11.369999999995343,
+          "frameP99": 15.840000000003783,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.7199999999720603,
+          "drawP95": 7.049999999930151,
+          "overlayMedian": 0.31000000005587935,
+          "tilesMean": 189.9718309859155,
+          "drawsPerFrame": 0.9971830985915493,
+          "tilesLoaded": 22,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 672,
+          "frameMedian": 2.8850000000020373,
+          "frameP95": 3.5350000000034925,
+          "frameP99": 3.9350000000049477,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.31499999994412065,
+          "drawP95": 0.40499999991152436,
+          "overlayMedian": 0.06999999994877726,
+          "tilesMean": 45.41815476190476,
+          "drawsPerFrame": 0.9985119047619048,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 858,
+          "frameMedian": 2.264999999999418,
+          "frameP95": 2.7400000000052387,
+          "frameP99": 3.139999999999418,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.15000000002328306,
+          "drawP95": 0.19500000006519258,
+          "overlayMedian": 0.05500000005122274,
+          "tilesMean": 14.794871794871796,
+          "drawsPerFrame": 0.9988344988344988,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "seconds": 85.097,
+      "rep": 0,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 8034.790000000037,
+          "tilesLoaded": 495
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4779.040000000037,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 3000.795000000042,
+          "tilesLoaded": 203
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 5.279999999911524,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 156,
+          "frameMedian": 5.085000000000946,
+          "frameP95": 17.5199999999968,
+          "frameP99": 102.95000000000073,
+          "over16_7": 4,
+          "over33": 2,
+          "drawMedian": 0.875,
+          "drawP95": 2.919999999925494,
+          "overlayMedian": 0.5150000000139698,
+          "tilesMean": 128.25,
+          "drawsPerFrame": 0.9743589743589743,
+          "tilesLoaded": 30,
+          "uploadMs": 524.2350000001024
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 100,
+          "frameMedian": 15.93999999999869,
+          "frameP95": 31.924999999999272,
+          "frameP99": 41.56499999999869,
+          "over16_7": 15,
+          "over33": 3,
+          "drawMedian": 0.6999999999534339,
+          "drawP95": 1.3950000000186265,
+          "overlayMedian": 0.09000000008381903,
+          "tilesMean": 223.92,
+          "drawsPerFrame": 0.99,
+          "tilesLoaded": 96,
+          "uploadMs": 1534.1499999999069
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 193,
+          "frameMedian": 8.964999999996508,
+          "frameP95": 10.035000000003492,
+          "frameP99": 86.71500000000378,
+          "over16_7": 2,
+          "over33": 2,
+          "drawMedian": 3.7449999999953434,
+          "drawP95": 4.255000000004657,
+          "overlayMedian": 0.15500000002793968,
+          "tilesMean": 302.21243523316065,
+          "drawsPerFrame": 0.9948186528497409,
+          "tilesLoaded": 2,
+          "uploadMs": 275.10000000009313
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 220,
+          "frameMedian": 8.994999999995343,
+          "frameP95": 9.714999999996508,
+          "frameP99": 10.440000000002328,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 3.724999999976717,
+          "drawP95": 4.14000000001397,
+          "overlayMedian": 0.16499999992083758,
+          "tilesMean": 301.26363636363635,
+          "drawsPerFrame": 0.9954545454545455,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 219,
+          "frameMedian": 4.614999999990687,
+          "frameP95": 17.054999999993015,
+          "frameP99": 62.66000000000349,
+          "over16_7": 8,
+          "over33": 6,
+          "drawMedian": 0.7550000000046566,
+          "drawP95": 4.364999999990687,
+          "overlayMedian": 0.375,
+          "tilesMean": 153.47488584474885,
+          "drawsPerFrame": 0.9954337899543378,
+          "tilesLoaded": 12,
+          "uploadMs": 1148.7150000000838
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 434,
+          "frameMedian": 3.5,
+          "frameP95": 7.970000000001164,
+          "frameP99": 38.13499999999476,
+          "over16_7": 13,
+          "over33": 13,
+          "drawMedian": 0.4199999999254942,
+          "drawP95": 0.559999999939464,
+          "overlayMedian": 0.10999999998603016,
+          "tilesMean": 45.46774193548387,
+          "drawsPerFrame": 0.9976958525345622,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 671,
+          "frameMedian": 2.9349999999976717,
+          "frameP95": 3.7400000000052387,
+          "frameP99": 4.024999999994179,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.19500000006519258,
+          "drawP95": 0.2600000000093132,
+          "overlayMedian": 0.10499999998137355,
+          "tilesMean": 14.815201192250372,
+          "drawsPerFrame": 0.9985096870342772,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "seconds": 83.762,
+      "rep": 0,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 7961.634999999893,
+          "tilesLoaded": 492
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4747.280000000028,
+          "tilesLoaded": 296
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 2927.314999999944,
+          "tilesLoaded": 202
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 2.2649999998975545,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 207,
+          "frameMedian": 3.625,
+          "frameP95": 17.429999999996653,
+          "frameP99": 17.799999999999272,
+          "over16_7": 5,
+          "over33": 2,
+          "drawMedian": 0.6999999999534339,
+          "drawP95": 3.2750000001396984,
+          "overlayMedian": 0,
+          "tilesMean": 121.18840579710145,
+          "drawsPerFrame": 0.9806763285024155,
+          "tilesLoaded": 35,
+          "uploadMs": 617.9800000002142
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 94,
+          "frameMedian": 15.669999999998254,
+          "frameP95": 33.525000000001455,
+          "frameP99": 570.130000000001,
+          "over16_7": 12,
+          "over33": 3,
+          "drawMedian": 0.6999999999534339,
+          "drawP95": 1.375,
+          "overlayMedian": 0,
+          "tilesMean": 229.7872340425532,
+          "drawsPerFrame": 0.9893617021276596,
+          "tilesLoaded": 90,
+          "uploadMs": 1637.7500000002328
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 203,
+          "frameMedian": 7.080000000001746,
+          "frameP95": 8.065000000002328,
+          "frameP99": 17.125,
+          "over16_7": 2,
+          "over33": 2,
+          "drawMedian": 3.640000000130385,
+          "drawP95": 4.254999999888241,
+          "overlayMedian": 0,
+          "tilesMean": 301.7142857142857,
+          "drawsPerFrame": 0.9950738916256158,
+          "tilesLoaded": 2,
+          "uploadMs": 564.6400000001304
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 242,
+          "frameMedian": 7.255000000004657,
+          "frameP95": 17.30000000000291,
+          "frameP99": 24.525000000001455,
+          "over16_7": 12,
+          "over33": 0,
+          "drawMedian": 3.709999999962747,
+          "drawP95": 6.875,
+          "overlayMedian": 0,
+          "tilesMean": 301.11570247933884,
+          "drawsPerFrame": 0.9958677685950413,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 310,
+          "frameMedian": 2.679999999993015,
+          "frameP95": 15.184999999997672,
+          "frameP99": 69.43000000000757,
+          "over16_7": 12,
+          "over33": 10,
+          "drawMedian": 0.6100000001024455,
+          "drawP95": 3.215000000083819,
+          "overlayMedian": 0,
+          "tilesMean": 123.90645161290323,
+          "drawsPerFrame": 0.9967741935483871,
+          "tilesLoaded": 12,
+          "uploadMs": 1340.220000000205
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 483,
+          "frameMedian": 2.220000000001164,
+          "frameP95": 36.24000000000524,
+          "frameP99": 37.46500000001106,
+          "over16_7": 26,
+          "over33": 26,
+          "drawMedian": 0.3649999999906868,
+          "drawP95": 34.56000000005588,
+          "overlayMedian": 0,
+          "tilesMean": 45.21325051759835,
+          "drawsPerFrame": 0.9979296066252588,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 778,
+          "frameMedian": 1.860000000000582,
+          "frameP95": 4.745000000009895,
+          "frameP99": 35.83999999999651,
+          "over16_7": 10,
+          "over33": 10,
+          "drawMedian": 0.1699999999254942,
+          "drawP95": 0.2600000000093132,
+          "overlayMedian": 0,
+          "tilesMean": 14.88560411311054,
+          "drawsPerFrame": 0.9987146529562982,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "seconds": 43.395,
+      "rep": 0,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2706.034999999916,
+          "tilesLoaded": 446
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1567.6650000000373,
+          "tilesLoaded": 279
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 824.1399999998976,
+          "tilesLoaded": 171
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 3.0200000000186265,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 316,
+          "frameMedian": 3.3649999999997817,
+          "frameP95": 6.3400000000001455,
+          "frameP99": 17.664999999999964,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 1.1450000000186265,
+          "drawP95": 3.154999999795109,
+          "overlayMedian": 0,
+          "tilesMean": 121.93037974683544,
+          "drawsPerFrame": 0.9873417721518988,
+          "tilesLoaded": 135,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 326,
+          "frameMedian": 6,
+          "frameP95": 8.649999999999636,
+          "frameP99": 15.260000000000218,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 3.1550000000279397,
+          "drawP95": 4.800000000046566,
+          "overlayMedian": 0,
+          "tilesMean": 253.33128834355827,
+          "drawsPerFrame": 0.9969325153374233,
+          "tilesLoaded": 316,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 294,
+          "frameMedian": 6.729999999999563,
+          "frameP95": 8.2599999999984,
+          "frameP99": 12.164999999997235,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 5.085000000195578,
+          "drawP95": 6.525000000139698,
+          "overlayMedian": 0,
+          "tilesMean": 300.8537414965986,
+          "drawsPerFrame": 0.9965986394557823,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 291,
+          "frameMedian": 6.834999999999127,
+          "frameP95": 8.494999999998981,
+          "frameP99": 11.569999999999709,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 5.120000000111759,
+          "drawP95": 6.665000000037253,
+          "overlayMedian": 0,
+          "tilesMean": 301.49828178694156,
+          "drawsPerFrame": 0.9965635738831615,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 478,
+          "frameMedian": 3.1350000000020373,
+          "frameP95": 9.135000000002037,
+          "frameP99": 12.039999999993597,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.8250000001862645,
+          "drawP95": 6.745000000111759,
+          "overlayMedian": 0,
+          "tilesMean": 174.4246861924686,
+          "drawsPerFrame": 0.997907949790795,
+          "tilesLoaded": 25,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 954,
+          "frameMedian": 2.1599999999962165,
+          "frameP95": 2.680000000000291,
+          "frameP99": 3.1699999999982538,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.3099999998230487,
+          "drawP95": 0.4450000000651926,
+          "overlayMedian": 0,
+          "tilesMean": 45.28406708595388,
+          "drawsPerFrame": 0.9989517819706499,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 1292,
+          "frameMedian": 1.5200000000040745,
+          "frameP95": 1.9000000000014552,
+          "frameP99": 2.1600000000034925,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.14999999990686774,
+          "drawP95": 0.19500000006519258,
+          "overlayMedian": 0,
+          "tilesMean": 14.777089783281733,
+          "drawsPerFrame": 0.9992260061919505,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "seconds": 28.185,
+      "rep": 0,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 799.8549999999814,
+          "tilesLoaded": 380
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 197.4550000000745,
+          "tilesLoaded": 104
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 908.0149999998976,
+          "tilesLoaded": 387
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 13.914999999804422,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 150,
+          "frameMedian": 7.255000000000109,
+          "frameP95": 17.539999999999964,
+          "frameP99": 17.644999999999982,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.130000000121072,
+          "drawP95": 3.130000000121072,
+          "overlayMedian": 0.9850000001024455,
+          "tilesMean": 160.93333333333334,
+          "drawsPerFrame": 3.8933333333333335,
+          "tilesLoaded": 329,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 230,
+          "frameMedian": 8.675000000000182,
+          "frameP95": 12.7450000000008,
+          "frameP99": 17.690000000000055,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 2.6550000002607703,
+          "drawP95": 3.8999999999068677,
+          "overlayMedian": 0.29499999969266355,
+          "tilesMean": 239.2173913043478,
+          "drawsPerFrame": 3.982608695652174,
+          "tilesLoaded": 576,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 331,
+          "frameMedian": 5.9650000000001455,
+          "frameP95": 9.170000000000073,
+          "frameP99": 14.180000000000291,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.1099999998696148,
+          "drawP95": 1.6099999998696148,
+          "overlayMedian": 0.2450000001117587,
+          "tilesMean": 212.27794561933536,
+          "drawsPerFrame": 3.987915407854985,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 318,
+          "frameMedian": 6.390000000001237,
+          "frameP95": 8.784999999999854,
+          "frameP99": 10.515000000001237,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.1100000003352761,
+          "drawP95": 1.5999999998603016,
+          "overlayMedian": 0.2300000002142042,
+          "tilesMean": 207.44654088050314,
+          "drawsPerFrame": 3.9874213836477987,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 195,
+          "frameMedian": 9.905000000002474,
+          "frameP95": 16.4800000000032,
+          "frameP99": 31.200000000000728,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 1.5,
+          "drawP95": 6.089999999850988,
+          "overlayMedian": 0.7650000001303852,
+          "tilesMean": 269.2717948717949,
+          "drawsPerFrame": 3.9794871794871796,
+          "tilesLoaded": 12,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 254,
+          "frameMedian": 7.2149999999965075,
+          "frameP95": 12.875,
+          "frameP99": 14.659999999999854,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.4000000001396984,
+          "drawP95": 0.5800000000745058,
+          "overlayMedian": 0.23999999999068677,
+          "tilesMean": 72.99212598425197,
+          "drawsPerFrame": 3.984251968503937,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 276,
+          "frameMedian": 7.049999999999272,
+          "frameP95": 11.719999999997526,
+          "frameP99": 12.209999999999127,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.2599999997764826,
+          "drawP95": 0.3700000001117587,
+          "overlayMedian": 0.1650000000372529,
+          "tilesMean": 23.44927536231884,
+          "drawsPerFrame": 3.9855072463768115,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "seconds": 37.348,
+      "rep": 0,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2250.024999999907,
+          "tilesLoaded": 464
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 804.1799999999348,
+          "tilesLoaded": 164
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2304.1200000001118,
+          "tilesLoaded": 428
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 10.194999999832362,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 94,
+          "frameMedian": 8.99499999999989,
+          "frameP95": 29.76000000000022,
+          "frameP99": 120.74000000000024,
+          "over16_7": 19,
+          "over33": 1,
+          "drawMedian": 1.130000000121072,
+          "drawP95": 2.8899999998975545,
+          "overlayMedian": 1.1350000002421439,
+          "tilesMean": 159.56382978723406,
+          "drawsPerFrame": 3.8297872340425534,
+          "tilesLoaded": 124,
+          "uploadMs": 511.0099999997765
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 102,
+          "frameMedian": 19.655000000000655,
+          "frameP95": 25.709999999999127,
+          "frameP99": 32.82999999999993,
+          "over16_7": 79,
+          "over33": 1,
+          "drawMedian": 1.0000000002328306,
+          "drawP95": 1.5149999998975545,
+          "overlayMedian": 0.34999999962747097,
+          "tilesMean": 206.12745098039215,
+          "drawsPerFrame": 3.9607843137254903,
+          "tilesLoaded": 324,
+          "uploadMs": 1163.690000001341
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 188,
+          "frameMedian": 10.775000000001455,
+          "frameP95": 13.524999999999636,
+          "frameP99": 17.19999999999891,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.4000000001396984,
+          "drawP95": 1.6450000000186265,
+          "overlayMedian": 0.31499999994412065,
+          "tilesMean": 211.87234042553192,
+          "drawsPerFrame": 3.978723404255319,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 189,
+          "frameMedian": 10.534999999999854,
+          "frameP95": 13.130000000001019,
+          "frameP99": 16.974999999998545,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3250000001862645,
+          "drawP95": 1.619999999878928,
+          "overlayMedian": 0.33500000019557774,
+          "tilesMean": 207.7883597883598,
+          "drawsPerFrame": 3.9788359788359786,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 129,
+          "frameMedian": 15.889999999999418,
+          "frameP95": 34.099999999998545,
+          "frameP99": 34.529999999998836,
+          "over16_7": 27,
+          "over33": 4,
+          "drawMedian": 1.5649999999441206,
+          "drawP95": 4.195000000065193,
+          "overlayMedian": 0.9499999999534339,
+          "tilesMean": 274.5736434108527,
+          "drawsPerFrame": 3.9689922480620154,
+          "tilesLoaded": 8,
+          "uploadMs": 19.0250000001397
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 142,
+          "frameMedian": 14.330000000001746,
+          "frameP95": 15.955000000001746,
+          "frameP99": 17.75,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.6149999999906868,
+          "drawP95": 0.8950000004842877,
+          "overlayMedian": 0.5149999998975545,
+          "tilesMean": 73.01408450704226,
+          "drawsPerFrame": 3.971830985915493,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 181,
+          "frameMedian": 11.260000000002037,
+          "frameP95": 12.595000000001164,
+          "frameP99": 16.955000000001746,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.3649999999906868,
+          "drawP95": 0.5150000001303852,
+          "overlayMedian": 0.30999999959021807,
+          "tilesMean": 23.337016574585636,
+          "drawsPerFrame": 3.977900552486188,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "seconds": 38.827,
+      "rep": 0,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2201.024999999907,
+          "tilesLoaded": 456
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 812.7799999997951,
+          "tilesLoaded": 164
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2110.8349999999627,
+          "tilesLoaded": 420
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 6.455000000074506,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 123,
+          "frameMedian": 5.139999999999873,
+          "frameP95": 29.0649999999996,
+          "frameP99": 34.07999999999993,
+          "over16_7": 14,
+          "over33": 1,
+          "drawMedian": 1.0450000003911555,
+          "drawP95": 2.324999999953434,
+          "overlayMedian": 0,
+          "tilesMean": 157.9512195121951,
+          "drawsPerFrame": 3.869918699186992,
+          "tilesLoaded": 140,
+          "uploadMs": 550.1949999977369
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 106,
+          "frameMedian": 19.01000000000022,
+          "frameP95": 27.86999999999989,
+          "frameP99": 34.914999999999964,
+          "over16_7": 80,
+          "over33": 5,
+          "drawMedian": 0.93999999971129,
+          "drawP95": 1.5999999998603016,
+          "overlayMedian": 0,
+          "tilesMean": 205.93396226415095,
+          "drawsPerFrame": 3.9622641509433962,
+          "tilesLoaded": 332,
+          "uploadMs": 1282.0899999993853
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 243,
+          "frameMedian": 8.110000000000582,
+          "frameP95": 9.274999999997817,
+          "frameP99": 9.639999999999418,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3750000002328306,
+          "drawP95": 1.665000000037253,
+          "overlayMedian": 0,
+          "tilesMean": 211.78600823045267,
+          "drawsPerFrame": 3.983539094650206,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 242,
+          "frameMedian": 8.139999999999418,
+          "frameP95": 9.340000000000146,
+          "frameP99": 11.56499999999869,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.354999999748543,
+          "drawP95": 1.6850000000558794,
+          "overlayMedian": 0,
+          "tilesMean": 207.40495867768595,
+          "drawsPerFrame": 3.9834710743801653,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 175,
+          "frameMedian": 10.934999999997672,
+          "frameP95": 17.375,
+          "frameP99": 34.02499999999782,
+          "over16_7": 5,
+          "over33": 1,
+          "drawMedian": 1.5500000000465661,
+          "drawP95": 4.170000000158325,
+          "overlayMedian": 0,
+          "tilesMean": 263.3142857142857,
+          "drawsPerFrame": 3.9771428571428573,
+          "tilesLoaded": 16,
+          "uploadMs": 37.390000000363216
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 212,
+          "frameMedian": 9.404999999998836,
+          "frameP95": 10.059999999997672,
+          "frameP99": 10.564999999995052,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.6200000001117587,
+          "drawP95": 0.9349999995902181,
+          "overlayMedian": 0,
+          "tilesMean": 72.73584905660377,
+          "drawsPerFrame": 3.981132075471698,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 318,
+          "frameMedian": 6.239999999997963,
+          "frameP95": 6.9100000000034925,
+          "frameP99": 7.169999999998254,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.3150000001769513,
+          "drawP95": 0.39500000048428774,
+          "overlayMedian": 0,
+          "tilesMean": 23.38364779874214,
+          "drawsPerFrame": 3.9874213836477987,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "seconds": 25.318,
+      "rep": 0,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 754.5849999999627,
+          "tilesLoaded": 356
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 159.22999999998137,
+          "tilesLoaded": 92
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 790.6400000001304,
+          "tilesLoaded": 368
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 3.7700000000186265,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 207,
+          "frameMedian": 5.319999999999709,
+          "frameP95": 9.894999999999982,
+          "frameP99": 17.610000000000127,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.8549999999813735,
+          "drawP95": 3.159999999916181,
+          "overlayMedian": 0,
+          "tilesMean": 164.84541062801932,
+          "drawsPerFrame": 3.922705314009662,
+          "tilesLoaded": 408,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 286,
+          "frameMedian": 7.360000000000582,
+          "frameP95": 11.115000000000236,
+          "frameP99": 17.48999999999978,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.0800000003073364,
+          "drawP95": 3.979999999748543,
+          "overlayMedian": 0,
+          "tilesMean": 239.11888111888112,
+          "drawsPerFrame": 3.986013986013986,
+          "tilesLoaded": 596,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 393,
+          "frameMedian": 3.994999999999891,
+          "frameP95": 8.889999999999418,
+          "frameP99": 11.280000000000655,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.0599999998230487,
+          "drawP95": 1.779999999795109,
+          "overlayMedian": 0,
+          "tilesMean": 211.72519083969465,
+          "drawsPerFrame": 3.989821882951654,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 407,
+          "frameMedian": 3.9899999999997817,
+          "frameP95": 8.614999999999782,
+          "frameP99": 9.18500000000131,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.0000000002328306,
+          "drawP95": 1.6049999999813735,
+          "overlayMedian": 0,
+          "tilesMean": 208.06879606879608,
+          "drawsPerFrame": 3.9901719901719903,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 322,
+          "frameMedian": 5.1599999999998545,
+          "frameP95": 13.044999999998254,
+          "frameP99": 17.385000000002037,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.9400000004097819,
+          "drawP95": 5.445000000065193,
+          "overlayMedian": 0,
+          "tilesMean": 237.77639751552795,
+          "drawsPerFrame": 3.987577639751553,
+          "tilesLoaded": 16,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 490,
+          "frameMedian": 2.774999999997817,
+          "frameP95": 8.510000000002037,
+          "frameP99": 8.959999999999127,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.35000000009313226,
+          "drawP95": 0.5700000000651926,
+          "overlayMedian": 0,
+          "tilesMean": 73.03673469387755,
+          "drawsPerFrame": 3.9918367346938775,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 623,
+          "frameMedian": 2.1599999999998545,
+          "frameP95": 5.819999999999709,
+          "frameP99": 6.240000000001601,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.21999999997206032,
+          "drawP95": 0.2999999998137355,
+          "overlayMedian": 0,
+          "tilesMean": 23.345104333868377,
+          "drawsPerFrame": 3.9935794542536116,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "seconds": 33.635,
+      "rep": 0,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 256.5449999999255,
+          "tilesLoaded": 207
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 778.5900000000838,
+          "tilesLoaded": 486
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 255.94499999983236,
+          "tilesLoaded": 180
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 41.96999999997206,
+          "tilesLoaded": 27
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 102,
+          "frameMedian": 12.370000000000005,
+          "frameP95": 19.43000000000029,
+          "frameP99": 33.664999999999964,
+          "over16_7": 11,
+          "over33": 0,
+          "drawMedian": 2.110000000335276,
+          "drawP95": 5.3250000001862645,
+          "overlayMedian": 1.4750000000931323,
+          "tilesMean": 207.97058823529412,
+          "drawsPerFrame": 8.647058823529411,
+          "tilesLoaded": 459,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 104,
+          "frameMedian": 19.529999999999745,
+          "frameP95": 34.01500000000033,
+          "frameP99": 34.88500000000022,
+          "over16_7": 76,
+          "over33": 5,
+          "drawMedian": 6.294999999925494,
+          "drawP95": 8.135000000242144,
+          "overlayMedian": 0.6450000000186265,
+          "tilesMean": 461.6923076923077,
+          "drawsPerFrame": 8.913461538461538,
+          "tilesLoaded": 855,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 123,
+          "frameMedian": 16.524999999999636,
+          "frameP95": 17.6299999999992,
+          "frameP99": 32.409999999999854,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 2.7350000001024455,
+          "drawP95": 3.380000000121072,
+          "overlayMedian": 0.4100000001490116,
+          "tilesMean": 474.7317073170732,
+          "drawsPerFrame": 8.926829268292684,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 124,
+          "frameMedian": 16.279999999998836,
+          "frameP95": 17.720000000001164,
+          "frameP99": 33.465000000000146,
+          "over16_7": 7,
+          "over33": 0,
+          "drawMedian": 2.5349999996833503,
+          "drawP95": 3.2350000001024455,
+          "overlayMedian": 0.3950000002514571,
+          "tilesMean": 464.9516129032258,
+          "drawsPerFrame": 8.92741935483871,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 98,
+          "frameMedian": 20.635000000002037,
+          "frameP95": 30.93000000000029,
+          "frameP99": 35.284999999999854,
+          "over16_7": 71,
+          "over33": 2,
+          "drawMedian": 1.290000000037253,
+          "drawP95": 4.959999999962747,
+          "overlayMedian": 1.3449999997392297,
+          "tilesMean": 332.6326530612245,
+          "drawsPerFrame": 8.908163265306122,
+          "tilesLoaded": 18,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 102,
+          "frameMedian": 18.779999999998836,
+          "frameP95": 35.01000000000204,
+          "frameP99": 35.455000000001746,
+          "over16_7": 68,
+          "over33": 16,
+          "drawMedian": 0.8300000000745058,
+          "drawP95": 1.1700000003911555,
+          "overlayMedian": 0.30000000004656613,
+          "tilesMean": 162.44117647058823,
+          "drawsPerFrame": 8.911764705882353,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 112,
+          "frameMedian": 16.56999999999971,
+          "frameP95": 34.31499999999869,
+          "frameP99": 34.965000000000146,
+          "over16_7": 31,
+          "over33": 6,
+          "drawMedian": 0.34500000020489097,
+          "drawP95": 0.4949999996460974,
+          "overlayMedian": 0.25,
+          "tilesMean": 33.107142857142854,
+          "drawsPerFrame": 8.919642857142858,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "seconds": 42.989,
+      "rep": 0,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 897.9299999999348,
+          "tilesLoaded": 279
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 2016.2350000001024,
+          "tilesLoaded": 540
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 795.0049999998882,
+          "tilesLoaded": 225
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 298.7299999999814,
+          "tilesLoaded": 81
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 71,
+          "frameMedian": 11.845000000000255,
+          "frameP95": 43.695000000000164,
+          "frameP99": 102.73000000000002,
+          "over16_7": 21,
+          "over33": 11,
+          "drawMedian": 1.3000000002793968,
+          "drawP95": 2.6950000002980232,
+          "overlayMedian": 1.6499999999068677,
+          "tilesMean": 206.46478873239437,
+          "drawsPerFrame": 8.492957746478874,
+          "tilesLoaded": 198,
+          "uploadMs": 616.5499999998137
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 61,
+          "frameMedian": 34.45499999999993,
+          "frameP95": 51.289999999999964,
+          "frameP99": 52.01500000000033,
+          "over16_7": 57,
+          "over33": 32,
+          "drawMedian": 1.8550000002142042,
+          "drawP95": 3.0649999999441206,
+          "overlayMedian": 0.7700000004842877,
+          "tilesMean": 417.24590163934425,
+          "drawsPerFrame": 8.852459016393443,
+          "tilesLoaded": 513,
+          "uploadMs": 1142.094999999972
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 99,
+          "frameMedian": 20.224999999998545,
+          "frameP95": 21.3650000000016,
+          "frameP99": 22.075000000000728,
+          "over16_7": 96,
+          "over33": 0,
+          "drawMedian": 2.895000000251457,
+          "drawP95": 3.384999999543652,
+          "overlayMedian": 0.5949999999720603,
+          "tilesMean": 473.09090909090907,
+          "drawsPerFrame": 8.909090909090908,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 99,
+          "frameMedian": 20.474999999998545,
+          "frameP95": 21.330000000001746,
+          "frameP99": 21.840000000000146,
+          "over16_7": 96,
+          "over33": 0,
+          "drawMedian": 2.719999999506399,
+          "drawP95": 3.225000000325963,
+          "overlayMedian": 0.6350000000093132,
+          "tilesMean": 465.90909090909093,
+          "drawsPerFrame": 8.909090909090908,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 82,
+          "frameMedian": 24.780000000006112,
+          "frameP95": 28.485000000000582,
+          "frameP99": 41.93500000000131,
+          "over16_7": 80,
+          "over33": 1,
+          "drawMedian": 1.534999999916181,
+          "drawP95": 3.980000000214204,
+          "overlayMedian": 1.6399999998975545,
+          "tilesMean": 328.5,
+          "drawsPerFrame": 8.890243902439025,
+          "tilesLoaded": 18,
+          "uploadMs": 29.549999999348074
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 83,
+          "frameMedian": 23.614999999997963,
+          "frameP95": 27.459999999999127,
+          "frameP99": 30.535000000003492,
+          "over16_7": 80,
+          "over33": 0,
+          "drawMedian": 1.0750000001862645,
+          "drawP95": 1.354999999748543,
+          "overlayMedian": 0.3900000003632158,
+          "tilesMean": 163.0843373493976,
+          "drawsPerFrame": 8.891566265060241,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 93,
+          "frameMedian": 20.330000000001746,
+          "frameP95": 26.010000000002037,
+          "frameP99": 26.62000000000262,
+          "over16_7": 90,
+          "over33": 0,
+          "drawMedian": 0.4800000002142042,
+          "drawP95": 0.5750000004190952,
+          "overlayMedian": 0.3300000000745058,
+          "tilesMean": 33.193548387096776,
+          "drawsPerFrame": 8.903225806451612,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "seconds": 41.147,
+      "rep": 0,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 900.6599999999162,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 1978.3200000000652,
+          "tilesLoaded": 531
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 741.0050000001211,
+          "tilesLoaded": 216
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 226.1950000000652,
+          "tilesLoaded": 63
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 97,
+          "frameMedian": 6.6850000000004,
+          "frameP95": 33.99499999999989,
+          "frameP99": 173.115,
+          "over16_7": 21,
+          "over33": 4,
+          "drawMedian": 1.0949999999720603,
+          "drawP95": 2.3200000002980232,
+          "overlayMedian": 0,
+          "tilesMean": 214.98969072164948,
+          "drawsPerFrame": 8.628865979381443,
+          "tilesLoaded": 216,
+          "uploadMs": 743.5850000004284
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 64,
+          "frameMedian": 32.43500000000131,
+          "frameP95": 50.23499999999967,
+          "frameP99": 51.98499999999967,
+          "over16_7": 59,
+          "over33": 22,
+          "drawMedian": 1.6600000001490116,
+          "drawP95": 2.619999999878928,
+          "overlayMedian": 0,
+          "tilesMean": 421.734375,
+          "drawsPerFrame": 8.859375,
+          "tilesLoaded": 540,
+          "uploadMs": 1329.2300000006799
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 124,
+          "frameMedian": 16.25,
+          "frameP95": 16.709999999999127,
+          "frameP99": 17.61999999999898,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.944999999832362,
+          "drawP95": 3.4400000001769513,
+          "overlayMedian": 0,
+          "tilesMean": 475.6209677419355,
+          "drawsPerFrame": 8.92741935483871,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 125,
+          "frameMedian": 16.080000000001746,
+          "frameP95": 16.710000000002765,
+          "frameP99": 17.150000000001455,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.804999999469146,
+          "drawP95": 3.3549999999813735,
+          "overlayMedian": 0,
+          "tilesMean": 465.84,
+          "drawsPerFrame": 8.928,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 118,
+          "frameMedian": 16.724999999998545,
+          "frameP95": 34.62000000000262,
+          "frameP99": 35.04000000000087,
+          "over16_7": 33,
+          "over33": 6,
+          "drawMedian": 1.2949999996926636,
+          "drawP95": 4.475000000093132,
+          "overlayMedian": 0,
+          "tilesMean": 321.10169491525426,
+          "drawsPerFrame": 8.923728813559322,
+          "tilesLoaded": 27,
+          "uploadMs": 39.79000000003725
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 121,
+          "frameMedian": 16.49500000000262,
+          "frameP95": 33.15999999999622,
+          "frameP99": 34.48999999999796,
+          "over16_7": 11,
+          "over33": 2,
+          "drawMedian": 1.0450000001583248,
+          "drawP95": 1.319999999832362,
+          "overlayMedian": 0,
+          "tilesMean": 164.52892561983472,
+          "drawsPerFrame": 8.925619834710744,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 150,
+          "frameMedian": 13.580000000001746,
+          "frameP95": 14.544999999998254,
+          "frameP99": 17.4800000000032,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.4050000000279397,
+          "drawP95": 0.5449999999254942,
+          "overlayMedian": 0,
+          "tilesMean": 33.54,
+          "drawsPerFrame": 8.94,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "seconds": 31.35,
+      "rep": 0,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 195.20999999996275,
+          "tilesLoaded": 180
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 680.6550000000279,
+          "tilesLoaded": 459
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 185.5250000001397,
+          "tilesLoaded": 144
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 10.204999999841675,
+          "tilesLoaded": 9
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 148,
+          "frameMedian": 9.389999999999873,
+          "frameP95": 16.784999999999854,
+          "frameP99": 17.819999999999936,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 2,
+          "drawP95": 5.2299999999813735,
+          "overlayMedian": 0,
+          "tilesMean": 220.27027027027026,
+          "drawsPerFrame": 8.756756756756756,
+          "tilesLoaded": 639,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 123,
+          "frameMedian": 15.914999999999964,
+          "frameP95": 34.26499999999942,
+          "frameP99": 34.98999999999978,
+          "over16_7": 30,
+          "over33": 6,
+          "drawMedian": 6.2349999994039536,
+          "drawP95": 7.580000000540167,
+          "overlayMedian": 0,
+          "tilesMean": 485.6341463414634,
+          "drawsPerFrame": 8.926829268292684,
+          "tilesLoaded": 981,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 159,
+          "frameMedian": 12.969999999999345,
+          "frameP95": 17.479999999999563,
+          "frameP99": 29.18499999999949,
+          "over16_7": 5,
+          "over33": 0,
+          "drawMedian": 2.404999999795109,
+          "drawP95": 3.665000000502914,
+          "overlayMedian": 0,
+          "tilesMean": 475.8679245283019,
+          "drawsPerFrame": 8.943396226415095,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 161,
+          "frameMedian": 12.909999999999854,
+          "frameP95": 16.93500000000131,
+          "frameP99": 28.645000000000437,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 2.37999999942258,
+          "drawP95": 3.18999999971129,
+          "overlayMedian": 0,
+          "tilesMean": 466.0993788819876,
+          "drawsPerFrame": 8.944099378881987,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 157,
+          "frameMedian": 12.555000000000291,
+          "frameP95": 24.479999999999563,
+          "frameP99": 32.86999999999898,
+          "over16_7": 10,
+          "over33": 0,
+          "drawMedian": 1.1399999998975545,
+          "drawP95": 3.4000000001396984,
+          "overlayMedian": 0,
+          "tilesMean": 316.0891719745223,
+          "drawsPerFrame": 8.94267515923567,
+          "tilesLoaded": 18,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 178,
+          "frameMedian": 11.880000000001019,
+          "frameP95": 15.225000000002183,
+          "frameP99": 17.44499999999971,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.7549999996554106,
+          "drawP95": 1.0150000003632158,
+          "overlayMedian": 0,
+          "tilesMean": 163.56741573033707,
+          "drawsPerFrame": 8.94943820224719,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 238,
+          "frameMedian": 8.110000000000582,
+          "frameP95": 11.655000000002474,
+          "frameP99": 12.725000000002183,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.33500000019557774,
+          "drawP95": 0.4599999994970858,
+          "overlayMedian": 0,
+          "tilesMean": 33.65546218487395,
+          "drawsPerFrame": 8.96218487394958,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "seconds": 84.952,
+      "rep": 1,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 8140.094999999972,
+          "tilesLoaded": 500
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4795.689999999944,
+          "tilesLoaded": 296
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 3029.1200000001118,
+          "tilesLoaded": 203
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 4.125,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 151,
+          "frameMedian": 5.109999999998763,
+          "frameP95": 17.55999999999949,
+          "frameP99": 103.73500000000058,
+          "over16_7": 3,
+          "over33": 3,
+          "drawMedian": 0.9699999999720603,
+          "drawP95": 2.9299999999348074,
+          "overlayMedian": 0.5200000000186265,
+          "tilesMean": 130.6291390728477,
+          "drawsPerFrame": 0.9735099337748344,
+          "tilesLoaded": 26,
+          "uploadMs": 562.3400000005495
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 100,
+          "frameMedian": 15.819999999999709,
+          "frameP95": 33,
+          "frameP99": 44.17499999999927,
+          "over16_7": 14,
+          "over33": 2,
+          "drawMedian": 0.6899999999441206,
+          "drawP95": 1.3300000000745058,
+          "overlayMedian": 0.10499999998137355,
+          "tilesMean": 220.18,
+          "drawsPerFrame": 0.99,
+          "tilesLoaded": 96,
+          "uploadMs": 1508.5649999999441
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 197,
+          "frameMedian": 9.220000000001164,
+          "frameP95": 10.00499999999738,
+          "frameP99": 17.69999999999709,
+          "over16_7": 1,
+          "over33": 1,
+          "drawMedian": 3.744999999878928,
+          "drawP95": 4.180000000167638,
+          "overlayMedian": 0.15999999991618097,
+          "tilesMean": 300.25888324873097,
+          "drawsPerFrame": 0.9949238578680203,
+          "tilesLoaded": 1,
+          "uploadMs": 194.06499999994412
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 212,
+          "frameMedian": 9.285000000003492,
+          "frameP95": 10.355000000003201,
+          "frameP99": 11.115000000005239,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 3.790000000037253,
+          "drawP95": 4.194999999832362,
+          "overlayMedian": 0.1650000000372529,
+          "tilesMean": 301.10849056603774,
+          "drawsPerFrame": 0.9952830188679245,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 233,
+          "frameMedian": 4.274999999994179,
+          "frameP95": 16.755000000004657,
+          "frameP99": 62.44000000000233,
+          "over16_7": 9,
+          "over33": 5,
+          "drawMedian": 0.6750000000465661,
+          "drawP95": 3.859999999869615,
+          "overlayMedian": 0.34000000008381903,
+          "tilesMean": 147.64377682403435,
+          "drawsPerFrame": 0.9957081545064378,
+          "tilesLoaded": 11,
+          "uploadMs": 1258.2349999998696
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 438,
+          "frameMedian": 3.3099999999976717,
+          "frameP95": 10.689999999987776,
+          "frameP99": 37.11000000000058,
+          "over16_7": 14,
+          "over33": 13,
+          "drawMedian": 0.36999999987892807,
+          "drawP95": 0.48499999986961484,
+          "overlayMedian": 0.10499999998137355,
+          "tilesMean": 45.43835616438356,
+          "drawsPerFrame": 0.997716894977169,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 731,
+          "frameMedian": 2.570000000006985,
+          "frameP95": 3.5050000000046566,
+          "frameP99": 5.439999999987776,
+          "over16_7": 3,
+          "over33": 3,
+          "drawMedian": 0.1699999999254942,
+          "drawP95": 0.23499999986961484,
+          "overlayMedian": 0.09999999986030161,
+          "tilesMean": 14.751025991792066,
+          "drawsPerFrame": 0.9986320109439124,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "seconds": 42.923,
+      "rep": 1,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2669.5699999998324,
+          "tilesLoaded": 452
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1533.0549999999348,
+          "tilesLoaded": 280
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 871.5749999999534,
+          "tilesLoaded": 179
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 4.324999999953434,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 253,
+          "frameMedian": 4.194999999999936,
+          "frameP95": 7.2800000000002,
+          "frameP99": 17.675000000000182,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 1.1700000001583248,
+          "drawP95": 3.449999999953434,
+          "overlayMedian": 0.3799999998882413,
+          "tilesMean": 124.93675889328063,
+          "drawsPerFrame": 0.9841897233201581,
+          "tilesLoaded": 118,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 302,
+          "frameMedian": 6.670000000000073,
+          "frameP95": 9.360000000000582,
+          "frameP99": 13.9350000000004,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.915000000037253,
+          "drawP95": 4.689999999944121,
+          "overlayMedian": 0.10499999998137355,
+          "tilesMean": 248.9337748344371,
+          "drawsPerFrame": 0.9966887417218543,
+          "tilesLoaded": 294,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 254,
+          "frameMedian": 7.5900000000001455,
+          "frameP95": 10.264999999999418,
+          "frameP99": 14.665000000000873,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 4.909999999916181,
+          "drawP95": 6.454999999841675,
+          "overlayMedian": 0.09499999997206032,
+          "tilesMean": 300.748031496063,
+          "drawsPerFrame": 0.9960629921259843,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 252,
+          "frameMedian": 7.514999999999418,
+          "frameP95": 10.485000000000582,
+          "frameP99": 12.979999999999563,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 4.790000000037253,
+          "drawP95": 6.78000000002794,
+          "overlayMedian": 0.09499999997206032,
+          "tilesMean": 301.1031746031746,
+          "drawsPerFrame": 0.996031746031746,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 348,
+          "frameMedian": 4.769999999996799,
+          "frameP95": 11.164999999993597,
+          "frameP99": 15.680000000000291,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.0200000000186265,
+          "drawP95": 6.944999999832362,
+          "overlayMedian": 0.3349999999627471,
+          "tilesMean": 192.0344827586207,
+          "drawsPerFrame": 0.9971264367816092,
+          "tilesLoaded": 20,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 663,
+          "frameMedian": 2.9500000000043656,
+          "frameP95": 3.4750000000058208,
+          "frameP99": 3.834999999999127,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.3150000001769513,
+          "drawP95": 0.4050000000279397,
+          "overlayMedian": 0.07000000006519258,
+          "tilesMean": 45.38914027149321,
+          "drawsPerFrame": 0.9984917043740573,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 797,
+          "frameMedian": 2.459999999999127,
+          "frameP95": 2.8300000000017462,
+          "frameP99": 3.3800000000046566,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.1600000001490116,
+          "drawP95": 0.2050000000745058,
+          "overlayMedian": 0.060000000055879354,
+          "tilesMean": 14.818067754077791,
+          "drawsPerFrame": 0.998745294855709,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "seconds": 42.73,
+      "rep": 1,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2678.1450000000186,
+          "tilesLoaded": 447
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1540.0549999999348,
+          "tilesLoaded": 277
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 842.2950000001583,
+          "tilesLoaded": 172
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 2.784999999916181,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 325,
+          "frameMedian": 3.3350000000000364,
+          "frameP95": 6.125,
+          "frameP99": 17.57000000000005,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 1.1100000001024455,
+          "drawP95": 3.1149999999906868,
+          "overlayMedian": 0,
+          "tilesMean": 121.54153846153847,
+          "drawsPerFrame": 0.9876923076923076,
+          "tilesLoaded": 135,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 327,
+          "frameMedian": 6.025000000001455,
+          "frameP95": 8.179999999999382,
+          "frameP99": 16.704999999999927,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 3.175000000046566,
+          "drawP95": 4.614999999990687,
+          "overlayMedian": 0,
+          "tilesMean": 253.77675840978594,
+          "drawsPerFrame": 0.9969418960244648,
+          "tilesLoaded": 317,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 297,
+          "frameMedian": 6.665000000000873,
+          "frameP95": 8.264999999999418,
+          "frameP99": 12.604999999999563,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 4.964999999850988,
+          "drawP95": 6.410000000149012,
+          "overlayMedian": 0,
+          "tilesMean": 300.1245791245791,
+          "drawsPerFrame": 0.9966329966329966,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 296,
+          "frameMedian": 6.6599999999998545,
+          "frameP95": 8.350000000002183,
+          "frameP99": 10.56000000000131,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 5.044999999925494,
+          "drawP95": 6.540000000037253,
+          "overlayMedian": 0,
+          "tilesMean": 301.4594594594595,
+          "drawsPerFrame": 0.9966216216216216,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 498,
+          "frameMedian": 2.9899999999979627,
+          "frameP95": 9.635000000002037,
+          "frameP99": 13.360000000000582,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.9850000001024455,
+          "drawP95": 6.734999999869615,
+          "overlayMedian": 0,
+          "tilesMean": 169.71686746987953,
+          "drawsPerFrame": 0.9979919678714859,
+          "tilesLoaded": 23,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 1025,
+          "frameMedian": 1.9899999999979627,
+          "frameP95": 2.3549999999959255,
+          "frameP99": 2.5449999999982538,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.2999999998137355,
+          "drawP95": 0.3850000000093132,
+          "overlayMedian": 0,
+          "tilesMean": 45.31219512195122,
+          "drawsPerFrame": 0.9990243902439024,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 1359,
+          "frameMedian": 1.4499999999970896,
+          "frameP95": 1.7600000000020373,
+          "frameP99": 2.0100000000020373,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.14500000001862645,
+          "drawP95": 0.18999999994412065,
+          "overlayMedian": 0,
+          "tilesMean": 14.800588668138337,
+          "drawsPerFrame": 0.9992641648270787,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "seconds": 82.676,
+      "rep": 1,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 7975.9550000000745,
+          "tilesLoaded": 492
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4724.389999999898,
+          "tilesLoaded": 296
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 2998.1500000001397,
+          "tilesLoaded": 204
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 3.4500000001862645,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 205,
+          "frameMedian": 3.594999999999345,
+          "frameP95": 16.94499999999971,
+          "frameP99": 17.72499999999991,
+          "over16_7": 3,
+          "over33": 2,
+          "drawMedian": 0.7700000000186265,
+          "drawP95": 2.834999999962747,
+          "overlayMedian": 0,
+          "tilesMean": 124.4390243902439,
+          "drawsPerFrame": 0.9804878048780488,
+          "tilesLoaded": 33,
+          "uploadMs": 606.9850000001024
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 96,
+          "frameMedian": 15.170000000001892,
+          "frameP95": 32.32500000000073,
+          "frameP99": 553.7799999999988,
+          "over16_7": 10,
+          "over33": 4,
+          "drawMedian": 0.7099999999627471,
+          "drawP95": 1.290000000037253,
+          "overlayMedian": 0,
+          "tilesMean": 228.59375,
+          "drawsPerFrame": 0.9895833333333334,
+          "tilesLoaded": 92,
+          "uploadMs": 1632.3750000009313
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 203,
+          "frameMedian": 7.205000000001746,
+          "frameP95": 8.489999999997963,
+          "frameP99": 17.665000000000873,
+          "over16_7": 2,
+          "over33": 2,
+          "drawMedian": 3.7250000000931323,
+          "drawP95": 4.435000000055879,
+          "overlayMedian": 0,
+          "tilesMean": 302.04433497536945,
+          "drawsPerFrame": 0.9950738916256158,
+          "tilesLoaded": 2,
+          "uploadMs": 537.3449999999721
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 240,
+          "frameMedian": 7.5200000000040745,
+          "frameP95": 15.214999999996508,
+          "frameP99": 24.720000000001164,
+          "over16_7": 9,
+          "over33": 0,
+          "drawMedian": 3.824999999953434,
+          "drawP95": 4.510000000009313,
+          "overlayMedian": 0,
+          "tilesMean": 300.97083333333336,
+          "drawsPerFrame": 0.9958333333333333,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 307,
+          "frameMedian": 2.7149999999965075,
+          "frameP95": 10.809999999997672,
+          "frameP99": 94.96499999999651,
+          "over16_7": 12,
+          "over33": 8,
+          "drawMedian": 0.625,
+          "drawP95": 3.4799999999813735,
+          "overlayMedian": 0,
+          "tilesMean": 126.81758957654723,
+          "drawsPerFrame": 0.996742671009772,
+          "tilesLoaded": 11,
+          "uploadMs": 1302.5899999996182
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 479,
+          "frameMedian": 2.2599999999947613,
+          "frameP95": 36.195000000006985,
+          "frameP99": 37.49499999999534,
+          "over16_7": 25,
+          "over33": 25,
+          "drawMedian": 0.3649999999906868,
+          "drawP95": 35.109999999869615,
+          "overlayMedian": 0,
+          "tilesMean": 45.36116910229645,
+          "drawsPerFrame": 0.9979123173277662,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 785,
+          "frameMedian": 1.8300000000017462,
+          "frameP95": 3.904999999998836,
+          "frameP99": 36.35500000001048,
+          "over16_7": 11,
+          "over33": 11,
+          "drawMedian": 0.1699999999254942,
+          "drawP95": 0.25500000012107193,
+          "overlayMedian": 0,
+          "tilesMean": 14.82547770700637,
+          "drawsPerFrame": 0.9987261146496815,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "seconds": 36.86,
+      "rep": 1,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2243.5,
+          "tilesLoaded": 464
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 798.6950000000652,
+          "tilesLoaded": 164
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2230.5400000000373,
+          "tilesLoaded": 424
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 9.31499999994412,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 97,
+          "frameMedian": 8.824999999999818,
+          "frameP95": 26.86499999999978,
+          "frameP99": 120.09999999999991,
+          "over16_7": 17,
+          "over33": 3,
+          "drawMedian": 1.1850000000558794,
+          "drawP95": 2.815000000409782,
+          "overlayMedian": 1.1700000001583248,
+          "tilesMean": 158.50515463917526,
+          "drawsPerFrame": 3.8350515463917527,
+          "tilesLoaded": 128,
+          "uploadMs": 520.5000000009313
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 98,
+          "frameMedian": 20.5,
+          "frameP95": 28.0099999999984,
+          "frameP99": 172.80499999999938,
+          "over16_7": 79,
+          "over33": 3,
+          "drawMedian": 1.0549999999348074,
+          "drawP95": 1.5849999997299165,
+          "overlayMedian": 0.41500000027008355,
+          "tilesMean": 205.8469387755102,
+          "drawsPerFrame": 3.9591836734693877,
+          "tilesLoaded": 320,
+          "uploadMs": 1176.7400000006892
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 186,
+          "frameMedian": 10.640000000001237,
+          "frameP95": 13.420000000000073,
+          "frameP99": 17.55999999999949,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.444999999832362,
+          "drawP95": 1.6899999999441206,
+          "overlayMedian": 0.3449999999720603,
+          "tilesMean": 211.3763440860215,
+          "drawsPerFrame": 3.978494623655914,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 190,
+          "frameMedian": 10.459999999999127,
+          "frameP95": 13.43500000000131,
+          "frameP99": 17.575000000000728,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3599999998696148,
+          "drawP95": 1.6750000000465661,
+          "overlayMedian": 0.3300000000745058,
+          "tilesMean": 207.57894736842104,
+          "drawsPerFrame": 3.9789473684210526,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 129,
+          "frameMedian": 15.525000000001455,
+          "frameP95": 34.35499999999956,
+          "frameP99": 34.81999999999971,
+          "over16_7": 22,
+          "over33": 7,
+          "drawMedian": 1.4599999997299165,
+          "drawP95": 3.6950000000651926,
+          "overlayMedian": 0.8899999998975545,
+          "tilesMean": 263.90697674418607,
+          "drawsPerFrame": 3.9689922480620154,
+          "tilesLoaded": 8,
+          "uploadMs": 19.46999999973923
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 142,
+          "frameMedian": 14.235000000000582,
+          "frameP95": 15.845000000001164,
+          "frameP99": 17.6150000000016,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.5300000000279397,
+          "drawP95": 0.8200000000651926,
+          "overlayMedian": 0.2849999996833503,
+          "tilesMean": 73.01408450704226,
+          "drawsPerFrame": 3.971830985915493,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 174,
+          "frameMedian": 11.580000000001746,
+          "frameP95": 12.785000000003492,
+          "frameP99": 17.584999999999127,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.3600000001024455,
+          "drawP95": 0.4800000002142042,
+          "overlayMedian": 0.45499999984167516,
+          "tilesMean": 23.35632183908046,
+          "drawsPerFrame": 3.9770114942528734,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "seconds": 27.731,
+      "rep": 1,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 823.1850000000559,
+          "tilesLoaded": 392
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 183.625,
+          "tilesLoaded": 104
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 870.8899999998976,
+          "tilesLoaded": 383
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 8.789999999804422,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 151,
+          "frameMedian": 7.5750000000000455,
+          "frameP95": 17.460000000000036,
+          "frameP99": 17.63000000000011,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.1599999996833503,
+          "drawP95": 3.3149999999441206,
+          "overlayMedian": 0.9749999998603016,
+          "tilesMean": 161.66887417218544,
+          "drawsPerFrame": 3.8940397350993377,
+          "tilesLoaded": 321,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 226,
+          "frameMedian": 9.134999999999309,
+          "frameP95": 12.534999999999854,
+          "frameP99": 17.414999999999964,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.744999999878928,
+          "drawP95": 3.859999999869615,
+          "overlayMedian": 0.3099999998230487,
+          "tilesMean": 238.84513274336283,
+          "drawsPerFrame": 3.982300884955752,
+          "tilesLoaded": 572,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 316,
+          "frameMedian": 6.255000000001019,
+          "frameP95": 9.319999999999709,
+          "frameP99": 12.260000000000218,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.1699999999254942,
+          "drawP95": 1.709999999962747,
+          "overlayMedian": 0.2299999997485429,
+          "tilesMean": 211.63291139240508,
+          "drawsPerFrame": 3.9873417721518987,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 324,
+          "frameMedian": 6.309999999999491,
+          "frameP95": 9.06499999999869,
+          "frameP99": 9.819999999999709,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.1099999998696148,
+          "drawP95": 1.6149999999906868,
+          "overlayMedian": 0.1849999998230487,
+          "tilesMean": 207.46913580246914,
+          "drawsPerFrame": 3.9876543209876543,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 197,
+          "frameMedian": 10.005000000001019,
+          "frameP95": 15.915000000000873,
+          "frameP99": 31.299999999999272,
+          "over16_7": 5,
+          "over33": 0,
+          "drawMedian": 1.4649999998509884,
+          "drawP95": 5.31499999971129,
+          "overlayMedian": 0.7550000001210719,
+          "tilesMean": 270.34010152284264,
+          "drawsPerFrame": 3.979695431472081,
+          "tilesLoaded": 16,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 259,
+          "frameMedian": 7.850000000002183,
+          "frameP95": 12.710000000002765,
+          "frameP99": 13.895000000000437,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.3949999997857958,
+          "drawP95": 0.5649999999441206,
+          "overlayMedian": 0.3250000001862645,
+          "tilesMean": 73.35907335907336,
+          "drawsPerFrame": 3.9845559845559846,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 276,
+          "frameMedian": 7,
+          "frameP95": 11.845000000001164,
+          "frameP99": 12.81000000000131,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.2699999997857958,
+          "drawP95": 0.4199999999254942,
+          "overlayMedian": 0.16000000038184226,
+          "tilesMean": 23.3768115942029,
+          "drawsPerFrame": 3.9855072463768115,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "seconds": 26.91,
+      "rep": 1,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 741.7450000001118,
+          "tilesLoaded": 356
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 163.91500000003725,
+          "tilesLoaded": 88
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 822.2849999999162,
+          "tilesLoaded": 372
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 5.659999999916181,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 206,
+          "frameMedian": 5.279999999999973,
+          "frameP95": 11.135000000000218,
+          "frameP99": 17.759999999999764,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 1.8850000000093132,
+          "drawP95": 3.1900000001769513,
+          "overlayMedian": 0,
+          "tilesMean": 163.1504854368932,
+          "drawsPerFrame": 3.9223300970873787,
+          "tilesLoaded": 412,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 281,
+          "frameMedian": 7.1599999999998545,
+          "frameP95": 11.414999999999964,
+          "frameP99": 17.50500000000011,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.205000000074506,
+          "drawP95": 4.169999999925494,
+          "overlayMedian": 0,
+          "tilesMean": 239.35231316725978,
+          "drawsPerFrame": 3.98576512455516,
+          "tilesLoaded": 588,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 394,
+          "frameMedian": 4.095000000001164,
+          "frameP95": 8.885000000000218,
+          "frameP99": 10.835000000000946,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.0700000002980232,
+          "drawP95": 1.7349999996367842,
+          "overlayMedian": 0,
+          "tilesMean": 211.39086294416245,
+          "drawsPerFrame": 3.989847715736041,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 400,
+          "frameMedian": 3.8549999999995634,
+          "frameP95": 8.720000000001164,
+          "frameP99": 10.209999999999127,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.0149999996647239,
+          "drawP95": 1.6249999995343387,
+          "overlayMedian": 0,
+          "tilesMean": 207.07,
+          "drawsPerFrame": 3.99,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 310,
+          "frameMedian": 5.75,
+          "frameP95": 12.670000000001892,
+          "frameP99": 15.965000000000146,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 1.0249999999068677,
+          "drawP95": 4.345000000204891,
+          "overlayMedian": 0,
+          "tilesMean": 237.2516129032258,
+          "drawsPerFrame": 3.9870967741935486,
+          "tilesLoaded": 12,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 498,
+          "frameMedian": 2.6699999999982538,
+          "frameP95": 8.380000000001019,
+          "frameP99": 8.764999999999418,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.3449999997392297,
+          "drawP95": 0.5850000001955777,
+          "overlayMedian": 0,
+          "tilesMean": 72.90763052208835,
+          "drawsPerFrame": 3.9919678714859437,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 627,
+          "frameMedian": 2.100000000002183,
+          "frameP95": 5.9649999999965075,
+          "frameP99": 6.444999999999709,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.21000000019557774,
+          "drawP95": 0.28499999991618097,
+          "overlayMedian": 0,
+          "tilesMean": 23.43859649122807,
+          "drawsPerFrame": 3.993620414673046,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "seconds": 38.484,
+      "rep": 1,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2124.625,
+          "tilesLoaded": 456
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 852.8850000000093,
+          "tilesLoaded": 164
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2123.659999999916,
+          "tilesLoaded": 420
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 6.1399999998975545,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 123,
+          "frameMedian": 5.069999999999709,
+          "frameP95": 22.825000000000273,
+          "frameP99": 34.835000000000036,
+          "over16_7": 15,
+          "over33": 3,
+          "drawMedian": 1.024999999674037,
+          "drawP95": 2.4199999996926636,
+          "overlayMedian": 0,
+          "tilesMean": 156.85365853658536,
+          "drawsPerFrame": 3.869918699186992,
+          "tilesLoaded": 140,
+          "uploadMs": 530.5300000007264
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 108,
+          "frameMedian": 18.829999999999927,
+          "frameP95": 34.54500000000007,
+          "frameP99": 34.92500000000109,
+          "over16_7": 74,
+          "over33": 7,
+          "drawMedian": 1.0749999999534339,
+          "drawP95": 1.6149999999906868,
+          "overlayMedian": 0,
+          "tilesMean": 208.15740740740742,
+          "drawsPerFrame": 3.962962962962963,
+          "tilesLoaded": 328,
+          "uploadMs": 1216.7300000002142
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 244,
+          "frameMedian": 8.135000000002037,
+          "frameP95": 9.205000000001746,
+          "frameP99": 9.645000000000437,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3750000002328306,
+          "drawP95": 1.6350000000093132,
+          "overlayMedian": 0,
+          "tilesMean": 212.24590163934425,
+          "drawsPerFrame": 3.9836065573770494,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 245,
+          "frameMedian": 8.065000000002328,
+          "frameP95": 9.290000000000873,
+          "frameP99": 10.87999999999738,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3750000002328306,
+          "drawP95": 1.6299999998882413,
+          "overlayMedian": 0,
+          "tilesMean": 207.24897959183673,
+          "drawsPerFrame": 3.983673469387755,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 179,
+          "frameMedian": 10.780000000002474,
+          "frameP95": 16.104999999995925,
+          "frameP99": 32.57500000000073,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 1.5399999998044223,
+          "drawP95": 4.249999999767169,
+          "overlayMedian": 0,
+          "tilesMean": 259.12849162011173,
+          "drawsPerFrame": 3.977653631284916,
+          "tilesLoaded": 12,
+          "uploadMs": 24.375
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 218,
+          "frameMedian": 9.244999999995343,
+          "frameP95": 9.845000000001164,
+          "frameP99": 10.110000000000582,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.5799999996088445,
+          "drawP95": 0.7350000003352761,
+          "overlayMedian": 0,
+          "tilesMean": 72.77064220183486,
+          "drawsPerFrame": 3.981651376146789,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 344,
+          "frameMedian": 5.75,
+          "frameP95": 6.389999999999418,
+          "frameP99": 6.870000000002619,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.28999999980442226,
+          "drawP95": 0.35499999998137355,
+          "overlayMedian": 0,
+          "tilesMean": 23.430232558139537,
+          "drawsPerFrame": 3.988372093023256,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 20,
+      "seconds": 42.395,
+      "rep": 1,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 951.6599999999162,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 1981.315000000177,
+          "tilesLoaded": 540
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 785.8649999999907,
+          "tilesLoaded": 216
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 272.34499999997206,
+          "tilesLoaded": 81
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 71,
+          "frameMedian": 11.770000000000437,
+          "frameP95": 51.524999999999636,
+          "frameP99": 137.18000000000006,
+          "over16_7": 19,
+          "over33": 8,
+          "drawMedian": 1.3549999995157123,
+          "drawP95": 2.6950000000651926,
+          "overlayMedian": 1.619999999878928,
+          "tilesMean": 204.98591549295776,
+          "drawsPerFrame": 8.492957746478874,
+          "tilesLoaded": 189,
+          "uploadMs": 631.1599999999162
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 59,
+          "frameMedian": 35.55000000000018,
+          "frameP95": 50.274999999999636,
+          "frameP99": 50.93999999999869,
+          "over16_7": 55,
+          "over33": 33,
+          "drawMedian": 1.875,
+          "drawP95": 2.979999999748543,
+          "overlayMedian": 0.7149999993853271,
+          "tilesMean": 420.4237288135593,
+          "drawsPerFrame": 8.847457627118644,
+          "tilesLoaded": 504,
+          "uploadMs": 1187.3349999987986
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 100,
+          "frameMedian": 19.960000000002765,
+          "frameP95": 21.465000000000146,
+          "frameP99": 21.844999999997526,
+          "over16_7": 96,
+          "over33": 0,
+          "drawMedian": 2.774999999674037,
+          "drawP95": 3.3200000002980232,
+          "overlayMedian": 0.5800000000745058,
+          "tilesMean": 474.39,
+          "drawsPerFrame": 8.91,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 100,
+          "frameMedian": 19.965000000000146,
+          "frameP95": 21.549999999999272,
+          "frameP99": 21.81499999999869,
+          "over16_7": 98,
+          "over33": 0,
+          "drawMedian": 2.6149999999906868,
+          "drawP95": 3.1899999999441206,
+          "overlayMedian": 0.5700000002980232,
+          "tilesMean": 464.94,
+          "drawsPerFrame": 8.91,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 82,
+          "frameMedian": 24.50499999999738,
+          "frameP95": 28.650000000001455,
+          "frameP99": 39.53499999999622,
+          "over16_7": 80,
+          "over33": 1,
+          "drawMedian": 1.5500000005122274,
+          "drawP95": 3.7299999999813735,
+          "overlayMedian": 1.604999999748543,
+          "tilesMean": 325.2073170731707,
+          "drawsPerFrame": 8.890243902439025,
+          "tilesLoaded": 9,
+          "uploadMs": 14.43500000005588
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 83,
+          "frameMedian": 23.755000000004657,
+          "frameP95": 27.4800000000032,
+          "frameP99": 29.659999999996217,
+          "over16_7": 80,
+          "over33": 0,
+          "drawMedian": 1.090000000083819,
+          "drawP95": 1.354999999748543,
+          "overlayMedian": 0.38000000012107193,
+          "tilesMean": 161.67469879518072,
+          "drawsPerFrame": 8.891566265060241,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 91,
+          "frameMedian": 20.49000000000524,
+          "frameP95": 25.985000000000582,
+          "frameP99": 26.639999999999418,
+          "over16_7": 89,
+          "over33": 0,
+          "drawMedian": 0.4550000000745058,
+          "drawP95": 0.5499999995809048,
+          "overlayMedian": 0.3049999997019768,
+          "tilesMean": 33.13186813186813,
+          "drawsPerFrame": 8.901098901098901,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 21,
+      "seconds": 32.805,
+      "rep": 1,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 238.95499999984168,
+          "tilesLoaded": 198
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 708.5900000000838,
+          "tilesLoaded": 468
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 226.53000000002794,
+          "tilesLoaded": 162
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 74.18000000016764,
+          "tilesLoaded": 36
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 106,
+          "frameMedian": 11.954999999999927,
+          "frameP95": 19.085000000000036,
+          "frameP99": 32.960000000000036,
+          "over16_7": 9,
+          "over33": 1,
+          "drawMedian": 3.2250000000931323,
+          "drawP95": 5.114999999990687,
+          "overlayMedian": 1.544999999459833,
+          "tilesMean": 207.72641509433961,
+          "drawsPerFrame": 8.660377358490566,
+          "tilesLoaded": 495,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 107,
+          "frameMedian": 19.11500000000069,
+          "frameP95": 33.445000000000164,
+          "frameP99": 34.315000000000055,
+          "over16_7": 77,
+          "over33": 2,
+          "drawMedian": 6.340000000083819,
+          "drawP95": 7.6049999999813735,
+          "overlayMedian": 0.6650000005029142,
+          "tilesMean": 471.21495327102804,
+          "drawsPerFrame": 8.91588785046729,
+          "tilesLoaded": 873,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 123,
+          "frameMedian": 16.520000000000437,
+          "frameP95": 17.25,
+          "frameP99": 17.590000000000146,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.5900000003166497,
+          "drawP95": 3.244999999878928,
+          "overlayMedian": 0.42499999958090484,
+          "tilesMean": 477.219512195122,
+          "drawsPerFrame": 8.926829268292684,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 123,
+          "frameMedian": 16.295000000000073,
+          "frameP95": 19.899999999999636,
+          "frameP99": 33.94499999999971,
+          "over16_7": 7,
+          "over33": 0,
+          "drawMedian": 2.455000000074506,
+          "drawP95": 3.1149999995250255,
+          "overlayMedian": 0.38500000024214387,
+          "tilesMean": 464.2682926829268,
+          "drawsPerFrame": 8.926829268292684,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 97,
+          "frameMedian": 20.900000000001455,
+          "frameP95": 26.200000000000728,
+          "frameP99": 34.54999999999927,
+          "over16_7": 73,
+          "over33": 1,
+          "drawMedian": 1.380000000121072,
+          "drawP95": 4.570000000298023,
+          "overlayMedian": 1.1950000002980232,
+          "tilesMean": 331.7938144329897,
+          "drawsPerFrame": 8.907216494845361,
+          "tilesLoaded": 18,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 101,
+          "frameMedian": 19.044999999998254,
+          "frameP95": 34.80000000000291,
+          "frameP99": 35.18999999999869,
+          "over16_7": 80,
+          "over33": 10,
+          "drawMedian": 0.8399999996181577,
+          "drawP95": 1.1050000002142042,
+          "overlayMedian": 0.3049999999348074,
+          "tilesMean": 162.8910891089109,
+          "drawsPerFrame": 8.910891089108912,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 106,
+          "frameMedian": 17.1449999999968,
+          "frameP95": 34.44000000000233,
+          "frameP99": 34.68999999999869,
+          "over16_7": 43,
+          "over33": 8,
+          "drawMedian": 0.35000000009313226,
+          "drawP95": 0.48500000056810677,
+          "overlayMedian": 0.29499999969266355,
+          "tilesMean": 33.5377358490566,
+          "drawsPerFrame": 8.915094339622641,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 22,
+      "seconds": 30.919,
+      "rep": 1,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 181.9899999999907,
+          "tilesLoaded": 171
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 712.9250000000466,
+          "tilesLoaded": 459
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 186.35000000009313,
+          "tilesLoaded": 144
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 7.064999999944121,
+          "tilesLoaded": 9
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 147,
+          "frameMedian": 9.230000000000018,
+          "frameP95": 17.315000000000055,
+          "frameP99": 17.679999999999836,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.8700000003445894,
+          "drawP95": 5.125000000232831,
+          "overlayMedian": 0,
+          "tilesMean": 222.1904761904762,
+          "drawsPerFrame": 8.755102040816327,
+          "tilesLoaded": 639,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 124,
+          "frameMedian": 16.134999999999764,
+          "frameP95": 33.60999999999967,
+          "frameP99": 34.95499999999993,
+          "over16_7": 33,
+          "over33": 4,
+          "drawMedian": 6.189999999944121,
+          "drawP95": 8.174999999813735,
+          "overlayMedian": 0,
+          "tilesMean": 482.66129032258067,
+          "drawsPerFrame": 8.92741935483871,
+          "tilesLoaded": 963,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 163,
+          "frameMedian": 12.789999999999054,
+          "frameP95": 17.275000000001455,
+          "frameP99": 17.895000000000437,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 2.330000000074506,
+          "drawP95": 3.414999999338761,
+          "overlayMedian": 0,
+          "tilesMean": 477.93865030674846,
+          "drawsPerFrame": 8.94478527607362,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 169,
+          "frameMedian": 12.334999999999127,
+          "frameP95": 16.774999999999636,
+          "frameP99": 28.06499999999869,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 2.1699999996926636,
+          "drawP95": 3.125,
+          "overlayMedian": 0,
+          "tilesMean": 465.07100591715977,
+          "drawsPerFrame": 8.946745562130177,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 160,
+          "frameMedian": 12.25,
+          "frameP95": 21.485000000000582,
+          "frameP99": 33.835000000002765,
+          "over16_7": 11,
+          "over33": 0,
+          "drawMedian": 1.1250000002328306,
+          "drawP95": 3.145000000251457,
+          "overlayMedian": 0,
+          "tilesMean": 321.6375,
+          "drawsPerFrame": 8.94375,
+          "tilesLoaded": 36,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 181,
+          "frameMedian": 11.809999999997672,
+          "frameP95": 15.174999999999272,
+          "frameP99": 17.50499999999738,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.7399999995250255,
+          "drawP95": 0.9650000003166497,
+          "overlayMedian": 0,
+          "tilesMean": 162.8950276243094,
+          "drawsPerFrame": 8.950276243093922,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 239,
+          "frameMedian": 7.945000000003347,
+          "frameP95": 11.959999999999127,
+          "frameP99": 13.760000000002037,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.3300000000745058,
+          "drawP95": 0.44499999983236194,
+          "overlayMedian": 0,
+          "tilesMean": 33.13807531380753,
+          "drawsPerFrame": 8.96234309623431,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 23,
+      "seconds": 40.568,
+      "rep": 1,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 925.2849999999162,
+          "tilesLoaded": 306
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 1943.6200000001118,
+          "tilesLoaded": 540
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 788.2449999998789,
+          "tilesLoaded": 216
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 209.6699999999255,
+          "tilesLoaded": 63
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 96,
+          "frameMedian": 6.385000000000218,
+          "frameP95": 32.55000000000018,
+          "frameP99": 224.59500000000003,
+          "over16_7": 23,
+          "over33": 3,
+          "drawMedian": 1.084999999962747,
+          "drawP95": 2.425000000046566,
+          "overlayMedian": 0,
+          "tilesMean": 216.10416666666666,
+          "drawsPerFrame": 8.625,
+          "tilesLoaded": 207,
+          "uploadMs": 781.0049999977928
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 61,
+          "frameMedian": 33.86499999999978,
+          "frameP95": 51.350000000000364,
+          "frameP99": 51.80500000000029,
+          "over16_7": 53,
+          "over33": 27,
+          "drawMedian": 1.7650000001303852,
+          "drawP95": 2.3399999996181577,
+          "overlayMedian": 0,
+          "tilesMean": 422.40983606557376,
+          "drawsPerFrame": 8.852459016393443,
+          "tilesLoaded": 522,
+          "uploadMs": 1371.0500000002794
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 125,
+          "frameMedian": 16.215000000000146,
+          "frameP95": 16.774999999997817,
+          "frameP99": 17.604999999999563,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.9099999994505197,
+          "drawP95": 3.465000000083819,
+          "overlayMedian": 0,
+          "tilesMean": 474.408,
+          "drawsPerFrame": 8.928,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 125,
+          "frameMedian": 16.094999999997526,
+          "frameP95": 16.889999999999418,
+          "frameP99": 17.75,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 2.915000000502914,
+          "drawP95": 3.5300000007264316,
+          "overlayMedian": 0,
+          "tilesMean": 466.632,
+          "drawsPerFrame": 8.928,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 115,
+          "frameMedian": 16.99500000000262,
+          "frameP95": 35.08499999999913,
+          "frameP99": 35.67500000000291,
+          "over16_7": 40,
+          "over33": 9,
+          "drawMedian": 1.4899999997578561,
+          "drawP95": 4.129999999888241,
+          "overlayMedian": 0,
+          "tilesMean": 319.69565217391306,
+          "drawsPerFrame": 8.921739130434782,
+          "tilesLoaded": 27,
+          "uploadMs": 39.730000000214204
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 122,
+          "frameMedian": 16.5,
+          "frameP95": 17.30999999999767,
+          "frameP99": 17.68000000000029,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.0550000004004687,
+          "drawP95": 1.305000000167638,
+          "overlayMedian": 0,
+          "tilesMean": 164.65573770491804,
+          "drawsPerFrame": 8.926229508196721,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 147,
+          "frameMedian": 13.810000000004948,
+          "frameP95": 14.510000000002037,
+          "frameP99": 17.62000000000262,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.45999999972991645,
+          "drawP95": 0.6149999995250255,
+          "overlayMedian": 0,
+          "tilesMean": 33.48979591836735,
+          "drawsPerFrame": 8.938775510204081,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 24,
+      "seconds": 42.872,
+      "rep": 2,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2761.780000000028,
+          "tilesLoaded": 452
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1572.8349999999627,
+          "tilesLoaded": 276
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 861.6499999999069,
+          "tilesLoaded": 181
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 4.620000000111759,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 246,
+          "frameMedian": 4.144999999999982,
+          "frameP95": 9.8100000000004,
+          "frameP99": 17.575000000000045,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.1350000000093132,
+          "drawP95": 3.3449999999720603,
+          "overlayMedian": 0.3649999999906868,
+          "tilesMean": 122.39837398373983,
+          "drawsPerFrame": 0.983739837398374,
+          "tilesLoaded": 120,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 295,
+          "frameMedian": 6.829999999999927,
+          "frameP95": 9.590000000000146,
+          "frameP99": 15.409999999999854,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.8649999999906868,
+          "drawP95": 4.765000000130385,
+          "overlayMedian": 0.10999999986961484,
+          "tilesMean": 248.85762711864407,
+          "drawsPerFrame": 0.9966101694915255,
+          "tilesLoaded": 289,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 258,
+          "frameMedian": 7.444999999999709,
+          "frameP95": 10.404999999998836,
+          "frameP99": 13.12000000000262,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 4.675000000046566,
+          "drawP95": 6.390000000130385,
+          "overlayMedian": 0.09000000008381903,
+          "tilesMean": 300.93023255813955,
+          "drawsPerFrame": 0.9961240310077519,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 245,
+          "frameMedian": 7.75,
+          "frameP95": 10.56000000000131,
+          "frameP99": 12.514999999999418,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 5.040000000037253,
+          "drawP95": 6.669999999925494,
+          "overlayMedian": 0.09000000008381903,
+          "tilesMean": 301.37142857142857,
+          "drawsPerFrame": 0.9959183673469387,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 360,
+          "frameMedian": 4.330000000001746,
+          "frameP95": 11.455000000001746,
+          "frameP99": 16.095000000001164,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.4750000000931323,
+          "drawP95": 6.879999999888241,
+          "overlayMedian": 0.3099999998230487,
+          "tilesMean": 185.425,
+          "drawsPerFrame": 0.9972222222222222,
+          "tilesLoaded": 20,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 642,
+          "frameMedian": 3.0349999999962165,
+          "frameP95": 3.694999999999709,
+          "frameP99": 4.095000000001164,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.32499999995343387,
+          "drawP95": 0.4749999998603016,
+          "overlayMedian": 0.07000000006519258,
+          "tilesMean": 45.299065420560744,
+          "drawsPerFrame": 0.9984423676012462,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 786,
+          "frameMedian": 2.4800000000032014,
+          "frameP95": 2.904999999998836,
+          "frameP99": 3.3649999999979627,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.1600000001490116,
+          "drawP95": 0.22500000009313226,
+          "overlayMedian": 0.06499999994412065,
+          "tilesMean": 14.807888040712468,
+          "drawsPerFrame": 0.9987277353689568,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 25,
+      "seconds": 84.603,
+      "rep": 2,
+      "cells": 1,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 7967.254999999888,
+          "tilesLoaded": 494
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4794.189999999944,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 3013.7299999999814,
+          "tilesLoaded": 202
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 4.224999999860302,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 154,
+          "frameMedian": 4.9950000000008,
+          "frameP95": 17.535000000000082,
+          "frameP99": 102.8700000000008,
+          "over16_7": 4,
+          "over33": 2,
+          "drawMedian": 0.8249999999534339,
+          "drawP95": 3.1100000001024455,
+          "overlayMedian": 0.5200000000186265,
+          "tilesMean": 128.98701298701297,
+          "drawsPerFrame": 0.974025974025974,
+          "tilesLoaded": 32,
+          "uploadMs": 526.964999999851
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 104,
+          "frameMedian": 15.525000000001455,
+          "frameP95": 33.81499999999869,
+          "frameP99": 34.18000000000029,
+          "over16_7": 12,
+          "over33": 1,
+          "drawMedian": 0.6950000000651926,
+          "drawP95": 1.4350000000558794,
+          "overlayMedian": 0.08999999985098839,
+          "tilesMean": 221.69230769230768,
+          "drawsPerFrame": 0.9903846153846154,
+          "tilesLoaded": 100,
+          "uploadMs": 1510.9900000004563
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 197,
+          "frameMedian": 9.235000000000582,
+          "frameP95": 10.144999999996799,
+          "frameP99": 17.68499999999767,
+          "over16_7": 1,
+          "over33": 1,
+          "drawMedian": 3.6350000000093132,
+          "drawP95": 4.239999999990687,
+          "overlayMedian": 0.15999999991618097,
+          "tilesMean": 300.6852791878173,
+          "drawsPerFrame": 0.9949238578680203,
+          "tilesLoaded": 1,
+          "uploadMs": 187.97999999998137
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 213,
+          "frameMedian": 9.325000000004366,
+          "frameP95": 10.035000000003492,
+          "frameP99": 10.299999999995634,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 3.709999999962747,
+          "drawP95": 4.125,
+          "overlayMedian": 0.15999999991618097,
+          "tilesMean": 301.23474178403757,
+          "drawsPerFrame": 0.9953051643192489,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 231,
+          "frameMedian": 4.39000000001397,
+          "frameP95": 14.220000000001164,
+          "frameP99": 62.32499999999709,
+          "over16_7": 8,
+          "over33": 4,
+          "drawMedian": 0.6750000000465661,
+          "drawP95": 3.7700000000186265,
+          "overlayMedian": 0.3449999999720603,
+          "tilesMean": 147.91341991341992,
+          "drawsPerFrame": 0.9956709956709957,
+          "tilesLoaded": 12,
+          "uploadMs": 1263.7500000002328
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 435,
+          "frameMedian": 3.335000000006403,
+          "frameP95": 8.794999999998254,
+          "frameP99": 38.38000000000466,
+          "over16_7": 14,
+          "over33": 14,
+          "drawMedian": 0.39500000001862645,
+          "drawP95": 0.5700000000651926,
+          "overlayMedian": 0.10000000009313226,
+          "tilesMean": 45.39080459770115,
+          "drawsPerFrame": 0.9977011494252873,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 720,
+          "frameMedian": 2.6699999999982538,
+          "frameP95": 3.554999999993015,
+          "frameP99": 3.9400000000023283,
+          "over16_7": 1,
+          "over33": 1,
+          "drawMedian": 0.17999999993480742,
+          "drawP95": 0.2450000001117587,
+          "overlayMedian": 0.0849999999627471,
+          "tilesMean": 14.825,
+          "drawsPerFrame": 0.9986111111111111,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "seconds": 83.532,
+      "rep": 2,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 8002.4550000000745,
+          "tilesLoaded": 493
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 4736.254999999888,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 2956.2700000000186,
+          "tilesLoaded": 204
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 2.654999999795109,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 205,
+          "frameMedian": 3.445000000003347,
+          "frameP95": 16.99499999999898,
+          "frameP99": 17.819999999999936,
+          "over16_7": 3,
+          "over33": 2,
+          "drawMedian": 0.8050000001676381,
+          "drawP95": 3.0499999998137355,
+          "overlayMedian": 0,
+          "tilesMean": 123.39024390243902,
+          "drawsPerFrame": 0.9804878048780488,
+          "tilesLoaded": 31,
+          "uploadMs": 587.3600000003353
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 92,
+          "frameMedian": 15.784999999999854,
+          "frameP95": 18.459999999999127,
+          "frameP99": 588.9199999999983,
+          "over16_7": 8,
+          "over33": 1,
+          "drawMedian": 0.7349999998696148,
+          "drawP95": 1.569999999832362,
+          "overlayMedian": 0,
+          "tilesMean": 228.41304347826087,
+          "drawsPerFrame": 0.9891304347826086,
+          "tilesLoaded": 89,
+          "uploadMs": 1643.3149999985471
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 200,
+          "frameMedian": 7.44999999999709,
+          "frameP95": 8.615000000005239,
+          "frameP99": 17.880000000004657,
+          "over16_7": 3,
+          "over33": 2,
+          "drawMedian": 3.9100000001490116,
+          "drawP95": 4.5450000003911555,
+          "overlayMedian": 0,
+          "tilesMean": 302.35,
+          "drawsPerFrame": 0.995,
+          "tilesLoaded": 2,
+          "uploadMs": 506.9349999995902
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 241,
+          "frameMedian": 7.610000000000582,
+          "frameP95": 13.439999999995052,
+          "frameP99": 25.32499999999709,
+          "over16_7": 9,
+          "over33": 0,
+          "drawMedian": 3.9750000000931323,
+          "drawP95": 4.679999999701977,
+          "overlayMedian": 0,
+          "tilesMean": 300.8298755186722,
+          "drawsPerFrame": 0.995850622406639,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 325,
+          "frameMedian": 2.625,
+          "frameP95": 36.875,
+          "frameP99": 67.20500000000175,
+          "over16_7": 21,
+          "over33": 17,
+          "drawMedian": 0.5949999997392297,
+          "drawP95": 5.669999999925494,
+          "overlayMedian": 0,
+          "tilesMean": 127.12923076923077,
+          "drawsPerFrame": 0.9969230769230769,
+          "tilesLoaded": 11,
+          "uploadMs": 349.4150000009686
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 485,
+          "frameMedian": 2.1699999999982538,
+          "frameP95": 36.49000000000524,
+          "frameP99": 37.429999999993015,
+          "over16_7": 26,
+          "over33": 26,
+          "drawMedian": 0.35499999998137355,
+          "drawP95": 35.25999999977648,
+          "overlayMedian": 0,
+          "tilesMean": 45.06185567010309,
+          "drawsPerFrame": 0.9979381443298969,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 781,
+          "frameMedian": 1.7850000000034925,
+          "frameP95": 5.05000000000291,
+          "frameP99": 36.26499999999942,
+          "over16_7": 10,
+          "over33": 10,
+          "drawMedian": 0.1650000000372529,
+          "drawP95": 0.2450000001117587,
+          "overlayMedian": 0,
+          "tilesMean": 14.732394366197184,
+          "drawsPerFrame": 0.998719590268886,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "seconds": 42.509,
+      "rep": 2,
+      "cells": 1,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        1920,
+        1080
+      ],
+      "drawerCanvas": [
+        3840,
+        2160
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.030133928571428572,
+        "pan": 0.17359126870735342,
+        "deep": 1,
+        "magnified": 2
+      },
+      "maxImageZoom": 1.7045454545454544,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.07232556181497002,
+          "ms": 2711.285000000149,
+          "tilesLoaded": 445
+        },
+        {
+          "imageZoom": 0.1735912687073534,
+          "ms": 1518.7700000000186,
+          "tilesLoaded": 276
+        },
+        {
+          "imageZoom": 0.4166428551017686,
+          "ms": 840.6800000001676,
+          "tilesLoaded": 172
+        },
+        {
+          "imageZoom": 0.9999999999999999,
+          "ms": 2.5799999996088445,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 331,
+          "frameMedian": 3.2950000000000728,
+          "frameP95": 6.039999999999964,
+          "frameP99": 17.579999999999927,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.1099999998696148,
+          "drawP95": 3.1600000001490116,
+          "overlayMedian": 0,
+          "tilesMean": 121.34441087613293,
+          "drawsPerFrame": 0.9879154078549849,
+          "tilesLoaded": 139,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 326,
+          "frameMedian": 5.984999999999673,
+          "frameP95": 8.944999999999709,
+          "frameP99": 15.125,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 3.1299999998882413,
+          "drawP95": 4.754999999888241,
+          "overlayMedian": 0,
+          "tilesMean": 253.6042944785276,
+          "drawsPerFrame": 0.9969325153374233,
+          "tilesLoaded": 319,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 297,
+          "frameMedian": 6.645000000000437,
+          "frameP95": 8.255000000001019,
+          "frameP99": 16.25500000000102,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 5.064999999944121,
+          "drawP95": 6.539999999571592,
+          "overlayMedian": 0,
+          "tilesMean": 300.61279461279463,
+          "drawsPerFrame": 0.9966329966329966,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 287,
+          "frameMedian": 6.770000000000437,
+          "frameP95": 8.604999999999563,
+          "frameP99": 10.904999999998836,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 5.134999999776483,
+          "drawP95": 6.734999999869615,
+          "overlayMedian": 0,
+          "tilesMean": 301.4390243902439,
+          "drawsPerFrame": 0.9965156794425087,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 476,
+          "frameMedian": 3.1750000000029104,
+          "frameP95": 9.434999999997672,
+          "frameP99": 13.980000000003201,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.8349999999627471,
+          "drawP95": 6.804999999701977,
+          "overlayMedian": 0,
+          "tilesMean": 169.1638655462185,
+          "drawsPerFrame": 0.9978991596638656,
+          "tilesLoaded": 20,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 952,
+          "frameMedian": 2.150000000001455,
+          "frameP95": 2.584999999999127,
+          "frameP99": 2.974999999998545,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.3300000000745058,
+          "drawP95": 0.4450000002980232,
+          "overlayMedian": 0,
+          "tilesMean": 45.3172268907563,
+          "drawsPerFrame": 0.9989495798319328,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 1266,
+          "frameMedian": 1.5450000000055297,
+          "frameP95": 1.930000000000291,
+          "frameP99": 2.1450000000040745,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.15499999979510903,
+          "drawP95": 0.20499999960884452,
+          "overlayMedian": 0,
+          "tilesMean": 14.81911532385466,
+          "drawsPerFrame": 0.9992101105845181,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "seconds": 27.707,
+      "rep": 2,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 794.5200000000186,
+          "tilesLoaded": 383
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 208.01499999966472,
+          "tilesLoaded": 108
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 915.0400000000373,
+          "tilesLoaded": 388
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 8.295000000391155,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 150,
+          "frameMedian": 7.489999999999782,
+          "frameP95": 17.519999999999982,
+          "frameP99": 17.6099999999999,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.1000000000931323,
+          "drawP95": 3.0200000000186265,
+          "overlayMedian": 0.970000000204891,
+          "tilesMean": 161.12,
+          "drawsPerFrame": 3.8933333333333335,
+          "tilesLoaded": 321,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 233,
+          "frameMedian": 8.99499999999989,
+          "frameP95": 13.24499999999989,
+          "frameP99": 17.164999999999964,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.6249999995343387,
+          "drawP95": 3.8249999997206032,
+          "overlayMedian": 0.2750000008381903,
+          "tilesMean": 238.92703862660943,
+          "drawsPerFrame": 3.982832618025751,
+          "tilesLoaded": 584,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 322,
+          "frameMedian": 6.25,
+          "frameP95": 9.234999999998763,
+          "frameP99": 12.1299999999992,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.1000000000931323,
+          "drawP95": 1.5800000000745058,
+          "overlayMedian": 0.2099999999627471,
+          "tilesMean": 211.45341614906832,
+          "drawsPerFrame": 3.987577639751553,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 327,
+          "frameMedian": 6.299999999999272,
+          "frameP95": 8.744999999998981,
+          "frameP99": 10.514999999999418,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.0750000001862645,
+          "drawP95": 1.590000000782311,
+          "overlayMedian": 0.20499999960884452,
+          "tilesMean": 207.03363914373088,
+          "drawsPerFrame": 3.9877675840978593,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 198,
+          "frameMedian": 9.470000000001164,
+          "frameP95": 16.99500000000262,
+          "frameP99": 24.015000000003056,
+          "over16_7": 4,
+          "over33": 0,
+          "drawMedian": 1.4199999999254942,
+          "drawP95": 8.199999999720603,
+          "overlayMedian": 0.7350000003352761,
+          "tilesMean": 270.45959595959596,
+          "drawsPerFrame": 3.9797979797979797,
+          "tilesLoaded": 16,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 256,
+          "frameMedian": 7.975000000002183,
+          "frameP95": 12.559999999997672,
+          "frameP99": 13.444999999999709,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.4149999995715916,
+          "drawP95": 0.599999999627471,
+          "overlayMedian": 0.26000000024214387,
+          "tilesMean": 72.78125,
+          "drawsPerFrame": 3.984375,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 288,
+          "frameMedian": 6.75,
+          "frameP95": 11.25,
+          "frameP99": 11.985000000000582,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.2599999997764826,
+          "drawP95": 0.375,
+          "overlayMedian": 0.14999999990686774,
+          "tilesMean": 23.555555555555557,
+          "drawsPerFrame": 3.986111111111111,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 29,
+      "seconds": 36.926,
+      "rep": 2,
+      "cells": 4,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2300.035000000149,
+          "tilesLoaded": 460
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 842.695000000298,
+          "tilesLoaded": 164
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2233.589999999851,
+          "tilesLoaded": 424
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 9.580000000074506,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 97,
+          "frameMedian": 8.389999999999418,
+          "frameP95": 22.529999999999745,
+          "frameP99": 104.01999999999998,
+          "over16_7": 20,
+          "over33": 1,
+          "drawMedian": 1.1300000003539026,
+          "drawP95": 2.669999999925494,
+          "overlayMedian": 1.169999999459833,
+          "tilesMean": 155.2680412371134,
+          "drawsPerFrame": 3.8350515463917527,
+          "tilesLoaded": 132,
+          "uploadMs": 503.054999999702
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 98,
+          "frameMedian": 20.170000000000073,
+          "frameP95": 25.69000000000051,
+          "frameP99": 190.85000000000036,
+          "over16_7": 79,
+          "over33": 2,
+          "drawMedian": 0.9849999998696148,
+          "drawP95": 1.544999999459833,
+          "overlayMedian": 0.3200000002980232,
+          "tilesMean": 207.8877551020408,
+          "drawsPerFrame": 3.9591836734693877,
+          "tilesLoaded": 320,
+          "uploadMs": 1205.8349999957718
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 194,
+          "frameMedian": 10.170000000000073,
+          "frameP95": 13.5,
+          "frameP99": 17.600000000000364,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.3650000006891787,
+          "drawP95": 1.6450000000186265,
+          "overlayMedian": 0.3300000005401671,
+          "tilesMean": 211.71134020618555,
+          "drawsPerFrame": 3.979381443298969,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 194,
+          "frameMedian": 9.895000000000437,
+          "frameP95": 13.190000000002328,
+          "frameP99": 17.159999999999854,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.334999999962747,
+          "drawP95": 1.6499999994412065,
+          "overlayMedian": 0.31999999936670065,
+          "tilesMean": 207.50515463917526,
+          "drawsPerFrame": 3.979381443298969,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 132,
+          "frameMedian": 15.514999999999418,
+          "frameP95": 33.50499999999738,
+          "frameP99": 34.76499999999942,
+          "over16_7": 19,
+          "over33": 3,
+          "drawMedian": 1.4250000002793968,
+          "drawP95": 3.690000000409782,
+          "overlayMedian": 0.8599999998696148,
+          "tilesMean": 263.3939393939394,
+          "drawsPerFrame": 3.9696969696969697,
+          "tilesLoaded": 4,
+          "uploadMs": 7.584999999962747
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 141,
+          "frameMedian": 14.489999999997963,
+          "frameP95": 15.980000000003201,
+          "frameP99": 17.540000000000873,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.5949999997392297,
+          "drawP95": 0.8300000000745058,
+          "overlayMedian": 0.4499999997206032,
+          "tilesMean": 73.02127659574468,
+          "drawsPerFrame": 3.971631205673759,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 182,
+          "frameMedian": 11.110000000000582,
+          "frameP95": 12.50499999999738,
+          "frameP99": 17.474999999998545,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.35999999986961484,
+          "drawP95": 0.4900000002235174,
+          "overlayMedian": 0.23999999975785613,
+          "tilesMean": 23.560439560439562,
+          "drawsPerFrame": 3.978021978021978,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 30,
+      "seconds": 38.427,
+      "rep": 2,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 2156.5499999998137,
+          "tilesLoaded": 452
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 855.3300000000745,
+          "tilesLoaded": 168
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 2093.274999999907,
+          "tilesLoaded": 420
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 4.864999999757856,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 127,
+          "frameMedian": 4.760000000000218,
+          "frameP95": 22.575000000000273,
+          "frameP99": 51.55000000000018,
+          "over16_7": 11,
+          "over33": 3,
+          "drawMedian": 1.0200000000186265,
+          "drawP95": 2.459999999497086,
+          "overlayMedian": 0,
+          "tilesMean": 156.64566929133858,
+          "drawsPerFrame": 3.874015748031496,
+          "tilesLoaded": 140,
+          "uploadMs": 592.9850000045262
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 107,
+          "frameMedian": 18.76000000000022,
+          "frameP95": 30.900000000001455,
+          "frameP99": 34.86999999999989,
+          "over16_7": 72,
+          "over33": 2,
+          "drawMedian": 1.0850000004284084,
+          "drawP95": 1.6150000006891787,
+          "overlayMedian": 0,
+          "tilesMean": 208.98130841121494,
+          "drawsPerFrame": 3.9626168224299065,
+          "tilesLoaded": 328,
+          "uploadMs": 1206.200000003446
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 214,
+          "frameMedian": 8.079999999999927,
+          "frameP95": 9.430000000000291,
+          "frameP99": 17.159999999999854,
+          "over16_7": 1,
+          "over33": 1,
+          "drawMedian": 1.4050000002607703,
+          "drawP95": 1.694999999832362,
+          "overlayMedian": 0,
+          "tilesMean": 211.15887850467288,
+          "drawsPerFrame": 3.9813084112149535,
+          "tilesLoaded": 4,
+          "uploadMs": 253.1300000003539
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 251,
+          "frameMedian": 7.889999999999418,
+          "frameP95": 9.075000000000728,
+          "frameP99": 9.900000000001455,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.3250000001862645,
+          "drawP95": 1.625,
+          "overlayMedian": 0,
+          "tilesMean": 207.10756972111554,
+          "drawsPerFrame": 3.9840637450199203,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 177,
+          "frameMedian": 11.009999999994761,
+          "frameP95": 16.19499999999971,
+          "frameP99": 17.540000000000873,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.5100000002421439,
+          "drawP95": 4.180000000167638,
+          "overlayMedian": 0,
+          "tilesMean": 257.6949152542373,
+          "drawsPerFrame": 3.977401129943503,
+          "tilesLoaded": 8,
+          "uploadMs": 18.200000000651926
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 218,
+          "frameMedian": 9.154999999998836,
+          "frameP95": 9.654999999998836,
+          "frameP99": 10.025000000001455,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.5850000004284084,
+          "drawP95": 0.8000000002793968,
+          "overlayMedian": 0,
+          "tilesMean": 73.24770642201835,
+          "drawsPerFrame": 3.981651376146789,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 347,
+          "frameMedian": 5.709999999999127,
+          "frameP95": 6.325000000004366,
+          "frameP99": 6.92500000000291,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.2949999999254942,
+          "drawP95": 0.3650000002235174,
+          "overlayMedian": 0,
+          "tilesMean": 23.469740634005763,
+          "drawsPerFrame": 3.988472622478386,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 31,
+      "seconds": 26.746,
+      "rep": 2,
+      "cells": 4,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        958,
+        538
+      ],
+      "drawerCanvas": [
+        1916,
+        1076
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.015011160714285713,
+        "pan": 0.1129909268134263,
+        "deep": 0.8504971590909092,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.8504971590909092,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.041184037704582066,
+          "ms": 716.9249999998137,
+          "tilesLoaded": 355
+        },
+        {
+          "imageZoom": 0.1129909268134263,
+          "ms": 147.125,
+          "tilesLoaded": 87
+        },
+        {
+          "imageZoom": 0.3099975197608327,
+          "ms": 774.320000000298,
+          "tilesLoaded": 364
+        },
+        {
+          "imageZoom": 0.850497159090909,
+          "ms": 2.955000000074506,
+          "tilesLoaded": 0
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 212,
+          "frameMedian": 5.379999999999654,
+          "frameP95": 9.610000000000127,
+          "frameP99": 17.63499999999999,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.834999999962747,
+          "drawP95": 3.065000000409782,
+          "overlayMedian": 0,
+          "tilesMean": 165.04716981132074,
+          "drawsPerFrame": 3.9245283018867925,
+          "tilesLoaded": 426,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 283,
+          "frameMedian": 7.449999999999818,
+          "frameP95": 10.610000000000127,
+          "frameP99": 17.554999999999836,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.2250000000931323,
+          "drawP95": 3.904999999795109,
+          "overlayMedian": 0,
+          "tilesMean": 238.96819787985865,
+          "drawsPerFrame": 3.9858657243816253,
+          "tilesLoaded": 592,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 397,
+          "frameMedian": 4.225000000000364,
+          "frameP95": 8.645000000000437,
+          "frameP99": 9.529999999998836,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 1.0300000002607703,
+          "drawP95": 1.6249999995343387,
+          "overlayMedian": 0,
+          "tilesMean": 211.6272040302267,
+          "drawsPerFrame": 3.9899244332493704,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 395,
+          "frameMedian": 4.045000000000073,
+          "frameP95": 8.779999999998836,
+          "frameP99": 9.609999999998763,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 1.0249999994412065,
+          "drawP95": 1.599999999627471,
+          "overlayMedian": 0,
+          "tilesMean": 207.2,
+          "drawsPerFrame": 3.989873417721519,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 321,
+          "frameMedian": 5.295000000001892,
+          "frameP95": 12.940000000002328,
+          "frameP99": 16.74500000000262,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.9950000001117587,
+          "drawP95": 4.894999999552965,
+          "overlayMedian": 0,
+          "tilesMean": 239.21495327102804,
+          "drawsPerFrame": 3.987538940809969,
+          "tilesLoaded": 12,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 484,
+          "frameMedian": 2.819999999999709,
+          "frameP95": 8.619999999998981,
+          "frameP99": 8.904999999998836,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.34500000020489097,
+          "drawP95": 0.5749999997206032,
+          "overlayMedian": 0,
+          "tilesMean": 73.12396694214875,
+          "drawsPerFrame": 3.9917355371900825,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 592,
+          "frameMedian": 2.2949999999982538,
+          "frameP95": 6,
+          "frameP99": 6.595000000001164,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.21500000031664968,
+          "drawP95": 0.31000000005587935,
+          "overlayMedian": 0,
+          "tilesMean": 23.43918918918919,
+          "drawsPerFrame": 3.9932432432432434,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 32,
+      "seconds": 32.833,
+      "rep": 2,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 256.3599999998696,
+          "tilesLoaded": 206
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 722.9449999998324,
+          "tilesLoaded": 477
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 237.28000000026077,
+          "tilesLoaded": 171
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 44.68500000005588,
+          "tilesLoaded": 27
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 104,
+          "frameMedian": 12.205000000000041,
+          "frameP95": 18.72499999999991,
+          "frameP99": 33.620000000000346,
+          "over16_7": 12,
+          "over33": 0,
+          "drawMedian": 2.040000000037253,
+          "drawP95": 5.229999999050051,
+          "overlayMedian": 1.4649999998509884,
+          "tilesMean": 207.85576923076923,
+          "drawsPerFrame": 8.653846153846153,
+          "tilesLoaded": 478,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 106,
+          "frameMedian": 19.26000000000022,
+          "frameP95": 33.88499999999976,
+          "frameP99": 34.61500000000069,
+          "over16_7": 76,
+          "over33": 4,
+          "drawMedian": 6.319999998901039,
+          "drawP95": 7.914999999571592,
+          "overlayMedian": 0.6099999989382923,
+          "tilesMean": 464.7830188679245,
+          "drawsPerFrame": 8.915094339622641,
+          "tilesLoaded": 864,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 123,
+          "frameMedian": 16.229999999999563,
+          "frameP95": 17.73999999999978,
+          "frameP99": 34.159999999999854,
+          "over16_7": 7,
+          "over33": 1,
+          "drawMedian": 2.610000000335276,
+          "drawP95": 3.309999999124557,
+          "overlayMedian": 0.3600000003352761,
+          "tilesMean": 476.0487804878049,
+          "drawsPerFrame": 8.926829268292684,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 124,
+          "frameMedian": 16.390000000001237,
+          "frameP95": 17.350000000000364,
+          "frameP99": 17.735000000000582,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 2.3000000002793968,
+          "drawP95": 3.084999999962747,
+          "overlayMedian": 0.34500000020489097,
+          "tilesMean": 466.0403225806452,
+          "drawsPerFrame": 8.92741935483871,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 101,
+          "frameMedian": 19.899999999997817,
+          "frameP95": 25.8550000000032,
+          "frameP99": 34.63000000000102,
+          "over16_7": 72,
+          "over33": 2,
+          "drawMedian": 1.2550000003539026,
+          "drawP95": 3.915000000037253,
+          "overlayMedian": 1.1600000001490116,
+          "tilesMean": 325.7821782178218,
+          "drawsPerFrame": 8.910891089108912,
+          "tilesLoaded": 18,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 104,
+          "frameMedian": 18.4900000000016,
+          "frameP95": 34.81999999999971,
+          "frameP99": 35.44499999999971,
+          "over16_7": 69,
+          "over33": 10,
+          "drawMedian": 0.7999999998137355,
+          "drawP95": 1.0999999991618097,
+          "overlayMedian": 0.27499999944120646,
+          "tilesMean": 161.65384615384616,
+          "drawsPerFrame": 8.913461538461538,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 106,
+          "frameMedian": 17.040000000000873,
+          "frameP95": 34.68999999999869,
+          "frameP99": 35.029999999998836,
+          "over16_7": 48,
+          "over33": 10,
+          "drawMedian": 0.35000000009313226,
+          "drawP95": 0.5099999997764826,
+          "overlayMedian": 0.2649999996647239,
+          "tilesMean": 33.70754716981132,
+          "drawsPerFrame": 8.915094339622641,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 33,
+      "seconds": 42.361,
+      "rep": 2,
+      "cells": 9,
+      "overlay": true,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 963.1699999999255,
+          "tilesLoaded": 279
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 1926.8199999998324,
+          "tilesLoaded": 540
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 769.7549999998882,
+          "tilesLoaded": 216
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 319.8300000000745,
+          "tilesLoaded": 81
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 71,
+          "frameMedian": 11.735000000000582,
+          "frameP95": 51.93499999999949,
+          "frameP99": 69.02999999999975,
+          "over16_7": 22,
+          "over33": 7,
+          "drawMedian": 1.4950000001117587,
+          "drawP95": 2.5150000005960464,
+          "overlayMedian": 1.8000000002793968,
+          "tilesMean": 202.70422535211267,
+          "drawsPerFrame": 8.492957746478874,
+          "tilesLoaded": 207,
+          "uploadMs": 628.7000000015832
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 60,
+          "frameMedian": 35.11000000000058,
+          "frameP95": 50.99499999999989,
+          "frameP99": 51.73500000000058,
+          "over16_7": 55,
+          "over33": 32,
+          "drawMedian": 1.9050000002607703,
+          "drawP95": 2.7499999995343387,
+          "overlayMedian": 0.6650000000372529,
+          "tilesMean": 416.25,
+          "drawsPerFrame": 8.85,
+          "tilesLoaded": 504,
+          "uploadMs": 1163.5999999954365
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 100,
+          "frameMedian": 20.095000000001164,
+          "frameP95": 21.36999999999898,
+          "frameP99": 21.93999999999869,
+          "over16_7": 96,
+          "over33": 0,
+          "drawMedian": 2.864999999757856,
+          "drawP95": 3.3000000002793968,
+          "overlayMedian": 0.6000000000931323,
+          "tilesMean": 477.81,
+          "drawsPerFrame": 8.91,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 101,
+          "frameMedian": 20.075000000000728,
+          "frameP95": 21.174999999999272,
+          "frameP99": 21.659999999999854,
+          "over16_7": 98,
+          "over33": 0,
+          "drawMedian": 2.650000000372529,
+          "drawP95": 3.2549999998882413,
+          "overlayMedian": 0.62000000057742,
+          "tilesMean": 465.1485148514852,
+          "drawsPerFrame": 8.910891089108912,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 82,
+          "frameMedian": 24.485000000000582,
+          "frameP95": 28.419999999998254,
+          "frameP99": 39.81999999999971,
+          "over16_7": 79,
+          "over33": 1,
+          "drawMedian": 1.5450000003911555,
+          "drawP95": 3.715000000782311,
+          "overlayMedian": 1.5950000011362135,
+          "tilesMean": 326.9634146341463,
+          "drawsPerFrame": 8.890243902439025,
+          "tilesLoaded": 18,
+          "uploadMs": 28.605000000912696
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 85,
+          "frameMedian": 23.44999999999709,
+          "frameP95": 26.82999999999447,
+          "frameP99": 27.36500000000524,
+          "over16_7": 82,
+          "over33": 0,
+          "drawMedian": 1.1400000010617077,
+          "drawP95": 1.4449999993667006,
+          "overlayMedian": 0.4099999996833503,
+          "tilesMean": 163.8,
+          "drawsPerFrame": 8.894117647058824,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 95,
+          "frameMedian": 19.970000000001164,
+          "frameP95": 25.514999999999418,
+          "frameP99": 25.919999999998254,
+          "over16_7": 94,
+          "over33": 0,
+          "drawMedian": 0.4699999988079071,
+          "drawP95": 0.595000000204891,
+          "overlayMedian": 0.3350000004284084,
+          "tilesMean": 33.1578947368421,
+          "drawsPerFrame": 8.905263157894737,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 34,
+      "seconds": 42.554,
+      "rep": 2,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "webgl",
+      "drawerRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)",
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 867.8499999996275,
+          "tilesLoaded": 297
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 1955.304999999702,
+          "tilesLoaded": 540
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 735.875,
+          "tilesLoaded": 216
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 198.96999999973923,
+          "tilesLoaded": 63
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 95,
+          "frameMedian": 7.239999999999782,
+          "frameP95": 33.085000000000036,
+          "frameP99": 223.9599999999998,
+          "over16_7": 21,
+          "over33": 3,
+          "drawMedian": 1.0649999994784594,
+          "drawP95": 2.4949999996460974,
+          "overlayMedian": 0,
+          "tilesMean": 213.3578947368421,
+          "drawsPerFrame": 8.621052631578948,
+          "tilesLoaded": 216,
+          "uploadMs": 806.3550000023097
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 61,
+          "frameMedian": 32.909999999999854,
+          "frameP95": 51.024999999999636,
+          "frameP99": 65.96500000000015,
+          "over16_7": 57,
+          "over33": 26,
+          "drawMedian": 1.8599999994039536,
+          "drawP95": 2.7000000001862645,
+          "overlayMedian": 0,
+          "tilesMean": 426.5409836065574,
+          "drawsPerFrame": 8.852459016393443,
+          "tilesLoaded": 522,
+          "uploadMs": 1315.8499999917112
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 125,
+          "frameMedian": 16.13000000000102,
+          "frameP95": 16.70499999999811,
+          "frameP99": 17.539999999997235,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.8749999995343387,
+          "drawP95": 3.404999999795109,
+          "overlayMedian": 0,
+          "tilesMean": 474.912,
+          "drawsPerFrame": 8.928,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 126,
+          "frameMedian": 16.229999999999563,
+          "frameP95": 16.594999999997526,
+          "frameP99": 17.419999999998254,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 2.864999999292195,
+          "drawP95": 3.4500000001862645,
+          "overlayMedian": 0,
+          "tilesMean": 466,
+          "drawsPerFrame": 8.928571428571429,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 119,
+          "frameMedian": 16.904999999998836,
+          "frameP95": 34.31500000000233,
+          "frameP99": 35.18999999999505,
+          "over16_7": 27,
+          "over33": 6,
+          "drawMedian": 1.5149999996647239,
+          "drawP95": 4.100000000093132,
+          "overlayMedian": 0,
+          "tilesMean": 318.10084033613447,
+          "drawsPerFrame": 8.92436974789916,
+          "tilesLoaded": 27,
+          "uploadMs": 39.610000000335276
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 121,
+          "frameMedian": 16.55999999999767,
+          "frameP95": 17.584999999999127,
+          "frameP99": 33.73999999999796,
+          "over16_7": 6,
+          "over33": 0,
+          "drawMedian": 1.0700000007636845,
+          "drawP95": 1.474999999627471,
+          "overlayMedian": 0,
+          "tilesMean": 163.78512396694214,
+          "drawsPerFrame": 8.925619834710744,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 149,
+          "frameMedian": 13.75,
+          "frameP95": 14.290000000000873,
+          "frameP99": 16.7699999999968,
+          "over16_7": 0,
+          "over33": 0,
+          "drawMedian": 0.4299999997019768,
+          "drawP95": 0.5599999991245568,
+          "overlayMedian": 0,
+          "tilesMean": 33.46308724832215,
+          "drawsPerFrame": 8.939597315436242,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    },
+    {
+      "order": 35,
+      "seconds": 30.817,
+      "rep": 2,
+      "cells": 9,
+      "overlay": false,
+      "drawer": "canvas",
+      "drawerRenderer": null,
+      "contextLost": false,
+      "cellCss": [
+        637,
+        357
+      ],
+      "drawerCanvas": [
+        1274,
+        714
+      ],
+      "image": [
+        45056,
+        35840
+      ],
+      "imageZooms": {
+        "home": 0.009960937499999998,
+        "pan": 0.07505394122906761,
+        "deep": 0.5655184659090908,
+        "magnified": 2
+      },
+      "maxImageZoom": 0.5655184659090908,
+      "visibility": "visible",
+      "settles": [
+        {
+          "imageZoom": 0.027342414262669187,
+          "ms": 219.14000000013039,
+          "tilesLoaded": 189
+        },
+        {
+          "imageZoom": 0.0750539412290676,
+          "ms": 698.9399999999441,
+          "tilesLoaded": 459
+        },
+        {
+          "imageZoom": 0.20602036235356289,
+          "ms": 199.70999999996275,
+          "tilesLoaded": 153
+        },
+        {
+          "imageZoom": 0.5655184659090908,
+          "ms": 7.0200000000186265,
+          "tilesLoaded": 9
+        }
+      ],
+      "phases": [
+        {
+          "gesture": "zoom-in",
+          "cold": true,
+          "frames": 144,
+          "frameMedian": 9.115000000000236,
+          "frameP95": 17.475000000000023,
+          "frameP99": 17.730000000000018,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 1.7000000006519258,
+          "drawP95": 5.305000000167638,
+          "overlayMedian": 0,
+          "tilesMean": 221.71527777777777,
+          "drawsPerFrame": 8.75,
+          "tilesLoaded": 612,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": true,
+          "frames": 120,
+          "frameMedian": 16.0600000000004,
+          "frameP95": 34.64499999999998,
+          "frameP99": 35.11999999999989,
+          "over16_7": 43,
+          "over33": 8,
+          "drawMedian": 6.3500000005587935,
+          "drawP95": 8.540000000037253,
+          "overlayMedian": 0,
+          "tilesMean": 483.825,
+          "drawsPerFrame": 8.925,
+          "tilesLoaded": 963,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-fast",
+          "cold": false,
+          "frames": 165,
+          "frameMedian": 12.709999999999127,
+          "frameP95": 16.94000000000051,
+          "frameP99": 17.545000000000073,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 2.324999999254942,
+          "drawP95": 3.4200000003911555,
+          "overlayMedian": 0,
+          "tilesMean": 475.96363636363634,
+          "drawsPerFrame": 8.945454545454545,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-slow",
+          "cold": false,
+          "frames": 167,
+          "frameMedian": 12.479999999999563,
+          "frameP95": 17.05500000000029,
+          "frameP99": 28.73999999999978,
+          "over16_7": 3,
+          "over33": 0,
+          "drawMedian": 2.214999999385327,
+          "drawP95": 3.3149999999441206,
+          "overlayMedian": 0,
+          "tilesMean": 464.5508982035928,
+          "drawsPerFrame": 8.946107784431138,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "zoom",
+          "cold": false,
+          "frames": 155,
+          "frameMedian": 12.340000000000146,
+          "frameP95": 29.215000000000146,
+          "frameP99": 34.215000000000146,
+          "over16_7": 14,
+          "over33": 1,
+          "drawMedian": 1.2049999991431832,
+          "drawP95": 3.5949999997392297,
+          "overlayMedian": 0,
+          "tilesMean": 322.83870967741933,
+          "drawsPerFrame": 8.941935483870967,
+          "tilesLoaded": 36,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-deep",
+          "cold": false,
+          "frames": 180,
+          "frameMedian": 11.205000000001746,
+          "frameP95": 15.260000000002037,
+          "frameP99": 17.729999999999563,
+          "over16_7": 2,
+          "over33": 0,
+          "drawMedian": 0.7449999991804361,
+          "drawP95": 1.0200000000186265,
+          "overlayMedian": 0,
+          "tilesMean": 163.75,
+          "drawsPerFrame": 8.95,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        },
+        {
+          "gesture": "pan-magnified",
+          "cold": false,
+          "frames": 234,
+          "frameMedian": 8.375,
+          "frameP95": 11.494999999998981,
+          "frameP99": 13.43500000000131,
+          "over16_7": 1,
+          "over33": 0,
+          "drawMedian": 0.3399999998509884,
+          "drawP95": 0.47000000067055225,
+          "overlayMedian": 0,
+          "tilesMean": 33.42307692307692,
+          "drawsPerFrame": 8.961538461538462,
+          "tilesLoaded": 0,
+          "uploadMs": 0
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

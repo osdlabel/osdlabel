@@ -1,0 +1,5 @@
+2026-12-22T14:14:04+02:00
+7.3.10-200.fc44.x86_64
+00:02.0 VGA compatible controller: Intel Corporation 11th Gen Core Processor H GT1 [UHD Graphics] (rev 01)
+01:00.0 VGA compatible controller: NVIDIA Corporation GA107GLM [RTX A2000 Mobile] (rev a1)
+NVIDIA RTX A2000 Laptop GPU, 595.112.13
