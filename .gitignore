@@ -12,4 +12,6 @@ Untitled-*.json
 apps/docs/src/content/docs/api/reference/
 apps/bench/results/
 apps/bench/.worktrees/
+apps/bench-drawer/results/
+apps/bench-drawer/data/
 .obsidian/

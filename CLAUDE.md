@@ -169,6 +169,7 @@ React unit-test mechanics:
 - **The gate is paired and calibrated (#198).** Each cell is judged on the per-rep `log(head / base)`, order-balanced (the runner flips which build goes first every rep and reopens every page each rep), against k=3 standard errors of its SD, floored at ±5%. Use R=7: at R=5 identical code still flagged something in roughly one run in ten. A change to the estimator, `GATE_K` or the runner's ordering needs re-calibrating with `pnpm --filter @osdlabel/bench bench:calibrate` on an A/A run and an injected-slowdown run, as `apps/bench/README.md` ("Noise and the gate") describes.
 - **It measures each checkout's built `dist/`, not `src/`** — the turbo `bench` / `bench:compare` tasks depend on `^build`, so run them through the root scripts rather than invoking the package's scripts directly.
 - **Results are gitignored** (`apps/bench/results/`, `apps/bench/.worktrees/`) — never commit a run. See `apps/bench/README.md` for every flag and for how to add a scenario, a phase, or a different hot path.
+- **`apps/bench-drawer/` (`@osdlabel/bench-drawer`) is a separate bench: OSD's canvas drawer against its WebGL drawer on a whole-slide image.** It runs in headed Google Chrome on a hardware GPU only, never in CI, and stops if Chrome is not on the GPU it was asked for. Its slide and results are gitignored. See `apps/bench-drawer/README.md`.
 
 ### File Conventions
 
@@ -197,6 +198,7 @@ This is a pnpm workspace monorepo with Turborepo for task orchestration:
 - `packages/react/` — `@osdlabel/react` (React annotator UI)
 - `apps/dev/` — the SolidJS development app (`@osdlabel/dev`); source in `src/`, E2E tests in `tests/e2e/`
 - `apps/dev-react/` — the React development app (`@osdlabel/dev-react`); source in `src/`
+- `apps/bench-drawer/` — canvas against WebGL drawer benchmark (`@osdlabel/bench-drawer`); run by hand, not in CI
 - `apps/docs/` — the documentation site (`@osdlabel/docs`); Astro + Starlight, deployed to GitHub Pages
 
 ### Library Entrypoints & Granularity

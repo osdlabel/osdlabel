@@ -1,0 +1,142 @@
+import { aggregate, median, pairedRatio } from './stats.mjs';
+
+const num = (x, digits = 2) => (x === null || x === undefined ? '–' : x.toFixed(digits));
+
+function table(headers, rows) {
+  return [
+    `| ${headers.join(' | ')} |`,
+    `| ${headers.map(() => '---').join(' | ')} |`,
+    ...rows.map((r) => `| ${r.join(' | ')} |`),
+  ].join('\n');
+}
+
+const ratio = (r) => (r ? `${num(r.mean)} (${num(r.min)}–${num(r.max)})` : '–');
+
+/** The markdown summary of a run: `results` is the object written to results.json. */
+export function renderSummary({ meta, runs, errors }) {
+  const rows = aggregate(runs);
+  const warm = rows.filter((r) => !r.cold);
+  const cold = rows.filter((r) => r.cold);
+  const onOff = (b) => (b ? 'on' : 'off');
+
+  const frameTable = (list) =>
+    table(
+      [
+        'Cells',
+        'Overlay',
+        'Gesture',
+        'Drawer',
+        'Frame median',
+        'p95',
+        'p99',
+        '>16.7',
+        '>33',
+        'Frames',
+        'draw() median',
+        'draw() p95',
+        'overlay sync',
+        'Tiles/frame',
+        'Tiles loaded',
+        'Upload total',
+      ],
+      list.map((r) => [
+        r.cells,
+        onOff(r.overlay),
+        r.gesture,
+        r.drawer,
+        num(r.frameMedian),
+        num(r.frameP95),
+        num(r.frameP99),
+        r.over16_7,
+        r.over33,
+        r.totalFrames,
+        num(r.drawMedian, 3),
+        num(r.drawP95, 3),
+        num(r.overlayMedian, 3),
+        num(r.tilesMean, 1),
+        num(r.tilesLoaded, 0),
+        num(r.uploadMs, 1),
+      ]),
+    );
+
+  const seen = new Set();
+  const pairs = warm.filter((r) => {
+    const key = `${r.cells}/${r.overlay}/${r.gesture}`;
+    return seen.has(key) ? false : seen.add(key);
+  });
+
+  const settles = new Map();
+  for (const run of runs) {
+    run.settles.forEach((s, stop) => {
+      const key = `${run.cells}|${run.overlay}|${stop}`;
+      const entry = settles.get(key) ?? {
+        run,
+        stop,
+        imageZoom: s.imageZoom,
+        canvas: [],
+        webgl: [],
+      };
+      entry[run.drawer].push(s.ms);
+      settles.set(key, entry);
+    });
+  }
+
+  return `# Drawer bench: ${meta.browser.renderer ?? 'no WebGL'}
+
+${meta.software ? '**Software rendering. These numbers mean nothing; this run only shows that the bench works.**\n\n' : ''}- Browser: ${meta.browser.version}, ${meta.options.headless ? 'headless' : 'headed'}, frame rate ${meta.options.uncapped ? 'uncapped' : 'capped by the display'} (idle frame ${num(meta.browser.idleFrameMs)} ms)
+- GPU asked for: \`${meta.options.gpu}\`; WebGL renderer reported: \`${meta.browser.renderer}\`
+- 2D canvas: \`${meta.browser.features?.['2d_canvas'] ?? 'unknown'}\`; GPU compositing: \`${meta.browser.features?.gpu_compositing ?? 'unknown'}\`
+- Window ${meta.options.window.join('x')} CSS px at device pixel ratio ${meta.browser.devicePixelRatio}
+- Image: ${meta.image.name}, ${meta.image.size?.join('x') ?? 'unknown size'}
+- ${meta.options.reps} repetitions of ${meta.options.durationMs} ms per gesture; ${errors.length} failed runs
+
+Times are in ms. Each value is the median over repetitions of that repetition's
+statistic. \`>16.7\` and \`>33\` are totals over all repetitions, with 1 ms of
+tolerance. \`draw()\` and overlay sync are summed over the cells of one frame.
+\`draw()\` is main-thread time only: a GPU-backed 2D canvas records its commands
+there and rasterizes later. Compare the drawers by frame time, uncapped.
+
+## WebGL relative to canvas, tiles cached
+
+WebGL divided by canvas, paired within each repetition: mean (range). Below 1
+means WebGL is faster.${meta.options.uncapped ? '' : ' The display caps this run, so a frame ratio of 1.00 says nothing about headroom.'}
+
+${table(
+  ['Cells', 'Overlay', 'Gesture', 'Frame median', 'Frame p95', 'draw() median'],
+  pairs.map((r) => [
+    r.cells,
+    onOff(r.overlay),
+    r.gesture,
+    ...['frameMedian', 'frameP95', 'drawMedian'].map((metric) =>
+      ratio(pairedRatio(runs, { ...r, metric })),
+    ),
+  ]),
+)}
+
+## Tiles cached
+
+"Tiles loaded" should be 0: anything else means the pass was not fully cached.
+
+${frameTable(warm)}
+
+## Cold: first visit, tiles loading while moving
+
+${frameTable(cold)}
+
+## End of zoom to fully loaded
+
+Median over repetitions, until every cell reports fully loaded. First visit to each level.
+
+${table(
+  ['Cells', 'Overlay', 'Stop', 'Screen px per image px', 'Canvas', 'WebGL'],
+  [...settles.values()].map((s) => [
+    s.run.cells,
+    onOff(s.run.overlay),
+    s.stop + 1,
+    num(s.imageZoom, 3),
+    num(median(s.canvas), 0),
+    num(median(s.webgl), 0),
+  ]),
+)}
+${errors.length ? `\n## Failed runs\n\n${errors.map((e) => `- ${e.label}: ${e.message}`).join('\n')}\n` : ''}`;
+}
