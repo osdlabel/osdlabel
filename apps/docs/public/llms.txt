@@ -1771,6 +1771,14 @@ selection between strokes. While a stroke is open, Delete is ignored (press it
 again after releasing), so the mask being refined cannot be deleted out from
 under it.
 
+Anything else that takes the brush away mid-stroke **commits** what has been
+painted so far, as releasing would: a tool shortcut or button, a change to a
+context without the brush, another active cell or image, a grid change, or
+unmounting the annotator (the host gets a last `onAnnotationsChange`). The mask
+belongs to the image and context the stroke began in. A change to another
+context that has the brush does not interrupt the stroke, which still lands in
+the context it began in.
+
 On a tablet, a hand resting on the glass does not paint. A touch that lands
 while the pencil is down is ignored, and so is one the platform rejects as a
 palm: iPadOS cancels it a moment after it lands, and a cancelled stroke is
@@ -2493,8 +2501,8 @@ refusing.
 ## Not in this version
 
 - **Undo/redo.** osdlabel has no undo anywhere yet; the brush does not add one.
-  A stroke is committed on pointer-up, so `Escape` mid-stroke is the only way
-  back.
+  A stroke is committed on pointer-up, or when a change of tool or context
+  interrupts it, so `Escape` mid-stroke is the only way back.
 - **Cross-annotation exclusivity.** Masks may overlap. Each annotation owns its
   own pixels, which maps directly onto COCO instance segmentation; painting into
   one never erases from another.

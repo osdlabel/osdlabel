@@ -534,6 +534,95 @@ describe('SegmentationBrushTool: cancelling', () => {
   });
 });
 
+describe('SegmentationBrushTool: deactivated mid-stroke (#239)', () => {
+  // What a tool, context, cell or grid change does to the brush: the host
+  // deactivates it with the button still down. The stroke is finished pixels,
+  // so it is committed as its release would have committed it.
+  it('commits a stroke that creates a mask, and takes its preview down', () => {
+    const h = harness();
+    down(h.tool, 50, 50);
+    move(h.tool, 70, 50);
+    h.tool.deactivate();
+
+    expect(h.commits).toHaveLength(1);
+    const commit = h.commits[0]!;
+    expect(commit.annotationId).toBeNull();
+    expect(commit.imageId).toBe(imageId);
+    expect(commit.contextId).toBe(contextId);
+    const released = harness();
+    down(released.tool, 50, 50);
+    move(released.tool, 70, 50);
+    up(released.tool, 70, 50);
+    expect(snapshotPixelCount(commit.snapshot)).toBe(
+      snapshotPixelCount(released.commits[0]!.snapshot),
+    );
+    // Neither the preview nor the ring is left behind.
+    expect(h.objects).toHaveLength(0);
+
+    // The release that follows reaches a tool with nothing left to commit.
+    up(h.tool, 70, 50);
+    expect(h.commits).toHaveLength(1);
+  });
+
+  it('commits a refining stroke into its mask', () => {
+    const snapshot = paintedSnapshot();
+    const h = harness({ target: { annotationId: createAnnotationId('mask-1'), snapshot } });
+    down(h.tool, 110, 80);
+    move(h.tool, 130, 80);
+    h.tool.deactivate();
+
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.annotationId).toBe('mask-1');
+    expect(snapshotPixelCount(h.commits[0]!.snapshot)).toBeGreaterThan(
+      snapshotPixelCount(snapshot),
+    );
+  });
+
+  it('commits nothing when no stroke is open, or the open one changed no cell', () => {
+    const idle = harness();
+    down(idle.tool, 50, 50);
+    up(idle.tool, 50, 50);
+    idle.tool.deactivate();
+    expect(idle.commits).toHaveLength(1);
+
+    const unchanged = harness({
+      target: { annotationId: createAnnotationId('mask-1'), snapshot: paintedSnapshot() },
+    });
+    down(unchanged.tool, 100, 80);
+    unchanged.tool.deactivate();
+    expect(unchanged.commits).toHaveLength(0);
+  });
+
+  it('commits nothing after a cancelled press or Escape, which discard the stroke', () => {
+    for (const discard of [
+      (h: Harness) => h.tool.onPointerCancel({} as PointerEvent, 1),
+      (h: Harness) => h.tool.onKeyDown({ key: 'Escape' } as KeyboardEvent),
+    ]) {
+      const h = harness();
+      down(h.tool, 50, 50);
+      move(h.tool, 70, 50);
+      discard(h);
+      h.tool.deactivate();
+      expect(h.commits).toHaveLength(0);
+    }
+  });
+
+  it('is torn down even when the host fails to store the stroke', () => {
+    const h = harness({
+      onCommit: () => {
+        throw new Error('store refused');
+      },
+    });
+    down(h.tool, 50, 50);
+    expect(() => h.tool.deactivate()).toThrow('store refused');
+    expect(h.objects).toHaveLength(0);
+    // Deactivated: a press does nothing.
+    down(h.tool, 90, 90);
+    up(h.tool, 90, 90);
+    expect(h.commits).toHaveLength(1);
+  });
+});
+
 describe('SegmentationBrushTool: the committed object it hides while painting', () => {
   it('hides the mask being refined, so the preview is not double-drawn', () => {
     const existing = committedObject('mask-1');

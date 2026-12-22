@@ -322,10 +322,22 @@ export class SegmentationBrushTool extends BaseTool {
     overlay.canvas.on('before:render', this.onBeforeRender);
   }
 
+  /**
+   * Commits the stroke in progress, if there is one, then tears down. The host
+   * deactivates the tool when the user changes tool, context, cell, image or
+   * grid, with the button possibly still down. A half-drawn shape is dropped
+   * then, as `BaseTool` does, but a stroke is finished pixels (#239), so it
+   * ends as its release would end it. A stroke that was cancelled
+   * (`pointercancel`, Escape) has already been discarded by now.
+   */
   deactivate(): void {
-    this.overlay?.canvas.off('before:render', this.onBeforeRender);
-    this.removeCursor();
-    super.deactivate();
+    try {
+      if (this.painting) this.finishStroke();
+    } finally {
+      this.overlay?.canvas.off('before:render', this.onBeforeRender);
+      this.removeCursor();
+      super.deactivate();
+    }
   }
 
   /**

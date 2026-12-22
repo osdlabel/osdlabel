@@ -231,11 +231,11 @@ export function useAnnotationTool(
     // Untracked: a tool may read its config accessors during `activate` (the
     // brush sizes its cursor ring from `uiState.brushRadius`), and anything
     // read here becomes a dependency of this effect. That turned a radius
-    // change into a full teardown — `onCleanup` → `deactivate()` → `cancel()`
-    // — which silently discards a stroke in progress. Resizing mid-stroke is
-    // a routine painting gesture, so the whole stroke vanished with no
-    // feedback. React is immune only because it reads through refs; this is
-    // the structural equivalent.
+    // change into a full teardown — `onCleanup` → `deactivate()` — which ends
+    // a stroke in progress. Resizing mid-stroke is a routine painting gesture,
+    // so the stroke stopped there while the button was still down. React is
+    // immune only because it reads through refs; this is the structural
+    // equivalent.
     untrack(() => tool.activate(ov, imgId, callbacks, shortcuts));
 
     const keyHandler = (e: KeyboardEvent) => tool!.onKeyDown(e);

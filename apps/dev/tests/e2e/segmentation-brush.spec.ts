@@ -290,8 +290,8 @@ test.describe('Segmentation brush', () => {
     await page.getByTestId('tool-segmentationBrush').click();
 
     // Resizing while painting is a routine gesture. It must not tear the tool
-    // down: `deactivate()` cancels the open stroke, and everything painted so
-    // far would be discarded with no feedback.
+    // down: `deactivate()` ends the open stroke, and the rest of the drag
+    // would paint nothing.
     await page.mouse.move(box.x + 200, box.y + 160);
     await page.mouse.down();
     await page.mouse.move(box.x + 240, box.y + 160, { steps: 5 });

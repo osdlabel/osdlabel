@@ -395,14 +395,32 @@ export function AnnotatorProvider({
   );
 
   // Fire onAnnotationsChange when annotations change (skip initial render)
-  const isFirstAnnotationRender = useRef(true);
+  const onAnnotationsChangeRef = useRef(onAnnotationsChange);
+  onAnnotationsChangeRef.current = onAnnotationsChange;
+  const reportedChangeRef = useRef(annotationState.changeCounter);
   useEffect(() => {
-    if (isFirstAnnotationRender.current) {
-      isFirstAnnotationRender.current = false;
-      return;
-    }
+    if (annotationState.changeCounter === reportedChangeRef.current) return;
+    reportedChangeRef.current = annotationState.changeCounter;
     onAnnotationsChange?.(getAllAnnotationsFlat(annotationState));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Unmounting mid-stroke commits the stroke (#239), but nothing renders after
+  // it to run the effect above. React cleans a parent's effects up before its
+  // children's, so the write is still to come here: listen to the store for
+  // the rest of this teardown, which is synchronous, and tell the host then.
+  // StrictMode runs this cleanup at mount too, where there is nothing to say.
+  useEffect(
+    () => () => {
+      const reportUnreported = () => {
+        const latest = store.getSnapshot().annotationState;
+        if (latest.changeCounter === reportedChangeRef.current) return;
+        reportedChangeRef.current = latest.changeCounter;
+        onAnnotationsChangeRef.current?.(getAllAnnotationsFlat(latest));
+      };
+      reportUnreported();
+      queueMicrotask(store.subscribe(reportUnreported));
+    },
+    [store],
+  );
 
   // Fire onConstraintChange when constraint status changes (skip initial render)
   const isFirstConstraintRender = useRef(true);

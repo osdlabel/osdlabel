@@ -3,6 +3,7 @@ import {
   useContext,
   createEffect,
   createMemo,
+  onCleanup,
   on,
   type JSX,
   type Accessor,
@@ -334,18 +335,29 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   }
 
   // Fire onAnnotationsChange when annotations change (defer: skip initial mount)
-  createEffect(
-    on(
-      () => annotationState.changeCounter,
-      () => {
-        if (props.onAnnotationsChange) {
-          const allAnnotations = getAllAnnotationsFlat(annotationState);
-          props.onAnnotationsChange(allAnnotations);
-        }
-      },
-      { defer: true },
-    ),
-  );
+  let reportedChange = annotationState.changeCounter;
+  const reportAnnotations = () => {
+    reportedChange = annotationState.changeCounter;
+    if (props.onAnnotationsChange) {
+      const allAnnotations = getAllAnnotationsFlat(annotationState);
+      props.onAnnotationsChange(allAnnotations);
+    }
+  };
+  createEffect(on(() => annotationState.changeCounter, reportAnnotations, { defer: true }));
+  // Unmounting mid-stroke commits the stroke (#239), and the children's
+  // cleanups that do it can run once the effect above is gone. This one runs
+  // after theirs, so the host still hears of a write nothing has reported.
+  onCleanup(() => {
+    if (annotationState.changeCounter === reportedChange) return;
+    try {
+      reportAnnotations();
+    } catch (error) {
+      // Thrown on, it would stop Solid's teardown half way and leave the
+      // unmounted UI on screen: a handler reading a `<Show>` accessor that
+      // has just gone false throws, for one.
+      console.error('onAnnotationsChange threw while the annotator unmounted', error);
+    }
+  });
 
   // Fire onConstraintChange when constraint status changes (defer: skip initial mount)
   createEffect(
