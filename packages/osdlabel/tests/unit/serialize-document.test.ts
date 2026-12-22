@@ -164,6 +164,16 @@ describe('deserialize: an envelope is read as the array in it', () => {
   });
 });
 
+describe('deserialize: a live array with holes, which JSON cannot hold', () => {
+  it('has them ignored as a bare array, and refused inside an envelope', () => {
+    const holed: unknown[] = [];
+    holed[1] = rectangle('r');
+
+    expect(Object.keys(deserialize(holed).byImage)).toEqual(['img-1']);
+    expect(rejection(envelope(holed)).message).toMatch(/^Validation failed: /);
+  });
+});
+
 describe('deserialize: an envelope it cannot read is refused for that first', () => {
   /** An entry no document may hold, to show it is never reached. */
   const bad = [null];
@@ -194,6 +204,8 @@ describe('deserialize: an envelope it cannot read is refused for that first', ()
     expect(rejection({}).message).toBe(message);
     expect(rejection(state).message).toBe(message);
     expect(rejection(deserialize([])).message).toBe(message);
+    expect(rejection(new Map()).message).toBe(message);
+    expect(rejection(new Date(0)).message).toBe(message);
   });
 
   it('annotations that are missing or no array, an envelope in an envelope included', () => {

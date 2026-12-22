@@ -162,7 +162,7 @@ A bare array cannot say what it is. `serializeDocument()` writes the same array 
 ```
 
 - **`format`** is always `"osdlabel-annotations"`.
-- **`version`** is a positive integer. It is raised only when a document changes in a way an older release would misread.
+- **`version`** is a positive integer. It is raised only when a document changes in a way an older release would misread, or would lose something that matters. A release may read a newer version than the one it writes.
 - **`annotations`** is exactly what `serialize()` returns for the same arguments.
 
 `deserialize()` checks these before it looks at any annotation, and throws a `SerializationError` that says which is wrong:
@@ -175,6 +175,10 @@ Validation failed: Document annotations must be an array, got undefined
 ```
 
 It ignores any other field of the envelope, so you can add your own beside these three, such as when the document was exported or by which version of your app. `deserialize()` does not return them; read them from the parsed JSON.
+
+Ignoring a field also means losing it: an app that loads a document and saves it again writes only the fields it knows, so your own are gone unless you add them again, and an older osdlabel would drop one that a later release adds. That is why a field that must survive raises `version`, and why a field of your own should not be the only copy of anything.
+
+One difference from a bare array concerns only a live array you pass without going through JSON: its holes are ignored in a bare array, but refuse the document inside an envelope.
 
 ### Which one should I use?
 
@@ -232,25 +236,36 @@ If any annotation fails step 1 or step 3 it throws `SerializationError`, whose m
 
 `deserialize()` returns only the fields osdlabel knows. If your app adds fields to its annotations, they are saved, since `serialize()` writes whatever is in state, but **dropped when the document is loaded, without an error**. That goes for a field at the top level of an annotation, inside its `geometry`, and inside its `rawAnnotationData`. (A saved Fabric object, `rawAnnotationData.data` on a vector annotation, is kept whole.)
 
-To keep your top-level fields, declare them with `extensionSchema`:
+To keep your top-level fields, read the document with `deserializeWithExtensions()` and declare them in its `extensionSchema`:
 
 ```ts
 import * as v from 'valibot';
-import { deserialize } from '@osdlabel/solid'; // or '@osdlabel/react'
+import { deserializeWithExtensions } from '@osdlabel/solid'; // or '@osdlabel/react'
 
 const ReviewFields = v.object({
   reviewer: v.string(),
   score: v.optional(v.number()),
 });
 
-const { byImage } = deserialize(JSON.parse(jsonString), { extensionSchema: ReviewFields });
+const { byImage } = deserializeWithExtensions(JSON.parse(jsonString), {
+  extensionSchema: ReviewFields,
+});
 // Each annotation is typed with `reviewer: string` and `score?: number`.
+```
+
+It reads the same documents as `deserialize()` and takes the same options besides. The schema is required, and `deserialize()` takes none, so if your code may or may not have one, let it pick the function:
+
+```ts
+const result = schema
+  ? deserializeWithExtensions(doc, { extensionSchema: schema })
+  : deserialize(doc);
 ```
 
 Any library that implements [Standard Schema](https://standardschema.dev/) works, such as Valibot, Zod or ArkType, as long as the schema validates synchronously.
 
 - **The schema sees only your fields**, never osdlabel's own (`id`, `geometry`, `label` and so on), and may not return one of those. The example above keeps the fields it declares and drops the rest; `v.looseObject` keeps every field, and `v.strictObject` refuses a document with one it does not declare.
-- **What the schema returns is what is kept**, so defaults and transforms apply.
+- **Of your fields, what the schema returns is what is kept**, so defaults and transforms apply.
+- **`metadata` is the exception.** osdlabel no longer writes this field but still reads it, so it is kept even when your schema does not return it. Your schema is given it too, so a `v.strictObject` must declare it to accept a document that has it, and it must be an object: osdlabel refuses anything else before your schema runs.
 - **A field that does not match refuses the document**, as a fault in osdlabel's own fields does. If older annotations lack a field, declare it optional.
 - **`geometry` and `rawAnnotationData` are not covered.** Keep your data at the top level of the annotation.
 
@@ -500,7 +515,7 @@ Validation checks include:
 - Required string fields (`id`, `imageId`, timestamps)
 - Geometry type and shape validation
 - Numeric bounds checking (coordinates, dimensions)
-- Extension fields (when composed into a custom schema, or passed to `deserialize` as [`extensionSchema`](#keeping-your-own-fields))
+- Extension fields (when composed into a custom schema, or passed to [`deserializeWithExtensions`](#keeping-your-own-fields))
 - A versioned document's `format` and `version` (`AnnotationDocumentSchema`, which `deserialize` uses)
 - That a mask geometry has a mask payload, and a vector geometry a Fabric one (`OsdAnnotationSchema`, which is what `deserialize` uses)
 - That the saved Fabric object is the class that paints the geometry's type (also `OsdAnnotationSchema`; see [above](#geometry-and-the-saved-fabric-object))

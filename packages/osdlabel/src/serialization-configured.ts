@@ -144,20 +144,26 @@ export interface DeserializeOptions {
   readonly maxTotalMaskCells?: number | undefined;
 }
 
-/** {@link DeserializeOptions} for annotations that carry a host's own fields, `E`. */
+/** Options of {@link deserializeWithExtensions}, for annotations with a host's own fields, `E`. */
 export interface DeserializeExtensionOptions<E extends object> extends DeserializeOptions {
   /**
-   * Validates and keeps the fields your app adds to its annotations, which
-   * {@link deserialize} otherwise drops (step 4 there). Any schema that
+   * Validates the fields your app adds to its annotations, which
+   * {@link deserialize} drops. Any schema that
    * implements {@link https://standardschema.dev | Standard Schema} does, from
    * Valibot, Zod or ArkType say, as long as it validates synchronously.
    *
    * It is given an object holding only the fields of an annotation that are
-   * not osdlabel's own, so it declares yours alone. What it returns is what is
-   * kept: a `v.object` keeps the fields it declares and drops the rest, a
-   * `v.looseObject` keeps them all, and a `v.strictObject` refuses a document
-   * with a field it does not declare. It covers the top level of an
-   * annotation only, not `geometry` or `rawAnnotationData`.
+   * not osdlabel's own, so it declares yours alone, and may not return one of
+   * osdlabel's. Of your fields, what it returns is what is kept: a `v.object`
+   * keeps the fields it declares and drops the rest, a `v.looseObject` keeps
+   * them all, and a `v.strictObject` refuses a document with a field it does
+   * not declare. It covers the top level of an annotation only, not
+   * `geometry` or `rawAnnotationData`.
+   *
+   * `metadata`, which osdlabel no longer writes but still reads, is the
+   * exception. The schema is given it, so a `v.strictObject` must declare it to
+   * accept a document that has it, but it is kept even when the schema does not
+   * return it, and one that is not an object is refused before the schema runs.
    */
   readonly extensionSchema: ExtensionSchema<E>;
 }
@@ -252,22 +258,6 @@ export function serialize(
   });
 }
 
-// This overload comes first because `ReturnType` and `Parameters` read the
-// last one, which stays the signature `deserialize` had before this option.
-
-/**
- * Validate a document whose annotations carry a host's own fields, `E`: as
- * without {@link DeserializeExtensionOptions.extensionSchema}, but the fields
- * that schema returns are kept on each annotation instead of dropped (step 4
- * of the main signature), and are in the result's type.
- *
- * @throws {@link SerializationError} as without it, and when `extensionSchema`
- * refuses an annotation's fields.
- */
-export function deserialize<E extends object>(
-  doc: unknown,
-  options: DeserializeExtensionOptions<E>,
-): DeserializeResult<OsdFields & E>;
 /**
  * Validate a document and group it by image, the shape `loadAnnotations`
  * takes. A document is a flat annotation array, as {@link serialize} returns
@@ -318,12 +308,7 @@ export function deserialize<E extends object>(
  * A field these schemas do not know is dropped without an error, at the top
  * level of an annotation, in its `geometry` and in its `rawAnnotationData`
  * (but not in a saved Fabric object, which is kept whole). To keep your own
- * top-level fields, pass {@link DeserializeExtensionOptions.extensionSchema}.
- * It adds a fourth step, once every annotation has passed the third: each
- * annotation's remaining fields are checked with that schema, and what it
- * returns is added to the annotation and to the result's type. If it refuses
- * any, the message names the annotation and the first problem, and nothing is
- * returned.
+ * top-level fields, use {@link deserializeWithExtensions}.
  *
  * If any annotation fails step 1 or step 3, nothing is returned: it throws a
  * {@link SerializationError} whose message, `Validation failed: ` and the
@@ -371,10 +356,47 @@ export function deserialize<E extends object>(
 export function deserialize(
   doc: unknown,
   options?: DeserializeOptions,
-): DeserializeResult<OsdFields>;
-export function deserialize(
+): DeserializeResult<OsdFields> {
+  return readDocument(doc, options, undefined);
+}
+
+/**
+ * {@link deserialize} for a document whose annotations carry fields of your
+ * own, `E`: the same document, bare array or versioned, under the same checks,
+ * but your fields are validated and kept instead of dropped, and are in the
+ * result's type.
+ *
+ * It adds a fourth step, once every annotation has passed the third: each
+ * annotation's own fields are checked with
+ * {@link DeserializeExtensionOptions.extensionSchema}, and what that returns is
+ * added to the annotation. If it refuses any, nothing is returned, and the
+ * message names the annotation and the first problem.
+ *
+ * It is a separate function, and `extensionSchema` is required, so that the
+ * type of the result says whether your fields were checked. A wrapper that may
+ * or may not have a schema picks the function:
+ * `schema ? deserializeWithExtensions(doc, { extensionSchema: schema }) : deserialize(doc)`.
+ *
+ * @throws {@link SerializationError} as `deserialize` does, and when
+ * `extensionSchema` refuses an annotation's fields or cannot check them.
+ */
+export function deserializeWithExtensions<E extends object>(
+  doc: unknown,
+  options: DeserializeExtensionOptions<E>,
+): DeserializeResult<OsdFields & E> {
+  // `withHostFields` put `E` on every annotation; nothing here can show it.
+  return readDocument(doc, options, options.extensionSchema) as DeserializeResult<OsdFields & E>;
+}
+
+/**
+ * What {@link deserialize} and {@link deserializeWithExtensions} share. The
+ * schema is an argument of its own, so `deserialize` ignores one that a caller
+ * without types passes in its options, as it ignores any key it does not know.
+ */
+function readDocument(
   input: unknown,
-  options?: DeserializeOptions & Partial<DeserializeExtensionOptions<object>>,
+  options: DeserializeOptions | undefined,
+  extensionSchema: ExtensionSchema<object> | undefined,
 ): DeserializeResult<OsdFields> {
   let doc = input;
   if (typeof input === 'object' && input !== null && !Array.isArray(input)) {
@@ -432,7 +454,6 @@ export function deserialize(
 
   // Step 4. Step 3 has passed every entry of `normalized`, so it is an array of
   // objects, one for each annotation and in the same order.
-  const extensionSchema = options?.extensionSchema;
   if (extensionSchema !== undefined) {
     const entries = normalized as readonly object[];
     try {

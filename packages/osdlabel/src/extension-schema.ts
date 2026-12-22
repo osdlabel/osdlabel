@@ -1,3 +1,6 @@
+// Internal to the workspace, so it is imported by path rather than exported
+// from `@osdlabel/validation` for everyone.
+import { kindOf, plainText } from '@osdlabel/validation/schemas/describe';
 import type { OsdAnnotation } from './types.js';
 
 /** One problem an {@link ExtensionSchema} found, as Standard Schema reports it. */
@@ -19,7 +22,7 @@ type ExtensionSchemaResult<E extends object> =
 /**
  * A schema for the fields a host adds to its annotations, `E`. It is the part
  * of the {@link https://standardschema.dev | Standard Schema} v1 interface
- * `deserialize` uses, so a Valibot, Zod or ArkType object schema is one as it
+ * `deserializeWithExtensions` uses, so a Valibot, Zod or ArkType object schema is one as it
  * stands. Its validation must be synchronous.
  */
 export interface ExtensionSchema<E extends object> {
@@ -60,17 +63,93 @@ function hostFieldsOf(entry: object): Record<string, unknown> {
   return fields;
 }
 
-/** Where an issue is, as `" at review.score"`, or nothing when it names no key. */
-function locationOf(issue: ExtensionSchemaIssue): string {
-  if (!issue.path || issue.path.length === 0) return '';
-  const keys = issue.path.map((item) => String(typeof item === 'object' ? item.key : item));
-  return ` at ${keys.join('.')}`;
+/** The most of another library's message, and of one path key, a refusal quotes. */
+const MESSAGE_LENGTH = 200;
+const PATH_KEY_LENGTH = 32;
+const PATH_KEYS = 8;
+
+/** A key of an issue's path, or `?` for an item that names none. */
+function pathKey(item: unknown): string {
+  const key: unknown =
+    typeof item === 'object' && item !== null ? (item as { readonly key?: unknown }).key : item;
+  const names = typeof key === 'string' || typeof key === 'number' || typeof key === 'symbol';
+  return names ? plainText(String(key), PATH_KEY_LENGTH) : '?';
+}
+
+/**
+ * An issue as a refusal ends with it: `" at review.score: Invalid type"`, or
+ * as much of that as it holds. The schema is the host's, so nothing about what
+ * it reports is taken for granted, and its text may quote the document.
+ */
+function describeIssue(issue: unknown): string {
+  if (typeof issue !== 'object' || issue === null) return '';
+  const { message, path } = issue as { readonly message?: unknown; readonly path?: unknown };
+  const keys: readonly unknown[] = Array.isArray(path) ? path : [];
+  const shown = keys.slice(0, PATH_KEYS).map(pathKey);
+  if (keys.length > PATH_KEYS) shown.push('…');
+  return (
+    (shown.length > 0 ? ` at ${shown.join('.')}` : '') +
+    (typeof message === 'string' ? `: ${plainText(message, MESSAGE_LENGTH)}` : '')
+  );
+}
+
+/** A thrown value's text. It may be anything, even a value that throws when read. */
+function describeThrown(thrown: unknown): string {
+  try {
+    return plainText(
+      thrown instanceof Error ? String(thrown.message) : String(thrown),
+      MESSAGE_LENGTH,
+    );
+  } catch {
+    return 'a value with no string form';
+  }
+}
+
+/** The host fields a schema returned, or why there are none. */
+type Outcome =
+  | { readonly fields: Readonly<Record<string, unknown>> }
+  | { readonly problem: string; readonly cause?: unknown };
+
+function outcomeOf(result: unknown): Outcome {
+  if (typeof result !== 'object' || result === null) {
+    return {
+      problem:
+        `could not be checked, because its extensionSchema's validate returned ` +
+        `${kindOf(result)}, not a result`,
+    };
+  }
+  const { value, issues } = result as { readonly value?: unknown; readonly issues?: unknown };
+  if (issues !== undefined) {
+    const first: unknown = Array.isArray(issues) ? issues[0] : undefined;
+    return { problem: `does not match extensionSchema${describeIssue(first)}`, cause: issues };
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return {
+      problem: `could not be extended, because its extensionSchema returned ${kindOf(value)}, not an object`,
+    };
+  }
+
+  const fields: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(value)) {
+    if (LIBRARY_FIELD_NAMES.has(key)) {
+      return {
+        problem:
+          `could not be extended, because its extensionSchema returned "${key}", a field ` +
+          `osdlabel owns`,
+      };
+    }
+    // Kept as a key, it would become the prototype of whatever a host later
+    // copies the annotation into with `Object.assign`.
+    if (key !== '__proto__') fields[key] = field;
+  }
+  return { fields };
 }
 
 /**
  * `annotation` with the host fields of `entry`, the document entry it was
  * validated from, as `schema` returns them. The annotation is what the
- * library's own schema produced, and none of its fields can be replaced.
+ * library's own schema produced, and none of its fields can be replaced but
+ * `metadata`, which its type does not have.
  *
  * Throws an `Error` naming the annotation when the schema refuses the fields
  * (its `cause` is then every issue the schema reported), throws, is
@@ -84,13 +163,12 @@ export function withHostFields(
   const refuse = (problem: string, cause?: unknown): Error =>
     new Error(`Annotation "${annotation.id}" ${problem}`, { cause });
 
-  let result: ReturnType<ExtensionSchema<object>['~standard']['validate']>;
+  let result: unknown;
   try {
     result = schema['~standard'].validate(hostFieldsOf(entry));
   } catch (err) {
     throw refuse(
-      `could not be checked, because its extensionSchema threw: ` +
-        `${err instanceof Error ? err.message : String(err)}`,
+      `could not be checked, because its extensionSchema threw: ${describeThrown(err)}`,
       err,
     );
   }
@@ -99,24 +177,17 @@ export function withHostFields(
     result.catch(() => undefined);
     throw refuse('could not be checked, because its extensionSchema is asynchronous');
   }
-  if (result.issues) {
-    const [first] = result.issues;
-    throw refuse(
-      `does not match extensionSchema${first ? `${locationOf(first)}: ${first.message}` : ''}`,
-      result.issues,
-    );
-  }
 
-  const fields: unknown = result.value;
-  if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) {
-    throw refuse('could not be extended, because its extensionSchema did not return an object');
-  }
-  const owned = Object.keys(fields).find((key) => LIBRARY_FIELD_NAMES.has(key));
-  if (owned !== undefined) {
+  let outcome: Outcome;
+  try {
+    outcome = outcomeOf(result);
+  } catch (err) {
     throw refuse(
-      `could not be extended, because its extensionSchema returned "${owned}", a field ` +
-        `osdlabel owns`,
+      `could not be extended, because reading what its extensionSchema returned threw: ` +
+        `${describeThrown(err)}`,
+      err,
     );
   }
-  return { ...annotation, ...fields };
+  if ('problem' in outcome) throw refuse(outcome.problem, outcome.cause);
+  return { ...annotation, ...outcome.fields };
 }

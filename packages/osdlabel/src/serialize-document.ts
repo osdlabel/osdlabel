@@ -13,7 +13,8 @@ import type { OsdAnnotation, OsdFields } from './types.js';
  * {@link deserialize} reads one.
  *
  * A reader ignores any other field, so a host may add its own beside these
- * (when it was exported, say). `deserialize` does not return them.
+ * (when it was exported, say). `deserialize` does not return them, so an app
+ * that loads the document and saves it again drops any it does not carry over.
  */
 export interface AnnotationDocument<A extends OsdAnnotation | ExportedAnnotation = OsdAnnotation> {
   readonly format: typeof ANNOTATION_DOCUMENT_FORMAT;

@@ -22,7 +22,8 @@ npm install osdlabel fabric openseadragon valibot
 - `OsdAnnotation` composed type alias and the `OsdFields` extension bundle
 - `serialize` / `deserialize` (a flat JSON array of annotations),
   `serializeDocument` (the same array in a versioned envelope, which
-  `deserialize` also reads), `SerializationError`, `DeserializeResult`
+  `deserialize` also reads), `deserializeWithExtensions` (keeps the fields your
+  app adds to annotations), `SerializationError`, `DeserializeResult`
 - Pure reducers — `applyAnnotationAction`, `applyUIAction`, `applyContextAction`
   — that work with both SolidJS `produce()` and Immer `produce()`, plus
   `validateAddAnnotation`

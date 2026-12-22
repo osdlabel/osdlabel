@@ -320,6 +320,7 @@ export type {
 export {
   serialize,
   deserialize,
+  deserializeWithExtensions,
   SerializationError,
   DEFAULT_MAX_TOTAL_MASK_CELLS,
 } from './serialization-configured.js';

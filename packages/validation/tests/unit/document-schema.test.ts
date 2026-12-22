@@ -5,6 +5,7 @@ import {
   ANNOTATION_DOCUMENT_VERSION,
   AnnotationDocumentSchema,
 } from '../../src/index.js';
+import { MAX_READABLE_DOCUMENT_VERSION } from '../../src/schemas/constants.js';
 
 const envelope = (changes: Record<string, unknown> = {}): Record<string, unknown> => ({
   format: 'osdlabel-annotations',
@@ -28,6 +29,17 @@ describe('AnnotationDocumentSchema', () => {
   it('pins the format and version that saved documents carry', () => {
     expect(ANNOTATION_DOCUMENT_FORMAT).toBe('osdlabel-annotations');
     expect(ANNOTATION_DOCUMENT_VERSION).toBe(1);
+  });
+
+  it('reads every version from 1 to its newest, the one it writes among them', () => {
+    expect(ANNOTATION_DOCUMENT_VERSION).toBeLessThanOrEqual(MAX_READABLE_DOCUMENT_VERSION);
+    for (let version = 1; version <= MAX_READABLE_DOCUMENT_VERSION; version++) {
+      expect(v.is(AnnotationDocumentSchema, envelope({ version }))).toBe(true);
+    }
+    expect(issuesOf(envelope({ version: MAX_READABLE_DOCUMENT_VERSION + 1 }))).toEqual([
+      `Document version is ${MAX_READABLE_DOCUMENT_VERSION + 1}, but this release of osdlabel ` +
+        `reads versions up to ${MAX_READABLE_DOCUMENT_VERSION}; upgrade osdlabel to read it`,
+    ]);
   });
 
   it('accepts an envelope and leaves what its annotations are to the reader', () => {

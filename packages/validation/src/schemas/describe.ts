@@ -13,30 +13,54 @@ const QUOTED_TYPE_LENGTH = 32;
  */
 const UNSEEN = /[\p{Cf}\u2028\u2029]/gu;
 
+/** Each character as the `\uXXXX` escapes of its UTF-16 units. */
+function escaped(char: string): string {
+  return char
+    .split('')
+    .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`)
+    .join('');
+}
+
 /** `value` as a JSON string, with `UNSEEN` characters escaped as well. */
 function jsonQuoted(value: string): string {
-  return JSON.stringify(value).replace(UNSEEN, (char) =>
-    char
-      .split('')
-      .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`)
-      .join(''),
-  );
+  return JSON.stringify(value).replace(UNSEEN, escaped);
+}
+
+/**
+ * The first `limit` code points of `text`, so the cut never splits a surrogate
+ * pair, and `…` if that is not all of it.
+ */
+function cut(text: string, limit: number): { readonly head: string; readonly more: string } {
+  let head = '';
+  let points = 0;
+  for (const point of text) {
+    if (points === limit) return { head, more: '…' };
+    head += point;
+    points++;
+  }
+  return { head, more: '' };
 }
 
 /**
  * A declared `type`, quoted for an issue: as JSON (`jsonQuoted`), and cut to
- * its first `QUOTED_TYPE_LENGTH` code points, so the cut never splits a
- * surrogate pair.
+ * its first `QUOTED_TYPE_LENGTH` code points.
  */
 export function quotedType(type: string): string {
-  let head = '';
-  let points = 0;
-  for (const point of type) {
-    if (points === QUOTED_TYPE_LENGTH) return `${jsonQuoted(head)}…`;
-    head += point;
-    points++;
-  }
-  return jsonQuoted(type);
+  const { head, more } = cut(type, QUOTED_TYPE_LENGTH);
+  return jsonQuoted(head) + more;
+}
+
+/** `UNSEEN`, and the characters JSON itself escapes: controls and lone surrogates. */
+const UNSAFE = /[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu;
+
+/**
+ * Untrusted text that is itself part of a message, such as another library's
+ * own, so it is not quoted: cut to `limit` code points, with every character
+ * that would break, reorder or hide the text around it escaped.
+ */
+export function plainText(text: string, limit: number): string {
+  const { head, more } = cut(text, limit);
+  return head.replace(UNSAFE, escaped) + more;
 }
 
 /** A value's kind, as an issue names it: `null`, `an array`, `a string`, `an object`. */

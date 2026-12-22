@@ -1,10 +1,10 @@
 /**
  * The contract of a host that saves what `serialize` returns, a bare array,
- * and reads it back with `deserialize` and no `extensionSchema`. Written and
- * run against 0.25.0, before versioned documents and that option existed, so
- * what passes here is what that release did.
+ * and reads it back with `deserialize`. Written and run against 0.25.0, before
+ * versioned documents and `deserializeWithExtensions` existed, so what passes
+ * here, and compiles, is what that release did.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { createImageId, type AnnotationState, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
@@ -12,7 +12,13 @@ import { BoundedDenseMaskBuffer } from '@osdlabel/mask';
 import { initFabricModule } from '@osdlabel/fabric-annotations';
 import { createAnnotationFromGeometry } from '../../src/create-annotation.js';
 import { createMaskAnnotation } from '../../src/create-mask-annotation.js';
-import { deserialize, serialize, SerializationError } from '../../src/serialization-configured.js';
+import {
+  deserialize,
+  serialize,
+  SerializationError,
+  type DeserializeOptions,
+  type DeserializeResult,
+} from '../../src/serialization-configured.js';
 import type { OsdAnnotation, OsdFields } from '../../src/types.js';
 import { DOCUMENT_0_21_0_JSON } from './document-0.21.0.js';
 
@@ -96,7 +102,49 @@ describe('a bare array is written and read as in 0.25.0', () => {
   });
 });
 
-describe('a field the schema does not know, with no extensionSchema', () => {
+describe('deserialize has the one signature it had in 0.25.0', () => {
+  it('gives a function typed as it its parameter types', () => {
+    // An overload would take these away: both would be implicitly `any`.
+    const read: typeof deserialize = (doc, options) => deserialize(doc, options);
+    class Store {
+      constructor(readonly load: typeof deserialize) {}
+    }
+    const store = new Store((doc) => deserialize(doc));
+
+    expect(read([]).skipped).toEqual([]);
+    expect(store.load([]).skipped).toEqual([]);
+  });
+
+  it('is what ReturnType, Parameters and a typed mock see', () => {
+    expectTypeOf<ReturnType<typeof deserialize>>().toEqualTypeOf<DeserializeResult<OsdFields>>();
+    expectTypeOf<Parameters<typeof deserialize>>().toEqualTypeOf<
+      [doc: unknown, options?: DeserializeOptions]
+    >();
+    expectTypeOf(deserialize).toEqualTypeOf<
+      (doc: unknown, options?: DeserializeOptions) => DeserializeResult<OsdFields>
+    >();
+
+    const mock = vi.fn<typeof deserialize>();
+    mock.mockReturnValue({ byImage: {}, skipped: [] });
+    mock.mockImplementation((doc) => deserialize(doc));
+    const read: typeof deserialize = mock;
+    expect(read([]).skipped).toEqual([]);
+  });
+
+  it('ignores an option it does not know, extensionSchema included', () => {
+    const doc = throughJson([rectangle('r')]);
+    const refuse = () => {
+      throw new Error('called');
+    };
+    const options: object = {
+      unknown: true,
+      extensionSchema: { '~standard': { version: 1, vendor: 'test', validate: refuse } },
+    };
+    expect(deserialize(doc, options)).toEqual(deserialize(doc));
+  });
+});
+
+describe('a field the schema does not know', () => {
   /** `annotation` as saved, with `changes` made to the JSON by hand. */
   function loaded(
     annotation: OsdAnnotation,

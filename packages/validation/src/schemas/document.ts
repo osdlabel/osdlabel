@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { ANNOTATION_DOCUMENT_FORMAT, ANNOTATION_DOCUMENT_VERSION } from './constants.js';
+import { ANNOTATION_DOCUMENT_FORMAT, MAX_READABLE_DOCUMENT_VERSION } from './constants.js';
 import { kindOf, quotedType } from './describe.js';
 
 /** An untrusted value as an issue shows it: a number or a short string, else its kind. */
@@ -41,7 +41,8 @@ function shapeMessage(issue: v.ObjectIssue): string {
  * its `version` rather than for whatever that version changed.
  *
  * Any other field of the envelope is ignored, and dropped from the output, so
- * a later release can add one without older readers refusing the document.
+ * a later release can add one without older readers refusing the document. They
+ * then lose it if they save the document again.
  */
 export const AnnotationDocumentSchema = v.object(
   {
@@ -54,10 +55,10 @@ export const AnnotationDocumentSchema = v.object(
       v.integer(versionMessage),
       v.minValue(1, versionMessage),
       v.maxValue(
-        ANNOTATION_DOCUMENT_VERSION,
+        MAX_READABLE_DOCUMENT_VERSION,
         (issue) =>
           `Document version is ${issue.input}, but this release of osdlabel reads versions ` +
-          `up to ${ANNOTATION_DOCUMENT_VERSION}; upgrade osdlabel to read it`,
+          `up to ${MAX_READABLE_DOCUMENT_VERSION}; upgrade osdlabel to read it`,
       ),
     ),
     annotations: v.array(v.unknown(), (issue) => annotationsMessage(issue.input)),
