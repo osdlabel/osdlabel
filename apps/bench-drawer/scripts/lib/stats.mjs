@@ -12,7 +12,13 @@ export function quantile(values, q) {
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))];
 }
 
-export const median = (values) => quantile(values, 0.5);
+/** The middle value, or the mean of the two middle values; null when empty. */
+export function median(values) {
+  if (values.length === 0) return null;
+  const sorted = Float64Array.from(values).sort();
+  const half = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+}
 
 const mean = (values) =>
   values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;

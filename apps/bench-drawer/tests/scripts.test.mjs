@@ -1,12 +1,27 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GESTURES } from '../src/trajectory.js';
-import { findRenderNode, gpuLaunch, isSoftware, matches } from '../scripts/lib/gpu.mjs';
+import {
+  deletesSource,
+  makeTempFolder,
+  resolveUserPath,
+  verifyFile,
+} from '../scripts/lib/files.mjs';
+import {
+  findRenderNode,
+  gpuLaunch,
+  isSoftware,
+  isUncapped,
+  matches,
+  refusal,
+  softwareParts,
+} from '../scripts/lib/gpu.mjs';
 import { DEFAULT_SLIDE, saysCC0 } from '../scripts/lib/slide.mjs';
-import { aggregate, pairedRatio, quantile, summarizePhase } from '../scripts/lib/stats.mjs';
-import { buildPlan, parseOptions } from '../scripts/run.mjs';
+import { aggregate, median, pairedRatio, quantile, summarizePhase } from '../scripts/lib/stats.mjs';
+import { renderSummary } from '../scripts/lib/summary.mjs';
+import { buildPlan, parseOptions, runTimeoutMs } from '../scripts/run.mjs';
 
 const phase = (intervals) => ({
   gesture: 'zoom',
@@ -33,6 +48,13 @@ describe('stats', () => {
     expect(quantile([3, 1, 2], 0.5)).toBe(2);
     expect(quantile([1, 2, 3, 4], 0.99)).toBe(4);
     expect(quantile([], 0.5)).toBeNull();
+  });
+
+  it('takes the mean of the two middle values as the median of an even count', () => {
+    expect(median([4, 1, 3, 2])).toBe(2.5);
+    expect(median([10, 2])).toBe(6);
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([])).toBeNull();
   });
 
   it('does not count a jittering 60 Hz frame as over 16.7 ms', () => {
@@ -64,6 +86,22 @@ describe('plan', () => {
     // The same configuration starts with the other drawer in the next rep.
     expect(firsts.slice(0, 4)).not.toEqual(firsts.slice(4));
   });
+
+  it('by default starts every configuration equally often with each drawer', () => {
+    const options = parseOptions([]);
+    expect(options.reps % 2).toBe(0);
+    const canvasFirst = new Map();
+    const plan = buildPlan(options);
+    for (let i = 0; i < plan.length; i += 2) {
+      const [first, second] = [plan[i], plan[i + 1]];
+      expect({ ...second, drawer: first.drawer }).toEqual(first);
+      expect(second.drawer).not.toBe(first.drawer);
+      const key = `${first.cells}/${first.overlay}`;
+      canvasFirst.set(key, (canvasFirst.get(key) ?? 0) + (first.drawer === 'canvas' ? 1 : 0));
+    }
+    expect(canvasFirst.size).toBe(6);
+    expect([...canvasFirst.values()]).toEqual(Array(6).fill(options.reps / 2));
+  });
 });
 
 describe('options', () => {
@@ -74,6 +112,23 @@ describe('options', () => {
   it('parses a full command line, with or without a separator', () => {
     const o = parseOptions(['--', '--gpu', 'intel', '--dpr', '2', '--window', '1920x1080']);
     expect(o).toMatchObject({ gpu: 'intel', dpr: 2, window: [1920, 1080] });
+  });
+
+  it('takes --out relative to where the user typed the command', () => {
+    vi.stubEnv('INIT_CWD', path.resolve('/somewhere'));
+    try {
+      expect(parseOptions(['--out', 'myout']).out).toBe(path.resolve('/somewhere/myout'));
+      expect(resolveUserPath(path.resolve('/abs/x'))).toBe(path.resolve('/abs/x'));
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('gives a page load time for every timed pass, however long', () => {
+    // The cold pan, then two gestures at up to three passes each.
+    const timed = 7 * 600_000;
+    const options = parseOptions(['--duration', '600000', '--gestures', 'zoom,pan-deep']);
+    expect(runTimeoutMs(options)).toBe(timed + 240_000);
   });
 
   it.each([
@@ -131,6 +186,123 @@ describe('gpu', () => {
       '--render-node-override=/dev/dri/renderD129',
     ]);
     expect(gpuLaunch('nvidia', { renderNode: null }).args).toEqual([]);
+  });
+});
+
+describe('guards', () => {
+  const facts = {
+    renderer: 'ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT1), OpenGL ES 3.2)',
+    features: { '2d_canvas': 'enabled' },
+    idleFrameMs: 0.06,
+  };
+  const options = { gpu: 'auto', uncapped: true, allowSoftware: false };
+
+  it.each([
+    [0.06, true],
+    [0.18, true],
+    [2, false], // 500 Hz
+    [1000 / 165, false],
+    [1000 / 144, false],
+    [1000 / 120, false],
+    [1000 / 60, false],
+    [null, false],
+    [undefined, false],
+  ])('an idle frame of %s ms counts as uncapped: %s', (ms, expected) => {
+    expect(isUncapped(ms)).toBe(expected);
+    const refused = refusal(options, { ...facts, idleFrameMs: ms });
+    if (expected) expect(refused).toBeNull();
+    else expect(refused).toMatch(/still capped/);
+    expect(refusal({ ...options, uncapped: false }, { ...facts, idleFrameMs: ms })).toBeNull();
+  });
+
+  it.each(['disabled_software', 'unavailable_software', 'disabled_off', undefined])(
+    'refuses a 2D canvas that Chrome reports as %s, unless told otherwise',
+    (status) => {
+      const soft = { ...facts, features: { '2d_canvas': status } };
+      expect(refusal(options, soft)).toMatch(/2D canvas is not hardware accelerated/);
+      expect(refusal({ ...options, allowSoftware: true }, soft)).toBeNull();
+      expect(softwareParts(soft)).toEqual(['2D canvas']);
+    },
+  );
+
+  it('refuses software WebGL and the wrong GPU', () => {
+    expect(softwareParts(facts)).toEqual([]);
+    expect(refusal(options, { ...facts, renderer: 'SwiftShader' })).toMatch(/No hardware WebGL/);
+    expect(refusal({ ...options, gpu: 'nvidia' }, facts)).toMatch(/Asked for nvidia/);
+  });
+});
+
+describe('summary', () => {
+  const results = (meta = {}) => ({
+    meta: {
+      software: [],
+      interrupted: null,
+      browser: { renderer: 'GPU', version: '1', idleFrameMs: 0.06, devicePixelRatio: 1 },
+      image: { name: 'x.dzi', size: [10, 10] },
+      options: { gpu: 'auto', uncapped: true, window: [800, 600], reps: 2, durationMs: 100 },
+      ...meta,
+    },
+    // WebGL takes 1/4 of canvas's time, then all of it: geometric mean 0.50,
+    // arithmetic mean 0.63.
+    runs: [run('canvas', 0, 8), run('webgl', 0, 2), run('webgl', 1, 8), run('canvas', 1, 8)],
+    errors: [],
+  });
+
+  it('reports the geometric mean of the ratios and the median over reps', () => {
+    const text = renderSummary(results());
+    expect(text).toContain('| 1 | on | zoom | 0.50 (0.25–1.00) |');
+    expect(text).toContain('| 1 | on | zoom | webgl | 5.00 |');
+    expect(text).toContain('uncapped (idle frame 0.06 ms)');
+    expect(text).not.toMatch(/WARNING|INTERRUPTED/);
+  });
+
+  it('puts the software warning right under the title', () => {
+    const lines = renderSummary(results({ software: ['2D canvas'] })).split('\n');
+    expect(lines[2]).toMatch(/^\*\*WARNING: software rendering \(2D canvas\)/);
+  });
+
+  it('marks an interrupted run, even one with nothing recorded', () => {
+    const interrupted = { reason: 'the browser closed or crashed at rep 1', planned: 8 };
+    const lines = renderSummary(results({ interrupted })).split('\n');
+    expect(lines[2]).toMatch(/^\*\*INTERRUPTED: the browser closed .* 4 of 8 runs/);
+    const empty = renderSummary({ ...results({ interrupted }), runs: [] });
+    expect(empty).toContain('0 of 8 runs');
+  });
+});
+
+describe('fetch-data files', () => {
+  let dir;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-drawer-files-'));
+  });
+  afterEach(() => {
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  it('never builds in a path that exists, such as an input called <name>.part', () => {
+    const input = path.join(dir, 'foo.part');
+    fs.writeFileSync(input, 'slide');
+    const folder = path.join(dir, path.parse(input).name);
+    const [a, b] = [makeTempFolder(folder), makeTempFolder(folder)];
+    expect(new Set([input, folder, a, b]).size).toBe(4);
+    expect(path.dirname(a)).toBe(dir);
+    expect(fs.readFileSync(input, 'utf8')).toBe('slide');
+  });
+
+  it('deletes only a source it fetched', () => {
+    expect(deletesSource({ keep: false })).toBe(true);
+    expect(deletesSource({ keep: true })).toBe(false);
+    expect(deletesSource({ from: 'x.tif', keep: false })).toBe(false);
+  });
+
+  it('checks the digest and leaves a mismatching file alone', async () => {
+    const file = path.join(dir, 'slide.tif');
+    fs.writeFileSync(file, 'hello');
+    await expect(
+      verifyFile(file, 'md5', '5d41402abc4b2a76b9719d911017c592'),
+    ).resolves.toBeUndefined();
+    await expect(verifyFile(file, 'md5', DEFAULT_SLIDE.md5)).rejects.toThrow(/checksum mismatch/);
+    expect(fs.readFileSync(file, 'utf8')).toBe('hello');
   });
 });
 

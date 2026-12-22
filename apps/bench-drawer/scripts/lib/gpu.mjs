@@ -70,6 +70,53 @@ export function isSoftware(renderer) {
   return !renderer || /swiftshader|llvmpipe|softpipe|software/i.test(renderer);
 }
 
+/** Chrome's `2d_canvas` feature status reads "enabled…" only when the GPU rasterizes it. */
+const isHardwareCanvas = (status) => /^enabled/.test(status ?? '');
+
+/** Which of the two drawers' back ends run in software, or cannot be shown not to. */
+export function softwareParts({ renderer, features }) {
+  return [
+    ...(isSoftware(renderer) ? ['WebGL'] : []),
+    ...(isHardwareCanvas(features?.['2d_canvas']) ? [] : ['2D canvas']),
+  ];
+}
+
+/**
+ * The longest idle frame, in ms, that still counts as uncapped. Uncapped idle
+ * frames measured 0.06 ms on a GPU and 0.18 ms under Xvfb. A capped page cannot
+ * beat its display: 16.7 ms at 60 Hz, 6.1 ms at 165 Hz, 2 ms even at 500 Hz.
+ */
+export const UNCAPPED_IDLE_MS = 2;
+
+export const isUncapped = (idleFrameMs) =>
+  typeof idleFrameMs === 'number' && idleFrameMs < UNCAPPED_IDLE_MS;
+
+/** Why a run with these options must not start on this browser, or null if it may. */
+export function refusal({ gpu, uncapped, allowSoftware }, facts) {
+  if (!allowSoftware) {
+    const software = softwareParts(facts);
+    if (software.includes('WebGL')) {
+      return 'No hardware WebGL, so the numbers would mean nothing.';
+    }
+    if (software.includes('2D canvas')) {
+      return (
+        `The 2D canvas is not hardware accelerated (Chrome reports ` +
+        `${facts.features?.['2d_canvas'] ?? 'nothing'}) but WebGL is, so the comparison would be unfair.`
+      );
+    }
+  }
+  if (!matches(gpu, facts.renderer)) {
+    return `Asked for ${gpu}, but Chrome is using ${facts.renderer}.`;
+  }
+  if (uncapped && !isUncapped(facts.idleFrameMs)) {
+    return (
+      `The frame rate is still capped despite --uncapped: an idle frame takes ` +
+      `${facts.idleFrameMs?.toFixed(2) ?? 'an unknown number of'} ms, not under ${UNCAPPED_IDLE_MS} ms.`
+    );
+  }
+  return null;
+}
+
 /** Does the reported renderer belong to the GPU that was asked for? */
 export function matches(gpu, renderer) {
   return gpu === 'auto' || new RegExp(gpu, 'i').test(renderer ?? '');

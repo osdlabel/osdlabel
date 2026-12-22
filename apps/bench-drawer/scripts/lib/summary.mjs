@@ -81,9 +81,23 @@ export function renderSummary({ meta, runs, errors }) {
     });
   }
 
+  const { interrupted } = meta;
+  const warnings = [
+    ...(meta.software.length
+      ? [
+          `**WARNING: software rendering (${meta.software.join(' and ')}). These numbers mean nothing; this run only shows that the bench works.**`,
+        ]
+      : []),
+    ...(interrupted
+      ? [
+          `**INTERRUPTED: ${interrupted.reason}. ${runs.length} of ${interrupted.planned} runs were recorded, so the tables are incomplete.**`,
+        ]
+      : []),
+  ];
+
   return `# Drawer bench: ${meta.browser.renderer ?? 'no WebGL'}
 
-${meta.software ? '**Software rendering. These numbers mean nothing; this run only shows that the bench works.**\n\n' : ''}- Browser: ${meta.browser.version}, ${meta.options.headless ? 'headless' : 'headed'}, frame rate ${meta.options.uncapped ? 'uncapped' : 'capped by the display'} (idle frame ${num(meta.browser.idleFrameMs)} ms)
+${warnings.map((w) => `${w}\n\n`).join('')}- Browser: ${meta.browser.version}, ${meta.options.headless ? 'headless' : 'headed'}, frame rate ${meta.options.uncapped ? 'uncapped' : 'capped by the display'} (idle frame ${num(meta.browser.idleFrameMs)} ms)
 - GPU asked for: \`${meta.options.gpu}\`; WebGL renderer reported: \`${meta.browser.renderer}\`
 - 2D canvas: \`${meta.browser.features?.['2d_canvas'] ?? 'unknown'}\`; GPU compositing: \`${meta.browser.features?.gpu_compositing ?? 'unknown'}\`
 - Window ${meta.options.window.join('x')} CSS px at device pixel ratio ${meta.browser.devicePixelRatio}

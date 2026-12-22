@@ -6,7 +6,7 @@ decide whether WebGL is worth offering for ordinary 8-bit images.
 
 It is private, separate from [`apps/bench`](../bench), and never runs in CI.
 Only its unit tests do. Numbers from a machine without a hardware GPU mean
-nothing, so the bench refuses to run on one.
+nothing, so the bench refuses to run on one, or with a software 2D canvas.
 
 ## Running it
 
@@ -21,7 +21,10 @@ pnpm --filter @osdlabel/bench-drawer fetch-data
 `fetch-data` downloads `normal_108.tif` (45056x35840, 312 MiB) from
 [CAMELYON16](https://camelyon-dataset.s3.amazonaws.com/CAMELYON16/license.txt)
 and cuts it into a Deep Zoom pyramid under `data/`, which git ignores. It stops
-if the dataset's licence file no longer says CC0, or if the md5 does not match.
+if the dataset's licence file no longer says CC0, or if the md5 does not match,
+whether it just downloaded the file or found it in `data/`; a file it found is then
+left alone. After a successful conversion the original is deleted unless you pass
+`--keep`. A conversion you interrupt leaves a `data/<name>.part-…` folder to delete.
 "Another image", below, covers other slides.
 
 Check that each GPU can be selected. This takes a few seconds and prints the
@@ -49,9 +52,15 @@ pnpm --filter @osdlabel/bench-drawer bench --gpu intel --uncapped
 pnpm --filter @osdlabel/bench-drawer bench --gpu intel --uncapped --dpr 2 --window 1920x1080
 ```
 
-A run is 36 page loads: canvas and WebGL, 1, 4 and 9 cells, overlay on and off, 3
-repetitions. The first runs took 13 to 27 minutes, longest at `--dpr 2` on Intel; the console shows the time left. `--cells 1,4`, `--overlay on` and `--gestures` make it
-shorter; `--help` lists every option.
+A run is 48 page loads: canvas and WebGL, 1, 4 and 9 cells, overlay on and off, 4
+repetitions. The first runs, with 3 repetitions, took 13 to 27 minutes, longest at
+`--dpr 2` on Intel, so expect about a third more; the console shows the time left.
+`--cells 1,4`, `--overlay on` and `--gestures` make it shorter; `--help` lists every
+option. Keep `--reps` even: an odd number prints a warning, because one drawer then
+goes first more often.
+
+Ctrl-C, or a browser crash, ends the run. What was recorded is still written, with
+`INTERRUPTED` at the top of `summary.md`, and the command fails.
 
 Plug the laptop in, close other programs, and keep the screen unlocked and the
 bench window visible. A locked or blanked screen stops Chrome from painting; on
@@ -59,7 +68,8 @@ KDE, `kde-inhibit --power --screenSaver pnpm …` prevents that.
 
 ## Results
 
-Each run writes to `results/<time>/`, which git ignores:
+Each run writes to `results/<time>/`, which git ignores, or to `--out <dir>`,
+relative to where you type the command:
 
 - `summary.md`: the tables, also printed at the end.
 - `results.json`: the same numbers per repetition, with the browser version, its
@@ -75,7 +85,8 @@ keep up look the same. `draw()` alone misleads, for the reason given below.
 Every page load runs one configuration in a fresh browser context: OSD viewers
 with osdlabel's `DEFAULT_VIEWER_OPTIONS`, opened with `openImage`. With the
 overlay on, each viewer also has a `FabricOverlay` holding six annotations. The
-two drawers of a pair run back to back, and which goes first alternates.
+two drawers of a pair run back to back. Within each configuration, which goes first
+alternates from one repetition to the next.
 
 All cells move together, so a 9-cell run is the worst case. In osdlabel only the
 cell being used moves.
@@ -108,6 +119,13 @@ Before each timed gesture the page visits the whole path and waits for its tiles
 and repeats the timed pass up to twice if a tile still loaded during it. The
 "Tiles loaded" column should therefore be 0. The cold tables time the first visit instead.
 
+**The cold tables and "End of zoom" are not the same workload for both drawers.**
+OSD starts at most one tile load per frame and viewer, so in the same time a slower
+drawer starts fewer loads. It then draws and uploads fewer tiles during a cold pass,
+which can flatter its frame times, and has more left to load when a zoom ends. Read
+them as what a user would see, not as a like-for-like cost. The cached tables are
+the like-for-like comparison.
+
 ## Differences from osdlabel's defaults
 
 - `maxImageCacheCount` is 2000, not OSD's 200, which a large window at device
@@ -135,8 +153,10 @@ the NVIDIA GPU still reach the laptop's own screen through the Intel one. Compar
 NVIDIA runs only with runs in the same mode, and note the mode with the results.
 
 Whatever was asked for, the bench checks what it got. It stops if the renderer
-Chrome reports (`UNMASKED_RENDERER_WEBGL`) is not the GPU asked for, if there is
-no hardware GPU, or if `--uncapped` left the frame rate capped. If a preset does
+Chrome reports (`UNMASKED_RENDERER_WEBGL`) is not the GPU asked for, if WebGL or
+the 2D canvas is not hardware accelerated, or if `--uncapped` left the frame rate
+capped, meaning that an idle frame takes 2 ms or more. The
+measured idle frame is in `summary.md` and `results.json`. If a preset does
 not work, start Chrome's environment yourself with `--gpu auto` and
 `--chrome-arg=<flag>`, or change the primary GPU in the system settings.
 
@@ -181,6 +201,9 @@ from different images are not comparable.
 Then try it alone: `bench --gestures <name> --cells 1 --reps 1`.
 
 ## Smoke test without a GPU
+
+`--allow-software` skips the hardware checks for WebGL and the 2D canvas, and
+`summary.md` then starts with a warning that names what ran in software.
 
 ```bash
 xvfb-run -a pnpm --filter @osdlabel/bench-drawer bench --allow-software \

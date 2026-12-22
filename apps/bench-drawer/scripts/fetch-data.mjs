@@ -16,6 +16,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
+import { deletesSource, makeTempFolder, resolveUserPath, verifyFile } from './lib/files.mjs';
 import { DATA_DIR, DEFAULT_SLIDE, dziPath, saysCC0 } from './lib/slide.mjs';
 
 const OPENSLIDE = 'https://openslide.cs.cmu.edu/download/openslide-testdata/';
@@ -71,6 +72,20 @@ async function download(url, file, algorithm, digest) {
   fs.renameSync(`${file}.part`, file);
 }
 
+/** Download `url` unless `file` is already there; either way it must match `digest`. */
+async function obtain(url, file, algorithm, digest) {
+  if (!fs.existsSync(file)) {
+    console.log(`downloading ${url}`);
+    await download(url, file, algorithm, digest);
+  } else if (digest) {
+    console.log(`checking the ${algorithm} of ${file}`);
+    await verifyFile(file, algorithm, digest);
+  } else {
+    console.log(`using ${file}; checksum not checked`);
+  }
+  return file;
+}
+
 /** The default slide. Stops unless the dataset's licence file still says CC0. */
 async function fetchDefault() {
   const { name, url, md5, licenceUrl, credit } = DEFAULT_SLIDE;
@@ -80,12 +95,7 @@ async function fetchDefault() {
     throw new Error(`${licenceUrl} no longer says CC0; check it before using ${name}`);
   }
   console.log(`${name}: licence CC0, credit ${credit}`);
-  const file = path.join(DATA_DIR, path.posix.basename(url));
-  if (!fs.existsSync(file)) {
-    console.log(`downloading ${url}`);
-    await download(url, file, 'md5', md5);
-  }
-  return file;
+  return obtain(url, path.join(DATA_DIR, path.posix.basename(url)), 'md5', md5);
 }
 
 async function fetchOpenSlide(slide) {
@@ -100,11 +110,7 @@ async function fetchOpenSlide(slide) {
       : `LICENCE NOT CONFIRMED for ${slide}: check it at ${OPENSLIDE}`,
   );
   const file = path.join(DATA_DIR, path.posix.basename(slide));
-  if (!fs.existsSync(file)) {
-    console.log(`downloading ${slide}`);
-    await download(new URL(slide, OPENSLIDE), file, 'sha256', entry?.sha256);
-  }
-  return file;
+  return obtain(new URL(slide, OPENSLIDE), file, 'sha256', entry?.sha256);
 }
 
 async function main() {
@@ -115,8 +121,7 @@ async function main() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   let source;
   if (options.from) {
-    // pnpm runs scripts from the package folder; INIT_CWD is where the user typed.
-    source = path.resolve(process.env.INIT_CWD ?? process.cwd(), options.from);
+    source = resolveUserPath(options.from);
   } else {
     source = await (options.slide ? fetchOpenSlide(options.slide) : fetchDefault());
   }
@@ -129,24 +134,32 @@ async function main() {
     return;
   }
   // Built next to its final place and renamed, so a half-made pyramid is never used.
-  const partial = `${folder}.part`;
-  fs.rmSync(partial, { recursive: true, force: true });
-  fs.mkdirSync(partial, { recursive: true });
+  const partial = makeTempFolder(folder);
+  try {
+    await convert(source, name, partial);
+    fs.renameSync(partial, folder);
+  } catch (e) {
+    fs.rmSync(partial, { recursive: true, force: true });
+    throw e;
+  }
+  if (deletesSource(options)) fs.rmSync(source);
+  console.log(`done: ${dzi}`);
+}
+
+/** Cut `source` into `<name>.dzi` and its tiles, inside `folder`. */
+async function convert(source, name, folder) {
   const image = sharp(source, { limitInputPixels: false, sequentialRead: true });
   const { width, height } = await image.metadata();
   console.log(`cutting ${width}x${height} into tiles; this takes a minute or two`);
   await image
     .jpeg({ quality: 85 })
     .tile({ size: 254, overlap: 1, layout: 'dz' })
-    .toFile(path.join(partial, `${name}.dzi`));
+    .toFile(path.join(folder, `${name}.dzi`));
   // sharp takes the name as a stem or as a file name, depending on its version.
-  if (!fs.existsSync(path.join(partial, `${name}.dzi`))) {
-    fs.renameSync(path.join(partial, `${name}.dzi.dzi`), path.join(partial, `${name}.dzi`));
-    fs.renameSync(path.join(partial, `${name}.dzi_files`), path.join(partial, `${name}_files`));
+  if (!fs.existsSync(path.join(folder, `${name}.dzi`))) {
+    fs.renameSync(path.join(folder, `${name}.dzi.dzi`), path.join(folder, `${name}.dzi`));
+    fs.renameSync(path.join(folder, `${name}.dzi_files`), path.join(folder, `${name}_files`));
   }
-  fs.renameSync(partial, folder);
-  if (!options.from && !options.keep) fs.rmSync(source);
-  console.log(`done: ${dzi}`);
 }
 
 try {
