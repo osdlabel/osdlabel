@@ -2,7 +2,7 @@
 
 The raw output behind question 16 in [roadmap.md](../../roadmap.md): the five proof-of-concept benchmarks, run on real hardware instead of SwiftShader. All five exited 0.
 
-Larger CT volumes, run later the same day, are in [ct/](ct/README.md).
+Two later runs from the same day have their own folders: larger CT volumes in [ct/](ct/README.md), and canvas against WebGL on a whole-slide image in [drawer/](drawer/README.md).
 
 ## Machine
 

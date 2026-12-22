@@ -28,8 +28,10 @@ vol() { local n=$1; shift; ( cd "$V" && node scripts/run.mjs --headed --chromium
 pix() { ( cd "$P" && node scripts/run.mjs --channel chrome --headed --only h2,h3 --ct "$V/data/highres-1024x1024x606.nii" --out "$O/ct-pixel-highres.json" ); }
 for s in "${@:-drawer ct}"; do for part in $s; do case $part in
 drawer)
-  run drawer-nvidia          db --gpu nvidia --out "$O/drawer-nvidia"
-  run drawer-nvidia-uncapped db --gpu nvidia --uncapped --out "$O/drawer-nvidia-uncapped" ;;
+  Z=$D/apps/bench-drawer/data/normal_108/normal_108.dzi
+  run drawer-nvidia              db --gpu nvidia --dzi "$Z" --out "$O/drawer-nvidia"
+  run drawer-nvidia-uncapped     db --gpu nvidia --uncapped --dzi "$Z" --out "$O/drawer-nvidia-uncapped"
+  run drawer-nvidia-uncapped-4k  db --gpu nvidia --uncapped --dpr 2 --window 1920x1080 --dzi "$Z" --out "$O/drawer-nvidia-uncapped-4k" ;;
 ct)
   run ct-wholebody    vol ct-wholebody --volume data/wholebody-512x512x975.nii.gz
   run ct-highres      vol ct-highres --volume data/highres-1024x1024x606.nii --only bench,mpr,solid

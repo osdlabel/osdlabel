@@ -47,6 +47,6 @@ The 3D view (Niivue), rotating:
 - **WebGL errors around `solid.html` come with the 20-cell test,** which goes past Chrome's 16 contexts. The first run has the same ones.
 - **The pixel comparison differs more on real data.** See "VOI drawer vs a stock OSD drawer" in `ct-pixel-highres.log`. Nobody has looked into why.
 
-The whole-slide drawer runs have not happened: the slide's server did not respond, and the machine exposes no Intel GPU. `results/drawer-gpu-probe.log` has the GPU probes.
+The whole-slide drawer runs are in [drawer/](../drawer/README.md). `results/drawer-gpu-probe.log` has their GPU probes, including the failed Intel one.
 
 Home directory paths were replaced with `/home/USER`. Nothing else in the results was edited.

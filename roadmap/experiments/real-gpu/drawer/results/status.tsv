@@ -1,0 +1,3 @@
+drawer-nvidia	0	1053s	gpu before 528 MiB, 4096 MiB, 47
+drawer-nvidia-uncapped	0	793s	gpu before 537 MiB, 4096 MiB, 54
+drawer-nvidia-uncapped-4k	0	1198s	gpu before 537 MiB, 4096 MiB, 58
