@@ -44,6 +44,8 @@ import { byImage, contextId, imageId, rect } from '../fixtures.js';
 /** One entry per tool the hook built, in order. */
 interface BuiltTool {
   readonly tool: AnnotationTool;
+  /** The options the hook built it with. */
+  readonly options: unknown;
   readonly deactivate: Mock<() => void>;
   /** The callbacks the hook handed `tool.activate`. */
   callbacks: ToolCallbacks | undefined;
@@ -60,6 +62,7 @@ vi.mock('osdlabel', async () => {
       if (tool) {
         const entry: BuiltTool = {
           tool,
+          options: args[1],
           deactivate: vi.fn<() => void>(tool.deactivate.bind(tool)),
           callbacks: undefined,
         };
@@ -671,6 +674,43 @@ describe('useAnnotationTool', () => {
     // With nothing refinable selected it is a tool at its limit like any other.
     h.run((a) => a.setSelectedAnnotation(null));
     expect(h.current.uiState.activeTool).toBe('select');
+  });
+
+  it('is not rebuilt by a new `brushOptions.maxCells` unless it is the brush (#163)', () => {
+    // The parity of Solid's `useAnnotationTool.config.test.ts` case: the cap
+    // was a dependency of every tool, so a new one dropped a polyline in progress.
+    const brushConfig = () =>
+      (built.at(-1)!.tool as unknown as { config: SegmentationBrushToolConfig }).config;
+    const h = setup('polyline', { brushOptions: { maxCells: 1_000 } });
+    expect(built).toHaveLength(1);
+    h.rerender({ brushOptions: { maxCells: 500 } }, host());
+    expect(built).toHaveLength(1);
+    expect(built[0]!.deactivate).not.toHaveBeenCalled();
+    expect(built[0]!.options).toMatchObject({ segmentationBrush: undefined });
+
+    // The brush, picked afterwards, is built with the new cap, and rebuilt for a newer one.
+    h.run((a) => a.setActiveTool('segmentationBrush'));
+    expect(built).toHaveLength(2);
+    expect(brushConfig().maxCells).toBe(500);
+    h.rerender({ brushOptions: { maxCells: 400 } }, host());
+    expect(built).toHaveLength(3);
+    expect(brushConfig().maxCells).toBe(400);
+  });
+
+  it('asks for a render when the brush radius changes, so the ring resizes (#163)', () => {
+    // The toolbar slider writes the radius with no pointer move and no key
+    // for the tool to see; the tool redraws its ring as the canvas renders.
+    const h = setup('polyline');
+    const { requestRenderAll } = mo.overlay.canvas;
+    requestRenderAll.mockClear();
+    h.run((a) => a.setBrushRadius(20));
+    expect(requestRenderAll).not.toHaveBeenCalled();
+
+    h.run((a) => a.setActiveTool('segmentationBrush'));
+    requestRenderAll.mockClear();
+    h.run((a) => a.setBrushRadius(30));
+    expect(requestRenderAll).toHaveBeenCalledTimes(1);
+    expect(built).toHaveLength(2);
   });
 
   it('claims the shared key-handler slot, and releases it on cleanup', () => {

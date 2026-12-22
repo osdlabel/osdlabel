@@ -1,4 +1,4 @@
-import { Circle, Color, FabricImage, Path, type FabricObject } from 'fabric';
+import { Circle, FabricImage, Path, type FabricObject } from 'fabric';
 import { BaseTool, type ToolCallbacks } from './base-tool.js';
 import type { AnnotationId, Point, ToolType } from '@osdlabel/annotation';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
@@ -20,7 +20,7 @@ import {
   type MaskRaster,
   type MaskRegion,
 } from '@osdlabel/mask';
-import { DEFAULT_MASK_FILL, packRgba } from '../mask-fabric-object.js';
+import { DEFAULT_MASK_FILL, maskTint } from '../mask-fabric-object.js';
 import {
   DEFAULT_MAX_MASK_CANVAS_PIXELS,
   MAX_MASK_CANVAS_SIDE,
@@ -89,7 +89,11 @@ export interface BrushTarget {
 }
 
 export interface SegmentationBrushToolConfig {
-  /** Brush radius in **image** pixels, so a stroke means the same at any zoom. */
+  /**
+   * Brush radius in **image** pixels, so a stroke means the same at any zoom.
+   * The cursor ring follows it as the canvas renders, so after changing it with
+   * no pointer move (from a slider, say), ask the canvas for a render.
+   */
   readonly getBrushRadius: () => number;
   /** Full image size; painting is impossible until this is known. */
   readonly getImageSize: () => { width: number; height: number } | null;
@@ -233,8 +237,8 @@ export class SegmentationBrushTool extends BaseTool {
    */
   private previewPixels: ImageData | null = null;
   /** Stroke tint, parsed once per stroke rather than per repaint. */
-  private previewRgba: readonly [number, number, number, number] | null = null;
-  /** The fill `previewRgba` was parsed from: what the preview's pixels are in. */
+  private previewTint: number | null = null;
+  /** The fill `previewTint` was parsed from: what the preview's pixels are in. */
   private previewFill: string | null = null;
   /** The refined mask's own tint, so the preview does not recolour it. */
   private targetFill: string | undefined;
@@ -251,6 +255,8 @@ export class SegmentationBrushTool extends BaseTool {
   private cursorPoint: Point | null = null;
   /** The zoom the cue was last sized for, so a zoom without a move resizes it. */
   private cursorZoom: number | undefined;
+  /** The radius the cue was last drawn at, so a resize without a move redraws it. */
+  private cursorRadius: number | undefined;
   /**
    * A box, in cells, holding every cell the stroke's mask can have set: the
    * target's own box, grown by each region painted into. Tighter than the
@@ -330,12 +336,19 @@ export class SegmentationBrushTool extends BaseTool {
 
   /**
    * Redraws the cue when the zoom changed with no pointer move — a Ctrl/Cmd
-   * scroll, the reset-view key — so it stays a fixed size on screen. Changes
-   * to the objects here are drawn by the render under way.
+   * scroll, the reset-view key — so its line stays a fixed width on screen, or
+   * when the radius did — the toolbar's slider. The host asks for a render
+   * when it changes the radius. Changes to the objects here are drawn by the
+   * render under way.
    */
   private readonly onBeforeRender = (): void => {
     if (!this.cursorPoint || !this.overlay) return;
-    if (this.overlay.canvas.getZoom() === this.cursorZoom) return;
+    if (
+      this.overlay.canvas.getZoom() === this.cursorZoom &&
+      Object.is(this.radius(), this.cursorRadius)
+    ) {
+      return;
+    }
     this.updateCursor(this.cursorPoint);
   };
 
@@ -1288,11 +1301,10 @@ export class SegmentationBrushTool extends BaseTool {
     const toRow = Math.min(bounds.height, Math.ceil(touched.y + touched.height) - bounds.y);
     if (toCol <= fromCol || toRow <= fromRow) return;
 
-    const [red, green, blue, alphaByte] = this.strokeRgba();
     // A 32-bit word per pixel, written branch-free from a row of cells: a set
     // cell is the tint, a clear one transparent (#238).
     const words = new Uint32Array(image.data.buffer);
-    const tint = packRgba(red, green, blue, alphaByte);
+    const tint = this.strokeTint();
     const width = toCol - fromCol;
     const buffer = this.buffer;
     if (mip === 1) {
@@ -1326,19 +1338,18 @@ export class SegmentationBrushTool extends BaseTool {
     if (this.preview) this.preview.dirty = true;
   }
 
-  /** The stroke tint as bytes, parsed once and reused for the rest of the stroke. */
   /** The colour the stroke's preview paints in. */
   private strokeFill(): string {
     return this.config.getFill?.() ?? this.targetFill ?? DEFAULT_MASK_FILL;
   }
 
-  private strokeRgba(): readonly [number, number, number, number] {
-    if (this.previewRgba) return this.previewRgba;
+  /** The stroke's tint as a pixel, parsed once and reused for the rest of the stroke. */
+  private strokeTint(): number {
+    if (this.previewTint !== null) return this.previewTint;
     const fill = this.strokeFill();
-    const [red, green, blue, alpha] = new Color(fill).getSource();
-    this.previewRgba = [red, green, blue, Math.round((alpha ?? 1) * 255)];
+    this.previewTint = maskTint(fill);
     this.previewFill = fill;
-    return this.previewRgba;
+    return this.previewTint;
   }
 
   /**
@@ -1397,7 +1408,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.previewPixels = null;
     this.previewMip = 1;
     this.strokeBudget = DEFAULT_MAX_MASK_CANVAS_PIXELS;
-    this.previewRgba = null;
+    this.previewTint = null;
     this.previewFill = null;
     this.targetFill = undefined;
     this.overlay?.canvas.requestRenderAll();
@@ -1451,6 +1462,7 @@ export class SegmentationBrushTool extends BaseTool {
     // dashes shrank to a tenth and solid could not be told from dashed.
     const zoom = this.overlay.canvas.getZoom();
     this.cursorZoom = zoom;
+    this.cursorRadius = this.radius();
     const perScreenPixel = Number.isFinite(zoom) && zoom > 0 ? 1 / zoom : 1;
     const strokeWidth = CURSOR_STROKE_SCREEN_PX * perScreenPixel;
     const dash = creating ? CURSOR_DASH_SCREEN_PX.map((length) => length * perScreenPixel) : null;

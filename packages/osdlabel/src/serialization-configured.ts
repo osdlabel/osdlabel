@@ -603,9 +603,10 @@ function normalizeMasks(
       if (limitedByBudget) {
         const retry = retryError(decode, perMask);
         if (retry === null) {
-          throw new BudgetExceededError(
+          throw new RangeError(
             `Document's masks decode to more than ${budget} cells and runs in total; ` +
               `raise maxTotalMaskCells to allow it`,
+            { cause: err },
           );
         }
         fault = retry.error;
@@ -721,9 +722,6 @@ function canonicalRunCount(input: MaskRasterInput): number {
   });
   return runs + (end >= 0 && end < width * height ? 1 : 0);
 }
-
-/** Distinguishes the document-wide budget from a single mask's own failure. */
-class BudgetExceededError extends RangeError {}
 
 /**
  * Marks an entry dropped by {@link normalizeMasks}.
