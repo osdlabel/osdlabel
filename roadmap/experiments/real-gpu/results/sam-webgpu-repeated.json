@@ -1,0 +1,444 @@
+[
+  {
+    "config": {
+      "model": "mobile_sam",
+      "encoderEp": "webgpu",
+      "decoderEp": "wasm",
+      "threads": 4,
+      "encoderReps": 10,
+      "decoderReps": 0,
+      "decoderWarmups": 0
+    },
+    "env": {
+      "crossOriginIsolated": true,
+      "hardwareConcurrency": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "webgpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": ""
+      }
+    },
+    "load": {
+      "encoderLoad": 1042.25,
+      "decoderLoad": 254.98499999940395
+    },
+    "firstEncode": 220.04000000003725,
+    "firstDecode": 0.004999999888241291,
+    "preprocess": {
+      "n": 10,
+      "median": 6.58,
+      "min": 6.14,
+      "max": 15.22,
+      "p90": 14.97,
+      "samples": [
+        7.17,
+        14.94,
+        15.22,
+        13.92,
+        6.45,
+        6.71,
+        6.36,
+        6.2,
+        6.14,
+        6.41
+      ]
+    },
+    "encode": {
+      "n": 10,
+      "median": 96.62,
+      "min": 94.28,
+      "max": 103.6,
+      "p90": 100.22,
+      "samples": [
+        103.6,
+        95.61,
+        96.36,
+        94.28,
+        96.89,
+        98.28,
+        94.63,
+        99.71,
+        99.85,
+        95
+      ]
+    },
+    "decodeClick": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeBoxPoints": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeOutputs": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "embeddingBytes": 4194304
+  },
+  {
+    "config": {
+      "model": "mobile_sam",
+      "encoderEp": "wasm",
+      "decoderEp": "webgpu",
+      "threads": 4,
+      "encoderReps": 0,
+      "decoderReps": 20,
+      "decoderWarmups": 3
+    },
+    "env": {
+      "crossOriginIsolated": true,
+      "hardwareConcurrency": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "webgpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": ""
+      }
+    },
+    "load": {
+      "encoderLoad": 757.144999999553,
+      "decoderLoad": 445.6450000004843
+    },
+    "firstEncode": 1259.2350000003353,
+    "firstDecode": 243.53000000026077,
+    "preprocess": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "encode": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeClick": {
+      "n": 20,
+      "median": 18.15,
+      "min": 17.09,
+      "max": 23.07,
+      "p90": 19.04,
+      "samples": [
+        23.07,
+        18.85,
+        18.26,
+        18.89,
+        18.32,
+        18.73,
+        17.81,
+        17.68,
+        18.71,
+        17.9,
+        20.31,
+        17.78,
+        17.76,
+        17.85,
+        17.83,
+        17.09,
+        18.28,
+        18.53,
+        17.71,
+        18.04
+      ]
+    },
+    "decodeBoxPoints": {
+      "n": 20,
+      "median": 18.19,
+      "min": 17.5,
+      "max": 30.64,
+      "p90": 21.19,
+      "samples": [
+        30.64,
+        18.72,
+        19.11,
+        18.33,
+        21.06,
+        19.29,
+        19.09,
+        22.31,
+        18.02,
+        17.65,
+        17.69,
+        18.06,
+        18.47,
+        17.65,
+        17.54,
+        20.75,
+        17.73,
+        17.81,
+        17.77,
+        17.5
+      ]
+    },
+    "decodeOutputs": {
+      "n": 20,
+      "median": 0.27,
+      "min": 0.07,
+      "max": 0.37,
+      "p90": 0.32,
+      "samples": [
+        0.37,
+        0.32,
+        0.08,
+        0.3,
+        0.2,
+        0.28,
+        0.07,
+        0.27,
+        0.29,
+        0.13,
+        0.3,
+        0.32,
+        0.14,
+        0.31,
+        0.27,
+        0.14,
+        0.27,
+        0.28,
+        0.13,
+        0.26
+      ]
+    },
+    "embeddingBytes": 4194304
+  },
+  {
+    "config": {
+      "model": "sam2_tiny_real",
+      "encoderEp": "webgpu",
+      "decoderEp": "wasm",
+      "threads": 4,
+      "encoderReps": 10,
+      "decoderReps": 0,
+      "decoderWarmups": 0
+    },
+    "env": {
+      "crossOriginIsolated": true,
+      "hardwareConcurrency": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "webgpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": ""
+      }
+    },
+    "load": {
+      "encoderLoad": 897.109999999404,
+      "decoderLoad": 409.91500000003725
+    },
+    "firstEncode": 310.82500000018626,
+    "firstDecode": 0.004999999888241291,
+    "preprocess": {
+      "n": 10,
+      "median": 6.36,
+      "min": 5.98,
+      "max": 8.17,
+      "p90": 6.94,
+      "samples": [
+        6.8,
+        8.17,
+        6.71,
+        6.51,
+        6.47,
+        6.25,
+        6.07,
+        6.21,
+        6.14,
+        5.98
+      ]
+    },
+    "encode": {
+      "n": 10,
+      "median": 252.22,
+      "min": 249.74,
+      "max": 254.46,
+      "p90": 253.4,
+      "samples": [
+        252.65,
+        251.01,
+        250.44,
+        251.46,
+        253.28,
+        253.11,
+        252.85,
+        249.74,
+        251.8,
+        254.46
+      ]
+    },
+    "decodeClick": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeBoxPoints": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeOutputs": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "embeddingBytes": 16777216
+  },
+  {
+    "config": {
+      "model": "sam2_tiny_real",
+      "encoderEp": "wasm",
+      "decoderEp": "webgpu",
+      "threads": 4,
+      "encoderReps": 0,
+      "decoderReps": 20,
+      "decoderWarmups": 3
+    },
+    "env": {
+      "crossOriginIsolated": true,
+      "hardwareConcurrency": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "webgpu": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "description": ""
+      }
+    },
+    "load": {
+      "encoderLoad": 720.0600000005215,
+      "decoderLoad": 620.6599999992177
+    },
+    "firstEncode": 3555.8100000005215,
+    "firstDecode": 463.54000000003725,
+    "preprocess": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "encode": {
+      "n": 0,
+      "median": null,
+      "min": null,
+      "max": null,
+      "p90": null,
+      "samples": []
+    },
+    "decodeClick": {
+      "n": 20,
+      "median": 28.54,
+      "min": 26.5,
+      "max": 35.63,
+      "p90": 30.18,
+      "samples": [
+        35.63,
+        29.93,
+        29.61,
+        28.67,
+        30.11,
+        28.66,
+        29.25,
+        28.09,
+        29.36,
+        28.6,
+        28.21,
+        26.5,
+        28.33,
+        27.76,
+        28.47,
+        30.88,
+        27.75,
+        28.2,
+        27.46,
+        26.57
+      ]
+    },
+    "decodeBoxPoints": {
+      "n": 20,
+      "median": 28.54,
+      "min": 26.9,
+      "max": 31.41,
+      "p90": 29.88,
+      "samples": [
+        29.96,
+        28.92,
+        29.21,
+        29.43,
+        27.67,
+        28.23,
+        29.87,
+        28.29,
+        29.42,
+        27.96,
+        26.9,
+        28.92,
+        28.8,
+        28.07,
+        27.38,
+        28.92,
+        27.47,
+        27.67,
+        31.41,
+        26.98
+      ]
+    },
+    "decodeOutputs": {
+      "n": 20,
+      "median": 0.23,
+      "min": 0.07,
+      "max": 0.35,
+      "p90": 0.3,
+      "samples": [
+        0.27,
+        0.31,
+        0.35,
+        0.3,
+        0.22,
+        0.07,
+        0.25,
+        0.29,
+        0.23,
+        0.21,
+        0.18,
+        0.22,
+        0.21,
+        0.24,
+        0.3,
+        0.18,
+        0.23,
+        0.21,
+        0.23,
+        0.22
+      ]
+    },
+    "embeddingBytes": 16777216
+  }
+]

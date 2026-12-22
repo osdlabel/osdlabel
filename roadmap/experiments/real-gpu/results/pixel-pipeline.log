@@ -1,0 +1,1023 @@
+building dependencies (turbo, cached)…
+07:21:43 environment {"userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","hardwareConcurrency":16,"devicePixelRatio":1,"crossOriginIsolated":true,"webgl2":true,"renderer":"ANGLE (NVIDIA Corporation, NVIDIA RTX A2000 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)","maxTextureSize":32768,"extTextureNorm16":true,"oesTextureFloatLinear":true,"osdVersion":"5.0.1"}
+07:21:43 H1 analytic
+07:21:43 H1 browser pixel check
+07:21:45   brain {"gpu":80,"cpu":80,"css-osdlabel":6,"css-unbounded":6}
+07:21:46   subdural {"gpu":200,"cpu":200,"css-osdlabel":14,"css-unbounded":14}
+07:21:47   lung {"gpu":196,"cpu":196,"css-osdlabel":74,"css-unbounded":52}
+07:21:48   bone {"gpu":256,"cpu":256,"css-osdlabel":129,"css-unbounded":129}
+07:21:49   abdomen {"gpu":256,"cpu":256,"css-osdlabel":27,"css-unbounded":27}
+07:21:49 H2 full ct lut32
+07:21:49 H2 full ct lutBytes
+07:21:50 H2 full ct direct
+07:21:50 H2 full mammo lut32
+07:21:51 H2 full mammo lutBytes
+07:21:52 H2 full mammo direct
+07:21:53 H2 workers mammo x1
+07:21:54 H2 workers mammo x2
+07:21:55 H2 workers mammo x4
+07:21:56 H2 osd ct fit canvas
+07:22:00 H2 osd ct fit webgl-stock
+07:22:04 H2 osd ct 1:1 canvas
+07:22:08 H2 osd ct 1:1 webgl-stock
+07:22:12 H2 osd mammo fit canvas
+07:22:19 H2 osd mammo fit webgl-stock
+07:22:28 H2 osd mammo 1:1 canvas
+07:22:35 H2 osd mammo 1:1 webgl-stock
+07:22:42 H2 scaling mammo 1:1 canvas 512px
+07:22:45 H2 scaling mammo 1:1 canvas 1024px
+07:22:50 H2 scaling mammo 1:1 canvas 1536px
+07:22:57 H2 scaling mammo 1:1 canvas 2048px
+07:23:16 H3 upload rgba8 256
+07:23:16 H3 upload r16i 256
+07:23:16 H3 upload rg8 256
+07:23:16 H3 upload r32f 256
+07:23:16 H3 upload r16f 256
+07:23:16 H3 upload rgba8 512
+07:23:16 H3 upload r16i 512
+07:23:16 H3 upload rg8 512
+07:23:16 H3 upload r32f 512
+07:23:16 H3 upload r16f 512
+07:23:16 H3 osd ct fit r16i own
+07:23:20 H3 osd ct fit r32f own
+07:23:23 H3 osd ct fit rg8 own
+07:23:27 H3 osd ct 1:1 r16i own
+07:23:30 H3 osd ct 1:1 r32f own
+07:23:34 H3 osd ct 1:1 rg8 own
+07:23:37 H3 osd mammo fit r16i own
+07:23:42 H3 osd mammo fit r32f own
+07:23:46 H3 osd mammo fit rg8 own
+07:23:51 H3 osd mammo 1:1 r16i own
+07:23:56 H3 osd mammo 1:1 r32f own
+07:24:01 H3 osd mammo 1:1 rg8 own
+07:24:06 H3 osd mammo 1:1 r16i shared
+07:24:12 H3 osd mammo 1:1 r16f own
+07:24:17 H3 scaling mammo 1:1 r16i 512px
+07:24:20 H3 scaling mammo 1:1 r16i 1024px
+07:24:23 H3 scaling mammo 1:1 r16i 1536px
+07:24:28 H3 scaling mammo 1:1 r16i 2048px
+07:24:34 H3 equivalence ct vs webgl rot=0 flip=false smooth=false r16i
+07:24:35 H3 equivalence ct vs webgl rot=90 flip=true smooth=false r16i
+07:24:35 H3 equivalence ct vs webgl rot=0 flip=false smooth=true r16i
+07:24:36 H3 equivalence ct vs webgl rot=0 flip=false smooth=true rg8
+07:24:36 H3 equivalence ct vs webgl rot=0 flip=false smooth=true r32f
+07:24:37 H3 equivalence ct vs canvas rot=0 flip=false smooth=false r16i
+07:24:37 H3 equivalence ct vs canvas rot=90 flip=true smooth=false r16i
+07:24:38 H3 equivalence ct vs canvas rot=0 flip=false smooth=true r16i
+07:24:38 H3 alignment with FabricOverlay
+07:24:38 H3 tone seam: FabricOverlay.applyImageFilters -> VOI window
+07:24:38 OSD 6.1.1 probe
+07:24:39    {"osdVersion":"6.1.1","equivalence":{"reference":"OSD 6 WebGLDrawer + raster->context2d converter","differingFraction":0,"over2Fraction":0,"voiDrawerNonBlankFraction":1,"stockDrawerType":"webgl"},"gpuWindowLevel":{"medianMs":0.0800000000745058,"uploadsDuringDrag":0},"cpuWindowLevelViaInvalidate":{"medianMs":0.0800000000745058,"whiteAfterInvalidate":255}}
+07:24:39 H4 stock-default N=1
+07:24:42 H4 stock-default N=2
+07:24:43 H4 stock-default N=3
+07:24:44 H4 stock-default N=4
+07:24:47 H4 stock-default N=5
+07:24:48 H4 stock-default N=6
+07:24:49 H4 stock-default N=7
+07:24:50 H4 stock-default N=8
+07:24:51 H4 stock-default N=9
+07:24:54 H4 stock-default N=10
+07:24:55 H4 stock-default N=11
+07:24:56 H4 stock-default N=12
+07:24:57 H4 stock-default N=13
+07:24:58 H4 stock-default N=14
+07:24:59 H4 stock-default N=15
+07:25:00 H4 stock-default N=16
+07:25:03 H4 stock-default N=17
+[2m9:25:04 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:04 H4 stock-default N=18
+[2m9:25:04 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:05 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:05 H4 stock-default N=19
+[2m9:25:06 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:06 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:06 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:06 H4 stock-default N=20
+[2m9:25:07 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:07 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:07 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:07 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:07 H4 stock-default N=21
+[2m9:25:08 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:08 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:08 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:08 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:08 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:09 H4 stock-default N=22
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:09 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:10 H4 stock-default N=23
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:10 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:11 H4 stock-default N=24
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:25:11 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:25:14 H4 stock-canvas N=1
+07:25:17 H4 stock-canvas N=4
+07:25:20 H4 stock-canvas N=9
+07:25:23 H4 stock-canvas N=16
+07:25:26 H4 stock-canvas N=17
+07:25:27 H4 stock-canvas N=20
+07:25:27 H4 stock-canvas N=24
+07:25:30 H4 voi-own N=1
+07:25:33 H4 voi-own N=4
+07:25:36 H4 voi-own N=9
+07:25:39 H4 voi-own N=16
+07:25:42 H4 voi-own N=17
+07:25:43 H4 voi-own N=20
+07:25:45 H4 voi-own N=24
+07:25:48 H4 voi-shared N=1
+07:25:51 H4 voi-shared N=4
+07:25:54 H4 voi-shared N=9
+07:25:57 H4 voi-shared N=16
+07:26:00 H4 voi-shared N=17
+07:26:01 H4 voi-shared N=20
+07:26:02 H4 voi-shared N=24
+07:26:04 H4 voi-page N=1
+07:26:07 H4 voi-page N=4
+07:26:10 H4 voi-page N=9
+07:26:13 H4 voi-page N=16
+07:26:16 H4 voi-page N=17
+07:26:17 H4 voi-page N=20
+07:26:18 H4 voi-page N=24
+07:26:22 H4 recovery stock-default
+[2m9:26:22 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:26:28 H4 recovery voi-own
+07:26:34 H4 foreign context with 16 stock-default cells
+[2m9:26:36 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > d.draw src/grid.ts:69:4
+    67 |    d.draw = (items: unknown[]): void => {
+    68 |      const t0 = performance.now();
+    69 |      orig(items);
+       |      ^
+    70 |      cell.drawMs.push(performance.now() - t0);
+    71 |    };
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+07:26:36 H4 foreign context with 16 voi-shared cells
+07:26:38 H4 foreign context with 16 stock-canvas cells
+07:26:39 H4 runtime drawer swap via raw (cells 1-15 of 16 to canvas)
+07:26:43 H4 runtime drawer swap via overlay (cells 1-15 of 16 to canvas)
+07:26:47 dev app: open, 4x4 grid, assign 16 images
+07:26:57 dev app: add one foreign WebGL context
+[2m9:26:57 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+
+H1 analytic (data range -1000..3000 HU): distinct grey levels in window / largest band step (grey levels) / widest band (HU)
+window    correct 16-bit  best possible 8-bit  CSS unbounded           CSS osdlabel [0,2]  slope needed/osdlabel max
+--------  --------------  -------------------  ----------------------  ------------------  -------------------------
+brain     80 / 4 / 2      6 / 51 / 16          6 / 51 / 16             6 / 5 / err 129     50.0 / 4.0               
+subdural  200 / 2 / 2     14 / 21 / 16         14 / 20 / 16            14 / 5 / err 121    20.0 / 4.0               
+lung      196 / 1 / 6     74 / 3 / 16          52 / 3 / 358 (inexact)  74 / 2 / err 118    2.7 / 1.1                
+bone      256 / 1 / 8     129 / 2 / 16         129 / 2 / 16            129 / 2 / err 1     2.0 / 2.0                
+abdomen   256 / 1 / 2     27 / 11 / 16         27 / 10 / 16            27 / 5 / err 90     10.0 / 4.0               
+
+H1 analytic, projection modalities: distinct levels / max step (/ widest band, stored units)
+data        window  correct  best possible 8-bit
+----------  ------  -------  -------------------
+dx12bit     narrow  256 / 1  38 / 7 / 17        
+dx12bit     wide    256 / 1  188 / 2 / 17       
+mammo16bit  narrow  256 / 1  17 / 17 / 257      
+mammo16bit  wide    256 / 1  118 / 3 / 257      
+
+H1 in Chromium (screenshot of the value ramp): distinct levels / max step / mismatches vs model
+window    gpu (VOI drawer)  cpu (canvas drawer)  css-osdlabel  css-unbounded
+--------  ----------------  -------------------  ------------  -------------
+brain     80 / 4 / 0        80 / 4 / 0           6 / 4 / 498   6 / 52 / 62  
+subdural  200 / 2 / 0       200 / 2 / 0          14 / 5 / 498  14 / 22 / 32 
+lung      196 / 1 / 0       196 / 1 / 0          74 / 2 / 55   52 / 3 / 182 
+bone      256 / 1 / 0       256 / 1 / 0          129 / 3 / 80  129 / 3 / 80 
+abdomen   256 / 1 / 0       256 / 1 / 0          27 / 5 / 498  27 / 11 / 31 
+
+H2 whole-image CPU re-window per W/L step (ms, median; p95)
+image  impl      Mpx    lut   apply  putImageData  display  total        fps-equiv
+-----  --------  -----  ----  -----  ------------  -------  -----------  ---------
+ct     lut32     0.26   0.04  0.3    0.1           2.6      3.1; 4.9     324.1    
+ct     lutBytes  0.26   0.04  0.6    0.1           2.7      3.4; 4.7     292.4    
+ct     direct    0.26   0.00  1.6    0.1           2.6      4.3; 5.5     235.0    
+mammo  lut32     13.63  0.41  24.0   5.3           2.4      32.1; 203.4  31.1     
+mammo  lutBytes  13.63  0.40  38.0   5.5           2.5      46.4; 209.6  21.6     
+mammo  direct    13.63  0.00  41.1   5.5           2.4      49.1; 160.9  20.4     
+
+H2 worker pool, mammogram (ms, median)
+workers  wall  main blocked  slowest worker  SAB copy
+-------  ----  ------------  --------------  --------
+1        36.2  11.1          24.9            5.3     
+2        24.1  11.0          12.9            5.2     
+4        18.1  11.0          6.9             5.3     
+
+H2 tiled CPU path inside OSD (1024x1024 viewer): per W/L step
+image  zoom  drawer  W/L visible w/o private API  tiles  Mpx   draw complete ms (med; p95)  rAF fps
+-----  ----  ------  ---------------------------  -----  ----  ---------------------------  -------
+ct     fit   canvas  true                         4      0.26  9.9; 16.3                    60.0   
+ct     fit   webgl   false                        4      0.26  7.7; 11.7                    60.0   
+ct     1:1   canvas  true                         4      0.26  4.4; 7.4                     60.0   
+ct     1:1   webgl   false                        4      0.26  8.5; 20.4                    60.0   
+mammo  fit   canvas  true                         56     3.41  18.4; 26.9                   49.1   
+mammo  fit   webgl   false                        56     3.41  37.9; 51.6                   27.7   
+mammo  1:1   canvas  true                         25     1.64  12.4; 17.2                   59.0   
+mammo  1:1   webgl   false                        25     1.64  20.4; 32.3                   50.4   
+
+H2/H3 scaling, mammogram at 1:1, by drawn area
+path                                viewer     Mpx re-windowed/step  ms/step (med; p95)  rAF fps
+----------------------------------  ---------  --------------------  ------------------  -------
+CPU tiles (canvas drawer)           512x512    0.59                  5.7; 6.6            60.0   
+CPU tiles (canvas drawer)           1024x1024  1.64                  18.1; 21.1          58.5   
+CPU tiles (canvas drawer)           1536x1536  3.21                  33.5; 37.9          32.5   
+CPU tiles (canvas drawer)           2048x2048  5.31                  48.9; 62.0          19.3   
+GPU r16i (VOI drawer, SwiftShader)  512x512    -                     0.8; 1.4            60.0   
+GPU r16i (VOI drawer, SwiftShader)  1024x1024  -                     1.1; 1.9            60.0   
+GPU r16i (VOI drawer, SwiftShader)  1536x1536  -                     2.0; 3.3            60.0   
+GPU r16i (VOI drawer, SwiftShader)  2048x2048  -                     2.9; 5.6            60.0   
+
+H3 texture upload (per tile, incl. GPU drain)
+format  tile  ms/tile  MB/s (16-bit eq.)  B/tile 
+------  ----  -------  -----------------  -------
+rgba8   256   0.124    1007               262144 
+r16i    256   0.059    2128               131072 
+rg8     256   0.057    2204               131072 
+r32f    256   0.204    613                262144 
+r16f    256   0.243    515                131072 
+rgba8   512   0.753    664                1048576
+r16i    512   0.281    1778               524288 
+rg8     512   0.198    2526               524288 
+r32f    512   0.878    569                1048576
+r16f    512   1.170    427                524288 
+
+H3 GPU W/L drag inside OSD (1024x1024 viewer)
+image  zoom  format  target  tiles/frame  uploads during drag  draw JS ms  draw+GPU ms (med; p95)  rAF fps  tex MB
+-----  ----  ------  ------  -----------  -------------------  ----------  ----------------------  -------  ------
+ct     fit   r16i    own     4            0                    0.03        0.3; 0.6                60.0     0.5   
+ct     fit   r32f    own     4            0                    0.03        0.8; 1.5                60.0     1.0   
+ct     fit   rg8     own     4            0                    0.02        0.9; 1.6                60.0     0.5   
+ct     1:1   r16i    own     4            0                    0.03        0.7; 1.5                60.0     0.5   
+ct     1:1   r32f    own     4            0                    0.03        0.9; 1.5                60.0     1.0   
+ct     1:1   rg8     own     4            0                    0.03        0.8; 1.5                60.0     0.5   
+mammo  fit   r16i    own     56           0                    0.17        1.9; 5.0                60.0     8.1   
+mammo  fit   r32f    own     56           0                    0.17        1.9; 5.1                60.0     16.3  
+mammo  fit   rg8     own     56           0                    0.18        1.3; 1.9                60.0     8.1   
+mammo  1:1   r16i    own     25           0                    0.07        1.3; 1.8                60.0     11.3  
+mammo  1:1   r32f    own     25           0                    0.08        1.2; 1.7                60.0     22.5  
+mammo  1:1   rg8     own     25           0                    0.07        1.4; 2.4                60.0     11.3  
+mammo  1:1   r16i    shared  25           0                    0.10        1.1; 9.2                60.0     11.3  
+mammo  1:1   r16f    own     25           0                    0.07        1.0; 1.7                60.0     11.3  
+
+H3 VOI drawer vs a stock OSD drawer fed CPU-windowed tiles (CT, 512x512, zoom 1.37, worst of 4 windows)
+reference  rotation  flip   smoothing  format  differing px  >2 levels  >2 not a 1px shift  max diff
+---------  --------  -----  ---------  ------  ------------  ---------  ------------------  --------
+webgl      0         false  false      r16i    0.03%         0.00%      0.000%              3       
+webgl      90        true   false      r16i    0.03%         0.00%      0.000%              3       
+webgl      0         false  true       r16i    12.17%        1.17%      0.241%              115     
+webgl      0         false  true       rg8     12.17%        1.17%      0.241%              115     
+webgl      0         false  true       r32f    12.18%        1.17%      0.235%              114     
+canvas     0         false  false      r16i    25.88%        2.60%      0.007%              255     
+canvas     90        true   false      r16i    25.88%        2.60%      0.007%              255     
+canvas     0         false  true       r16i    38.14%        2.46%      0.491%              255     
+
+H3 registration: FabricOverlay.imageToScreen vs VOI drawer output
+rotation  flippedH  matched
+--------  --------  -------
+0         false     37/37  
+0         true      37/37  
+90        false     37/37  
+90        true      37/37  
+180       false     37/37  
+180       true      37/37  
+270       false     37/37  
+270       true      37/37  
+
+H3 tone seam: FabricOverlay.applyImageFilters({ exposure: 0.25, contrast: 0.5, inverted: true }) on the VOI drawer
+        window                      invert  centre pixel  CSS filter
+------  --------------------------  ------  ------------  ----------
+before  {"center":-100,"width":80}  false   255           -         
+after   {"center":-120,"width":40}  true    0             ''        
+
+OSD 6.1.1 probe: the same VOI pieces on OSD 6's data pipeline (CT 512x512 viewer)
+check                                                      result                       
+---------------------------------------------------------  -----------------------------
+VOI drawer vs OSD 6 WebGLDrawer, differing px / >2 levels  0.00% / 0.00%                
+VOI drawer non-blank px                                    100.0%                       
+GPU W/L step (uniforms), median ms                         0.08 (uploads during drag: 0)
+CPU W/L step via requestInvalidate(), median ms            0.1                          
+CPU path shows the new window (expect 255)                 255                          
+
+H4 stock-default: N cells -> contexts and visibility after a redraw
+N   drawer  webgl ctx created  live  lost  blank cells  pan fps  draw() ms/frame (all cells)
+--  ------  -----------------  ----  ----  -----------  -------  ---------------------------
+1   webgl   2                  1     1     0            60.0     0.14                       
+2   webgl   4                  2     2     0            -        -                          
+3   webgl   6                  3     3     0            -        -                          
+4   webgl   8                  4     4     0            60.0     0.36                       
+5   webgl   10                 5     5     0            -        -                          
+6   webgl   12                 6     6     0            -        -                          
+7   webgl   14                 7     7     0            -        -                          
+8   webgl   16                 8     8     0            -        -                          
+9   webgl   18                 9     9     0            60.0     0.50                       
+10  webgl   20                 10    10    0            -        -                          
+11  webgl   22                 11    11    0            -        -                          
+12  webgl   24                 12    12    0            -        -                          
+13  webgl   26                 13    13    0            -        -                          
+14  webgl   28                 14    14    0            -        -                          
+15  webgl   30                 15    15    0            -        -                          
+16  webgl   32                 16    16    0            60.0     0.60                       
+17  webgl   34                 16    18    1            -        -                          
+18  webgl   36                 16    20    2            -        -                          
+19  webgl   38                 16    22    3            -        -                          
+20  webgl   40                 16    24    4            -        -                          
+21  webgl   42                 16    26    5            -        -                          
+22  webgl   44                 16    28    6            -        -                          
+23  webgl   46                 16    30    7            -        -                          
+24  webgl   48                 16    32    8            60.0     0.61                       
+
+H4 stock-canvas: N cells -> contexts and visibility after a redraw
+N   drawer  webgl ctx created  live  lost  blank cells  pan fps  draw() ms/frame (all cells)
+--  ------  -----------------  ----  ----  -----------  -------  ---------------------------
+1   canvas  0                  0     0     0            60.0     0.17                       
+4   canvas  0                  0     0     0            60.0     0.28                       
+9   canvas  0                  0     0     0            60.0     0.49                       
+16  canvas  0                  0     0     0            60.0     0.39                       
+17  canvas  0                  0     0     0            -        -                          
+20  canvas  0                  0     0     0            -        -                          
+24  canvas  0                  0     0     0            60.0     0.52                       
+
+H4 voi-own: N cells -> contexts and visibility after a redraw
+N   drawer              webgl ctx created  live  lost  blank cells  pan fps  draw() ms/frame (all cells)
+--  ------------------  -----------------  ----  ----  -----------  -------  ---------------------------
+1   osdlabel-voi-webgl  1                  1     0     0            60.0     0.09                       
+4   osdlabel-voi-webgl  4                  4     0     0            60.0     0.22                       
+9   osdlabel-voi-webgl  9                  9     0     0            60.0     0.37                       
+16  osdlabel-voi-webgl  16                 16    0     0            60.0     0.33                       
+17  osdlabel-voi-webgl  17                 16    1     1            -        -                          
+20  osdlabel-voi-webgl  20                 16    4     4            -        -                          
+24  osdlabel-voi-webgl  24                 16    8     0            60.0     0.31                       
+
+H4 voi-shared: N cells -> contexts and visibility after a redraw
+N   drawer              webgl ctx created  live  lost  blank cells  pan fps  draw() ms/frame (all cells)
+--  ------------------  -----------------  ----  ----  -----------  -------  ---------------------------
+1   osdlabel-voi-webgl  1                  1     0     0            60.0     0.14                       
+4   osdlabel-voi-webgl  1                  1     0     0            60.0     0.39                       
+9   osdlabel-voi-webgl  1                  1     0     0            60.0     0.76                       
+16  osdlabel-voi-webgl  1                  1     0     0            60.0     0.74                       
+17  osdlabel-voi-webgl  1                  1     0     0            -        -                          
+20  osdlabel-voi-webgl  1                  1     0     0            -        -                          
+24  osdlabel-voi-webgl  1                  1     0     0            60.0     1.43                       
+
+H4 voi-page: N cells -> contexts and visibility after a redraw
+N   drawer              webgl ctx created  live  lost  blank cells  pan fps  draw() ms/frame (all cells)
+--  ------------------  -----------------  ----  ----  -----------  -------  ---------------------------
+1   osdlabel-voi-webgl  1                  1     0     0            60.0     0.11                       
+4   osdlabel-voi-webgl  1                  1     0     0            60.0     0.23                       
+9   osdlabel-voi-webgl  1                  1     0     0            60.0     0.39                       
+16  osdlabel-voi-webgl  1                  1     0     0            60.0     0.35                       
+17  osdlabel-voi-webgl  1                  1     0     0            -        -                          
+20  osdlabel-voi-webgl  1                  1     0     0            -        -                          
+24  osdlabel-voi-webgl  1                  1     0     0            60.0     0.48                       
+
+H4 eviction and recovery (17 cells, then 16 destroyed)
+mode           cell 0 visible @17  cell 0 updates while panned  healthy cell updates  cell 0 image px changed by a pan  healthy cell px changed  cell 0 visible after freeing  restored events
+-------------  ------------------  ---------------------------  --------------------  --------------------------------  -----------------------  ----------------------------  ---------------
+stock-default  false               0                            20                    0.0%                              66.3%                    false                         0              
+voi-own        false               20                           20                    0.6%                              65.7%                    false                         0              
+
+H4 one foreign WebGL context next to 16 cells
+mode           blank before  blank after  live contexts
+-------------  ------------  -----------  -------------
+stock-default  0             1            16           
+voi-shared     0             0            2            
+stock-canvas   0             0            1            
+
+H4 mitigation (i): cells 1-15 of 16 swapped to the CanvasDrawer at runtime
+via      swap ms (med)  canvas above overlay  canvas displaced  tone filter kept  blank after  live ctx  back to webgl ms
+-------  -------------  --------------------  ----------------  ----------------  -----------  --------  ----------------
+raw      1.9            15/15                 15/15             0/15              15           1         7.2             
+overlay  1.8            0/15                  0/15              15/15             0            1         7.1             
+
+osdlabel Solid dev app (apps/dev), 4x4 grid
+cells  ctx created (1 cell)  ctx created / live (16 cells)  visible before  visible after 1 foreign ctx  blank
+-----  --------------------  -----------------------------  --------------  ---------------------------  -----
+16     2                     32 / 16                        16              15                           [0]  
+
+wrote ../../../../runs/20261222-092138/pixel-pipeline.json

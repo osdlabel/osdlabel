@@ -1,0 +1,5799 @@
+{
+  "meta": {
+    "startedAt": "2026-12-22T07:21:42.234Z",
+    "quick": false,
+    "groups": [
+      "h1",
+      "h2",
+      "h3",
+      "osd6",
+      "h4",
+      "devapp"
+    ],
+    "host": {
+      "cpus": 16,
+      "cpuModel": "11th Gen Intel(R) Core(TM) i9-11950H @ 2.60GHz",
+      "totalMemGB": 31.106651306152344,
+      "loadavg": [
+        3.41,
+        1.17,
+        0.44
+      ]
+    },
+    "browser": {
+      "version": "159.0.8154.112",
+      "launch": {
+        "headless": false,
+        "args": [
+          "--no-sandbox",
+          "--enable-unsafe-webgpu",
+          "--enable-precise-memory-info",
+          "--hide-scrollbars"
+        ],
+        "channel": "chrome"
+      }
+    },
+    "gitHead": "d2d7cb7afdff4e88787310ac435d5cb0d9ab1d4c",
+    "finishedAt": "2026-12-22T07:26:59.485Z"
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 16,
+    "devicePixelRatio": 1,
+    "crossOriginIsolated": true,
+    "webgl2": true,
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA RTX A2000 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "maxTextureSize": 32768,
+    "extTextureNorm16": true,
+    "oesTextureFloatLinear": true,
+    "osdVersion": "5.0.1"
+  },
+  "images": {
+    "ct": {
+      "width": 512,
+      "height": 512,
+      "type": "Int16Array",
+      "range": {
+        "min": -1000,
+        "max": 3000
+      },
+      "levels": 10,
+      "generateMs": 42.03500000014901
+    },
+    "mammo": {
+      "width": 4096,
+      "height": 3328,
+      "type": "Uint16Array",
+      "range": {
+        "min": 860,
+        "max": 51920
+      },
+      "levels": 13,
+      "generateMs": 933.8049999999348
+    },
+    "ramp": {
+      "width": 64,
+      "height": 64,
+      "type": "Int16Array",
+      "range": {
+        "min": -1000,
+        "max": 3000
+      },
+      "levels": 7,
+      "generateMs": 0.3449999999720603
+    }
+  },
+  "h1Analytic": {
+    "phantom": {
+      "brain": {
+        "correct": {
+          "inputValues": 81,
+          "distinctLevels": 80,
+          "maxStep": 4,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49367088607594667,
+          "meanAbsError": 0.2437880918893584
+        },
+        "best8bit": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 51,
+          "maxBandWidth": 16,
+          "maxAbsError": 24.79746835443038,
+          "meanAbsError": 11.798093452101895
+        },
+        "osdlabelCss": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 5,
+          "maxBandWidth": 16,
+          "maxAbsError": 129,
+          "meanAbsError": 60.253164556962034
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 50,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 51,
+          "maxBandWidth": 16,
+          "maxAbsError": 26.860759493670884,
+          "meanAbsError": 11.851383028598223
+        },
+        "unboundedCssParams": {
+          "brightness": 1.9230769230769231,
+          "contrast": 26,
+          "requiredSlope": 50,
+          "achievedSlope": 50,
+          "exact": true
+        }
+      },
+      "subdural": {
+        "correct": {
+          "inputValues": 201,
+          "distinctLevels": 200,
+          "maxStep": 2,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49748743718592436,
+          "meanAbsError": 0.2475061876546911
+        },
+        "best8bit": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 21,
+          "maxBandWidth": 16,
+          "maxAbsError": 10.135678391959814,
+          "meanAbsError": 4.888822220555513
+        },
+        "osdlabelCss": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 5,
+          "maxBandWidth": 16,
+          "maxAbsError": 121,
+          "meanAbsError": 53.18660466511663
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 20,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 20,
+          "maxBandWidth": 16,
+          "maxAbsError": 10.587939698492448,
+          "meanAbsError": 4.898372459311482
+        },
+        "unboundedCssParams": {
+          "brightness": 1.8604651162790697,
+          "contrast": 10.75,
+          "requiredSlope": 20,
+          "achievedSlope": 20,
+          "exact": true
+        }
+      },
+      "lung": {
+        "correct": {
+          "inputValues": 1151,
+          "distinctLevels": 196,
+          "maxStep": 1,
+          "maxBandWidth": 6,
+          "maxAbsError": 0.4996664442961958,
+          "meanAbsError": 0.24973092400436092
+        },
+        "best8bit": {
+          "inputValues": 1151,
+          "distinctLevels": 74,
+          "maxStep": 3,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.716477651767832,
+          "meanAbsError": 0.691947542207401
+        },
+        "osdlabelCss": {
+          "inputValues": 1151,
+          "distinctLevels": 74,
+          "maxStep": 2,
+          "maxBandWidth": 16,
+          "maxAbsError": 118,
+          "meanAbsError": 58.71960339618247
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 0.5333333333333333,
+          "requiredSlope": 2.6666666666666665,
+          "achievedSlope": 1.0666666666666667,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 1151,
+          "distinctLevels": 52,
+          "maxStep": 3,
+          "maxBandWidth": 358,
+          "maxAbsError": 60,
+          "meanAbsError": 9.751726172501911
+        },
+        "unboundedCssParams": {
+          "brightness": 5,
+          "contrast": 0.5333333333333333,
+          "requiredSlope": 2.6666666666666665,
+          "achievedSlope": 2.6666666666666665,
+          "exact": false
+        }
+      },
+      "bone": {
+        "correct": {
+          "inputValues": 2001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 8,
+          "maxAbsError": 0.49974987493747847,
+          "meanAbsError": 0.2497500624375156
+        },
+        "best8bit": {
+          "inputValues": 2001,
+          "distinctLevels": 129,
+          "maxStep": 2,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.2436218109054522,
+          "meanAbsError": 0.5177123794280942
+        },
+        "osdlabelCss": {
+          "inputValues": 2001,
+          "distinctLevels": 129,
+          "maxStep": 2,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.2436218109054522,
+          "meanAbsError": 0.5177123794280942
+        },
+        "osdlabelCssParams": {
+          "brightness": 1.5384615384615383,
+          "contrast": 1.3,
+          "requiredSlope": 2,
+          "achievedSlope": 2,
+          "exact": true
+        },
+        "unboundedCss": {
+          "inputValues": 2001,
+          "distinctLevels": 129,
+          "maxStep": 2,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.2436218109054522,
+          "meanAbsError": 0.5177123794280942
+        },
+        "unboundedCssParams": {
+          "brightness": 1.5384615384615383,
+          "contrast": 1.3,
+          "requiredSlope": 2,
+          "achievedSlope": 2,
+          "exact": true
+        }
+      },
+      "abdomen": {
+        "correct": {
+          "inputValues": 401,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.4962406015037715,
+          "meanAbsError": 0.24873905461909143
+        },
+        "best8bit": {
+          "inputValues": 401,
+          "distinctLevels": 27,
+          "maxStep": 11,
+          "maxBandWidth": 16,
+          "maxAbsError": 5.390977443609017,
+          "meanAbsError": 2.493709335683348
+        },
+        "osdlabelCss": {
+          "inputValues": 401,
+          "distinctLevels": 27,
+          "maxStep": 5,
+          "maxBandWidth": 16,
+          "maxAbsError": 89.80451127819549,
+          "meanAbsError": 39.63210395064969
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 10,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 401,
+          "distinctLevels": 27,
+          "maxStep": 10,
+          "maxBandWidth": 16,
+          "maxAbsError": 5.721804511278208,
+          "meanAbsError": 2.500290626816418
+        },
+        "unboundedCssParams": {
+          "brightness": 1.9047619047619047,
+          "contrast": 5.25,
+          "requiredSlope": 10,
+          "achievedSlope": 10,
+          "exact": true
+        }
+      }
+    },
+    "ct12bit": {
+      "brain": {
+        "correct": {
+          "inputValues": 81,
+          "distinctLevels": 80,
+          "maxStep": 4,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49367088607594667,
+          "meanAbsError": 0.2437880918893584
+        },
+        "best8bit": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 52,
+          "maxBandWidth": 17,
+          "maxAbsError": 26.316455696202524,
+          "meanAbsError": 12.209095171120488
+        },
+        "osdlabelCss": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 5,
+          "maxBandWidth": 17,
+          "maxAbsError": 129,
+          "meanAbsError": 60.376621347085496
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 51.1875,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 52,
+          "maxBandWidth": 17,
+          "maxAbsError": 28.316455696202524,
+          "meanAbsError": 12.230035943116112
+        },
+        "unboundedCssParams": {
+          "brightness": 1.9243421052631577,
+          "contrast": 26.6,
+          "requiredSlope": 51.1875,
+          "achievedSlope": 51.1875,
+          "exact": true
+        }
+      },
+      "subdural": {
+        "correct": {
+          "inputValues": 201,
+          "distinctLevels": 200,
+          "maxStep": 2,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49748743718592436,
+          "meanAbsError": 0.2475061876546911
+        },
+        "best8bit": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 21,
+          "maxBandWidth": 17,
+          "maxAbsError": 10.582914572864325,
+          "meanAbsError": 5.024950623765596
+        },
+        "osdlabelCss": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 5,
+          "maxBandWidth": 17,
+          "maxAbsError": 121,
+          "meanAbsError": 53.49573739343484
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 20.475,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 21,
+          "maxBandWidth": 17,
+          "maxAbsError": 11.437185929648223,
+          "meanAbsError": 5.0636515912897835
+        },
+        "unboundedCssParams": {
+          "brightness": 1.8630573248407645,
+          "contrast": 10.99,
+          "requiredSlope": 20.475,
+          "achievedSlope": 20.475,
+          "exact": true
+        }
+      },
+      "lung": {
+        "correct": {
+          "inputValues": 1175,
+          "distinctLevels": 201,
+          "maxStep": 1,
+          "maxBandWidth": 6,
+          "maxAbsError": 0.4996664442961958,
+          "meanAbsError": 0.24980398279704197
+        },
+        "best8bit": {
+          "inputValues": 1175,
+          "distinctLevels": 74,
+          "maxStep": 3,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.8178785857238253,
+          "meanAbsError": 0.7146636764935477
+        },
+        "osdlabelCss": {
+          "inputValues": 1175,
+          "distinctLevels": 74,
+          "maxStep": 2,
+          "maxBandWidth": 17,
+          "maxAbsError": 117,
+          "meanAbsError": 58.55001376804394
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 0.5653333333333334,
+          "requiredSlope": 2.73,
+          "achievedSlope": 1.1306666666666667,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 1175,
+          "distinctLevels": 54,
+          "maxStep": 3,
+          "maxBandWidth": 331,
+          "maxAbsError": 55,
+          "meanAbsError": 8.157596127915063
+        },
+        "unboundedCssParams": {
+          "brightness": 4.829009433962264,
+          "contrast": 0.5653333333333334,
+          "requiredSlope": 2.73,
+          "achievedSlope": 2.73,
+          "exact": false
+        }
+      },
+      "bone": {
+        "correct": {
+          "inputValues": 2001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 8,
+          "maxAbsError": 0.49974987493747847,
+          "meanAbsError": 0.2497500624375156
+        },
+        "best8bit": {
+          "inputValues": 2001,
+          "distinctLevels": 126,
+          "maxStep": 3,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.5052526263131654,
+          "meanAbsError": 0.5511846377961599
+        },
+        "osdlabelCss": {
+          "inputValues": 2001,
+          "distinctLevels": 126,
+          "maxStep": 3,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.5872936468234116,
+          "meanAbsError": 0.55537863884466
+        },
+        "osdlabelCssParams": {
+          "brightness": 1.5464501510574016,
+          "contrast": 1.324,
+          "requiredSlope": 2.0475,
+          "achievedSlope": 2.0475,
+          "exact": true
+        },
+        "unboundedCss": {
+          "inputValues": 2001,
+          "distinctLevels": 126,
+          "maxStep": 3,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.5872936468234116,
+          "meanAbsError": 0.55537863884466
+        },
+        "unboundedCssParams": {
+          "brightness": 1.5464501510574016,
+          "contrast": 1.324,
+          "requiredSlope": 2.0475,
+          "achievedSlope": 2.0475,
+          "exact": true
+        }
+      },
+      "abdomen": {
+        "correct": {
+          "inputValues": 401,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.4962406015037715,
+          "meanAbsError": 0.24873905461909143
+        },
+        "best8bit": {
+          "inputValues": 401,
+          "distinctLevels": 26,
+          "maxStep": 11,
+          "maxBandWidth": 17,
+          "maxAbsError": 5.466165413533844,
+          "meanAbsError": 2.5465284158025994
+        },
+        "osdlabelCss": {
+          "inputValues": 401,
+          "distinctLevels": 26,
+          "maxStep": 5,
+          "maxBandWidth": 17,
+          "maxAbsError": 91.7218045112782,
+          "meanAbsError": 40.22312639453997
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 10.2375,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 401,
+          "distinctLevels": 26,
+          "maxStep": 11,
+          "maxBandWidth": 17,
+          "maxAbsError": 5.887218045112775,
+          "meanAbsError": 2.562503515646973
+        },
+        "unboundedCssParams": {
+          "brightness": 1.9064245810055866,
+          "contrast": 5.37,
+          "requiredSlope": 10.2375,
+          "achievedSlope": 10.2375,
+          "exact": true
+        }
+      }
+    }
+  },
+  "h1AnalyticProjection": {
+    "dx12bit": {
+      "narrow": {
+        "correct": {
+          "inputValues": 601,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 3,
+          "maxAbsError": 0.4991652754590916,
+          "meanAbsError": 0.24916735879821908
+        },
+        "best8bit": {
+          "inputValues": 601,
+          "distinctLevels": 38,
+          "maxStep": 7,
+          "maxBandWidth": 17,
+          "maxAbsError": 3.826377295492506,
+          "meanAbsError": 1.7114130872585769
+        },
+        "osdlabelCss": {
+          "inputValues": 601,
+          "distinctLevels": 1,
+          "maxStep": 0,
+          "maxBandWidth": 601,
+          "maxAbsError": 255,
+          "meanAbsError": 127.28785357737105
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 6.825,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 601,
+          "distinctLevels": 38,
+          "maxStep": 7,
+          "maxBandWidth": 17,
+          "maxAbsError": 4.0717863105175525,
+          "meanAbsError": 1.7178381051058487
+        },
+        "unboundedCssParams": {
+          "brightness": 0.999755859375,
+          "contrast": 6.826666666666667,
+          "requiredSlope": 6.825,
+          "achievedSlope": 6.825,
+          "exact": true
+        }
+      },
+      "wide": {
+        "correct": {
+          "inputValues": 3001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 12,
+          "maxAbsError": 0.4998332777592793,
+          "meanAbsError": 0.24983336109259477
+        },
+        "best8bit": {
+          "inputValues": 3001,
+          "distinctLevels": 188,
+          "maxStep": 2,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.1483827942647622,
+          "meanAbsError": 0.40150337794481955
+        },
+        "osdlabelCss": {
+          "inputValues": 3001,
+          "distinctLevels": 188,
+          "maxStep": 2,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.227075691897312,
+          "meanAbsError": 0.4034877114986345
+        },
+        "osdlabelCssParams": {
+          "brightness": 0.999755859375,
+          "contrast": 1.3653333333333333,
+          "requiredSlope": 1.365,
+          "achievedSlope": 1.365,
+          "exact": true
+        },
+        "unboundedCss": {
+          "inputValues": 3001,
+          "distinctLevels": 188,
+          "maxStep": 2,
+          "maxBandWidth": 17,
+          "maxAbsError": 1.227075691897312,
+          "meanAbsError": 0.4034877114986345
+        },
+        "unboundedCssParams": {
+          "brightness": 0.999755859375,
+          "contrast": 1.3653333333333333,
+          "requiredSlope": 1.365,
+          "achievedSlope": 1.365,
+          "exact": true
+        }
+      }
+    },
+    "mammo16bit": {
+      "narrow": {
+        "correct": {
+          "inputValues": 4001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 16,
+          "maxAbsError": 0.49962490622658606,
+          "meanAbsError": 0.24987489061718013
+        },
+        "best8bit": {
+          "inputValues": 4001,
+          "distinctLevels": 17,
+          "maxStep": 17,
+          "maxBandWidth": 257,
+          "maxAbsError": 8.645161290322562,
+          "meanAbsError": 4.080724005045247
+        },
+        "osdlabelCss": {
+          "inputValues": 4001,
+          "distinctLevels": 1,
+          "maxStep": 0,
+          "maxBandWidth": 4001,
+          "maxAbsError": 255,
+          "meanAbsError": 127.46813296675829
+        },
+        "osdlabelCssParams": {
+          "brightness": 2,
+          "contrast": 2,
+          "requiredSlope": 16.38375,
+          "achievedSlope": 4,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 4001,
+          "distinctLevels": 17,
+          "maxStep": 17,
+          "maxBandWidth": 257,
+          "maxAbsError": 8.645161290322562,
+          "meanAbsError": 4.080724005045247
+        },
+        "unboundedCssParams": {
+          "brightness": 1.09225,
+          "contrast": 15,
+          "requiredSlope": 16.38375,
+          "achievedSlope": 16.38375,
+          "exact": true
+        }
+      },
+      "wide": {
+        "correct": {
+          "inputValues": 30001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 118,
+          "maxAbsError": 0.4999833327777594,
+          "meanAbsError": 0.24998333361109237
+        },
+        "best8bit": {
+          "inputValues": 30001,
+          "distinctLevels": 118,
+          "maxStep": 3,
+          "maxBandWidth": 257,
+          "maxAbsError": 1.5866528884296258,
+          "meanAbsError": 0.5823986228693322
+        },
+        "osdlabelCss": {
+          "inputValues": 30001,
+          "distinctLevels": 107,
+          "maxStep": 3,
+          "maxBandWidth": 2922,
+          "maxAbsError": 25.11007033567786,
+          "meanAbsError": 22.43888537048765
+        },
+        "osdlabelCssParams": {
+          "brightness": 1.09225,
+          "contrast": 2,
+          "requiredSlope": 2.1845,
+          "achievedSlope": 2.1845,
+          "exact": false
+        },
+        "unboundedCss": {
+          "inputValues": 30001,
+          "distinctLevels": 118,
+          "maxStep": 3,
+          "maxBandWidth": 257,
+          "maxAbsError": 1.5894196473215771,
+          "meanAbsError": 0.5824094128693443
+        },
+        "unboundedCssParams": {
+          "brightness": 0.9999847412109374,
+          "contrast": 2.1845333333333334,
+          "requiredSlope": 2.1845,
+          "achievedSlope": 2.1845,
+          "exact": true
+        }
+      }
+    }
+  },
+  "h1Browser": {
+    "brain": {
+      "gpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 81,
+          "distinctLevels": 80,
+          "maxStep": 4,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49367088607594667,
+          "meanAbsError": 0.2437880918893584
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "cpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 81,
+          "distinctLevels": 80,
+          "maxStep": 4,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49367088607594667,
+          "meanAbsError": 0.2437880918893584
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "css-osdlabel": {
+        "filter": "brightness(2) contrast(2)",
+        "brightness": 2,
+        "contrast": 2,
+        "stats": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 4,
+          "maxBandWidth": 16,
+          "maxAbsError": 128,
+          "meanAbsError": 60.31489295202376
+        },
+        "modelMismatch": 498,
+        "modelMaxDiff": 1
+      },
+      "css-unbounded": {
+        "filter": "brightness(1.92308) contrast(26)",
+        "brightness": 1.9230769230769231,
+        "contrast": 26,
+        "stats": {
+          "inputValues": 81,
+          "distinctLevels": 6,
+          "maxStep": 52,
+          "maxBandWidth": 16,
+          "maxAbsError": 28.215189873417728,
+          "meanAbsError": 12.043444288170031
+        },
+        "modelMismatch": 62,
+        "modelMaxDiff": 3
+      }
+    },
+    "subdural": {
+      "gpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 201,
+          "distinctLevels": 200,
+          "maxStep": 2,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49748743718592436,
+          "meanAbsError": 0.2475061876546911
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "cpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 201,
+          "distinctLevels": 200,
+          "maxStep": 2,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.49748743718592436,
+          "meanAbsError": 0.2475061876546911
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "css-osdlabel": {
+        "filter": "brightness(2) contrast(2)",
+        "brightness": 2,
+        "contrast": 2,
+        "stats": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 5,
+          "maxBandWidth": 16,
+          "maxAbsError": 121,
+          "meanAbsError": 52.92279806995175
+        },
+        "modelMismatch": 498,
+        "modelMaxDiff": 1
+      },
+      "css-unbounded": {
+        "filter": "brightness(1.86047) contrast(10.75)",
+        "brightness": 1.8604651162790697,
+        "contrast": 10.75,
+        "stats": {
+          "inputValues": 201,
+          "distinctLevels": 14,
+          "maxStep": 22,
+          "maxBandWidth": 16,
+          "maxAbsError": 12.085427135678401,
+          "meanAbsError": 4.9320733018325456
+        },
+        "modelMismatch": 32,
+        "modelMaxDiff": 2
+      }
+    },
+    "lung": {
+      "gpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 1151,
+          "distinctLevels": 196,
+          "maxStep": 1,
+          "maxBandWidth": 6,
+          "maxAbsError": 0.4996664442961958,
+          "meanAbsError": 0.24973092400436092
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "cpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 1151,
+          "distinctLevels": 196,
+          "maxStep": 1,
+          "maxBandWidth": 6,
+          "maxAbsError": 0.4996664442961958,
+          "meanAbsError": 0.24973092400436092
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "css-osdlabel": {
+        "filter": "brightness(2) contrast(0.533333)",
+        "brightness": 2,
+        "contrast": 0.5333333333333333,
+        "stats": {
+          "inputValues": 1151,
+          "distinctLevels": 74,
+          "maxStep": 2,
+          "maxBandWidth": 16,
+          "maxAbsError": 118,
+          "meanAbsError": 58.75197423825557
+        },
+        "modelMismatch": 55,
+        "modelMaxDiff": 1
+      },
+      "css-unbounded": {
+        "filter": "brightness(5) contrast(0.533333)",
+        "brightness": 5,
+        "contrast": 0.5333333333333333,
+        "stats": {
+          "inputValues": 1151,
+          "distinctLevels": 52,
+          "maxStep": 3,
+          "maxBandWidth": 358,
+          "maxAbsError": 60,
+          "meanAbsError": 9.764224513417284
+        },
+        "modelMismatch": 182,
+        "modelMaxDiff": 1
+      }
+    },
+    "bone": {
+      "gpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 2001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 8,
+          "maxAbsError": 0.49974987493747847,
+          "meanAbsError": 0.2497500624375156
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "cpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 2001,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 8,
+          "maxAbsError": 0.49974987493747847,
+          "meanAbsError": 0.2497500624375156
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "css-osdlabel": {
+        "filter": "brightness(1.53846) contrast(1.3)",
+        "brightness": 1.5384615384615383,
+        "contrast": 1.3,
+        "stats": {
+          "inputValues": 2001,
+          "distinctLevels": 129,
+          "maxStep": 3,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.8359179589795076,
+          "meanAbsError": 0.5314688828672202
+        },
+        "modelMismatch": 80,
+        "modelMaxDiff": 1
+      },
+      "css-unbounded": {
+        "filter": "brightness(1.53846) contrast(1.3)",
+        "brightness": 1.5384615384615383,
+        "contrast": 1.3,
+        "stats": {
+          "inputValues": 2001,
+          "distinctLevels": 129,
+          "maxStep": 3,
+          "maxBandWidth": 16,
+          "maxAbsError": 1.8359179589795076,
+          "meanAbsError": 0.5314688828672202
+        },
+        "modelMismatch": 80,
+        "modelMaxDiff": 1
+      }
+    },
+    "abdomen": {
+      "gpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 401,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.4962406015037715,
+          "meanAbsError": 0.24873905461909143
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "cpu": {
+        "filter": "",
+        "brightness": null,
+        "contrast": null,
+        "stats": {
+          "inputValues": 401,
+          "distinctLevels": 256,
+          "maxStep": 1,
+          "maxBandWidth": 2,
+          "maxAbsError": 0.4962406015037715,
+          "meanAbsError": 0.24873905461909143
+        },
+        "modelMismatch": 0,
+        "modelMaxDiff": 0
+      },
+      "css-osdlabel": {
+        "filter": "brightness(2) contrast(2)",
+        "brightness": 2,
+        "contrast": 2,
+        "stats": {
+          "inputValues": 401,
+          "distinctLevels": 27,
+          "maxStep": 5,
+          "maxBandWidth": 16,
+          "maxAbsError": 89.80451127819549,
+          "meanAbsError": 39.32786454915343
+        },
+        "modelMismatch": 498,
+        "modelMaxDiff": 1
+      },
+      "css-unbounded": {
+        "filter": "brightness(1.90476) contrast(5.25)",
+        "brightness": 1.9047619047619047,
+        "contrast": 5.25,
+        "stats": {
+          "inputValues": 401,
+          "distinctLevels": 27,
+          "maxStep": 11,
+          "maxBandWidth": 16,
+          "maxAbsError": 6.195488721804509,
+          "meanAbsError": 2.5153469709185687
+        },
+        "modelMismatch": 31,
+        "modelMaxDiff": 1
+      }
+    }
+  },
+  "h2": {
+    "full": [
+      {
+        "image": "ct",
+        "impl": "lut32",
+        "pixels": 262144,
+        "lutEntries": 4001,
+        "lut": {
+          "n": 120,
+          "mean": 0.03879166667078001,
+          "median": 0.0400000000372529,
+          "p95": 0.04500000015832484,
+          "max": 0.05499999993480742
+        },
+        "apply": {
+          "n": 120,
+          "mean": 0.34366666665882806,
+          "median": 0.34000000008381903,
+          "p95": 0.3850000000093132,
+          "max": 0.5249999999068677
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.11558333335560747,
+          "median": 0.05000000004656613,
+          "p95": 0.0800000000745058,
+          "max": 3.7299999999813735
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 2.8487083333175787,
+          "median": 2.6499999999068677,
+          "p95": 4.304999999934807,
+          "max": 8.090000000083819
+        },
+        "total": {
+          "n": 120,
+          "mean": 3.346750000002794,
+          "median": 3.084999999962747,
+          "p95": 4.8549999999813735,
+          "max": 12.190000000176951
+        }
+      },
+      {
+        "image": "ct",
+        "impl": "lutBytes",
+        "pixels": 262144,
+        "lutEntries": 4001,
+        "lut": {
+          "n": 120,
+          "mean": 0.03666666666977107,
+          "median": 0.03500000014901161,
+          "p95": 0.044999999925494194,
+          "max": 0.07500000018626451
+        },
+        "apply": {
+          "n": 120,
+          "mean": 0.6786666666700815,
+          "median": 0.6350000000093132,
+          "p95": 0.7550000001210719,
+          "max": 1.715000000083819
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.15987500000434618,
+          "median": 0.07000000006519258,
+          "p95": 0.09999999986030161,
+          "max": 6.9799999999813735
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 2.833958333323244,
+          "median": 2.669999999925494,
+          "p95": 3.9249999998137355,
+          "max": 7.795000000158325
+        },
+        "total": {
+          "n": 120,
+          "mean": 3.7091666666674428,
+          "median": 3.420000000158325,
+          "p95": 4.709999999962747,
+          "max": 12.364999999990687
+        }
+      },
+      {
+        "image": "ct",
+        "impl": "direct",
+        "pixels": 262144,
+        "lutEntries": 4001,
+        "lut": {
+          "n": 120,
+          "mean": 0.00029166666596817475,
+          "median": 0,
+          "p95": 0.004999999888241291,
+          "max": 0.005000000121071935
+        },
+        "apply": {
+          "n": 120,
+          "mean": 1.4468749999980597,
+          "median": 1.5599999998230487,
+          "p95": 1.619999999878928,
+          "max": 1.7049999998416752
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.16391666666798604,
+          "median": 0.06500000017695129,
+          "p95": 0.09000000008381903,
+          "max": 7.945000000065193
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 2.796124999995421,
+          "median": 2.6350000000093132,
+          "p95": 3.8499999998603016,
+          "max": 7.504999999888241
+        },
+        "total": {
+          "n": 120,
+          "mean": 4.407208333327435,
+          "median": 4.255000000121072,
+          "p95": 5.544999999925494,
+          "max": 11.725000000093132
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "lut32",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.5255000000004657,
+          "median": 0.4050000000279397,
+          "p95": 2.465000000083819,
+          "max": 2.465000000083819
+        },
+        "apply": {
+          "n": 20,
+          "mean": 25.947250000003258,
+          "median": 24.010000000009313,
+          "p95": 42.85499999998137,
+          "max": 42.85499999998137
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 15.126249999995343,
+          "median": 5.315000000176951,
+          "p95": 126.14000000013039,
+          "max": 126.14000000013039
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.65250000001397,
+          "median": 2.4299999999348074,
+          "p95": 46.47999999998137,
+          "max": 46.47999999998137
+        },
+        "total": {
+          "n": 20,
+          "mean": 46.25150000001304,
+          "median": 32.11499999999069,
+          "p95": 203.4000000001397,
+          "max": 203.4000000001397
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "lutBytes",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.4342500000144355,
+          "median": 0.4000000001396984,
+          "p95": 0.9850000001024455,
+          "max": 0.9850000001024455
+        },
+        "apply": {
+          "n": 20,
+          "mean": 40.34149999999208,
+          "median": 38.049999999813735,
+          "p95": 57.875,
+          "max": 57.875
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 14.358250000013504,
+          "median": 5.5,
+          "p95": 121.43500000005588,
+          "max": 121.43500000005588
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.468999999994412,
+          "median": 2.455000000074506,
+          "p95": 42.5,
+          "max": 42.5
+        },
+        "total": {
+          "n": 20,
+          "mean": 59.60300000001443,
+          "median": 46.37000000011176,
+          "p95": 209.60000000009313,
+          "max": 209.60000000009313
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "direct",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.0005000000121071935,
+          "median": 0,
+          "p95": 0.005000000121071935,
+          "max": 0.005000000121071935
+        },
+        "apply": {
+          "n": 20,
+          "mean": 41.545499999984166,
+          "median": 41.125,
+          "p95": 51.15999999991618,
+          "max": 51.15999999991618
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 10.682500000018626,
+          "median": 5.454999999841675,
+          "p95": 81.05499999993481,
+          "max": 81.05499999993481
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.3692500000004655,
+          "median": 2.4450000000651926,
+          "p95": 40.735000000102445,
+          "max": 40.735000000102445
+        },
+        "total": {
+          "n": 20,
+          "mean": 56.59775000001537,
+          "median": 49.125,
+          "p95": 160.875,
+          "max": 160.875
+        }
+      }
+    ],
+    "workers": [
+      {
+        "image": "mammo",
+        "workers": 1,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 42.44124999998603,
+          "median": 36.19499999983236,
+          "p95": 112.68999999994412,
+          "max": 112.68999999994412
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 16.801999999966938,
+          "median": 11.125,
+          "p95": 87.49499999987893,
+          "max": 87.49499999987893
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 25.413000000000466,
+          "median": 24.899999999906868,
+          "p95": 37.02000000001863,
+          "max": 37.02000000001863
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.70525000001071,
+          "median": 5.304999999934807,
+          "p95": 13.239999999990687,
+          "max": 13.239999999990687
+        }
+      },
+      {
+        "image": "mammo",
+        "workers": 2,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 35.83374999997905,
+          "median": 24.130000000121072,
+          "p95": 154.59499999997206,
+          "max": 154.59499999997206
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 20.39274999999907,
+          "median": 11.020000000018626,
+          "p95": 130.70499999984168,
+          "max": 130.70499999984168
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 15.25,
+          "median": 12.925000000046566,
+          "p95": 31.630000000121072,
+          "max": 31.630000000121072
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.682250000012573,
+          "median": 5.2299999999813735,
+          "p95": 13.135000000009313,
+          "max": 13.135000000009313
+        }
+      },
+      {
+        "image": "mammo",
+        "workers": 4,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 27.667249999998603,
+          "median": 18.050000000046566,
+          "p95": 138.25500000012107,
+          "max": 138.25500000012107
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 20.423750000004656,
+          "median": 11.010000000242144,
+          "p95": 130.63000000012107,
+          "max": 130.63000000012107
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 7.07025000002468,
+          "median": 6.885000000009313,
+          "p95": 10.925000000046566,
+          "max": 10.925000000046566
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.686000000010244,
+          "median": 5.255000000121072,
+          "p95": 13.554999999934807,
+          "max": 13.554999999934807
+        }
+      }
+    ],
+    "osd": [
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 4,
+          "median": 4,
+          "p95": 4,
+          "max": 4
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 262144,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 0.4385416666608459,
+          "median": 0.43500000005587935,
+          "p95": 0.4699999999720603,
+          "max": 0.5499999998137355
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.06108333334947626,
+          "median": 0.05999999982304871,
+          "p95": 0.07999999984167516,
+          "max": 0.2749999996740371
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 1.1507500000065192,
+          "median": 1.0750000001862645,
+          "p95": 2.0600000000558794,
+          "max": 2.1500000001396984
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 9.859708333335584,
+          "median": 9.899999999906868,
+          "p95": 16.289999999804422,
+          "max": 20.445000000065193
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.666972222222224,
+          "median": 16.665000000000873,
+          "p95": 16.735000000000582,
+          "max": 17.854999999999563,
+          "fps": 59.99890002016629
+        },
+        "memory": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 1,
+          "jsHeapDeltaMB": -2.411990165710449
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 4,
+          "median": 4,
+          "p95": 4,
+          "max": 4
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 262144,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 0.44133333333496316,
+          "median": 0.43000000016763806,
+          "p95": 0.5149999996647239,
+          "max": 0.625
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.06341666665587885,
+          "median": 0.060000000055879354,
+          "p95": 0.09000000008381903,
+          "max": 0.19499999983236194
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 3.7918333333490106,
+          "median": 4.069999999832362,
+          "p95": 7.385000000009313,
+          "max": 8.010000000009313
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 7.4454583333417155,
+          "median": 7.744999999878928,
+          "p95": 11.730000000214204,
+          "max": 12.56499999994412
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66727777777778,
+          "median": 16.665000000000873,
+          "p95": 16.705000000001746,
+          "max": 16.779999999998836,
+          "fps": 59.9978000806637
+        },
+        "memory": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 1,
+          "jsHeapDeltaMB": -50.97006893157959
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 4,
+          "median": 4,
+          "p95": 4,
+          "max": 4
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 262144,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 0.4355000000117191,
+          "median": 0.4299999999348074,
+          "p95": 0.48999999975785613,
+          "max": 0.5700000000651926
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.046874999980597444,
+          "median": 0.04500000015832484,
+          "p95": 0.06499999994412065,
+          "max": 0.07999999984167516
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.5260000000048118,
+          "median": 0.5150000001303852,
+          "p95": 0.6099999998696148,
+          "max": 0.6650000000372529
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 4.784083333335972,
+          "median": 4.435000000055879,
+          "p95": 7.425000000046566,
+          "max": 10.070000000065193
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.666574585635345,
+          "median": 16.665000000000873,
+          "p95": 16.709999999999127,
+          "max": 16.790000000000873,
+          "fps": 60.000331493544216
+        },
+        "memory": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 1,
+          "jsHeapDeltaMB": 1.8598089218139648
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 4,
+          "median": 4,
+          "p95": 4,
+          "max": 4
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 262144,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 0.4271250000378738,
+          "median": 0.4249999998137355,
+          "p95": 0.46000000019557774,
+          "max": 0.4850000001024455
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.06804166664757455,
+          "median": 0.06499999994412065,
+          "p95": 0.09000000008381903,
+          "max": 0.19999999995343387
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 5.714416666674272,
+          "median": 4.425000000046566,
+          "p95": 15.569999999832362,
+          "max": 22.164999999804422
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 9.902250000007916,
+          "median": 8.549999999813735,
+          "p95": 20.449999999953434,
+          "max": 26.484999999869615
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.666722222222234,
+          "median": 16.665000000000873,
+          "p95": 16.70499999999811,
+          "max": 16.825000000000728,
+          "fps": 59.999800000666625
+        },
+        "memory": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 1,
+          "jsHeapDeltaMB": -0.7938203811645508
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 56,
+          "median": 56,
+          "p95": 56,
+          "max": 56
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 3407872,
+          "median": 3407872,
+          "p95": 3407872,
+          "max": 3407872
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 6.299833333255568,
+          "median": 6.264999999664724,
+          "p95": 6.594999999040738,
+          "max": 6.784999998752028
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.64133333338735,
+          "median": 0.6200000008102506,
+          "p95": 0.6949999993667006,
+          "max": 1.7700000011827797
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 7.267791666666744,
+          "median": 7.199999999953434,
+          "p95": 7.739999999990687,
+          "max": 8.369999999878928
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 19.668583333335118,
+          "median": 18.399999999906868,
+          "p95": 26.850000000093132,
+          "max": 28.25499999988824
+        },
+        "raf": {
+          "n": 148,
+          "mean": 20.38277027027028,
+          "median": 16.669999999998254,
+          "p95": 33.36000000000058,
+          "max": 33.4600000000064,
+          "fps": 49.06104453615763
+        },
+        "memory": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 18,
+          "jsHeapDeltaMB": 27.619837760925293
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 56,
+          "median": 56,
+          "p95": 56,
+          "max": 56
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 3407872,
+          "median": 3407872,
+          "p95": 3407872,
+          "max": 3407872
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 6.294624999988203,
+          "median": 6.230000001378357,
+          "p95": 6.589999999850988,
+          "max": 6.72499999916181
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.7885416666317421,
+          "median": 0.7800000000279397,
+          "p95": 0.8550000002142042,
+          "max": 0.9349999993573874
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 35.243458333324334,
+          "median": 33.875,
+          "p95": 47.47999999998137,
+          "max": 55.70999999996275
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 39.15166666665852,
+          "median": 37.92999999993481,
+          "p95": 51.57000000006519,
+          "max": 60.53500000014901
+        },
+        "raf": {
+          "n": 84,
+          "mean": 36.109642857142845,
+          "median": 33.33499999999913,
+          "p95": 50.01499999999942,
+          "max": 50.12999999999738,
+          "fps": 27.693433689062093
+        },
+        "memory": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 18,
+          "jsHeapDeltaMB": 8.529132843017578
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 3.212499999982538,
+          "median": 3.1849999993573874,
+          "p95": 3.4750000000931323,
+          "max": 3.6799999999348074
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.2854166666356226,
+          "median": 0.2750000008381903,
+          "p95": 0.34500000067055225,
+          "max": 0.5750000004190952
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 3.6245416666691503,
+          "median": 3.574999999953434,
+          "p95": 3.955000000074506,
+          "max": 4.2999999998137355
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 13.14579166667536,
+          "median": 12.360000000102445,
+          "p95": 17.229999999981374,
+          "max": 19.09499999997206
+        },
+        "raf": {
+          "n": 178,
+          "mean": 16.947134831460655,
+          "median": 16.665000000000873,
+          "p95": 16.75,
+          "max": 33.59000000000378,
+          "fps": 59.00702448791523
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": 19.06255340576172
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 3.159625000023516,
+          "median": 3.140000000363216,
+          "p95": 3.294999999925494,
+          "max": 3.3850000000093132
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.3804999999643769,
+          "median": 0.37999999965541065,
+          "p95": 0.4299999997019768,
+          "max": 0.4599999994970858
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 17.649999999980597,
+          "median": 16.290000000037253,
+          "p95": 28.100000000093132,
+          "max": 32.875
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 21.591666666658906,
+          "median": 20.365000000223517,
+          "p95": 32.25500000012107,
+          "max": 37.579999999841675
+        },
+        "raf": {
+          "n": 153,
+          "mean": 19.82578431372545,
+          "median": 16.665000000000873,
+          "p95": 33.36000000000058,
+          "max": 33.5,
+          "fps": 50.4393664419973
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": 11.883187294006348
+        }
+      }
+    ],
+    "scaling": [
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "512x512",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 9,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 589824,
+          "median": 589824,
+          "p95": 589824,
+          "max": 589824
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 1.3819166667138536,
+          "median": 1.369999999878928,
+          "p95": 1.5,
+          "max": 1.5150000001303852
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.09174999995933225,
+          "median": 0.09000000008381903,
+          "p95": 0.12499999976716936,
+          "max": 0.1350000004749745
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 1.5216666666713232,
+          "median": 1.5049999998882413,
+          "p95": 1.6400000001303852,
+          "max": 1.6900000001769513
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 5.860750000004191,
+          "median": 5.7299999999813735,
+          "p95": 6.625,
+          "max": 7.599999999860302
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.666666666666668,
+          "median": 16.665000000000873,
+          "p95": 16.69499999999971,
+          "max": 16.709999999999127,
+          "fps": 59.99999999999999
+        },
+        "memory": {
+          "tiles": 29,
+          "rawMB": 3.625,
+          "canvasMB": 7.25,
+          "jsHeapDeltaMB": -25.07905101776123
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 3.1766666665906085,
+          "median": 3.1349999997764826,
+          "p95": 3.510000000242144,
+          "max": 3.5749999994877726
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.29941666664090005,
+          "median": 0.2749999996740371,
+          "p95": 0.34499999950639904,
+          "max": 1.659999999916181
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 3.6131666666634072,
+          "median": 3.5300000000279397,
+          "p95": 4.060000000055879,
+          "max": 5.245000000111759
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 18.236083333322313,
+          "median": 18.115000000223517,
+          "p95": 21.06499999994412,
+          "max": 21.395000000018626
+        },
+        "raf": {
+          "n": 118,
+          "mean": 17.08999999999996,
+          "median": 16.66500000000815,
+          "p95": 16.72500000000582,
+          "max": 33.404999999998836,
+          "fps": 58.51375073142202
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": 32.09965229034424
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1536x1536",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 49,
+          "median": 49,
+          "p95": 49,
+          "max": 49
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 3211264,
+          "median": 3211264,
+          "p95": 3211264,
+          "max": 3211264
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 6.176749999646563,
+          "median": 5.985000000335276,
+          "p95": 7.104999999748543,
+          "max": 7.354999999748543
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.6568333335143204,
+          "median": 0.6199999982491136,
+          "p95": 0.8749999995343387,
+          "max": 0.9749999998603016
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 7.1484166666865345,
+          "median": 6.839999999850988,
+          "p95": 8.43500000005588,
+          "max": 8.745000000111759
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 34.048833333343886,
+          "median": 33.49500000011176,
+          "p95": 37.920000000158325,
+          "max": 41.27000000001863
+        },
+        "raf": {
+          "n": 65,
+          "mean": 30.76923076923077,
+          "median": 33.32499999999709,
+          "p95": 33.455000000001746,
+          "max": 50.044999999998254,
+          "fps": 32.5
+        },
+        "memory": {
+          "tiles": 105,
+          "rawMB": 13.125,
+          "canvasMB": 26.25,
+          "jsHeapDeltaMB": -7.648004531860352
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "2048x2048",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 81,
+          "median": 81,
+          "p95": 81,
+          "max": 81
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 5308416,
+          "median": 5308416,
+          "p95": 5308416,
+          "max": 5308416
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 9.607916666644936,
+          "median": 9.51500000199303,
+          "p95": 10.269999998388812,
+          "max": 10.339999999385327
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 1.0535833333890574,
+          "median": 1.0399999991059303,
+          "p95": 1.209999999962747,
+          "max": 1.23500000173226
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 11.213583333332402,
+          "median": 11.099999999860302,
+          "p95": 12.109999999869615,
+          "max": 12.31000000005588
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 48.12241666667396,
+          "median": 48.94500000006519,
+          "p95": 61.96000000019558,
+          "max": 62.22500000009313
+        },
+        "raf": {
+          "n": 39,
+          "mean": 51.707692307692454,
+          "median": 50,
+          "p95": 66.77000000000407,
+          "max": 66.79000000000815,
+          "fps": 19.33948229693538
+        },
+        "memory": {
+          "tiles": 264,
+          "rawMB": 33,
+          "canvasMB": 66,
+          "jsHeapDeltaMB": 47.36623764038086
+        }
+      }
+    ]
+  },
+  "h3": {
+    "upload": [
+      {
+        "format": "rgba8",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 262144,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.10546875000363798,
+          "median": 0.07999999984167516,
+          "p95": 0.22999999998137355,
+          "max": 0.34000000008381903
+        },
+        "totalMsInclGpu": 7.944999999832362,
+        "gpuDrainMs": 1.1499999999068677,
+        "msPerTileInclGpu": 0.12414062499738066,
+        "mbPerSecond": 1006.9225928469224
+      },
+      {
+        "format": "r16i",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.04882812500363798,
+          "median": 0.044999999925494194,
+          "p95": 0.08999999985098839,
+          "max": 0.22999999998137355
+        },
+        "totalMsInclGpu": 3.7600000000093132,
+        "gpuDrainMs": 0.6299999998882413,
+        "msPerTileInclGpu": 0.05875000000014552,
+        "mbPerSecond": 2127.6595744628153
+      },
+      {
+        "format": "rg8",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.045781249998981366,
+          "median": 0.0400000000372529,
+          "p95": 0.08999999985098839,
+          "max": 0.19499999983236194
+        },
+        "totalMsInclGpu": 3.6299999998882413,
+        "gpuDrainMs": 0.6850000000558794,
+        "msPerTileInclGpu": 0.05671874999825377,
+        "mbPerSecond": 2203.856749379146
+      },
+      {
+        "format": "r32f",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 262144,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.18812499999330612,
+          "median": 0.13500000000931323,
+          "p95": 0.3449999999720603,
+          "max": 0.8449999999720603
+        },
+        "totalMsInclGpu": 13.044999999925494,
+        "gpuDrainMs": 0.9799999999813735,
+        "msPerTileInclGpu": 0.20382812499883585,
+        "mbPerSecond": 613.2617861284547
+      },
+      {
+        "format": "r16f",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.19039062500087311,
+          "median": 0.18500000005587935,
+          "p95": 0.32499999995343387,
+          "max": 0.4950000001117587
+        },
+        "totalMsInclGpu": 15.524999999906868,
+        "gpuDrainMs": 3.334999999962747,
+        "msPerTileInclGpu": 0.2425781249985448,
+        "mbPerSecond": 515.2979066053456
+      },
+      {
+        "format": "rgba8",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 1048576,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.683281249999709,
+          "median": 0.7000000001862645,
+          "p95": 0.9450000000651926,
+          "max": 1.2299999999813735
+        },
+        "totalMsInclGpu": 24.08999999985099,
+        "gpuDrainMs": 2.204999999841675,
+        "msPerTileInclGpu": 0.7528124999953434,
+        "mbPerSecond": 664.1760066458685
+      },
+      {
+        "format": "r16i",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.16828125000029104,
+          "median": 0.17500000004656613,
+          "p95": 0.3349999999627471,
+          "max": 0.375
+        },
+        "totalMsInclGpu": 9,
+        "gpuDrainMs": 3.6149999999906868,
+        "msPerTileInclGpu": 0.28125,
+        "mbPerSecond": 1777.7777777777778
+      },
+      {
+        "format": "rg8",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.1574999999938882,
+          "median": 0.1699999999254942,
+          "p95": 0.25,
+          "max": 0.3449999999720603
+        },
+        "totalMsInclGpu": 6.334999999962747,
+        "gpuDrainMs": 1.290000000037253,
+        "msPerTileInclGpu": 0.19796874999883585,
+        "mbPerSecond": 2525.6511444505268
+      },
+      {
+        "format": "r32f",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 1048576,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.8073437499915599,
+          "median": 0.7700000000186265,
+          "p95": 1.4450000000651926,
+          "max": 1.7749999999068677
+        },
+        "totalMsInclGpu": 28.110000000102445,
+        "gpuDrainMs": 2.265000000130385,
+        "msPerTileInclGpu": 0.8784375000032014,
+        "mbPerSecond": 569.1924581978544
+      },
+      {
+        "format": "r16f",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.7329687500023283,
+          "median": 0.7550000001210719,
+          "p95": 0.9849999998696148,
+          "max": 1.215000000083819
+        },
+        "totalMsInclGpu": 37.455000000074506,
+        "gpuDrainMs": 13.990000000223517,
+        "msPerTileInclGpu": 1.1704687500023283,
+        "mbPerSecond": 427.17928180398275
+      }
+    ],
+    "osd": [
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 0.18999999994412065,
+          "bytes": 524288
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 0.5,
+        "jsHeapDeltaMB": 5.427029609680176,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.03050000001482355,
+          "median": 0.030000000027939677,
+          "p95": 0.044999999925494194,
+          "max": 0.09500000020489097
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.2965000000006209,
+          "median": 0.2649999998975545,
+          "p95": 0.5599999998230487,
+          "max": 0.9950000001117587
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.666749999999997,
+          "median": 16.66500000000815,
+          "p95": 16.735000000000582,
+          "max": 16.79000000000815,
+          "fps": 59.9997000015
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 1.7850000001490116,
+          "bytes": 1048576
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 1,
+        "jsHeapDeltaMB": -16.325942993164062,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.02954166667574706,
+          "median": 0.030000000027939677,
+          "p95": 0.0400000000372529,
+          "max": 0.07499999995343387
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.867416666673186,
+          "median": 0.8399999998509884,
+          "p95": 1.4750000000931323,
+          "max": 1.7899999998044223
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66691666666666,
+          "median": 16.66500000000815,
+          "p95": 16.720000000001164,
+          "max": 16.755000000004657,
+          "fps": 59.99910001349983
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 0.23500000033527613,
+          "bytes": 524288
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 0.5,
+        "jsHeapDeltaMB": -1.2793464660644531,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.01837499998897935,
+          "median": 0.01500000013038516,
+          "p95": 0.03499999991618097,
+          "max": 0.06499999994412065
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.8552083333313931,
+          "median": 0.9199999999254942,
+          "p95": 1.6149999999906868,
+          "max": 1.75
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667111111111122,
+          "median": 16.66500000000815,
+          "p95": 16.739999999990687,
+          "max": 16.80999999999767,
+          "fps": 59.99840004266549
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 0.15999999991618097,
+          "bytes": 524288
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 0.5,
+        "jsHeapDeltaMB": -51.11335277557373,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.02875000000737297,
+          "median": 0.030000000027939677,
+          "p95": 0.03999999980442226,
+          "max": 0.07499999995343387
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.8054166666620101,
+          "median": 0.7099999999627471,
+          "p95": 1.4850000001024455,
+          "max": 3.5
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667416666666636,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.81500000000233,
+          "fps": 59.997300121494646
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 1.5000000002328306,
+          "bytes": 1048576
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 1,
+        "jsHeapDeltaMB": 6.092136383056641,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.029166666658905646,
+          "median": 0.029999999795109034,
+          "p95": 0.044999999925494194,
+          "max": 0.07000000006519258
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.8757916666644936,
+          "median": 0.9200000001583248,
+          "p95": 1.5350000001490116,
+          "max": 1.659999999916181
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667055555555596,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.820000000006985,
+          "fps": 59.99860003266576
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 4,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 4,
+          "ms": 0.1350000004749745,
+          "bytes": 524288
+        },
+        "liveTextures": 4,
+        "liveTextureMB": 0.5,
+        "jsHeapDeltaMB": -5.59498405456543,
+        "cachedTiles": {
+          "tiles": 4,
+          "rawMB": 0.5,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.02870833332223507,
+          "median": 0.030000000027939677,
+          "p95": 0.03999999980442226,
+          "max": 0.06999999983236194
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.8617083333316259,
+          "median": 0.784999999916181,
+          "p95": 1.534999999916181,
+          "max": 1.9750000000931323
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.667099447513788,
+          "median": 16.66500000000815,
+          "p95": 16.755000000004657,
+          "max": 16.779999999998836,
+          "fps": 59.99844202940595
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 1.6599999989848584,
+          "bytes": 8519680
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 8.125,
+        "jsHeapDeltaMB": 5.541304588317871,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.17487499999891346,
+          "median": 0.17000000015832484,
+          "p95": 0.19999999995343387,
+          "max": 0.26500000013038516
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.2478333333448974,
+          "median": 1.9000000001396984,
+          "p95": 4.974999999860302,
+          "max": 6.215000000083819
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667416666666636,
+          "median": 16.66500000000815,
+          "p95": 16.755000000004657,
+          "max": 16.79999999998836,
+          "fps": 59.997300121494646
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 14.389999999199063,
+          "bytes": 17039360
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 16.25,
+        "jsHeapDeltaMB": 26.48351764678955,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.1756249999937912,
+          "median": 0.17000000015832484,
+          "p95": 0.2050000000745058,
+          "max": 0.2549999998882413
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.124291666666977,
+          "median": 1.8950000000186265,
+          "p95": 5.050000000046566,
+          "max": 6.125
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667472222222163,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.805000000007567,
+          "fps": 59.99710014016011
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 1.630000000121072,
+          "bytes": 8519680
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 8.125,
+        "jsHeapDeltaMB": 6.8524580001831055,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.17695833332642602,
+          "median": 0.17500000004656613,
+          "p95": 0.2050000000745058,
+          "max": 0.2649999998975545
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.3091666666480402,
+          "median": 1.2650000001303852,
+          "p95": 1.8999999999068677,
+          "max": 3.894999999785796
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66727777777778,
+          "median": 16.66500000000815,
+          "p95": 16.764999999999418,
+          "max": 16.80000000000291,
+          "fps": 59.9978000806637
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.1600000008475035,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": -9.567498207092285,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07691666667621272,
+          "median": 0.07499999995343387,
+          "p95": 0.0849999999627471,
+          "max": 0.15500000002793968
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.2509166666772216,
+          "median": 1.2600000000093132,
+          "p95": 1.8049999999348074,
+          "max": 2.505000000121072
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.666916666666737,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.795000000012806,
+          "fps": 59.99910001349954
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 19.06999999866821,
+          "bytes": 23592960
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 22.5,
+        "jsHeapDeltaMB": -19.809407234191895,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07687500001629814,
+          "median": 0.07500000018626451,
+          "p95": 0.0849999999627471,
+          "max": 0.1500000001396984
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.1595416666726426,
+          "median": 1.2350000001024455,
+          "p95": 1.6550000000279397,
+          "max": 1.9499999999534339
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667055555555432,
+          "median": 16.66500000000815,
+          "p95": 16.755000000004657,
+          "max": 16.785000000003492,
+          "fps": 59.998600032666346
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.215000000782311,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 22.28007221221924,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07758333332603798,
+          "median": 0.07499999995343387,
+          "p95": 0.09000000008381903,
+          "max": 0.13999999989755452
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.3852916666597594,
+          "median": 1.3600000001024455,
+          "p95": 2.3649999999906868,
+          "max": 3.659999999916181
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667388888888915,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.79999999998836,
+          "fps": 59.99740011266169
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "shared",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.174999999580905,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 9.193755149841309,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.09737500001016694,
+          "median": 0.09500000020489097,
+          "p95": 0.13000000012107193,
+          "max": 0.18999999994412065
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.0116250000079163,
+          "median": 1.1149999999906868,
+          "p95": 9.18999999994412,
+          "max": 11.695000000065193
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66694444444438,
+          "median": 16.66500000000815,
+          "p95": 16.764999999984866,
+          "max": 16.800000000017462,
+          "fps": 59.99900001666663
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 18.885000000940636,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": -16.55235767364502,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07541666665541319,
+          "median": 0.07499999995343387,
+          "p95": 0.0849999999627471,
+          "max": 0.14500000001862645
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.0175000000007761,
+          "median": 0.9599999999627471,
+          "p95": 1.6899999999441206,
+          "max": 1.75
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667249999999896,
+          "median": 16.66500000000815,
+          "p95": 16.74000000001979,
+          "max": 16.839999999996508,
+          "fps": 59.9979000734978
+        }
+      }
+    ],
+    "equivalence": [
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 0,
+            "meanDiff": 0
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000270843505859375,
+            "over2Fraction": 0.000003814697265625,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 3,
+            "meanDiff": 0.000278472900390625
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000057220458984375,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 1,
+            "meanDiff": 0.000057220458984375
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000011444091796875,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 1,
+            "meanDiff": 0.000011444091796875
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 90,
+        "flip": true,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 0,
+            "meanDiff": 0
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000270843505859375,
+            "over2Fraction": 0.000003814697265625,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 3,
+            "meanDiff": 0.000278472900390625
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000057220458984375,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 1,
+            "meanDiff": 0.000057220458984375
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.000011444091796875,
+            "over2Fraction": 0,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 1,
+            "meanDiff": 0.000011444091796875
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.0060272216796875,
+            "over2Fraction": 0.005840301513671875,
+            "over2NotExplainedBy1pxShift": 0.000164031982421875,
+            "maxDiff": 159,
+            "meanDiff": 0.3629646301269531
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12168502807617188,
+            "over2Fraction": 0.01171875,
+            "over2NotExplainedBy1pxShift": 0.002414703369140625,
+            "maxDiff": 115,
+            "meanDiff": 0.6854820251464844
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.10642242431640625,
+            "over2Fraction": 0.0116119384765625,
+            "over2NotExplainedBy1pxShift": 0.004512786865234375,
+            "maxDiff": 88,
+            "meanDiff": 0.5461082458496094
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.08298492431640625,
+            "over2Fraction": 0.0113983154296875,
+            "over2NotExplainedBy1pxShift": 0.0054931640625,
+            "maxDiff": 66,
+            "meanDiff": 0.39441680908203125
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "rg8",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.0060272216796875,
+            "over2Fraction": 0.005840301513671875,
+            "over2NotExplainedBy1pxShift": 0.000164031982421875,
+            "maxDiff": 159,
+            "meanDiff": 0.3629646301269531
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12168502807617188,
+            "over2Fraction": 0.01171875,
+            "over2NotExplainedBy1pxShift": 0.002414703369140625,
+            "maxDiff": 115,
+            "meanDiff": 0.6854820251464844
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.10642242431640625,
+            "over2Fraction": 0.0116119384765625,
+            "over2NotExplainedBy1pxShift": 0.004512786865234375,
+            "maxDiff": 88,
+            "meanDiff": 0.5461082458496094
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.08298492431640625,
+            "over2Fraction": 0.0113983154296875,
+            "over2NotExplainedBy1pxShift": 0.0054931640625,
+            "maxDiff": 66,
+            "meanDiff": 0.39441680908203125
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r32f",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.0060272216796875,
+            "over2Fraction": 0.005840301513671875,
+            "over2NotExplainedBy1pxShift": 0.000164031982421875,
+            "maxDiff": 158,
+            "meanDiff": 0.3626518249511719
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12179183959960938,
+            "over2Fraction": 0.011684417724609375,
+            "over2NotExplainedBy1pxShift": 0.002349853515625,
+            "maxDiff": 114,
+            "meanDiff": 0.685821533203125
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.10637664794921875,
+            "over2Fraction": 0.011608123779296875,
+            "over2NotExplainedBy1pxShift": 0.004550933837890625,
+            "maxDiff": 87,
+            "meanDiff": 0.5462684631347656
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.08301544189453125,
+            "over2Fraction": 0.0113983154296875,
+            "over2NotExplainedBy1pxShift": 0.005466461181640625,
+            "maxDiff": 65,
+            "meanDiff": 0.39463043212890625
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.001331329345703125,
+            "over2Fraction": 0.001331329345703125,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.3394889831542969
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.25884246826171875,
+            "over2Fraction": 0.02599334716796875,
+            "over2NotExplainedBy1pxShift": 0.00006866455078125,
+            "maxDiff": 255,
+            "meanDiff": 0.9349517822265625
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.196319580078125,
+            "over2Fraction": 0.0073089599609375,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.8114051818847656
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.143707275390625,
+            "over2Fraction": 0.006683349609375,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.6669883728027344
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 90,
+        "flip": true,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.001331329345703125,
+            "over2Fraction": 0.001331329345703125,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.3394889831542969
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.25884246826171875,
+            "over2Fraction": 0.02599334716796875,
+            "over2NotExplainedBy1pxShift": 0.00006866455078125,
+            "maxDiff": 255,
+            "meanDiff": 0.9349517822265625
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.196319580078125,
+            "over2Fraction": 0.0073089599609375,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.8114051818847656
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.143707275390625,
+            "over2Fraction": 0.006683349609375,
+            "over2NotExplainedBy1pxShift": 0.0000457763671875,
+            "maxDiff": 255,
+            "meanDiff": 0.6669883728027344
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.0066680908203125,
+            "over2Fraction": 0.006561279296875,
+            "over2NotExplainedBy1pxShift": 0.00092315673828125,
+            "maxDiff": 255,
+            "meanDiff": 0.5861129760742188
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.3814353942871094,
+            "over2Fraction": 0.0245819091796875,
+            "over2NotExplainedBy1pxShift": 0.004909515380859375,
+            "maxDiff": 255,
+            "meanDiff": 1.1764259338378906
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.2947578430175781,
+            "over2Fraction": 0.018589019775390625,
+            "over2NotExplainedBy1pxShift": 0.005481719970703125,
+            "maxDiff": 225,
+            "meanDiff": 0.9522514343261719
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.23484420776367188,
+            "over2Fraction": 0.016185760498046875,
+            "over2NotExplainedBy1pxShift": 0.00597381591796875,
+            "maxDiff": 225,
+            "meanDiff": 0.8492660522460938
+          }
+        ]
+      }
+    ],
+    "alignment": {
+      "cases": [
+        {
+          "rotation": 0,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 0,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 90,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 90,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 180,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 180,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 270,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 270,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        }
+      ]
+    },
+    "scaling": [
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "512x512",
+        "tilesPerFrame": 9,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 29,
+          "ms": 0.6600000003818423,
+          "bytes": 3309568
+        },
+        "liveTextures": 29,
+        "liveTextureMB": 3.15625,
+        "jsHeapDeltaMB": -1.9657058715820312,
+        "cachedTiles": {
+          "tiles": 29,
+          "rawMB": 3.625,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.04000000002173086,
+          "median": 0.0400000000372529,
+          "p95": 0.04500000015832484,
+          "max": 0.10000000009313226
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 0.7735833333494763,
+          "median": 0.75,
+          "p95": 1.3850000000093132,
+          "max": 1.5250000001396984
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.667708333333334,
+          "median": 16.66500000000815,
+          "p95": 16.760000000009313,
+          "max": 16.79000000000815,
+          "fps": 59.99625023436035
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.205000000540167,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 21.23550796508789,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.0800833333400078,
+          "median": 0.07999999984167516,
+          "p95": 0.09499999997206032,
+          "max": 0.14999999990686774
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 1.23125,
+          "median": 1.1350000000093132,
+          "p95": 1.8649999999906868,
+          "max": 3.919999999925494
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.667125000000183,
+          "median": 16.66500000000815,
+          "p95": 16.779999999998836,
+          "max": 16.81500000000233,
+          "fps": 59.998350045373094
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1536x1536",
+        "tilesPerFrame": 49,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 105,
+          "ms": 2.5049999996554106,
+          "bytes": 13238272
+        },
+        "liveTextures": 105,
+        "liveTextureMB": 12.625,
+        "jsHeapDeltaMB": -20.60039234161377,
+        "cachedTiles": {
+          "tiles": 105,
+          "rawMB": 13.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.15100000000869235,
+          "median": 0.14500000001862645,
+          "p95": 0.18999999994412065,
+          "max": 0.23499999986961484
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 2.2310833333370588,
+          "median": 2.0049999998882413,
+          "p95": 3.255000000121072,
+          "max": 5.125
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.667916666666617,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.775000000023283,
+          "fps": 59.995500337474866
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "2048x2048",
+        "tilesPerFrame": 81,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 264,
+          "ms": 6.1450000000186265,
+          "bytes": 34078720
+        },
+        "liveTextures": 264,
+        "liveTextureMB": 32.5,
+        "jsHeapDeltaMB": 33.235106468200684,
+        "cachedTiles": {
+          "tiles": 264,
+          "rawMB": 33,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.28250000001474596,
+          "median": 0.2800000000279397,
+          "p95": 0.31000000005587935,
+          "max": 0.35999999986961484
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 3.227499999998448,
+          "median": 2.8950000000186265,
+          "p95": 5.564999999944121,
+          "max": 7.470000000204891
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.667624999999923,
+          "median": 16.669999999983702,
+          "p95": 16.755000000004657,
+          "max": 16.85000000000582,
+          "fps": 59.99655019836387
+        }
+      }
+    ],
+    "toneSeam": {
+      "base": {
+        "center": -100,
+        "width": 80
+      },
+      "before": {
+        "window": {
+          "center": -100,
+          "width": 80
+        },
+        "centre": 255
+      },
+      "after": {
+        "window": {
+          "center": -120,
+          "width": 40
+        },
+        "invert": true,
+        "centre": 0,
+        "cssFilter": ""
+      },
+      "applyMs": 0.07499999995343387
+    }
+  },
+  "osd6": {
+    "osdVersion": "6.1.1",
+    "equivalence": {
+      "reference": "OSD 6 WebGLDrawer + raster->context2d converter",
+      "differingFraction": 0,
+      "over2Fraction": 0,
+      "voiDrawerNonBlankFraction": 1,
+      "stockDrawerType": "webgl"
+    },
+    "gpuWindowLevel": {
+      "medianMs": 0.0800000000745058,
+      "uploadsDuringDrag": 0
+    },
+    "cpuWindowLevelViaInvalidate": {
+      "medianMs": 0.0800000000745058,
+      "whiteAfterInvalidate": 255
+    }
+  },
+  "h4": {
+    "sweeps": {
+      "stock-default": [
+        {
+          "n": 1,
+          "mode": "stock-default",
+          "buildMs": 703.8499999998603,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 2,
+            "live": 1,
+            "lost": 1,
+            "byType": {
+              "webgl": 2
+            },
+            "lostEvents": 1,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667166666666667,
+              "median": 16.664999999999964,
+              "p95": 16.769999999999982,
+              "max": 16.805000000000064
+            },
+            "fps": 59.99820005399838,
+            "drawPerCell": {
+              "n": 120,
+              "mean": 0.14137500001039977,
+              "median": 0.14999999990686774,
+              "p95": 0.18000000016763806,
+              "max": 0.21999999997206032
+            },
+            "drawSumPerFrameMs": 0.14137500001039977
+          }
+        },
+        {
+          "n": 2,
+          "mode": "stock-default",
+          "buildMs": 509.87000000011176,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 4,
+            "live": 2,
+            "lost": 2,
+            "byType": {
+              "webgl": 4
+            },
+            "lostEvents": 2,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 3,
+          "mode": "stock-default",
+          "buildMs": 519.7949999999255,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 6,
+            "live": 3,
+            "lost": 3,
+            "byType": {
+              "webgl": 6
+            },
+            "lostEvents": 3,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 4,
+          "mode": "stock-default",
+          "buildMs": 534.6299999998882,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 8,
+            "live": 4,
+            "lost": 4,
+            "byType": {
+              "webgl": 8
+            },
+            "lostEvents": 4,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.66825,
+              "median": 16.664999999999964,
+              "p95": 16.745000000000346,
+              "max": 16.840000000000032
+            },
+            "fps": 59.99430054144856,
+            "drawPerCell": {
+              "n": 480,
+              "mean": 0.08976041666901438,
+              "median": 0.07000000006519258,
+              "p95": 0.1650000000372529,
+              "max": 0.26500000013038516
+            },
+            "drawSumPerFrameMs": 0.3590416666760575
+          }
+        },
+        {
+          "n": 5,
+          "mode": "stock-default",
+          "buildMs": 547.1550000000279,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 10,
+            "live": 5,
+            "lost": 5,
+            "byType": {
+              "webgl": 10
+            },
+            "lostEvents": 5,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 6,
+          "mode": "stock-default",
+          "buildMs": 566.4899999999907,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 12,
+            "live": 6,
+            "lost": 6,
+            "byType": {
+              "webgl": 12
+            },
+            "lostEvents": 6,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 7,
+          "mode": "stock-default",
+          "buildMs": 584.4350000000559,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 14,
+            "live": 7,
+            "lost": 7,
+            "byType": {
+              "webgl": 14
+            },
+            "lostEvents": 7,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 8,
+          "mode": "stock-default",
+          "buildMs": 573.9350000000559,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 16,
+            "live": 8,
+            "lost": 8,
+            "byType": {
+              "webgl": 16
+            },
+            "lostEvents": 8,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 9,
+          "mode": "stock-default",
+          "buildMs": 583.7349999998696,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 18,
+            "live": 9,
+            "lost": 9,
+            "byType": {
+              "webgl": 18
+            },
+            "lostEvents": 9,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667749999999998,
+              "median": 16.664999999999964,
+              "p95": 16.764999999999873,
+              "max": 16.785000000000082
+            },
+            "fps": 59.99610025348353,
+            "drawPerCell": {
+              "n": 1080,
+              "mean": 0.05601388889330405,
+              "median": 0.05000000004656613,
+              "p95": 0.13000000012107193,
+              "max": 0.18999999994412065
+            },
+            "drawSumPerFrameMs": 0.5041250000397365
+          }
+        },
+        {
+          "n": 10,
+          "mode": "stock-default",
+          "buildMs": 604.7450000001118,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 20,
+            "live": 10,
+            "lost": 10,
+            "byType": {
+              "webgl": 20
+            },
+            "lostEvents": 10,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 11,
+          "mode": "stock-default",
+          "buildMs": 626.5549999999348,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 22,
+            "live": 11,
+            "lost": 11,
+            "byType": {
+              "webgl": 22
+            },
+            "lostEvents": 11,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 12,
+          "mode": "stock-default",
+          "buildMs": 648.4699999999721,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 24,
+            "live": 12,
+            "lost": 12,
+            "byType": {
+              "webgl": 24
+            },
+            "lostEvents": 12,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 13,
+          "mode": "stock-default",
+          "buildMs": 631.6550000000279,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 26,
+            "live": 13,
+            "lost": 13,
+            "byType": {
+              "webgl": 26
+            },
+            "lostEvents": 13,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 14,
+          "mode": "stock-default",
+          "buildMs": 642.4099999999162,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 28,
+            "live": 14,
+            "lost": 14,
+            "byType": {
+              "webgl": 28
+            },
+            "lostEvents": 14,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 15,
+          "mode": "stock-default",
+          "buildMs": 663.9250000000466,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 30,
+            "live": 15,
+            "lost": 15,
+            "byType": {
+              "webgl": 30
+            },
+            "lostEvents": 15,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 16,
+          "mode": "stock-default",
+          "buildMs": 647.4899999999907,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 32,
+            "live": 16,
+            "lost": 16,
+            "byType": {
+              "webgl": 32
+            },
+            "lostEvents": 16,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 121,
+              "mean": 16.666528925619836,
+              "median": 16.664999999999964,
+              "p95": 16.720000000000255,
+              "max": 16.8100000000004
+            },
+            "fps": 60.000495871866704,
+            "drawPerCell": {
+              "n": 1936,
+              "mean": 0.037469008263880735,
+              "median": 0.030000000027939677,
+              "p95": 0.06500000017695129,
+              "max": 0.17999999993480742
+            },
+            "drawSumPerFrameMs": 0.5995041322220918
+          }
+        },
+        {
+          "n": 17,
+          "mode": "stock-default",
+          "buildMs": 627.2649999998976,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 34,
+            "live": 16,
+            "lost": 18,
+            "byType": {
+              "webgl": 34
+            },
+            "lostEvents": 18,
+            "restoredEvents": 0
+          },
+          "blankCells": 1,
+          "blankIndices": [
+            0
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "pageerror: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen\n                        if too many contexts have been created and not released, or there is another problem with the graphics card."
+          ]
+        },
+        {
+          "n": 18,
+          "mode": "stock-default",
+          "buildMs": 625.2299999999814,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 36,
+            "live": 16,
+            "lost": 20,
+            "byType": {
+              "webgl": 36
+            },
+            "lostEvents": 20,
+            "restoredEvents": 0
+          },
+          "blankCells": 2,
+          "blankIndices": [
+            0,
+            1
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "pageerror: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen\n                        if too many contexts have been created and not released, or there is another problem with the graphics card."
+          ]
+        },
+        {
+          "n": 19,
+          "mode": "stock-default",
+          "buildMs": 722.3549999999814,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 38,
+            "live": 16,
+            "lost": 22,
+            "byType": {
+              "webgl": 38
+            },
+            "lostEvents": 22,
+            "restoredEvents": 0
+          },
+          "blankCells": 3,
+          "blankIndices": [
+            0,
+            1,
+            2
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ]
+        },
+        {
+          "n": 20,
+          "mode": "stock-default",
+          "buildMs": 757.4199999999255,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 40,
+            "live": 16,
+            "lost": 24,
+            "byType": {
+              "webgl": 40
+            },
+            "lostEvents": 24,
+            "restoredEvents": 0
+          },
+          "blankCells": 4,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ]
+        },
+        {
+          "n": 21,
+          "mode": "stock-default",
+          "buildMs": 743.440000000177,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 42,
+            "live": 16,
+            "lost": 26,
+            "byType": {
+              "webgl": 42
+            },
+            "lostEvents": 26,
+            "restoredEvents": 0
+          },
+          "blankCells": 5,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ]
+        },
+        {
+          "n": 22,
+          "mode": "stock-default",
+          "buildMs": 726.3899999998976,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 44,
+            "live": 16,
+            "lost": 28,
+            "byType": {
+              "webgl": 44
+            },
+            "lostEvents": 28,
+            "restoredEvents": 0
+          },
+          "blankCells": 6,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ]
+        },
+        {
+          "n": 23,
+          "mode": "stock-default",
+          "buildMs": 769.3300000000745,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 46,
+            "live": 16,
+            "lost": 30,
+            "byType": {
+              "webgl": 46
+            },
+            "lostEvents": 30,
+            "restoredEvents": 0
+          },
+          "blankCells": 7,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ]
+        },
+        {
+          "n": 24,
+          "mode": "stock-default",
+          "buildMs": 768.0400000000373,
+          "drawerTypes": [
+            "webgl"
+          ],
+          "contexts": {
+            "created": 48,
+            "live": 16,
+            "lost": 32,
+            "byType": {
+              "webgl": 48
+            },
+            "lostEvents": 32,
+            "restoredEvents": 0
+          },
+          "blankCells": 8,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667083333333334,
+              "median": 16.66500000000019,
+              "p95": 16.735000000000127,
+              "max": 16.825000000000045
+            },
+            "fps": 59.998500037499056,
+            "drawPerCell": {
+              "n": 1920,
+              "mean": 0.03784895833353706,
+              "median": 0.030000000027939677,
+              "p95": 0.07999999984167516,
+              "max": 0.15999999991618097
+            },
+            "drawSumPerFrameMs": 0.605583333336593
+          }
+        }
+      ],
+      "stock-canvas": [
+        {
+          "n": 1,
+          "mode": "stock-canvas",
+          "buildMs": 510.8149999999441,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.66783333333333,
+              "median": 16.664999999999964,
+              "p95": 16.769999999999982,
+              "max": 16.79499999999996
+            },
+            "fps": 59.99580029397943,
+            "drawPerCell": {
+              "n": 120,
+              "mean": 0.17304166667357399,
+              "median": 0.17000000015832484,
+              "p95": 0.2050000000745058,
+              "max": 0.24499999987892807
+            },
+            "drawSumPerFrameMs": 0.17304166667357399
+          }
+        },
+        {
+          "n": 4,
+          "mode": "stock-canvas",
+          "buildMs": 515.7250000000931,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667958333333328,
+              "median": 16.664999999999964,
+              "p95": 16.73999999999978,
+              "max": 16.820000000000164
+            },
+            "fps": 59.995350360347096,
+            "drawPerCell": {
+              "n": 480,
+              "mean": 0.06966666666315481,
+              "median": 0.05500000016763806,
+              "p95": 0.11999999987892807,
+              "max": 0.23499999986961484
+            },
+            "drawSumPerFrameMs": 0.27866666665261924
+          }
+        },
+        {
+          "n": 9,
+          "mode": "stock-canvas",
+          "buildMs": 514.6199999998789,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.66725,
+              "median": 16.664999999999964,
+              "p95": 16.75,
+              "max": 16.799999999999955
+            },
+            "fps": 59.99790007349743,
+            "drawPerCell": {
+              "n": 1080,
+              "mean": 0.05439351852271809,
+              "median": 0.05000000004656613,
+              "p95": 0.10499999998137355,
+              "max": 0.13500000000931323
+            },
+            "drawSumPerFrameMs": 0.48954166670446286
+          }
+        },
+        {
+          "n": 16,
+          "mode": "stock-canvas",
+          "buildMs": 517.5550000001676,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.666791666666665,
+              "median": 16.664999999999964,
+              "p95": 16.764999999999986,
+              "max": 16.840000000000146
+            },
+            "fps": 59.99955000337498,
+            "drawPerCell": {
+              "n": 1920,
+              "mean": 0.024179687497962732,
+              "median": 0.02000000001862645,
+              "p95": 0.060000000055879354,
+              "max": 0.11499999999068677
+            },
+            "drawSumPerFrameMs": 0.3868749999674037
+          }
+        },
+        {
+          "n": 17,
+          "mode": "stock-canvas",
+          "buildMs": 531.1350000000093,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 20,
+          "mode": "stock-canvas",
+          "buildMs": 518.5,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": []
+        },
+        {
+          "n": 24,
+          "mode": "stock-canvas",
+          "buildMs": 513.5949999999721,
+          "drawerTypes": [
+            "canvas"
+          ],
+          "contexts": {
+            "created": 0,
+            "live": 0,
+            "lost": 0,
+            "byType": {},
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667291666666664,
+              "median": 16.664999999999964,
+              "p95": 16.76000000000022,
+              "max": 16.800000000000068
+            },
+            "fps": 59.997750084371845,
+            "drawPerCell": {
+              "n": 2880,
+              "mean": 0.021489583334348732,
+              "median": 0.02000000001862645,
+              "p95": 0.03500000014901161,
+              "max": 0.11000000010244548
+            },
+            "drawSumPerFrameMs": 0.5157500000243697
+          }
+        }
+      ],
+      "voi-own": [
+        {
+          "n": 1,
+          "mode": "voi-own",
+          "buildMs": 696.4799999999814,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.666791666666665,
+              "median": 16.66500000000019,
+              "p95": 16.73999999999978,
+              "max": 16.784999999999854
+            },
+            "fps": 59.99955000337498,
+            "drawPerCell": {
+              "n": 120,
+              "mean": 0.09266666666565773,
+              "median": 0.09499999997206032,
+              "p95": 0.11500000022351742,
+              "max": 0.14500000001862645
+            },
+            "drawSumPerFrameMs": 0.09266666666565773
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 4,
+          "mode": "voi-own",
+          "buildMs": 584.1149999999907,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 4,
+            "live": 4,
+            "lost": 0,
+            "byType": {
+              "webgl2": 4
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667416666666664,
+              "median": 16.664999999999964,
+              "p95": 16.735000000000127,
+              "max": 16.809999999999945
+            },
+            "fps": 59.99730012149454,
+            "drawPerCell": {
+              "n": 480,
+              "mean": 0.05412500000820728,
+              "median": 0.044999999925494194,
+              "p95": 0.09499999997206032,
+              "max": 0.21999999997206032
+            },
+            "drawSumPerFrameMs": 0.21650000003282913
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 9,
+          "mode": "voi-own",
+          "buildMs": 576.0999999998603,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 9,
+            "live": 9,
+            "lost": 0,
+            "byType": {
+              "webgl2": 9
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667083333333334,
+              "median": 16.664999999999964,
+              "p95": 16.74500000000012,
+              "max": 16.860000000000127
+            },
+            "fps": 59.998500037499056,
+            "drawPerCell": {
+              "n": 1080,
+              "mean": 0.040958333333859356,
+              "median": 0.03500000014901161,
+              "p95": 0.07500000018626451,
+              "max": 0.13500000000931323
+            },
+            "drawSumPerFrameMs": 0.36862500000473425
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 16,
+          "mode": "voi-own",
+          "buildMs": 638.9199999999255,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 16,
+            "live": 16,
+            "lost": 0,
+            "byType": {
+              "webgl2": 16
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.66725,
+              "median": 16.664999999999964,
+              "p95": 16.730000000000018,
+              "max": 16.75499999999988
+            },
+            "fps": 59.99790007349743,
+            "drawPerCell": {
+              "n": 1920,
+              "mean": 0.02050000000357007,
+              "median": 0.01500000013038516,
+              "p95": 0.04500000015832484,
+              "max": 0.09000000008381903
+            },
+            "drawSumPerFrameMs": 0.3280000000571211
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 17,
+          "mode": "voi-own",
+          "buildMs": 630.4599999999627,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 17,
+            "live": 16,
+            "lost": 1,
+            "byType": {
+              "webgl2": 17
+            },
+            "lostEvents": 1,
+            "restoredEvents": 0
+          },
+          "blankCells": 1,
+          "blankIndices": [
+            0
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ],
+          "copyMsTotal": 0
+        },
+        {
+          "n": 20,
+          "mode": "voi-own",
+          "buildMs": 748.5600000000559,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 20,
+            "live": 16,
+            "lost": 4,
+            "byType": {
+              "webgl2": 20
+            },
+            "lostEvents": 4,
+            "restoredEvents": 0
+          },
+          "blankCells": 4,
+          "blankIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ],
+          "copyMsTotal": 0
+        },
+        {
+          "n": 24,
+          "mode": "voi-own",
+          "buildMs": 683.6399999998976,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 24,
+            "live": 16,
+            "lost": 8,
+            "byType": {
+              "webgl2": 24
+            },
+            "lostEvents": 8,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
+            "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
+          ],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667125000000002,
+              "median": 16.664999999999964,
+              "p95": 16.75999999999999,
+              "max": 16.84999999999991
+            },
+            "fps": 59.99835004537375,
+            "drawPerCell": {
+              "n": 2880,
+              "mean": 0.013085069444302159,
+              "median": 0.014999999897554517,
+              "p95": 0.03499999991618097,
+              "max": 0.07499999995343387
+            },
+            "drawSumPerFrameMs": 0.31404166666325184
+          },
+          "copyMsTotal": 0
+        }
+      ],
+      "voi-shared": [
+        {
+          "n": 1,
+          "mode": "voi-shared",
+          "buildMs": 532.5749999999534,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667666666666666,
+              "median": 16.664999999999964,
+              "p95": 16.759999999999764,
+              "max": 16.84999999999991
+            },
+            "fps": 59.996400215987045,
+            "drawPerCell": {
+              "n": 120,
+              "mean": 0.13658333333636014,
+              "median": 0.13500000000931323,
+              "p95": 0.17499999981373549,
+              "max": 0.22999999998137355
+            },
+            "drawSumPerFrameMs": 0.13658333333636014
+          },
+          "copyMsTotal": 5.7899999988731
+        },
+        {
+          "n": 4,
+          "mode": "voi-shared",
+          "buildMs": 673.1449999997858,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667083333333334,
+              "median": 16.664999999999964,
+              "p95": 16.769999999999982,
+              "max": 16.825000000000045
+            },
+            "fps": 59.998500037499056,
+            "drawPerCell": {
+              "n": 480,
+              "mean": 0.09639583333482733,
+              "median": 0.09000000008381903,
+              "p95": 0.14500000001862645,
+              "max": 0.3300000000745058
+            },
+            "drawSumPerFrameMs": 0.38558333333930933
+          },
+          "copyMsTotal": 23.490000001853332
+        },
+        {
+          "n": 9,
+          "mode": "voi-shared",
+          "buildMs": 589.3100000000559,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.668333333333333,
+              "median": 16.664999999999964,
+              "p95": 16.764999999999873,
+              "max": 16.795000000000073
+            },
+            "fps": 59.99400059994001,
+            "drawPerCell": {
+              "n": 1080,
+              "mean": 0.08477314814744104,
+              "median": 0.07499999995343387,
+              "p95": 0.14500000001862645,
+              "max": 0.3349999999627471
+            },
+            "drawSumPerFrameMs": 0.7629583333269693
+          },
+          "copyMsTotal": 57.334999995538965
+        },
+        {
+          "n": 16,
+          "mode": "voi-shared",
+          "buildMs": 522.4399999999441,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.66829166666667,
+              "median": 16.664999999999964,
+              "p95": 16.74000000000001,
+              "max": 16.825000000000045
+            },
+            "fps": 59.994150570319384,
+            "drawPerCell": {
+              "n": 1920,
+              "mean": 0.04603385416618645,
+              "median": 0.0400000000372529,
+              "p95": 0.09499999997206032,
+              "max": 0.2600000000093132
+            },
+            "drawSumPerFrameMs": 0.7365416666589832
+          },
+          "copyMsTotal": 60.55000000447035
+        },
+        {
+          "n": 17,
+          "mode": "voi-shared",
+          "buildMs": 537.3950000000186,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "copyMsTotal": 5.445000001229346
+        },
+        {
+          "n": 20,
+          "mode": "voi-shared",
+          "buildMs": 537.4950000001118,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "copyMsTotal": 7.075000001816079
+        },
+        {
+          "n": 24,
+          "mode": "voi-shared",
+          "buildMs": 530.6049999999814,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.668083333333335,
+              "median": 16.664999999999964,
+              "p95": 16.74499999999989,
+              "max": 16.764999999999986
+            },
+            "fps": 59.99490043346315,
+            "drawPerCell": {
+              "n": 2880,
+              "mean": 0.0594548611097303,
+              "median": 0.05499999993480742,
+              "p95": 0.09499999997206032,
+              "max": 0.23500000010244548
+            },
+            "drawSumPerFrameMs": 1.4269166666335271
+          },
+          "copyMsTotal": 127.62000000104308
+        }
+      ],
+      "voi-page": [
+        {
+          "n": 1,
+          "mode": "voi-page",
+          "buildMs": 504.07499999995343,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.668083333333335,
+              "median": 16.664999999999964,
+              "p95": 16.769999999999982,
+              "max": 16.835000000000036
+            },
+            "fps": 59.99490043346315,
+            "drawPerCell": {
+              "n": 120,
+              "mean": 0.10691666666728755,
+              "median": 0.10499999998137355,
+              "p95": 0.13000000012107193,
+              "max": 0.14500000001862645
+            },
+            "drawSumPerFrameMs": 0.10691666666728755
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 4,
+          "mode": "voi-page",
+          "buildMs": 537.0300000000279,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.668083333333335,
+              "median": 16.665000000000077,
+              "p95": 16.735000000000127,
+              "max": 16.77500000000009
+            },
+            "fps": 59.99490043346315,
+            "drawPerCell": {
+              "n": 480,
+              "mean": 0.056489583329918484,
+              "median": 0.044999999925494194,
+              "p95": 0.10500000021420419,
+              "max": 0.28499999991618097
+            },
+            "drawSumPerFrameMs": 0.22595833331967394
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 9,
+          "mode": "voi-page",
+          "buildMs": 539.875,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.667499999999997,
+              "median": 16.664999999999964,
+              "p95": 16.730000000000018,
+              "max": 16.75999999999999
+            },
+            "fps": 59.99700014999251,
+            "drawPerCell": {
+              "n": 1080,
+              "mean": 0.043490740742655125,
+              "median": 0.03500000014901161,
+              "p95": 0.09000000008381903,
+              "max": 0.4199999999254942
+            },
+            "drawSumPerFrameMs": 0.39141666668389613
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 16,
+          "mode": "voi-page",
+          "buildMs": 523.9850000001024,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.666874999999997,
+              "median": 16.664999999999964,
+              "p95": 16.75,
+              "max": 16.88000000000011
+            },
+            "fps": 59.99925000937489,
+            "drawPerCell": {
+              "n": 1920,
+              "mean": 0.022140624997094467,
+              "median": 0.02000000001862645,
+              "p95": 0.060000000055879354,
+              "max": 0.10499999998137355
+            },
+            "drawSumPerFrameMs": 0.3542499999535115
+          },
+          "copyMsTotal": 0
+        },
+        {
+          "n": 17,
+          "mode": "voi-page",
+          "buildMs": 551.964999999851,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "copyMsTotal": 0
+        },
+        {
+          "n": 20,
+          "mode": "voi-page",
+          "buildMs": 512.8699999998789,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "copyMsTotal": 0
+        },
+        {
+          "n": 24,
+          "mode": "voi-page",
+          "buildMs": 537.5549999999348,
+          "drawerTypes": [
+            "osdlabel-voi-webgl"
+          ],
+          "contexts": {
+            "created": 1,
+            "live": 1,
+            "lost": 0,
+            "byType": {
+              "webgl2": 1
+            },
+            "lostEvents": 0,
+            "restoredEvents": 0
+          },
+          "blankCells": 0,
+          "blankIndices": [],
+          "annotationHidden": 0,
+          "webglWarnings": [],
+          "pan": {
+            "frame": {
+              "n": 120,
+              "mean": 16.668541666666666,
+              "median": 16.664999999999964,
+              "p95": 16.75500000000011,
+              "max": 16.944999999999936
+            },
+            "fps": 59.99325075928958,
+            "drawPerCell": {
+              "n": 2880,
+              "mean": 0.019953125000029104,
+              "median": 0.01500000013038516,
+              "p95": 0.03500000014901161,
+              "max": 0.15500000002793968
+            },
+            "drawSumPerFrameMs": 0.4788750000006985
+          },
+          "copyMsTotal": 0
+        }
+      ]
+    },
+    "recovery": {
+      "stock-default": {
+        "cell0VisibleWith17": false,
+        "cell0UpdateViewportEventsDuringPan": 0,
+        "healthyCellUpdateViewportEventsDuringPan": 20,
+        "cell0ImageChangeOnPan": 0,
+        "healthyCellImageChangeOnPan": 0.6625766871165644,
+        "contextsAfterFreeing16": {
+          "created": 34,
+          "live": 0,
+          "lost": 34,
+          "byType": {
+            "webgl": 34
+          },
+          "lostEvents": 34,
+          "restoredEvents": 0
+        },
+        "cell0VisibleAfterFreeing": false,
+        "contextsFinal": {
+          "created": 34,
+          "live": 0,
+          "lost": 34,
+          "byType": {
+            "webgl": 34
+          },
+          "lostEvents": 34,
+          "restoredEvents": 0
+        }
+      },
+      "voi-own": {
+        "cell0VisibleWith17": false,
+        "cell0UpdateViewportEventsDuringPan": 20,
+        "healthyCellUpdateViewportEventsDuringPan": 20,
+        "cell0ImageChangeOnPan": 0.005629953539218365,
+        "healthyCellImageChangeOnPan": 0.6572998831434415,
+        "contextsAfterFreeing16": {
+          "created": 17,
+          "live": 0,
+          "lost": 17,
+          "byType": {
+            "webgl2": 17
+          },
+          "lostEvents": 17,
+          "restoredEvents": 0
+        },
+        "cell0VisibleAfterFreeing": false,
+        "contextsFinal": {
+          "created": 17,
+          "live": 0,
+          "lost": 17,
+          "byType": {
+            "webgl2": 17
+          },
+          "lostEvents": 17,
+          "restoredEvents": 0
+        }
+      }
+    },
+    "foreign": {
+      "stock-default": {
+        "blankBefore": 0,
+        "blankAfter": 1,
+        "blankIndicesAfter": [
+          0
+        ],
+        "contexts": {
+          "created": 33,
+          "live": 16,
+          "lost": 17,
+          "byType": {
+            "webgl": 32,
+            "webgl2": 1
+          },
+          "lostEvents": 17,
+          "restoredEvents": 0
+        }
+      },
+      "voi-shared": {
+        "blankBefore": 0,
+        "blankAfter": 0,
+        "blankIndicesAfter": [],
+        "contexts": {
+          "created": 2,
+          "live": 2,
+          "lost": 0,
+          "byType": {
+            "webgl2": 2
+          },
+          "lostEvents": 0,
+          "restoredEvents": 0
+        }
+      },
+      "stock-canvas": {
+        "blankBefore": 0,
+        "blankAfter": 0,
+        "blankIndicesAfter": [],
+        "contexts": {
+          "created": 1,
+          "live": 1,
+          "lost": 0,
+          "byType": {
+            "webgl2": 1
+          },
+          "lostEvents": 0,
+          "restoredEvents": 0
+        }
+      }
+    },
+    "swap": {
+      "raw": {
+        "to": "canvas",
+        "via": "raw",
+        "swapped": 15,
+        "swapMs": {
+          "n": 15,
+          "mean": 2.038333333345751,
+          "median": 1.8649999999906868,
+          "p95": 4.705000000074506,
+          "max": 4.705000000074506
+        },
+        "drawerCanvasAboveOverlay": 15,
+        "drawerCanvasDisplaced": 15,
+        "filterKept": 0,
+        "sample": {
+          "drawerAboveFabric": true,
+          "drawerTop": 238,
+          "filterKept": false
+        },
+        "contexts": {
+          "created": 32,
+          "live": 1,
+          "lost": 31,
+          "byType": {
+            "webgl": 32
+          },
+          "lostEvents": 31,
+          "restoredEvents": 0
+        },
+        "annotationHiddenAfterSwap": [],
+        "blankAfterSwap": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "panAfterSwap": {
+          "frame": {
+            "n": 120,
+            "mean": 16.667083333333334,
+            "median": 16.66500000000019,
+            "p95": 16.75499999999988,
+            "max": 16.845000000000027
+          },
+          "fps": 59.998500037499056,
+          "drawPerCell": {
+            "n": 1920,
+            "mean": 0.029911458330146464,
+            "median": 0.02000000001862645,
+            "p95": 0.1299999998882413,
+            "max": 0.2949999999254942
+          },
+          "drawSumPerFrameMs": 0.4785833332823434
+        },
+        "backToWebgl": {
+          "swapMs": {
+            "n": 15,
+            "mean": 7.7876666666629415,
+            "median": 7.225000000093132,
+            "p95": 12.705000000074506,
+            "max": 12.705000000074506
+          },
+          "contexts": {
+            "created": 62,
+            "live": 16,
+            "lost": 46,
+            "byType": {
+              "webgl": 62
+            },
+            "lostEvents": 46,
+            "restoredEvents": 0
+          }
+        }
+      },
+      "overlay": {
+        "to": "canvas",
+        "via": "overlay",
+        "swapped": 15,
+        "swapMs": {
+          "n": 15,
+          "mean": 1.8473333333308497,
+          "median": 1.7650000001303852,
+          "p95": 4.195000000065193,
+          "max": 4.195000000065193
+        },
+        "drawerCanvasAboveOverlay": 0,
+        "drawerCanvasDisplaced": 0,
+        "filterKept": 15,
+        "sample": {
+          "drawerAboveFabric": false,
+          "drawerTop": 0,
+          "filterKept": true
+        },
+        "contexts": {
+          "created": 32,
+          "live": 1,
+          "lost": 31,
+          "byType": {
+            "webgl": 32
+          },
+          "lostEvents": 31,
+          "restoredEvents": 0
+        },
+        "annotationHiddenAfterSwap": [],
+        "blankAfterSwap": [],
+        "panAfterSwap": {
+          "frame": {
+            "n": 120,
+            "mean": 16.668249999999997,
+            "median": 16.664999999999964,
+            "p95": 16.740000000000236,
+            "max": 16.860000000000127
+          },
+          "fps": 59.994300541448574,
+          "drawPerCell": {
+            "n": 1920,
+            "mean": 0.029458333333119906,
+            "median": 0.02000000001862645,
+            "p95": 0.1299999998882413,
+            "max": 0.2099999999627471
+          },
+          "drawSumPerFrameMs": 0.4713333333299185
+        },
+        "backToWebgl": {
+          "swapMs": {
+            "n": 15,
+            "mean": 7.621333333322157,
+            "median": 7.09499999997206,
+            "p95": 13.074999999953434,
+            "max": 13.074999999953434
+          },
+          "contexts": {
+            "created": 62,
+            "live": 16,
+            "lost": 46,
+            "byType": {
+              "webgl": 62
+            },
+            "lostEvents": 46,
+            "restoredEvents": 0
+          }
+        }
+      }
+    },
+    "records": {
+      "oneStockCell": [
+        {
+          "id": 0,
+          "type": "webgl",
+          "surface": "canvas",
+          "lost": true,
+          "lostEvents": 1,
+          "restoredEvents": 0,
+          "connected": false,
+          "stack": "at WebGLDrawer.isSupported (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:14788:80) | at $.Viewer.requestDrawer (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:6394:27) | at new $.Viewer (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:6074:61) | at OpenSeadragon (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:750:10)"
+        },
+        {
+          "id": 1,
+          "type": "webgl",
+          "surface": "canvas",
+          "lost": false,
+          "lostEvents": 0,
+          "restoredEvents": 0,
+          "connected": false,
+          "stack": "at WebGLDrawer._setupCanvases (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:15221:38) | at new WebGLDrawer (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:14733:10) | at $.Viewer.requestDrawer (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:6396:25) | at new $.Viewer (http://127.0.0.1:5400/node_modules/.vite/deps/openseadragon.js?v=ac90342d:6074:61)"
+        }
+      ]
+    }
+  },
+  "devApp": {
+    "cellsAssigned": 16,
+    "osdContainers": 16,
+    "contextsWithOneCell": {
+      "created": 2,
+      "live": 1,
+      "lost": 1,
+      "byType": {
+        "webgl": 2
+      },
+      "lostEvents": 1,
+      "restoredEvents": 0
+    },
+    "contextsWith16Cells": {
+      "created": 32,
+      "live": 16,
+      "lost": 16,
+      "byType": {
+        "webgl": 32
+      },
+      "lostEvents": 16,
+      "restoredEvents": 0
+    },
+    "contextsAfterForeign": {
+      "created": 33,
+      "live": 16,
+      "lost": 17,
+      "byType": {
+        "webgl": 32,
+        "webgl2": 1
+      },
+      "lostEvents": 17,
+      "restoredEvents": 0
+    },
+    "visibleCellsBefore": 16,
+    "visibleCellsAfterForeign": 15,
+    "blankIndicesAfterForeign": [
+      0
+    ]
+  }
+}

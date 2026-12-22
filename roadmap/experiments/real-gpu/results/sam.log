@@ -1,0 +1,479 @@
+  [page] Failed to load resource: the server responded with a status of 404 (Not Found)
+[2m9:59:32 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 09:59:32.857354 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [page] [0;93m2026-12-22 09:59:32.857354 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[2m9:59:32 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 09:59:32.859503 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [page] [0;93m2026-12-22 09:59:32.859503 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+WebGPU gate: {"ep":"webgpu","reason":"probe-faster","adapter":{"vendor":"nvidia","architecture":"ampere","device":"","description":"","isFallbackAdapter":false},"probe":{"wasmMs":179.88499999977648,"webgpuMs":18.09500000020489}}
+mobile_sam         native         t=1  encode    983 ms (min 983)  decode(click)    52.8 ms (min 52.6)  decode(box+2pt)    53.5 ms  load1 0.8
+mobile_sam         native         t=4  encode    349 ms (min 346)  decode(click)    18.6 ms (min 18.3)  decode(box+2pt)    19.0 ms  load1 0.8
+mobile_sam             enc=wasm   dec=wasm   t=1  encode   3622 ms (n=3, cpu 3653)  decode(click)   161.7 ms (cpu 164.7)  decode(box+2pt)   162.9 ms  load 592 ms  load1 1.1  [22 s]
+mobile_sam             enc=wasm   dec=wasm   t=4  encode   1223 ms (n=3, cpu 4843)  decode(click)    51.6 ms (cpu 218.7)  decode(box+2pt)    52.0 ms  load 583 ms  load1 1.0  [8 s]
+[2m10:00:14 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:00:14.601593 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [page] [0;93m2026-12-22 10:00:14.601593 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[2m10:00:14 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:00:14.604713 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [page] [0;93m2026-12-22 10:00:14.604713 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+mobile_sam             enc=wasm   dec=webgpu t=4  encode first 1153 ms  decode(click)    18.5 ms (cpu 65.0)  decode(box+2pt)    54.0 ms  load 1191 ms  load1 1.5  [3 s]
+  [page] [0;93m2026-12-22 10:00:17.232400 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[2m10:00:17 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:00:17.232400 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[2m10:00:17 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:00:17.235410 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [page] [0;93m2026-12-22 10:00:17.235410 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+mobile_sam             enc=webgpu dec=wasm   t=4  encode first 472 ms  decode(click)     NaN ms (cpu -)  decode(box+2pt)     NaN ms  load 1242 ms  load1 1.5  [2 s]
+mobile_sam_fulldec native         t=1  encode    975 ms (min 971)  decode(click)    62.3 ms (min 61.8)  decode(box+2pt)    62.8 ms  load1 1.6
+mobile_sam_fulldec native         t=4  encode    355 ms (min 354)  decode(click)    23.6 ms (min 23.3)  decode(box+2pt)    24.0 ms  load1 1.9
+mobile_sam_fulldec     enc=wasm   dec=wasm   t=1  encode   3585 ms (n=3, cpu 3613)  decode(click)   174.4 ms (cpu 177.0)  decode(box+2pt)   175.6 ms  load 601 ms  load1 2.1  [23 s]
+mobile_sam_fulldec     enc=wasm   dec=wasm   t=4  encode   1187 ms (n=3, cpu 4710)  decode(click)    55.2 ms (cpu 235.3)  decode(box+2pt)    55.8 ms  load 588 ms  load1 1.8  [8 s]
+mobile_sam_enc_int8 native         t=1  encode    911 ms (min 910)  decode(click)    50.8 ms (min 50.6)  decode(box+2pt)    51.5 ms  load1 2.0
+mobile_sam_enc_int8 native         t=4  encode    422 ms (min 421)  decode(click)    19.0 ms (min 18.4)  decode(box+2pt)    19.4 ms  load1 1.9
+mobile_sam_enc_int8    enc=wasm   dec=wasm   t=1  encode   2578 ms (n=3, cpu 2620)  decode(click)   156.5 ms (cpu 159.3)  decode(box+2pt)   157.7 ms  load 624 ms  load1 2.0  [18 s]
+mobile_sam_enc_int8    enc=wasm   dec=wasm   t=4  encode    842 ms (n=3, cpu 3417)  decode(click)    47.5 ms (cpu 193.8)  decode(box+2pt)    47.9 ms  load 591 ms  load1 1.8  [6 s]
+mobile_sam_enc_int8mm native         t=1  encode    658 ms (min 654)  decode(click)    51.3 ms (min 50.8)  decode(box+2pt)    52.0 ms  load1 2.0
+mobile_sam_enc_int8mm native         t=4  encode    266 ms (min 265)  decode(click)    18.4 ms (min 18.2)  decode(box+2pt)    18.8 ms  load1 1.9
+mobile_sam_enc_int8mm  enc=wasm   dec=wasm   t=1  encode   2756 ms (n=3, cpu 2787)  decode(click)   158.5 ms (cpu 161.5)  decode(box+2pt)   159.6 ms  load 577 ms  load1 2.2  [19 s]
+mobile_sam_enc_int8mm  enc=wasm   dec=wasm   t=4  encode    983 ms (n=3, cpu 3897)  decode(click)    50.4 ms (cpu 213.8)  decode(box+2pt)    50.6 ms  load 591 ms  load1 1.8  [7 s]
+efficient_sam_ti   native         t=1  encode   2238 ms (min 2235)  decode(click)    48.5 ms (min 48.3)  decode(box+2pt)    48.6 ms  load1 2.0
+efficient_sam_ti   native         t=4  encode    929 ms (min 927)  decode(click)    18.2 ms (min 18.1)  decode(box+2pt)    18.2 ms  load1 1.9
+efficient_sam_ti       enc=wasm   dec=wasm   t=1  encode   7575 ms (n=3, cpu 7627)  decode(click)   157.0 ms (cpu 158.8)  decode(box+2pt)   156.8 ms  load 547 ms  load1 2.0  [38 s]
+efficient_sam_ti       enc=wasm   dec=wasm   t=4  encode   2601 ms (n=3, cpu 10157)  decode(click)    53.7 ms (cpu 226.2)  decode(box+2pt)    54.0 ms  load 547 ms  load1 1.5  [14 s]
+sam2_tiny_real     native         t=1  encode   3296 ms (min 3287)  decode(click)    53.9 ms (min 53.6)  decode(box+2pt)    54.3 ms  load1 2.1
+sam2_tiny_real     native         t=4  encode   1204 ms (min 1203)  decode(click)    18.8 ms (min 18.5)  decode(box+2pt)    19.2 ms  load1 2.1
+sam2_tiny_real         enc=wasm   dec=wasm   t=1  encode  10430 ms (n=1, cpu 10450)  decode(click)   166.4 ms (cpu 169.2)  decode(box+2pt)   168.4 ms  load 749 ms  load1 2.3  [29 s]
+sam2_tiny_real         enc=wasm   dec=wasm   t=4  encode   3329 ms (n=3, cpu 13387)  decode(click)    54.6 ms (cpu 231.5)  decode(box+2pt)    55.3 ms  load 742 ms  load1 1.9  [17 s]
+[2m10:04:22 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:04:22.690523 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [page] [0;93m2026-12-22 10:04:22.690523 [W:onnxruntime:, session_state.cc:1397 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[2m10:04:22 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[0;93m2026-12-22 10:04:22.693363 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [page] [0;93m2026-12-22 10:04:22.693363 [W:onnxruntime:, session_state.cc:1399 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+sam2_tiny_real         enc=wasm   dec=webgpu t=4  encode first 3404 ms  decode(click)    97.8 ms (cpu 90.0)  decode(box+2pt)    91.0 ms  load 1371 ms  load1 2.3  [6 s]
+sam2_tiny_real         enc=webgpu dec=wasm   t=4  encode first 387 ms  decode(click)     NaN ms (cpu -)  decode(box+2pt)     NaN ms  load 1325 ms  load1 2.8  [2 s]
+int8 suite skipped: model files for mobile_sam_enc_qdq missing (fetch-models runs scripts/quantize_variants.py)
+skip mobile_sam_enc_qdq: model files missing (fetch-models derives them)
+skip mobile_sam_dec_int8: model files missing (fetch-models derives them)
+skip mobile_sam_int8: model files missing (fetch-models derives them)
+
+[mobile_sam] 27 s, load1 2.1
+  S1  MISS scale 0.0171 enc  3686 dec  177 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.97 0.95 0.89 | covers 1 1 1 1
+  S2  HIT  scale 0.0171 enc     - dec  168 | 1 pt inside | GT IoU 0.854/0.607 | candidates GT 0.85 0.69 0.83 - | pred 0.96 0.95 0.91 0.82 | covers 1 1 1 1
+  S3  HIT  scale 0.0171 enc     - dec  163 | 1 pt inside | GT IoU 0.887 | candidates GT 0.89 0.68 0.84 - | pred 0.96 0.95 0.87 0.85 | covers 1 1 1 1
+  S4  MISS scale 0.0269 enc  3602 dec  161 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.98 0.97 0.89 | covers 1 1 1 1
+  S5  MISS scale 0.0683 enc  3589 dec  161 | 1 pt inside | GT IoU 0.520/0.992 | candidates GT 0.52 0.99 - 0.89 | pred 1.02 1.01 0.90 0.82 | covers 1 1 1 1
+  S6  HIT  scale 0.0683 enc     - dec  161 | 1 pt inside | GT IoU 0.982/0.524 | candidates GT 0.98 0.48 0.98 - | pred 1.01 0.99 0.95 0.92 | covers 1 1 1 1
+  S7  MISS scale 0.5331 enc  3584 dec  161 | 1 pt inside | GT IoU 0.873 | candidates GT 0.87 0.92 0.91 0.00 | pred 0.95 0.95 0.93 0.85 | covers 1 1 1 1
+  S8  MISS scale 0.0683 enc  3580 dec  162 | 1 pt inside | GT IoU 0.521 | candidates GT 0.52 0.99 0.55 - | pred 1.02 1.01 0.85 0.79 | covers 1 1 1 1
+  R1  HIT  scale 0.0683 enc     - dec  161 | 1 pt inside | GT IoU 0.986 | candidates GT 0.99 0.47 0.99 - | pred 1.01 0.97 0.92 0.89 | covers 1 1 1 1
+  R2  MISS scale 0.2423 enc  3591 dec  167 +mask_input | 2 pt inside | GT IoU 0.984 | candidates GT 0.98 0.36 0.99 0.32 | pred 1.02 1.00 1.00 0.79 | covers 2 2 2 2
+  R3  HIT  scale 0.2423 enc     - dec  162 +mask_input | 3 pt inside | GT IoU 0.982 | candidates GT 0.98 0.99 0.99 0.67 | pred 1.01 1.00 0.99 0.89 | covers 3 3 3 3
+
+[mobile_sam_enc_int8] 21 s, load1 1.8
+  S1  MISS scale 0.0171 enc  2688 dec  161 | 1 pt inside | GT IoU - | candidates GT - | pred 1.00 0.88 0.86 0.81 | covers 1 1 1 1
+  S2  HIT  scale 0.0171 enc     - dec  160 | 1 pt inside | GT IoU 0.734/0.701 | candidates GT 0.73 0.69 0.73 - | pred 0.96 0.95 0.94 0.71 | covers 1 1 1 1
+  S3  HIT  scale 0.0171 enc     - dec  159 | 1 pt inside | GT IoU 0.659 | candidates GT 0.66 0.62 0.65 - | pred 0.96 0.96 0.94 0.73 | covers 1 1 1 1
+  S4  MISS scale 0.0269 enc  2660 dec  159 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.97 0.95 0.82 | covers 1 1 1 1
+  S5  MISS scale 0.0683 enc  2651 dec  159 | 1 pt inside | GT IoU 0.531/0.967 | candidates GT 0.53 0.97 0.55 - | pred 0.98 0.92 0.91 0.79 | covers 1 1 1 1
+  S6  HIT  scale 0.0683 enc     - dec  161 | 1 pt inside | GT IoU 0.966/0.526 | candidates GT 0.97 0.97 - 0.17 | pred 0.96 0.95 0.95 0.74 | covers 1 1 1 1
+  S7  MISS scale 0.5331 enc  2657 dec  159 | 1 pt inside | GT IoU 0.666 | candidates GT 0.67 0.63 0.66 0.00 | pred 0.91 0.90 0.89 0.72 | covers 1 1 1 1
+  S8  MISS scale 0.0683 enc  2653 dec  159 | 1 pt inside | GT IoU 0.527 | candidates GT 0.53 0.97 0.56 - | pred 0.98 0.95 0.85 0.70 | covers 1 1 1 1
+  R1  HIT  scale 0.0683 enc     - dec  159 | 1 pt inside | GT IoU 0.971 | candidates GT 0.97 0.97 - 0.27 | pred 0.96 0.95 0.91 0.68 | covers 1 1 1 1
+  R2  MISS scale 0.2423 enc  2654 dec  162 +mask_input | 2 pt inside | GT IoU 0.128 | candidates GT 0.13 0.94 0.33 0.96 | pred 0.96 0.90 0.82 0.80 | covers 2 2 2 2
+  R3  HIT  scale 0.2423 enc     - dec  160 +mask_input | 3 pt inside | GT IoU 0.203 | candidates GT 0.20 0.15 0.13 0.13 | pred 0.97 0.96 0.96 0.69 | covers 3 3 3 3
+
+[mobile_sam_enc_int8mm] 21 s, load1 1.5
+  S1  MISS scale 0.0171 enc  2785 dec  159 | 1 pt inside | GT IoU - | candidates GT - | pred 1.00 0.96 0.96 0.90 | covers 1 1 1 1
+  S2  HIT  scale 0.0171 enc     - dec  159 | 1 pt inside | GT IoU 0.851/0.609 | candidates GT 0.85 0.68 0.81 - | pred 0.96 0.95 0.89 0.86 | covers 1 1 1 1
+  S3  HIT  scale 0.0171 enc     - dec  160 | 1 pt inside | GT IoU 0.881 | candidates GT 0.88 0.67 - 0.84 | pred 0.96 0.96 0.87 0.87 | covers 1 1 1 1
+  S4  MISS scale 0.0269 enc  2778 dec  160 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.97 0.97 0.95 | covers 1 1 1 1
+  S5  MISS scale 0.0683 enc  2772 dec  159 | 1 pt inside | GT IoU 0.520/0.991 | candidates GT 0.52 0.99 - 0.94 | pred 1.02 1.01 0.89 0.80 | covers 1 1 1 1
+  S6  HIT  scale 0.0683 enc     - dec  160 | 1 pt inside | GT IoU 0.976/0.521 | candidates GT 0.98 0.50 0.97 - | pred 1.01 0.99 0.96 0.93 | covers 1 1 1 1
+  S7  MISS scale 0.5331 enc  2767 dec  158 | 1 pt inside | GT IoU 0.877 | candidates GT 0.88 0.92 0.91 0.00 | pred 0.95 0.95 0.93 0.86 | covers 1 1 1 1
+  S8  MISS scale 0.0683 enc  2764 dec  159 | 1 pt inside | GT IoU 0.520 | candidates GT 0.52 0.99 0.66 - | pred 1.02 1.01 0.84 0.80 | covers 1 1 1 1
+  R1  HIT  scale 0.0683 enc     - dec  159 | 1 pt inside | GT IoU 0.986 | candidates GT 0.99 0.47 0.99 - | pred 1.01 0.96 0.93 0.89 | covers 1 1 1 1
+  R2  MISS scale 0.2423 enc  2770 dec  161 +mask_input | 2 pt inside | GT IoU 0.981 | candidates GT 0.98 0.33 0.99 0.25 | pred 1.02 1.01 1.00 0.79 | covers 2 2 2 2
+  R3  HIT  scale 0.2423 enc     - dec  159 +mask_input | 3 pt inside | GT IoU 0.980 | candidates GT 0.98 0.98 0.99 0.70 | pred 1.01 1.01 0.99 0.90 | covers 3 3 3 3
+
+[mobile_sam_fulldec] 26 s, load1 1.4
+  S1  MISS scale 0.0171 enc  3564 dec  177 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.97 0.95 0.89 | covers 1 1 1 1
+  S2  HIT  scale 0.0171 enc     - dec  172 | 1 pt inside | GT IoU 0.854/0.607 | candidates GT 0.85 0.69 0.83 - | pred 0.96 0.95 0.91 0.82 | covers 1 1 1 1
+  S3  HIT  scale 0.0171 enc     - dec  172 | 1 pt inside | GT IoU 0.887 | candidates GT 0.89 0.68 0.84 - | pred 0.96 0.95 0.87 0.85 | covers 1 1 1 1
+  S4  MISS scale 0.0269 enc  3559 dec  172 | 1 pt inside | GT IoU - | candidates GT - | pred 0.99 0.98 0.97 0.89 | covers 1 1 1 1
+  S5  MISS scale 0.0683 enc  3557 dec  172 | 1 pt inside | GT IoU 0.520/0.992 | candidates GT 0.52 0.99 - 0.89 | pred 1.02 1.01 0.90 0.82 | covers 1 1 1 1
+  S6  HIT  scale 0.0683 enc     - dec  172 | 1 pt inside | GT IoU 0.982/0.524 | candidates GT 0.98 0.48 0.98 - | pred 1.01 0.99 0.95 0.92 | covers 1 1 1 1
+  S7  MISS scale 0.5331 enc  3557 dec  172 | 1 pt inside | GT IoU 0.873 | candidates GT 0.87 0.92 0.91 0.00 | pred 0.95 0.95 0.93 0.85 | covers 1 1 1 1
+  S8  MISS scale 0.0683 enc  3554 dec  171 | 1 pt inside | GT IoU 0.521 | candidates GT 0.52 0.99 0.55 - | pred 1.02 1.01 0.85 0.79 | covers 1 1 1 1
+  R1  HIT  scale 0.0683 enc     - dec  173 | 1 pt inside | GT IoU 0.986 | candidates GT 0.99 0.47 0.99 - | pred 1.01 0.97 0.92 0.89 | covers 1 1 1 1
+  R2  MISS scale 0.2423 enc  3554 dec  175 +mask_input | 2 pt inside | GT IoU 0.984 | candidates GT 0.98 0.36 0.99 0.32 | pred 1.02 1.00 1.00 0.79 | covers 2 2 2 2
+  R3  HIT  scale 0.2423 enc     - dec  174 +mask_input | 3 pt inside | GT IoU 0.982 | candidates GT 0.98 0.99 0.99 0.67 | pred 1.01 1.00 0.99 0.89 | covers 3 3 3 3
+
+mobile_sam_enc_int8 vs mobile_sam: best-mask IoU (image space) | low-res IoU per decoder output | GT IoU ref -> variant
+  S1  - | 0.866 0.692 0.769 0.700 | - -> -
+  S2  0.8111 | 0.803 0.877 0.834 0.800 | 0.854 -> 0.734
+  S3  0.7362 | 0.703 0.917 0.843 0.789 | 0.887 -> 0.659
+  S4  - | 0.225 0.820 0.239 0.983 | - -> -
+  S5  0.9687 | 0.964 0.952 0.988 0.601 | 0.520 -> 0.531
+  S6  0.9597 | 0.956 0.016 0.006 0.953 | 0.982 -> 0.966
+  S7  0.6722 | 0.571 0.800 0.995 0.667 | 0.873 -> 0.666
+  S8  0.9583 | 0.966 0.960 0.984 0.915 | 0.521 -> 0.527
+  R1  0.9661 | 0.966 0.016 0.010 0.973 | 0.986 -> 0.971
+  R2  0.1239 | 0.958 0.125 0.366 0.584 | 0.984 -> 0.128
+  R3  0.1980 | 0.144 0.200 0.128 0.040 | 0.982 -> 0.203
+
+mobile_sam_enc_int8mm vs mobile_sam: best-mask IoU (image space) | low-res IoU per decoder output | GT IoU ref -> variant
+  S1  - | 0.997 0.997 0.966 0.937 | - -> -
+  S2  0.9882 | 0.971 1.000 0.991 0.955 | 0.854 -> 0.851
+  S3  0.9847 | 1.000 1.000 0.991 1.000 | 0.887 -> 0.881
+  S4  - | 0.999 0.973 0.986 0.999 | - -> -
+  S5  0.9979 | 0.997 0.995 0.999 0.956 | 0.520 -> 0.520
+  S6  0.9918 | 0.992 0.961 0.998 0.990 | 0.982 -> 0.976
+  S7  0.9730 | 1.000 1.000 0.998 1.000 | 0.873 -> 0.877
+  S8  0.9972 | 0.995 0.996 0.989 0.828 | 0.521 -> 0.520
+  R1  0.9976 | 0.998 0.990 0.998 0.998 | 0.986 -> 0.986
+  R2  0.9978 | 0.998 0.998 0.894 0.721 | 0.984 -> 0.981
+  R3  0.9973 | 0.999 0.998 0.987 0.943 | 0.982 -> 0.980
+
+mobile_sam_fulldec vs mobile_sam: best-mask IoU (image space) | low-res IoU per decoder output | GT IoU ref -> variant
+  S1  - | 1.000 1.000 1.000 1.000 | - -> -
+  S2  1.0000 | 1.000 1.000 1.000 1.000 | 0.854 -> 0.854
+  S3  1.0000 | 1.000 1.000 1.000 1.000 | 0.887 -> 0.887
+  S4  - | 1.000 1.000 1.000 1.000 | - -> -
+  S5  1.0000 | 1.000 1.000 1.000 1.000 | 0.520 -> 0.520
+  S6  1.0000 | 1.000 1.000 1.000 1.000 | 0.982 -> 0.982
+  S7  1.0000 | 1.000 1.000 1.000 1.000 | 0.873 -> 0.873
+  S8  1.0000 | 1.000 1.000 1.000 1.000 | 0.521 -> 0.521
+  R1  1.0000 | 1.000 1.000 1.000 1.000 | 0.986 -> 0.986
+  R2  1.0000 | 1.000 1.000 1.000 1.000 | 0.984 -> 0.984
+  R3  1.0000 | 1.000 1.000 1.000 1.000 | 0.982 -> 0.982
+
+mobile_sam refinement: best mask vs previous step's (IoU, centroid shift) | previous logits on the new grid: resampled vs copied cell for cell (IoU with the previous mask, centroid shift)
+  R2  IoU 0.992 shift 4.6 px (cells: prev 58.6 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 0.079 shift 555.7 px
+  R3  IoU 0.997 shift 1.8 px (cells: prev 16.5 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 1.000 shift 0.0 px
+
+mobile_sam_enc_int8 refinement: best mask vs previous step's (IoU, centroid shift) | previous logits on the new grid: resampled vs copied cell for cell (IoU with the previous mask, centroid shift)
+  R2  IoU 0.127 shift 335.1 px (cells: prev 58.6 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 0.079 shift 552.4 px
+  R3  IoU 0.916 shift 29.6 px (cells: prev 16.5 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 1.000 shift 0.0 px
+
+mobile_sam_enc_int8mm refinement: best mask vs previous step's (IoU, centroid shift) | previous logits on the new grid: resampled vs copied cell for cell (IoU with the previous mask, centroid shift)
+  R2  IoU 0.992 shift 4.2 px (cells: prev 58.6 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 0.079 shift 555.2 px
+  R3  IoU 0.996 shift 1.8 px (cells: prev 16.5 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 1.000 shift 0.0 px
+
+mobile_sam_fulldec refinement: best mask vs previous step's (IoU, centroid shift) | previous logits on the new grid: resampled vs copied cell for cell (IoU with the previous mask, centroid shift)
+  R2  IoU 0.992 shift 4.6 px (cells: prev 58.6 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 0.079 shift 555.7 px
+  R3  IoU 0.997 shift 1.8 px (cells: prev 16.5 px, new 16.5 px) | resampled IoU 1.000 shift 0.0 px | copied IoU 1.000 shift 0.0 px
+
+wrote /home/USER/development/osdlabel-gpu-bench/runs/20261222-092138/sam.json.quality.json
+prewarmed 6076 synthetic tiles in 4562 ms
+
+[e2e local mobile_sam t=4] init 687 ms
+  S1 MISS click->painted   2371 ms | read   33 (tiles 45, L12) pre  10 enc  1174 dec  67.4 rt    - preview 6.8 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU - poly 114v 4.0ms IoU(poly,mask) - | mask box 2273.16 Mpx -ms rle -B render -ms | commit polygon (cap: 2273 Mpx)
+  S2 HIT  click->painted     63 ms | read    0 (tiles -, L-) pre   - enc     - dec  50.6 rt    - preview 2.0 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU 0.844/0.615 poly 16v 2.0ms IoU(poly,mask) 0.9813 | mask box 5.72 Mpx 52.2ms rle 12896B render 35.2ms | commit mask
+  S3 HIT  click->painted     61 ms | read    0 (tiles -, L-) pre   - enc     - dec  43.8 rt    - preview 1.3 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU 0.884 poly 13v 1.4ms IoU(poly,mask) 0.9773 | mask box 6.05 Mpx 41.5ms rle 10556B render 26.3ms | commit mask
+  S4 MISS click->painted   1302 ms | read   13 (tiles 30, L12) pre  49 enc  1182 dec  48.8 rt    - preview 3.1 | main-thread max frame gap 17 ms | scale 0.0269 | GT IoU - poly 108v 2.3ms IoU(poly,mask) - | mask box 1004.26 Mpx -ms rle -B render -ms | commit polygon (cap: 1004 Mpx)
+  S5 MISS click->painted   1378 ms | read   30 (tiles 40, L14) pre   9 enc  1268 dec  55.1 rt    - preview 2.2 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.520/0.992 poly 25v 1.9ms IoU(poly,mask) 0.9920 | mask box 3.09 Mpx 31.8ms rle 9856B render 14.3ms | commit mask
+  S6 HIT  click->painted     48 ms | read    0 (tiles -, L-) pre   - enc     - dec  44.7 rt    - preview 1.5 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.983/0.525 poly 27v 1.5ms IoU(poly,mask) 0.9914 | mask box 9.98 Mpx 56.9ms rle 14708B render 43.0ms | commit mask
+  S7 MISS click->painted   1280 ms | read   30 (tiles 54, L17) pre   9 enc  1187 dec  47.7 rt    - preview 1.3 | main-thread max frame gap 17 ms | scale 0.5331 | GT IoU 0.881 poly 8v 1.3ms IoU(poly,mask) 0.9198 | mask box 0.00 Mpx 0.1ms rle 48B render 0.2ms | commit mask
+  S8 HIT  click->painted     70 ms | read    0 (tiles -, L-) pre   - enc     - dec  55.3 rt    - preview 1.3 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.521 poly 22v 1.0ms IoU(poly,mask) 0.9885 | mask box 2.89 Mpx 20.5ms rle 7756B render 23.3ms | commit mask
+  R1 HIT  click->painted     65 ms | read    0 (tiles -, L-) pre   - enc     - dec  53.9 rt    - preview 1.7 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.986 poly 28v 1.9ms IoU(poly,mask) 0.9926 | mask box 5.56 Mpx 47.7ms rle 13664B render 29.5ms | commit -
+  R2 MISS click->painted   1281 ms | read   17 (tiles 20, L15) pre   6 enc  1187 dec  62.1 +mask_input rt    - preview 3.2 | main-thread max frame gap 17 ms | scale 0.2423 | GT IoU 0.984 poly 75v 2.4ms IoU(poly,mask) 0.9981 | mask box 5.39 Mpx 51.0ms rle 13712B render 26.4ms | commit - | 2-point prompt inside the encoded region | expected MISS: ok | vs previous step: IoU 0.992, centroid shift 4.7 px
+  R3 HIT  click->painted     61 ms | read    0 (tiles -, L-) pre   - enc     - dec  53.3 +mask_input rt    - preview 3.0 | main-thread max frame gap 33 ms | scale 0.2423 | GT IoU 0.982 poly 92v 2.9ms IoU(poly,mask) 0.9981 | mask box 5.43 Mpx 52.2ms rle 13692B render 26.3ms | commit mask | 3-point prompt inside the encoded region | expected HIT: ok | vs previous step: IoU 0.997, centroid shift 1.9 px
+
+[e2e local-main mobile_sam t=4] init 641 ms
+  S1 MISS click->painted   1363 ms | read   30 (tiles 45, L12) pre   6 enc  1242 dec  70.4 rt    - preview 7.5 | main-thread max frame gap 1340 ms | scale 0.0171 | GT IoU - poly 114v 4.0ms IoU(poly,mask) - | mask box 2273.16 Mpx -ms rle -B render -ms | commit polygon (cap: 2273 Mpx)
+  S2 HIT  click->painted     66 ms | read    0 (tiles -, L-) pre   - enc     - dec  61.9 rt    - preview 1.6 | main-thread max frame gap 50 ms | scale 0.0171 | GT IoU 0.844/0.615 poly 16v 1.4ms IoU(poly,mask) 0.9813 | mask box 5.72 Mpx 52.0ms rle 12896B render 35.5ms | commit mask
+  S5 MISS click->painted   1524 ms | read   28 (tiles 40, L14) pre  28 enc  1394 dec  69.0 rt    - preview 1.4 | main-thread max frame gap 1500 ms | scale 0.0683 | GT IoU 0.520/0.992 poly 25v 1.3ms IoU(poly,mask) 0.9920 | mask box 3.09 Mpx 22.0ms rle 9856B render 22.9ms | commit mask
+prewarmed 8593 synthetic tiles in 12841 ms
+
+[responsiveness local t=1 drawer=canvas]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 17 ms  tiles 192
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 147
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 25 ms  tiles 127
+  settled   #0  MISS click->painted  3843 ms  enc  3614  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 101
+  loading   #0  MISS click->painted  3782 ms  enc  3597  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 115
+  panning   #0  MISS click->painted  3899 ms  enc  3682  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 185  pan 234 frames
+  settled   #1  MISS click->painted  3700 ms  enc  3500  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 9
+  loading   #1  MISS click->painted  3789 ms  enc  3603  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 112
+  panning   #1  MISS click->painted  3889 ms  enc  3685  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 186  pan 234 frames
+  settled   #2  MISS click->painted  3696 ms  enc  3493  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 11
+  loading   #2  MISS click->painted  3755 ms  enc  3574  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 110
+  panning   #2  MISS click->painted  3939 ms  enc  3718  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 191  pan 237 frames
+
+[responsiveness local t=2 drawer=canvas]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 50 ms  tiles 191
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 147
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 121
+  settled   #0  MISS click->painted  2075 ms  enc  1922  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 77
+  loading   #0  MISS click->painted  2098 ms  enc  1951  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 115
+  panning   #0  MISS click->painted  2134 ms  enc  1993  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 121  pan 128 frames
+  settled   #1  MISS click->painted  2049 ms  enc  1925  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 73
+  loading   #1  MISS click->painted  2196 ms  enc  2066  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 112
+  panning   #1  MISS click->painted  2237 ms  enc  2088  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 128  pan 135 frames
+  settled   #2  MISS click->painted  2097 ms  enc  1971  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 68
+  loading   #2  MISS click->painted  2102 ms  enc  1981  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 110
+  panning   #2  MISS click->painted  2119 ms  enc  1983  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 125  pan 127 frames
+
+[responsiveness local t=3 drawer=canvas]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 17 ms  tiles 192
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 147
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 23 ms  tiles 123
+  settled   #0  MISS click->painted  1663 ms  enc  1523  fps  60  long tasks     0 ms (longest 0)  max gap    18 ms  tile jobs at click 0  tiles during 101
+  loading   #0  MISS click->painted  1713 ms  enc  1612  fps  59  long tasks     0 ms (longest 0)  max gap    33 ms  tile jobs at click 0  tiles during 103
+  panning   #0  MISS click->painted  1722 ms  enc  1610  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 104  pan 103 frames
+  settled   #1  MISS click->painted  1615 ms  enc  1517  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 81
+  loading   #1  MISS click->painted  1638 ms  enc  1539  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 99
+  panning   #1  MISS click->painted  1553 ms  enc  1442  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 94  pan 94 frames
+  settled   #2  MISS click->painted  1555 ms  enc  1451  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 89
+  loading   #2  MISS click->painted  1551 ms  enc  1457  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 94
+  panning   #2  MISS click->painted  1484 ms  enc  1373  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 90  pan 89 frames
+
+[responsiveness local t=4 drawer=canvas]
+  pan-only  #0  fps 59  long tasks 0 ms  max gap 50 ms  tiles 190
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 150
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 125
+  settled   #0  MISS click->painted  1365 ms  enc  1236  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 82
+  loading   #0  MISS click->painted  1298 ms  enc  1200  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 79
+  panning   #0  MISS click->painted  1365 ms  enc  1272  fps  61  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 83  pan 82 frames
+  settled   #1  MISS click->painted  1370 ms  enc  1273  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 83
+  loading   #1  MISS click->painted  1290 ms  enc  1211  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 78
+  panning   #1  MISS click->painted  1259 ms  enc  1161  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 76  pan 76 frames
+  settled   #2  MISS click->painted  1746 ms  enc  1158  fps  42  long tasks     0 ms (longest 0)  max gap   529 ms  tile jobs at click 1  tiles during 75
+  loading   #2  MISS click->painted  1243 ms  enc  1154  fps  60  long tasks     0 ms (longest 0)  max gap    21 ms  tile jobs at click 0  tiles during 75
+  panning   #2  MISS click->painted  1285 ms  enc  1180  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 78  pan 77 frames
+
+[responsiveness local-main t=4 drawer=canvas]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 17 ms  tiles 192
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 141
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 132
+  settled   #0  MISS click->painted  1379 ms  enc  1253  fps   1  long tasks  1355 ms (longest 1355)  max gap  1353 ms  tile jobs at click 0  tiles during 3
+  loading   #0  MISS click->painted  1521 ms  enc  1384  fps   1  long tasks  1499 ms (longest 1499)  max gap  1499 ms  tile jobs at click 1  tiles during 3
+  panning   #0  MISS click->painted  1305 ms  enc  1198  fps   2  long tasks  1284 ms (longest 1284)  max gap  1282 ms  tile jobs at click 0  tiles during 3  pan 3 frames
+  settled   #1  MISS click->painted  1295 ms  enc  1192  fps   2  long tasks  1279 ms (longest 1279)  max gap  1279 ms  tile jobs at click 0  tiles during 3
+  loading   #1  MISS click->painted  1297 ms  enc  1196  fps   2  long tasks  1277 ms (longest 1277)  max gap  1268 ms  tile jobs at click 0  tiles during 3
+  panning   #1  MISS click->painted  1155 ms  enc  1053  fps   2  long tasks  1136 ms (longest 1136)  max gap  1135 ms  tile jobs at click 0  tiles during 3  pan 2 frames
+  settled   #2  MISS click->painted  1236 ms  enc  1124  fps   2  long tasks  1210 ms (longest 1210)  max gap  1206 ms  tile jobs at click 0  tiles during 3
+  loading   #2  MISS click->painted  1239 ms  enc  1143  fps   2  long tasks  1228 ms (longest 1228)  max gap  1221 ms  tile jobs at click 0  tiles during 3
+  panning   #2  MISS click->painted  1233 ms  enc  1130  fps   2  long tasks  1217 ms (longest 1217)  max gap  1214 ms  tile jobs at click 0  tiles during 3  pan 2 frames
+
+[responsiveness local t=1 drawer=webgl]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 17 ms  tiles 192
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 147
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 123
+  settled   #0  MISS click->painted  3895 ms  enc  3661  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 101
+  loading   #0  MISS click->painted  3820 ms  enc  3622  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 115
+  panning   #0  MISS click->painted  3928 ms  enc  3710  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 186  pan 236 frames
+  settled   #1  MISS click->painted  3711 ms  enc  3517  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 5
+  loading   #1  MISS click->painted  3787 ms  enc  3593  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 112
+  panning   #1  MISS click->painted  3907 ms  enc  3699  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 177  pan 235 frames
+  settled   #2  MISS click->painted  3702 ms  enc  3510  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 10
+  loading   #2  MISS click->painted  3792 ms  enc  3593  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 110
+  panning   #2  MISS click->painted  3902 ms  enc  3693  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 190  pan 234 frames
+
+[responsiveness local t=2 drawer=webgl]
+  pan-only  #0  fps 60  long tasks 57 ms  max gap 33 ms  tiles 191
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 151
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 125
+  settled   #0  MISS click->painted  2076 ms  enc  1922  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 101
+  loading   #0  MISS click->painted  2071 ms  enc  1944  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 115
+  panning   #0  MISS click->painted  2122 ms  enc  1988  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 120  pan 128 frames
+  settled   #1  MISS click->painted  2066 ms  enc  1935  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 73
+  loading   #1  MISS click->painted  2093 ms  enc  1967  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 1  tiles during 112
+  panning   #1  MISS click->painted  2105 ms  enc  1977  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 122  pan 127 frames
+  settled   #2  MISS click->painted  2050 ms  enc  1926  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 74
+  loading   #2  MISS click->painted  2069 ms  enc  1961  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 110
+  panning   #2  MISS click->painted  2123 ms  enc  1982  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 124  pan 128 frames
+
+[responsiveness local t=3 drawer=webgl]
+  pan-only  #0  fps 59  long tasks 0 ms  max gap 67 ms  tiles 189
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 146
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 121
+  settled   #0  MISS click->painted  1726 ms  enc  1590  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 1  tiles during 101
+  loading   #0  MISS click->painted  1670 ms  enc  1559  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 101
+  panning   #0  MISS click->painted  1761 ms  enc  1640  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 107  pan 106 frames
+  settled   #1  MISS click->painted  1752 ms  enc  1633  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 81
+  loading   #1  MISS click->painted  1571 ms  enc  1481  fps  60  long tasks     0 ms (longest 0)  max gap    18 ms  tile jobs at click 0  tiles during 95
+  panning   #1  MISS click->painted  1491 ms  enc  1377  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 90  pan 90 frames
+  settled   #2  MISS click->painted  1491 ms  enc  1384  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 89
+  loading   #2  MISS click->painted  1491 ms  enc  1394  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 90
+  panning   #2  MISS click->painted  1649 ms  enc  1530  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 100  pan 99 frames
+
+[responsiveness local t=4 drawer=webgl]
+  pan-only  #0  fps 59  long tasks 0 ms  max gap 50 ms  tiles 190
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 150
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 125
+  settled   #0  MISS click->painted  1397 ms  enc  1273  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 84
+  loading   #0  MISS click->painted  1413 ms  enc  1301  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 85
+  panning   #0  MISS click->painted  1388 ms  enc  1284  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 84  pan 84 frames
+  settled   #1  MISS click->painted  1352 ms  enc  1256  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 82
+  loading   #1  MISS click->painted  1302 ms  enc  1222  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 79
+  panning   #1  MISS click->painted  1184 ms  enc  1095  fps  61  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 72  pan 71 frames
+  settled   #2  MISS click->painted  1207 ms  enc  1110  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 73
+  loading   #2  MISS click->painted  1212 ms  enc  1102  fps  60  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 74
+  panning   #2  MISS click->painted  1166 ms  enc  1077  fps  61  long tasks     0 ms (longest 0)  max gap    17 ms  tile jobs at click 0  tiles during 71  pan 70 frames
+
+[responsiveness local-main t=4 drawer=webgl]
+  pan-only  #0  fps 60  long tasks 0 ms  max gap 17 ms  tiles 193
+  pan-only  #1  fps 60  long tasks 0 ms  max gap 17 ms  tiles 139
+  pan-only  #2  fps 60  long tasks 0 ms  max gap 17 ms  tiles 137
+  settled   #0  MISS click->painted  1305 ms  enc  1174  fps   2  long tasks  1275 ms (longest 1275)  max gap  1273 ms  tile jobs at click 0  tiles during 3
+  loading   #0  MISS click->painted  1435 ms  enc  1304  fps   3  long tasks  1390 ms (longest 1390)  max gap  1378 ms  tile jobs at click 1  tiles during 7
+  panning   #0  MISS click->painted  1241 ms  enc  1135  fps   2  long tasks  1213 ms (longest 1213)  max gap  1214 ms  tile jobs at click 0  tiles during 4  pan 3 frames
+  settled   #1  MISS click->painted  1230 ms  enc  1129  fps   2  long tasks  1214 ms (longest 1214)  max gap  1215 ms  tile jobs at click 0  tiles during 2
+  loading   #1  MISS click->painted  1266 ms  enc  1162  fps   2  long tasks  1239 ms (longest 1239)  max gap  1240 ms  tile jobs at click 0  tiles during 2
+  panning   #1  MISS click->painted  1211 ms  enc  1108  fps   2  long tasks  1195 ms (longest 1195)  max gap  1193 ms  tile jobs at click 0  tiles during 3  pan 2 frames
+  settled   #2  MISS click->painted  1223 ms  enc  1121  fps   2  long tasks  1206 ms (longest 1206)  max gap  1202 ms  tile jobs at click 0  tiles during 2
+  loading   #2  MISS click->painted  1242 ms  enc  1129  fps   2  long tasks  1219 ms (longest 1219)  max gap  1216 ms  tile jobs at click 0  tiles during 3
+  panning   #2  MISS click->painted  1227 ms  enc  1122  fps   2  long tasks  1207 ms (longest 1207)  max gap  1206 ms  tile jobs at click 0  tiles during 3  pan 2 frames
+
+[e2e remote-encoder mobile_sam t=4] init 477 ms
+  S1 MISS click->painted    640 ms | read    0 (tiles -, L-) pre   - enc   388 dec 113.1 rt  500 (2048 KiB) preview 7.2 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU - poly 84v 3.8ms IoU(poly,mask) - | mask box 2273.16 Mpx -ms rle -B render -ms | commit polygon (cap: 2273 Mpx)
+  S2 HIT  click->painted     72 ms | read    0 (tiles -, L-) pre   - enc     - dec  64.6 rt    - preview 1.8 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU 0.854/0.607 poly 16v 1.7ms IoU(poly,mask) 0.9840 | mask box 5.72 Mpx 54.5ms rle 12988B render 35.9ms | commit mask
+  S5 MISS click->painted    543 ms | read    0 (tiles -, L-) pre   - enc   386 dec  58.7 rt  471 (2048 KiB) preview 2.3 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.520/0.992 poly 24v 1.9ms IoU(poly,mask) 0.9905 | mask box 3.09 Mpx 34.3ms rle 9868B render 16.9ms | commit mask
+  S7 MISS click->painted    516 ms | read    0 (tiles -, L-) pre   - enc   367 dec  56.8 rt  442 (2048 KiB) preview 1.4 | main-thread max frame gap 17 ms | scale 0.5331 | GT IoU 0.873 poly 8v 1.4ms IoU(poly,mask) 0.9221 | mask box 0.00 Mpx 0.1ms rle 44B render 0.2ms | commit mask
+
+[e2e remote-all mobile_sam t=4] init 12 ms
+  S1 MISS click->painted    464 ms | read    0 (tiles -, L-) pre   - enc   373 dec  37.0 rt  450 (321 KiB) preview 6.3 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU - poly 85v 3.6ms IoU(poly,mask) - | mask box 2273.16 Mpx -ms rle -B render -ms | commit polygon (cap: 2273 Mpx)
+  S2 HIT  click->painted     34 ms | read    0 (tiles -, L-) pre   - enc     - dec  23.1 rt   28 (321 KiB) preview 1.8 | main-thread max frame gap 17 ms | scale 0.0171 | GT IoU 0.854/0.607 poly 16v 1.7ms IoU(poly,mask) 0.9840 | mask box 5.72 Mpx 53.8ms rle 12988B render 37.5ms | commit mask
+  S5 MISS click->painted    446 ms | read    0 (tiles -, L-) pre   - enc   377 dec  26.2 rt  436 (321 KiB) preview 2.2 | main-thread max frame gap 17 ms | scale 0.0683 | GT IoU 0.520/0.992 poly 24v 2.0ms IoU(poly,mask) 0.9905 | mask box 3.09 Mpx 30.1ms rle 9868B render 17.8ms | commit mask
+  S7 MISS click->painted    445 ms | read    0 (tiles -, L-) pre   - enc   369 dec  26.1 rt  433 (321 KiB) preview 1.6 | main-thread max frame gap 17 ms | scale 0.5331 | GT IoU 0.873 poly 8v 1.3ms IoU(poly,mask) 0.9221 | mask box 0.00 Mpx 0.1ms rle 44B render 0.2ms | commit mask
+  f16 check S1: mask IoU f32 vs f16 per candidate 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.003
+  f16 check S2: mask IoU f32 vs f16 per candidate 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.019
+  f16 check S5: mask IoU f32 vs f16 per candidate 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.015
+  f16 check S7: mask IoU f32 vs f16 per candidate 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.082
+
+H1  encoder / decoder latency, ms: median (min). wasm = onnxruntime-web CPU (SIMD, threads via SAB);
+    native = onnxruntime-node CPU; webgpu = SwiftShader (CPU-emulated: a bound, not a GPU number).
+model                 | weights |  enc nat t1 |  enc nat t4 |   enc wasm t1 | enc wasm t4 | wasm/nat |  dec nat t1 |  dec nat t4 |   dec wasm t1 | dec wasm t4 | dec box+2pt t4 |  dec webgpu | enc webgpu
+----------------------|---------|-------------|-------------|---------------|-------------|----------|-------------|-------------|---------------|-------------|----------------|-------------|-----------
+mobile_sam            |    real |   983 (983) |   349 (346) |   3622 (3613) | 1223 (1220) |      3.5 | 52.8 (52.6) | 18.6 (18.3) | 161.7 (161.1) | 51.6 (51.0) |    52.0 (51.5) | 18.5 (18.5) |  first 472
+mobile_sam_fulldec    |    real |   975 (971) |   355 (354) |   3585 (3574) | 1187 (1187) |      3.3 | 62.3 (61.8) | 23.6 (23.3) | 174.4 (173.6) | 55.2 (54.9) |    55.8 (55.1) |           - |          -
+mobile_sam_enc_int8   |    real |   911 (910) |   422 (421) |   2578 (2578) |   842 (841) |      2.0 | 50.8 (50.6) | 19.0 (18.4) | 156.5 (155.8) | 47.5 (47.1) |    47.9 (47.5) |           - |          -
+mobile_sam_enc_int8mm |    real |   658 (654) |   266 (265) |   2756 (2751) |   983 (978) |      3.7 | 51.3 (50.8) | 18.4 (18.2) | 158.5 (158.0) | 50.4 (49.7) |    50.6 (50.0) |           - |          -
+efficient_sam_ti      |    real | 2238 (2235) |   929 (927) |   7575 (7569) | 2601 (2596) |      2.8 | 48.5 (48.3) | 18.2 (18.1) | 157.0 (156.3) | 53.7 (53.5) |    54.0 (53.4) |           - |          -
+sam2_tiny_real        |    real | 3296 (3287) | 1204 (1203) | 10430 (10430) | 3329 (3326) |      2.8 | 53.9 (53.6) | 18.8 (18.5) | 166.4 (165.7) | 54.6 (54.0) |    55.3 (54.7) | 97.8 (97.8) |  first 387
+
+H1  CPU time per call, ms (all threads / processes). Less load-sensitive than wall time but not load-robust: t=1 CPU varied up to 2x between runs on this VM.
+model                 | enc nat t1 | enc nat t4 | enc wasm t1 | enc wasm t4 | wasm/nat t1 | dec nat t1 | dec nat t4 | dec wasm t1 | dec wasm t4 | dec webgpu | enc webgpu
+----------------------|------------|------------|-------------|-------------|-------------|------------|------------|-------------|-------------|------------|-----------
+mobile_sam            |       1032 |       1458 |        3653 |        4843 |         3.5 |       56.8 |       79.7 |       164.7 |       218.7 |       65.0 |          -
+mobile_sam_fulldec    |       1008 |       1447 |        3613 |        4710 |         3.6 |       67.1 |       99.5 |       177.0 |       235.3 |          - |          -
+mobile_sam_enc_int8   |        945 |       1712 |        2620 |        3417 |         2.8 |       52.7 |       79.6 |       159.3 |       193.8 |          - |          -
+mobile_sam_enc_int8mm |        686 |       1094 |        2787 |        3897 |         4.1 |       53.2 |       77.9 |       161.5 |       213.8 |          - |          -
+efficient_sam_ti      |       2303 |       3718 |        7627 |       10157 |         3.3 |       51.7 |       77.6 |       158.8 |       226.2 |          - |          -
+sam2_tiny_real        |       3344 |       4865 |       10450 |       13387 |         3.1 |       55.7 |       79.5 |       169.2 |       231.5 |       90.0 |          -
+
+H2/H3  local mobile_sam threads=4  (load1 1.3 -> 1.6)
+step | cache | click->paint | browser cpu | read | encode | decode | net rt | max frame gap | fps / long-task ms |  scale | GT IoU (/alt) | mask box Mpx |  commit
+-----|-------|--------------|-------------|------|--------|--------|--------|---------------|--------------------|--------|---------------|--------------|--------
+S1   |  miss |         2371 |       10720 |   33 |   1174 |   67.4 |      - |            17 |             60 / 0 | 0.0171 |             - |       2273.2 | polygon
+S2   |   hit |           63 |         330 |    - |      - |   50.6 |      - |            17 |             59 / 0 | 0.0171 |     0.84/0.61 |          5.7 |    mask
+S3   |   hit |           61 |         240 |    - |      - |   43.8 |      - |            17 |             62 / 0 | 0.0171 |          0.88 |          6.0 |    mask
+S4   |  miss |         1302 |        5220 |   13 |   1182 |   48.8 |      - |            17 |             60 / 0 | 0.0269 |             - |       1004.3 | polygon
+S5   |  miss |         1378 |        6470 |   30 |   1268 |   55.1 |      - |            17 |             60 / 0 | 0.0683 |     0.52/0.99 |          3.1 |    mask
+S6   |   hit |           48 |         210 |    - |      - |   44.7 |      - |            17 |             62 / 0 | 0.0683 |     0.98/0.52 |         10.0 |    mask
+S7   |  miss |         1280 |        5150 |   30 |   1187 |   47.7 |      - |            17 |             60 / 0 | 0.5331 |          0.88 |          0.0 |    mask
+S8   |   hit |           70 |         480 |    - |      - |   55.3 |      - |            17 |             57 / 0 | 0.0683 |          0.52 |          2.9 |    mask
+R1   |   hit |           65 |         360 |    - |      - |   53.9 |      - |            17 |             66 / 0 | 0.0683 |          0.99 |          5.6 |       -
+R2   |  miss |         1281 |        6270 |   17 |   1187 |   62.1 |      - |            17 |             60 / 0 | 0.2423 |          0.98 |          5.4 |       -
+R3   |   hit |           61 |         380 |    - |      - |   53.3 |      - |            33 |             51 / 0 | 0.2423 |          0.98 |          5.4 |    mask
+
+H2/H3  local-main mobile_sam threads=4  (load1 1.6 -> 1.7)
+step | cache | click->paint | browser cpu | read | encode | decode | net rt | max frame gap | fps / long-task ms |  scale | GT IoU (/alt) | mask box Mpx |  commit
+-----|-------|--------------|-------------|------|--------|--------|--------|---------------|--------------------|--------|---------------|--------------|--------
+S1   |  miss |         1363 |        5350 |   30 |   1242 |   70.4 |      - |          1340 |           1 / 1344 | 0.0171 |             - |       2273.2 | polygon
+S2   |   hit |           66 |         380 |    - |      - |   61.9 |      - |            50 |            42 / 66 | 0.0171 |     0.84/0.61 |          5.7 |    mask
+S5   |  miss |         1524 |        5940 |   28 |   1394 |   69.0 |      - |          1500 |           2 / 1507 | 0.0683 |     0.52/0.99 |          3.1 |    mask
+
+H2/H3  remote-encoder mobile_sam threads=4  (load1 2.2 -> 2.5)
+step | cache | click->paint | browser cpu | read | encode | decode | net rt | max frame gap | fps / long-task ms |  scale | GT IoU (/alt) | mask box Mpx |  commit
+-----|-------|--------------|-------------|------|--------|--------|--------|---------------|--------------------|--------|---------------|--------------|--------
+S1   |  miss |          640 |         940 |   37 |    388 |  113.1 |    500 |            17 |             60 / 0 | 0.0171 |             - |       2273.2 | polygon
+S2   |   hit |           72 |         460 |    - |      - |   64.6 |      - |            17 |             66 / 0 | 0.0171 |     0.85/0.61 |          5.7 |    mask
+S5   |  miss |          543 |         650 |   36 |    386 |   58.7 |    471 |            17 |             61 / 0 | 0.0683 |     0.52/0.99 |          3.1 |    mask
+S7   |  miss |          516 |         570 |   39 |    367 |   56.8 |    442 |            17 |             61 / 0 | 0.5331 |          0.87 |          0.0 |    mask
+
+H2/H3  remote-all mobile_sam threads=4  (load1 2.5 -> 2.4)
+step | cache | click->paint | browser cpu | read | encode | decode | net rt | max frame gap | fps / long-task ms |  scale | GT IoU (/alt) | mask box Mpx |  commit
+-----|-------|--------------|-------------|------|--------|--------|--------|---------------|--------------------|--------|---------------|--------------|--------
+S1   |  miss |          464 |         280 |   28 |    373 |   37.0 |    450 |            17 |             60 / 0 | 0.0171 |             - |       2273.2 | polygon
+S2   |   hit |           34 |          50 |    - |      - |   23.1 |     28 |            17 |             74 / 0 | 0.0171 |     0.85/0.61 |          5.7 |    mask
+S5   |  miss |          446 |         270 |   24 |    377 |   26.2 |    436 |            17 |             61 / 0 | 0.0683 |     0.52/0.99 |          3.1 |    mask
+S7   |  miss |          445 |         220 |   29 |    369 |   26.1 |    433 |            17 |             60 / 0 | 0.5331 |          0.87 |          0.0 |    mask
+
+H7  int8 vs fp32, graph for graph. Browser WASM: median of 3 interleaved rounds' medians [min-max over rounds], ms; cpu = browser CPU ms per call (median over rounds). Native: onnxruntime-node, same rounds.
+encoder variant       |   MB | wasm t1 | cpu t1 | vs mobile_sam | wasm t4 | cpu t4 | vs mobile_sam | native t1 | native t4
+----------------------|------|---------|--------|---------------|---------|--------|---------------|-----------|----------
+mobile_sam            | 28.1 |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_enc_int8   | 11.2 |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_enc_int8mm | 14.2 |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_enc_qdq    |    - |       - |      - |             - |       - |      - |             - |         - |         -
+decoder variant     |   MB | wasm t1 | cpu t1 | vs mobile_sam | wasm t4 | cpu t4 | vs mobile_sam | native t1 | native t4
+--------------------|------|---------|--------|---------------|---------|--------|---------------|-----------|----------
+mobile_sam          | 16.5 |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_dec_int8 |    - |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_fulldec  |    - |       - |      - |             - |       - |      - |             - |         - |         -
+mobile_sam_int8     |    - |       - |      - |             - |       - |      - |             - |         - |         -
+
+H7  mask quality vs the fp32 reference, same prompts, onnxruntime-web (WASM, Node) t=1: best-mask IoU over the scenario steps with a mask (median [min-max]), and GT IoU drops > 0.05
+variant               |  reference |       best-mask IoU | GT drops |                                                                 which
+----------------------|------------|---------------------|----------|----------------------------------------------------------------------
+mobile_sam_enc_int8   | mobile_sam | 0.811 [0.124-0.969] |      5/9 | S2 0.85->0.73 S3 0.89->0.66 S7 0.87->0.67 R2 0.98->0.13 R3 0.98->0.20
+mobile_sam_enc_int8mm | mobile_sam | 0.997 [0.973-0.998] |      0/9 |                                                                      
+mobile_sam_fulldec    | mobile_sam | 1.000 [1.000-1.000] |      0/9 |                                                                      
+
+H2  refinement across a zoom (quality check): refining step vs the step before
+model                 | step | cache | all points encoded | IoU vs prev | centroid shift px | prev cell px | prev logits on new grid: resampled / copied IoU | GT IoU
+----------------------|------|-------|--------------------|-------------|-------------------|--------------|-------------------------------------------------|-------
+mobile_sam            |   R2 |  miss |                yes |       0.992 |               4.6 |         58.6 |                                   1.000 / 0.079 |  0.984
+mobile_sam            |   R3 |   hit |                yes |       0.997 |               1.8 |         16.5 |                                   1.000 / 1.000 |  0.982
+mobile_sam_enc_int8   |   R2 |  miss |                yes |       0.127 |             335.1 |         58.6 |                                   1.000 / 0.079 |  0.128
+mobile_sam_enc_int8   |   R3 |   hit |                yes |       0.916 |              29.6 |         16.5 |                                   1.000 / 1.000 |  0.203
+mobile_sam_enc_int8mm |   R2 |  miss |                yes |       0.992 |               4.2 |         58.6 |                                   1.000 / 0.079 |  0.981
+mobile_sam_enc_int8mm |   R3 |   hit |                yes |       0.996 |               1.8 |         16.5 |                                   1.000 / 1.000 |  0.980
+mobile_sam_fulldec    |   R2 |  miss |                yes |       0.992 |               4.6 |         58.6 |                                   1.000 / 0.079 |  0.984
+mobile_sam_fulldec    |   R3 |   hit |                yes |       0.997 |               1.8 |         16.5 |                                   1.000 / 1.000 |  0.982
+
+H4  main-thread responsiveness during cold encodes (rAF fps, Long Tasks API), median [min-max] over reps
+config                | condition | n |  click->paint ms |        encode ms |        fps |     long-task ms |       max gap ms | tile jobs at click | tiles loaded
+----------------------|-----------|---|------------------|------------------|------------|------------------|------------------|--------------------|-------------
+local t=1 canvas      |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-25] |                  - |          147
+local t=1 canvas      |   settled | 3 | 3700 [3696-3843] | 3500 [3493-3614] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           11
+local t=1 canvas      |   loading | 3 | 3782 [3755-3789] | 3597 [3574-3603] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          112
+local t=1 canvas      |   panning | 3 | 3899 [3889-3939] | 3685 [3682-3718] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          186
+local t=2 canvas      |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-50] |                  - |          147
+local t=2 canvas      |   settled | 3 | 2075 [2049-2097] | 1925 [1922-1971] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           73
+local t=2 canvas      |   loading | 3 | 2102 [2098-2196] | 1981 [1951-2066] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          112
+local t=2 canvas      |   panning | 3 | 2134 [2119-2237] | 1993 [1983-2088] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          125
+local t=3 canvas      |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-23] |                  - |          147
+local t=3 canvas      |   settled | 3 | 1615 [1555-1663] | 1517 [1451-1523] | 60 [60-60] |          0 [0-0] |       17 [17-18] |                  0 |           89
+local t=3 canvas      |   loading | 3 | 1638 [1551-1713] | 1539 [1457-1612] | 60 [59-60] |          0 [0-0] |       17 [17-33] |                  0 |           99
+local t=3 canvas      |   panning | 3 | 1553 [1484-1722] | 1442 [1373-1610] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           94
+local t=4 canvas      |  pan-only | 3 |                - |                - | 60 [59-60] |          0 [0-0] |       17 [17-50] |                  - |          150
+local t=4 canvas      |   settled | 3 | 1370 [1365-1746] | 1236 [1158-1273] | 60 [42-60] |          0 [0-0] |      17 [17-529] |                  0 |           82
+local t=4 canvas      |   loading | 3 | 1290 [1243-1298] | 1200 [1154-1211] | 60 [60-60] |          0 [0-0] |       17 [17-21] |                  0 |           78
+local t=4 canvas      |   panning | 3 | 1285 [1259-1365] | 1180 [1161-1272] | 60 [60-61] |          0 [0-0] |       17 [17-17] |                  0 |           78
+local-main t=4 canvas |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  - |          141
+local-main t=4 canvas |   settled | 3 | 1295 [1236-1379] | 1192 [1124-1253] |    2 [1-2] | 1279 [1210-1355] | 1279 [1206-1353] |                  0 |            3
+local-main t=4 canvas |   loading | 3 | 1297 [1239-1521] | 1196 [1143-1384] |    2 [1-2] | 1277 [1228-1499] | 1268 [1221-1499] |                  0 |            3
+local-main t=4 canvas |   panning | 3 | 1233 [1155-1305] | 1130 [1053-1198] |    2 [2-2] | 1217 [1136-1284] | 1214 [1135-1282] |                  0 |            3
+local t=1 webgl       |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  - |          147
+local t=1 webgl       |   settled | 3 | 3711 [3702-3895] | 3517 [3510-3661] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           10
+local t=1 webgl       |   loading | 3 | 3792 [3787-3820] | 3593 [3593-3622] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          112
+local t=1 webgl       |   panning | 3 | 3907 [3902-3928] | 3699 [3693-3710] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          186
+local t=2 webgl       |  pan-only | 3 |                - |                - | 60 [60-60] |         0 [0-57] |       17 [17-33] |                  - |          151
+local t=2 webgl       |   settled | 3 | 2066 [2050-2076] | 1926 [1922-1935] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           74
+local t=2 webgl       |   loading | 3 | 2071 [2069-2093] | 1961 [1944-1967] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          112
+local t=2 webgl       |   panning | 3 | 2122 [2105-2123] | 1982 [1977-1988] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          122
+local t=3 webgl       |  pan-only | 3 |                - |                - | 60 [59-60] |          0 [0-0] |       17 [17-67] |                  - |          146
+local t=3 webgl       |   settled | 3 | 1726 [1491-1752] | 1590 [1384-1633] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           89
+local t=3 webgl       |   loading | 3 | 1571 [1491-1670] | 1481 [1394-1559] | 60 [60-60] |          0 [0-0] |       17 [17-18] |                  0 |           95
+local t=3 webgl       |   panning | 3 | 1649 [1491-1761] | 1530 [1377-1640] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |          100
+local t=4 webgl       |  pan-only | 3 |                - |                - | 60 [59-60] |          0 [0-0] |       17 [17-50] |                  - |          150
+local t=4 webgl       |   settled | 3 | 1352 [1207-1397] | 1256 [1110-1273] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           82
+local t=4 webgl       |   loading | 3 | 1302 [1212-1413] | 1222 [1102-1301] | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  0 |           79
+local t=4 webgl       |   panning | 3 | 1184 [1166-1388] | 1095 [1077-1284] | 61 [60-61] |          0 [0-0] |       17 [17-17] |                  0 |           72
+local-main t=4 webgl  |  pan-only | 3 |                - |                - | 60 [60-60] |          0 [0-0] |       17 [17-17] |                  - |          139
+local-main t=4 webgl  |   settled | 3 | 1230 [1223-1305] | 1129 [1121-1174] |    2 [2-2] | 1214 [1206-1275] | 1215 [1202-1273] |                  0 |            2
+local-main t=4 webgl  |   loading | 3 | 1266 [1242-1435] | 1162 [1129-1304] |    2 [2-3] | 1239 [1219-1390] | 1240 [1216-1378] |                  0 |            3
+local-main t=4 webgl  |   panning | 3 | 1227 [1211-1241] | 1122 [1108-1135] |    2 [2-2] | 1207 [1195-1213] | 1206 [1193-1214] |                  0 |            3
+
+WebGPU gate verdict: {"ep":"webgpu","reason":"probe-faster","adapter":{"vendor":"nvidia","architecture":"ampere","device":"","description":"","isFallbackAdapter":false},"probe":{"wasmMs":179.88499999977648,"webgpuMs":18.09500000020489}}
+f16 wire check S1: mask IoU f32 vs f16 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.003
+f16 wire check S2: mask IoU f32 vs f16 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.019
+f16 wire check S5: mask IoU f32 vs f16 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.015
+f16 wire check S7: mask IoU f32 vs f16 1.0000, 1.0000, 1.0000, 1.0000; max |logit diff| 0.082
+
+wrote ../../../../runs/20261222-092138/sam.json

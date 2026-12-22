@@ -1,0 +1,264 @@
+  model/300x10 ... 1.2s
+  model/300x50 ... 6.4s
+  strategies mutable/webgl ... 12.7s
+  strategies reset/webgl ... 12.7s
+  strategies open/webgl ... 12.5s
+  strategies open-png/webgl ... 15.2s
+  strategies opacity/webgl ... 14.7s
+  strategies mutable-noinval/webgl ... 12.6s
+  strategies mutable/canvas ... 12.6s
+  strategies reset/canvas ... 12.6s
+  strategies open/canvas ... 12.5s
+  strategies open-png/canvas ... 15.1s
+  strategies opacity/canvas ... 13.9s
+  strategies mutable-bitmap/webgl ... 12.9s
+  strategies mutable-bitmap/canvas ... 12.8s
+  layers cache/0/canvas ... 5.8s
+  layers cache/10/canvas ... 5.9s
+  layers cache/50/canvas ... 6.2s
+  layers cache/200/canvas ... 7.8s
+  layers cache-nocache/10/canvas ... 6.2s
+  layers cache-nocache/50/canvas ... 6.2s
+  layers cache-nocache/200/canvas ... 7.2s
+  layers rebuild-sync/10/canvas ... 5.9s
+  layers rebuild-sync/50/canvas ... 6.1s
+  layers rebuild-sync/200/canvas ... 7.0s
+  layers rebuild-async/10/canvas ... 5.9s
+  layers rebuild-async/50/canvas ... 6.0s
+  layers rebuild-async/200/canvas ... 6.8s
+  layers rebuild-sync-nocache/10/canvas ... 5.9s
+  layers rebuild-sync-nocache/50/canvas ... 6.0s
+  layers rebuild-sync-nocache/200/canvas ... 6.6s
+  layers rebuild-async-nocache/10/canvas ... 5.9s
+  layers rebuild-async-nocache/50/canvas ... 6.1s
+  layers rebuild-async-nocache/200/canvas ... 6.6s
+  layers visibility/10/canvas ... 6.0s
+  layers visibility/50/canvas ... 6.4s
+  layers visibility/200/canvas ... 10.2s
+  layers cache-nocache/10/webgl ... 6.4s
+  layers cache-nocache/50/webgl ... 6.2s
+  cine/rgba/canvas/30 #1 ... 10.9s
+  cine/rgba/canvas/30 #2 ... 10.9s
+  cine/rgba/canvas/30 #3 ... 10.9s
+  cine/rgba/canvas/60 #1 ... 5.9s
+  cine/rgba/canvas/60 #2 ... 5.9s
+  cine/rgba/canvas/60 #3 ... 5.9s
+  cine/rgba/webgl/30 #1 ... 11.1s
+  cine/rgba/webgl/60 #1 ... 5.9s
+  cine/bitmap/canvas/30 #1 ... 11.0s
+  cine/bitmap/canvas/30 #2 ... 11.0s
+  cine/bitmap/canvas/30 #3 ... 11.0s
+  cine/bitmap/canvas/60 #1 ... 6.0s
+  cine/bitmap/canvas/60 #2 ... 6.0s
+  cine/bitmap/canvas/60 #3 ... 6.0s
+  cine/webcodecs/canvas/30 #1 ... 11.3s
+  cine/webcodecs/canvas/30 #2 ... 11.3s
+  cine/webcodecs/canvas/30 #3 ... 11.3s
+  cine/webcodecs/canvas/60 #1 ... 6.3s
+  cine/webcodecs/canvas/60 #2 ... 6.2s
+  cine/webcodecs/canvas/60 #3 ... 6.3s
+  cine/video-nominal/canvas/30 #1 ... 14.3s
+  cine/video-calibrated/canvas/30 #1 ... 17.7s
+  cine/video-nominal/canvas/60 #1 ... 7.5s
+  cine/video-calibrated/canvas/60 #1 ... 9.2s
+  solid/frame-axis/default/0 #1/3 ... 16.1s
+  solid/frame-axis/default/0 #2/3 ... 13.8s
+  solid/frame-axis/default/0 #3/3 ... 13.8s
+  solid/frame-axis/rebuild/10 #1/5 ... 16.8s
+  solid/frame-axis/rebuild/10 #2/5 ... 14.7s
+  solid/frame-axis/rebuild/10 #3/5 ... 14.7s
+  solid/frame-axis/rebuild/10 #4/5 ... 14.7s
+  solid/frame-axis/rebuild/10 #5/5 ... 14.7s
+  solid/frame-axis/reuse/10 #1/5 ... 16.8s
+  solid/frame-axis/reuse/10 #2/5 ... 14.7s
+  solid/frame-axis/reuse/10 #3/5 ... 14.7s
+  solid/frame-axis/reuse/10 #4/5 ... 14.7s
+  solid/frame-axis/reuse/10 #5/5 ... 14.7s
+  solid/slice-ids/default/10 #1/5 ... 16.8s
+  solid/slice-ids/default/10 #2/5 ... 14.7s
+  solid/slice-ids/default/10 #3/5 ... 14.7s
+  solid/slice-ids/default/10 #4/5 ... 14.7s
+  solid/slice-ids/default/10 #5/5 ... 14.7s
+  solid/frame-axis/rebuild/50 #1/5 ... 15.8s
+  solid/frame-axis/rebuild/50 #2/5 ... 13.7s
+  solid/frame-axis/rebuild/50 #3/5 ... 13.7s
+  solid/frame-axis/rebuild/50 #4/5 ... 13.7s
+  solid/frame-axis/rebuild/50 #5/5 ... 13.7s
+  solid/frame-axis/reuse/50 #1/5 ... 15.9s
+  solid/frame-axis/reuse/50 #2/5 ... 13.7s
+  solid/frame-axis/reuse/50 #3/5 ... 13.7s
+  solid/frame-axis/reuse/50 #4/5 ... 13.7s
+  solid/frame-axis/reuse/50 #5/5 ... 13.7s
+  solid/slice-ids/default/50 #1/5 ... 15.9s
+  solid/slice-ids/default/50 #2/5 ... 13.7s
+  solid/slice-ids/default/50 #3/5 ... 13.8s
+  solid/slice-ids/default/50 #4/5 ... 13.8s
+  solid/slice-ids/default/50 #5/5 ... 13.8s
+  solid/frame-axis/rebuild/200 #1/5 ... 18.3s
+  solid/frame-axis/rebuild/200 #2/5 ... 16.2s
+  solid/frame-axis/rebuild/200 #3/5 ... 16.0s
+  solid/frame-axis/rebuild/200 #4/5 ... 16.1s
+  solid/frame-axis/rebuild/200 #5/5 ... 16.1s
+  solid/frame-axis/reuse/200 #1/5 ... 18.3s
+  solid/frame-axis/reuse/200 #2/5 ... 16.1s
+  solid/frame-axis/reuse/200 #3/5 ... 16.1s
+  solid/frame-axis/reuse/200 #4/5 ... 16.3s
+  solid/frame-axis/reuse/200 #5/5 ... 16.1s
+  solid/slice-ids/default/200 #1/5 ... 17.4s
+  solid/slice-ids/default/200 #2/5 ... 15.3s
+  solid/slice-ids/default/200 #3/5 ... 15.2s
+  solid/slice-ids/default/200 #4/5 ... 15.3s
+  solid/slice-ids/default/200 #5/5 ... 15.2s
+  solid/frame-axis/default/50/limit #1/5 ... 19.0s
+  solid/frame-axis/default/50/limit #2/5 ... 17.4s
+  solid/frame-axis/default/50/limit #3/5 ... 16.8s
+  solid/frame-axis/default/50/limit #4/5 ... 16.9s
+  solid/frame-axis/default/50/limit #5/5 ... 16.9s
+  solid/slice-ids/default/50/limit #1/5 ... 15.8s
+  solid/slice-ids/default/50/limit #2/5 ... 13.7s
+  solid/slice-ids/default/50/limit #3/5 ... 13.7s
+  solid/slice-ids/default/50/limit #4/5 ... 13.7s
+  solid/slice-ids/default/50/limit #5/5 ... 13.7s
+  solid/frame-axis/objcache/50 #1/3 ... 15.9s
+  solid/frame-axis/objcache/50 #2/3 ... 13.7s
+  solid/frame-axis/objcache/50 #3/3 ... 13.8s
+  solid/frame-axis/webgl/10 #1/3 ... 16.9s
+  solid/frame-axis/webgl/10 #2/3 ... 14.7s
+  solid/frame-axis/webgl/10 #3/3 ... 14.7s
+  solid/reopen-per-slice/10 #1/1 ... 16.0s
+
+Environment
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "crossOriginIsolated": true,
+  "hardwareConcurrency": 16,
+  "devicePixelRatio": 1,
+  "webgl2Renderer": "ANGLE (NVIDIA Corporation, NVIDIA RTX A2000 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "webCodecs": true,
+  "requestVideoFrameCallback": true,
+  "baseline": {
+    "displayFps": 60,
+    "frameIntervalMs": {
+      "n": 180,
+      "mean": 16.634,
+      "p50": 16.665,
+      "p95": 16.67,
+      "p99": 16.688,
+      "max": 16.78,
+      "min": 10.79
+    }
+  },
+  "idleMemory": {
+    "total": 374,
+    "browser": 100,
+    "zygote": 22,
+    "gpu-process": 113,
+    "utility": 40,
+    "renderer": 100
+  },
+  "loadAvg": [
+    1.46,
+    1.17,
+    0.63
+  ]
+}
+
+H1 — model costs (median ms unless noted): frame axis vs one ImageId per slice.
+config        index ms  step idx us  step naive us  step slice us  cstr frame  cstr frame idx  cstr slice  cstr series(fa)  cstr series(ps)  JSON KB fa  JSON KB ps  deser fa  deser ps  reconcile rev  err
+------------  --------  -----------  -------------  -------------  ----------  --------------  ----------  ---------------  ---------------  ----------  ----------  --------  --------  -------------  ---
+model/300x10  0.375     0.067        330.1          0.117          0.34        0               0           0.33             0.05             3519.8      3351.0      23.38     19.515    0.125             
+model/300x50  2.255     0.083        2019.233       4.183          2.035       0               0.005       1.98             1.31             17843.0     16998.8     111.53    104.58    0.67              
+
+H2a — image strategies (300 x 512² CT, no annotations). Latency = apply -> OSD draw showing it.
+config                 setup ms  mem MB  lat p50  lat p95  frames p50  blank  fps   shown/s  fps(await)  shown/s(await)  blank(await)  draw p50  static draw p50  paint ms  pixelOK  vpt diff  zoom drift  err
+---------------------  --------  ------  -------  -------  ----------  -----  ----  -------  ----------  --------------  ------------  --------  ---------------  --------  -------  --------  ----------  ---
+mutable/webgl          650.1     86.0    17.4     17.7     1.0         0      61.0  59.7     60.9        59.6            0             0.9       0.1              0.3       15/15    0         0              
+reset/webgl            572.2     84.0    33.6     33.7     2.0         40     61.0  0.0      61.0        30.0            91            0.0       0.1              0.4       15/15    0         0              
+open/webgl             463.8     85.0    33.5     33.7     2.0         40     60.9  0.0      60.9        30.0            91            0.0       0.1              0.4       15/15    0         0              
+open-png/webgl         3056.7    172.0   33.5     33.7     2.0         40     60.9  0.0      60.9        32.3            82            0.0       0.1              0.0       15/15    0         0              
+opacity/webgl          2591.2    102.0   18.0     18.1     1.0         0      60.9  59.6     60.9        59.6            0             1.2       1.2              0.0       15/15    0         0              
+mutable-noinval/webgl  481.4     84.0    16.8     16.9     1.0         0      60.9  59.6     60.9        59.6            0             0.1       0.1              0.3       0/15     0         0              
+mutable/canvas         471.1     93.0    16.8     16.9     1.0         0      60.9  59.6     61.0        59.7            0             0.1       0.1              0.3       15/15    0         0              
+reset/canvas           474.5     95.0    33.4     33.6     2.0         40     60.9  0.0      60.9        30.0            91            0.0       0.1              0.4       15/15    0         0              
+open/canvas            460.2     95.0    33.5     33.5     2.0         40     60.9  0.0      60.9        30.0            91            0.0       0.1              0.4       15/15    0         0              
+open-png/canvas        3004.5    169.0   36.1     36.3     2.0         40     60.9  0.0      60.9        31.6            85            0.0       0.1              0.0       15/15    0         0              
+opacity/canvas         1846.1    112.0   16.9     17.0     1.0         0      61.0  59.7     60.9        59.6            0             0.2       0.2              0.0       15/15    0         0              
+mutable-bitmap/webgl   734.2     387.0   17.4     17.6     1.0         0      60.9  59.6     60.9        59.6            0             0.7       0.1              0.0       15/15    0         0              
+mutable-bitmap/canvas  729.7     384.0   16.8     16.9     1.0         0      60.9  59.6     61.0        59.7            0             0.1       0.1              0.0       15/15    0         0              
+
+H2b — annotation swap per slice (mutable tile, decorations on).
+config                            init ms  mem MB  ann p50  ann p95  deco p50  render p50  lat p95  fps@60  shown/s  incoherent  long  err
+--------------------------------  -------  ------  -------  -------  --------  ----------  -------  ------  -------  ----------  ----  ---
+cache/0/canvas                    0.0      95.0    0.0      0.0      0.0       0.0         16.9     60.9    59.6     0           0        
+cache/10/canvas                   33.1     133.0   0.2      0.3      0.3       0.7         17.1     61.0    59.7     0           0        
+cache/50/canvas                   151.0    196.0   0.3      0.6      0.8       2.2         16.9     60.4    57.1     0           1        
+cache/200/canvas                  577.2    260.0   0.9      1.6      2.4       10.4        17.1     15.3    11.7     0           36       
+cache-nocache/10/canvas           31.1     110.0   0.1      0.3      0.3       0.1         17.0     61.0    59.7     0           0        
+cache-nocache/50/canvas           159.4    195.0   0.4      0.4      0.8       0.3         17.0     61.0    59.7     0           0        
+cache-nocache/200/canvas          600.1    362.0   0.9      1.4      2.3       0.8         16.8     60.9    59.2     0           0        
+rebuild-sync/10/canvas            0.0      93.0    0.3      0.4      0.3       0.7         17.0     60.9    59.6     0           0        
+rebuild-sync/50/canvas            0.0      125.0   0.8      1.3      0.8       2.1         17.0     60.3    58.6     0           1        
+rebuild-sync/200/canvas           0.0      207.0   3.2      4.5      2.4       9.4         18.1     22.0    16.7     0           51       
+rebuild-async/10/canvas           0.0      94.0    0.1      0.2      0.3       0.7         16.9     60.9    59.6     0           0        
+rebuild-async/50/canvas           0.0      123.0   0.2      0.4      0.7       2.2         16.9     60.9    58.9     0           0        
+rebuild-async/200/canvas          0.0      205.0   0.8      1.1      2.3       8.4         17.8     21.3    16.0     0           47       
+rebuild-sync-nocache/10/canvas    0.0      94.0    0.3      0.4      0.3       0.1         16.9     60.9    59.6     0           0        
+rebuild-sync-nocache/50/canvas    0.0      125.0   0.8      1.2      0.7       0.3         17.0     61.0    59.6     0           0        
+rebuild-sync-nocache/200/canvas   0.0      199.0   2.5      3.1      2.3       0.8         17.3     60.5    58.9     0           1        
+rebuild-async-nocache/10/canvas   0.0      94.0    0.1      0.1      0.3       0.1         17.0     60.9    59.6     0           0        
+rebuild-async-nocache/50/canvas   0.0      124.0   0.2      0.3      0.8       0.3         17.0     61.0    59.6     0           0        
+rebuild-async-nocache/200/canvas  0.0      202.0   0.7      1.2      2.3       0.8         18.5     60.5    58.5     0           1        
+visibility/10/canvas              62.4     135.0   0.0      0.0      0.3       1.2         16.9     61.0    59.6     0           0        
+visibility/50/canvas              274.9    273.0   0.0      0.0      0.8       5.0         17.1     61.0    54.0     0           0        
+visibility/200/canvas             1103.3   652.0   0.0      0.1      2.5       20.2        18.4     15.6    11.3     0           35       
+cache-nocache/10/webgl            31.2     110.0   0.1      0.2      0.3       0.1         17.8     61.0    59.7     0           0        
+cache-nocache/50/webgl            159.5    195.0   0.3      0.5      0.8       0.3         18.0     60.9    59.6     0           0        
+
+H3 — cine 100 x 800x600 RGB, 3 annotations/frame + live decorations.
+config                           prep ms  mem MB  achieved fps  dropped %  incoherent  time/pixel mismatch  element dropped  apply p95  frame ms p95  err
+-------------------------------  -------  ------  ------------  ---------  ----------  -------------------  ---------------  ---------  ------------  ---
+cine/rgba/canvas/30              384.8    224.0   29.9          0.3        0           -                    -                0.5        16.8             
+cine/rgba/canvas/30              394.7    227.0   29.9          0.3        0           -                    -                0.5        16.7             
+cine/rgba/canvas/30              391.4    223.0   29.9          0.3        0           -                    -                0.5        16.7             
+cine/rgba/canvas/60              389.8    224.0   59.6          0.3        0           -                    -                0.6        16.7             
+cine/rgba/canvas/60              389.4    223.0   59.6          0.3        0           -                    -                0.6        16.8             
+cine/rgba/canvas/60              381.1    223.0   59.6          0.3        0           -                    -                0.8        16.8             
+cine/rgba/webgl/30               393.7    226.0   29.9          0.3        0           -                    -                0.5        16.7             
+cine/rgba/webgl/60               393.2    226.0   59.6          0.3        0           -                    -                0.4        16.7             
+cine/bitmap/canvas/30            489.8    43.0    29.9          0.3        0           -                    -                0.3        16.8             
+cine/bitmap/canvas/30            497.2    41.0    29.9          0.3        0           -                    -                0.3        16.7             
+cine/bitmap/canvas/30            496.6    41.0    29.9          0.3        0           -                    -                0.3        16.7             
+cine/bitmap/canvas/60            492.0    35.0    59.6          0.3        0           -                    -                0.3        16.8             
+cine/bitmap/canvas/60            501.2    42.0    59.6          0.3        0           -                    -                0.3        16.8             
+cine/bitmap/canvas/60            495.1    43.0    59.6          0.3        0           -                    -                0.3        16.7             
+cine/webcodecs/canvas/30         653.0    56.0    30.0          0.0        0           -                    -                0.6        16.7             
+cine/webcodecs/canvas/30         653.7    49.0    29.9          0.0        0           -                    -                0.6        16.8             
+cine/webcodecs/canvas/30         662.6    48.0    29.9          0.0        0           -                    -                0.6        16.7             
+cine/webcodecs/canvas/60         643.1    54.0    59.8          0.0        0           -                    -                0.8        16.7             
+cine/webcodecs/canvas/60         647.0    56.0    59.8          0.0        0           -                    -                0.7        16.7             
+cine/webcodecs/canvas/60         652.3    54.0    59.8          0.0        0           -                    -                0.7        16.7             
+cine/video-nominal/canvas/30     3728.9   544.0   29.8          0.3        0           0                    0                2.2        16.8             
+cine/video-calibrated/canvas/30  3739.2   553.0   29.8          0.0        0           0                    0                2.2        16.8             
+cine/video-nominal/canvas/60     2032.9   549.0   58.4          3.6        268         261                  9                2.2        16.7             
+cine/video-calibrated/canvas/60  2031.4   542.0   56.8          6.3        128         119                  44               2.1        16.8             
+
+Solid binding (public frameCellOptions), median (min-max) over repetitions; passes cold / revisit / window.
+config                             reps  cold slices/s     cold incoh  revisit slices/s  revisit incoh  window slices/s   window incoh  fps (revisit)     sync p95             blank  edit add ms             heap MB              PSS MB         view kept                            err
+---------------------------------  ----  ----------------  ----------  ----------------  -------------  ----------------  ------------  ----------------  -------------------  -----  ----------------------  -------------------  -------------  -----------------------------------  ---
+solid/frame-axis/default/0         3     58.4              0           58.4              0              58.4              0             59.7              0.47 (0.43-0.48)     0      -                       87.5 (84.8-88)       94 (92-98)     yes                                     
+solid/frame-axis/rebuild/10        5     58.4              0           58.4              0              58.4              0             59.7              0.38 (0.36-0.43)     0      4.77 (4.49-4.81)        103.8 (102.7-104.5)  266 (262-274)  yes                                     
+solid/frame-axis/reuse/10          5     58.4              0           58.4              0              58.4              0             59.7              0.4 (0.38-0.46)      0      4.94 (4.64-5.05)        106.8 (104.7-107.1)  289 (287-295)  yes                                     
+solid/slice-ids/default/10         5     58.4              0           58.4              0              58.4              0             59.7              0.38 (0.38-0.42)     0      4.26 (4.13-4.43)        107.9 (100.3-108.5)  273 (271-275)  yes                                     
+solid/frame-axis/rebuild/50        5     58.4              0           58.4              0              58.4              0             59.7              0.44 (0.38-0.56)     0      25.48 (24.77-25.72)     115.1 (112.7-126.9)  361 (359-376)  yes                                     
+solid/frame-axis/reuse/50          5     58.4              0           58.4              0              58.4              0             59.7              0.53 (0.39-0.56)     0      25.5 (23.56-27)         181.4 (181.3-205.4)  486 (483-492)  yes                                     
+solid/slice-ids/default/50         5     58.4              0           58.4              0              58.4              0             59.7              0.43 (0.4-0.54)      0      19.77 (19.08-21.15)     128.3 (117.6-136.5)  368 (366-426)  yes                                     
+solid/frame-axis/rebuild/200       5     48.3 (47-51.2)    0           50.1 (47.2-52.2)  0              52.5 (51.2-52.5)  0             51.1 (48.5-53.1)  0.42 (0.41-0.45)     0      120.67 (116.58-124.67)  186.4 (184.2-195.1)  863 (845-884)  yes                                     
+solid/frame-axis/reuse/200         5     27.9 (26.3-28.2)  0           28 (26.1-28.4)    0              33.3 (32.3-34.9)  0             29 (26.8-29.3)    0.09 (0.08-0.58)     0      119.38 (117.2-124.27)   262.7 (249.7-279.7)  795 (773-859)  yes                                     
+solid/slice-ids/default/200        5     57.4 (57.4-57.7)  0           57.4 (57.1-58)    0              57.4 (57.4-57.7)  0             58.7 (58-59)      0.46 (0.46-0.59)     0      86.17 (84.64-88.33)     229.5 (215.1-231.5)  955 (942-962)  yes                                     
+solid/frame-axis/default/50/limit  5     3.5 (3.2-4.1)     0           3.5 (3.3-3.6)     0              3.6 (3-3.8)       0             4 (3.8-4.1)       23.56 (23.34-24.74)  0      27.3 (27.02-28.2)       123.1 (122.4-147.3)  244 (228-253)  yes                                     
+solid/slice-ids/default/50/limit   5     58.4              0           58.4              0              58.4              0             59.7              0.56 (0.53-0.58)     0      0.93 (0.92-0.94)        133 (115.1-135.5)    361 (359-364)  yes                                     
+solid/frame-axis/objcache/50       3     57.1 (56.4-58)    0           57.1 (57.1-57.7)  0              57.1 (57.1-57.4)  0             58.4 (58.4-58.7)  0.47 (0.45-0.58)     0      26.3 (25.74-26.66)      130 (107.6-132.1)    283 (272-332)  yes                                     
+solid/frame-axis/webgl/10          3     58.4              0           58.4              0              58.4              0             59.7              0.42 (0.42-0.56)     0      4.64 (4.56-4.72)        99.7 (99.2-100.6)    264 (261-271)  yes                                     
+solid/reopen-per-slice/10          1     0                 0           0                 0              0                 0             59.7              4.66                 180    -                       102.7                298            no: {"rotation":0,"zoomOverHome":1}     
+
+wrote ../../../../runs/20261222-092138/frame-axis/results.json

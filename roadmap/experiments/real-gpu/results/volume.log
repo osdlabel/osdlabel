@@ -1,0 +1,452 @@
+[poc-volume] building volume { nx: 512, ny: 512, nz: 400 }
+[poc-volume] cpu reslice
+[poc-volume] worker reslice
+[poc-volume] webgl2 r16i
+[poc-volume] webgl2 r16f
+[poc-volume] webgl2 r32f
+[poc-volume] label maps
+[poc-volume] mpr canvas
+[poc-volume]  loop 0 pan-zoom-axial cpu
+[poc-volume]  loop 0 scroll-axial cpu
+[poc-volume]  loop 0 scroll-coronal cpu
+[poc-volume]  loop 0 scroll-sagittal cpu
+[poc-volume]  loop 0 scroll-sagittal cpu-transposed
+[poc-volume]  loop 0 crosshair cpu
+[poc-volume]  loop 0 crosshair cpu-transposed
+[poc-volume]  loop 0 rotate-oblique cpu
+[poc-volume]  loop 0 rotate-oblique workers
+[poc-volume]  loop 0 scroll-axial workers
+[poc-volume]  loop 0 scroll-sagittal workers
+[poc-volume]  loop 0 crosshair workers
+[poc-volume]  loop 0 rotate-oblique gl
+[poc-volume]  loop 0 scroll-axial gl
+[poc-volume]  loop 1 crosshair cpu
+[poc-volume]  loop 1 crosshair cpu-transposed
+[poc-volume]  loop 1 rotate-oblique cpu
+[poc-volume]  loop 1 rotate-oblique workers
+[poc-volume]  loop 1 scroll-axial workers
+[poc-volume]  loop 1 scroll-sagittal workers
+[poc-volume]  loop 1 crosshair workers
+[poc-volume]  loop 1 rotate-oblique gl
+[poc-volume]  loop 1 scroll-axial gl
+[poc-volume]  loop 1 pan-zoom-axial cpu
+[poc-volume]  loop 1 scroll-axial cpu
+[poc-volume]  loop 1 scroll-coronal cpu
+[poc-volume]  loop 1 scroll-sagittal cpu
+[poc-volume]  loop 1 scroll-sagittal cpu-transposed
+[poc-volume]  loop 2 scroll-sagittal workers
+[poc-volume]  loop 2 crosshair workers
+[poc-volume]  loop 2 rotate-oblique gl
+[poc-volume]  loop 2 scroll-axial gl
+[poc-volume]  loop 2 pan-zoom-axial cpu
+[poc-volume]  loop 2 scroll-axial cpu
+[poc-volume]  loop 2 scroll-coronal cpu
+[poc-volume]  loop 2 scroll-sagittal cpu
+[poc-volume]  loop 2 scroll-sagittal cpu-transposed
+[poc-volume]  loop 2 crosshair cpu
+[poc-volume]  loop 2 crosshair cpu-transposed
+[poc-volume]  loop 2 rotate-oblique cpu
+[poc-volume]  loop 2 rotate-oblique workers
+[poc-volume]  loop 2 scroll-axial workers
+[poc-volume]  sweep 18 0 scroll-axial cpu all
+[poc-volume]  sweep 18 0 scroll-axial cpu changed
+[poc-volume]  sweep 18 0 crosshair cpu all
+[poc-volume]  sweep 18 0 crosshair cpu changed
+[poc-volume]  sweep 18 0 crosshair cpu-transposed changed
+[poc-volume]  sweep 18 1 crosshair cpu all
+[poc-volume]  sweep 18 1 crosshair cpu changed
+[poc-volume]  sweep 18 1 crosshair cpu-transposed changed
+[poc-volume]  sweep 18 1 scroll-axial cpu all
+[poc-volume]  sweep 18 1 scroll-axial cpu changed
+[poc-volume]  sweep 18 2 crosshair cpu-transposed changed
+[poc-volume]  sweep 18 2 scroll-axial cpu all
+[poc-volume]  sweep 18 2 scroll-axial cpu changed
+[poc-volume]  sweep 18 2 crosshair cpu all
+[poc-volume]  sweep 18 2 crosshair cpu changed
+[poc-volume]  sweep 118 0 scroll-axial cpu all
+[poc-volume]  sweep 118 0 scroll-axial cpu changed
+[poc-volume]  sweep 118 0 crosshair cpu all
+[poc-volume]  sweep 118 0 crosshair cpu changed
+[poc-volume]  sweep 118 0 crosshair cpu-transposed changed
+[poc-volume]  sweep 118 1 crosshair cpu all
+[poc-volume]  sweep 118 1 crosshair cpu changed
+[poc-volume]  sweep 118 1 crosshair cpu-transposed changed
+[poc-volume]  sweep 118 1 scroll-axial cpu all
+[poc-volume]  sweep 118 1 scroll-axial cpu changed
+[poc-volume]  sweep 118 2 crosshair cpu-transposed changed
+[poc-volume]  sweep 118 2 scroll-axial cpu all
+[poc-volume]  sweep 118 2 scroll-axial cpu changed
+[poc-volume]  sweep 118 2 crosshair cpu all
+[poc-volume]  sweep 118 2 crosshair cpu changed
+[poc-volume]  sweep 268 0 scroll-axial cpu all
+[poc-volume]  sweep 268 0 scroll-axial cpu changed
+[poc-volume]  sweep 268 0 crosshair cpu all
+[poc-volume]  sweep 268 0 crosshair cpu changed
+[poc-volume]  sweep 268 0 crosshair cpu-transposed changed
+[poc-volume]  sweep 268 1 crosshair cpu all
+[poc-volume]  sweep 268 1 crosshair cpu changed
+[poc-volume]  sweep 268 1 crosshair cpu-transposed changed
+[poc-volume]  sweep 268 1 scroll-axial cpu all
+[poc-volume]  sweep 268 1 scroll-axial cpu changed
+[poc-volume]  sweep 268 2 crosshair cpu-transposed changed
+[poc-volume]  sweep 268 2 scroll-axial cpu all
+[poc-volume]  sweep 268 2 scroll-axial cpu changed
+[poc-volume]  sweep 268 2 crosshair cpu all
+[poc-volume]  sweep 268 2 crosshair cpu changed
+[poc-volume]  sweep 518 0 scroll-axial cpu all
+[poc-volume]  sweep 518 0 scroll-axial cpu changed
+[poc-volume]  sweep 518 0 crosshair cpu all
+[poc-volume]  sweep 518 0 crosshair cpu changed
+[poc-volume]  sweep 518 0 crosshair cpu-transposed changed
+[poc-volume]  sweep 518 1 crosshair cpu all
+[poc-volume]  sweep 518 1 crosshair cpu changed
+[poc-volume]  sweep 518 1 crosshair cpu-transposed changed
+[poc-volume]  sweep 518 1 scroll-axial cpu all
+[poc-volume]  sweep 518 1 scroll-axial cpu changed
+[poc-volume]  sweep 518 2 crosshair cpu-transposed changed
+[poc-volume]  sweep 518 2 scroll-axial cpu all
+[poc-volume]  sweep 518 2 scroll-axial cpu changed
+[poc-volume]  sweep 518 2 crosshair cpu all
+[poc-volume]  sweep 518 2 crosshair cpu changed
+[poc-volume] mpr webgl
+[poc-volume]  loop 0 pan-zoom-axial cpu
+[poc-volume]  loop 0 scroll-axial cpu
+[poc-volume]  loop 0 scroll-coronal cpu
+[poc-volume]  loop 0 scroll-sagittal cpu
+[poc-volume]  loop 0 crosshair cpu
+[poc-volume]  loop 0 rotate-oblique cpu
+[poc-volume]  loop 0 rotate-oblique gl
+[poc-volume] solid ViewerCells
+[poc-volume] solid drawer matrix
+[2m9:58:25 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:58:25 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:58:25 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[2m9:58:25 AM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[39m > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21436:30
+ > WebGLDrawer.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:21349:24
+ > $.World.draw ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:27101:27
+ > drawWorld ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11768:17
+ > updateOnce ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11721:8
+ > updateMulti ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:11622:4
+ > ../../node_modules/.pnpm/openseadragon@5.0.1/node_modules/openseadragon/build/openseadragon/openseadragon.js:10654:8
+
+[poc-volume] pageerror solid.html WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[poc-volume] pageerror solid.html WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[poc-volume] pageerror solid.html WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[poc-volume] pageerror solid.html WegGL error: bad value for gl parameter MAX_TEXTURE_IMAGE_UNITS (null). This could happen
+                        if too many contexts have been created and not released, or there is another problem with the graphics card.
+[poc-volume] niivue
+[poc-volume]  rotate
+[poc-volume]  shared labels
+[poc-volume]  + shared WebGL2 reslicer (composed GPU bill)
+[poc-volume] bundle sizes
+[poc-volume] wrote ../../../../runs/20261222-092138/volume.json
+
+volume 512x512x400 int16 = 200.0 MiB; alloc 0.1 ms, phantom fill 688 ms
+
+## CPU reslice (ms per plane)
+method                         plane     interp   size     path       median  p95   min   max 
+-----------------------------  --------  -------  -------  ---------  ------  ----  ----  ----
+cpu-main                       axial     linear   512x512  gather     0.83    0.88  0.81  0.90
+cpu-main                       axial     nearest  512x512  gather     0.86    0.90  0.82  0.90
+cpu-main                       coronal   linear   512x714  separable  2.18    2.24  1.77  2.26
+cpu-main                       coronal   nearest  512x714  gather     1.24    1.37  1.20  1.42
+cpu-main                       sagittal  linear   512x714  separable  5.26    5.29  5.24  5.32
+cpu-main                       sagittal  nearest  512x714  gather     3.45    3.52  3.42  3.60
+cpu-main                       oblique   linear   512x512  trilinear  4.53    4.74  4.48  4.85
+cpu-main                       oblique   nearest  512x512  nearest    2.23    2.41  2.21  2.43
+cpu-main-scroll                axial     linear   512x512  -          0.94    1.02  0.82  1.06
+cpu-main-scroll                coronal   linear   512x714  -          2.31    2.44  1.95  2.49
+cpu-main-scroll                sagittal  linear   512x714  -          5.45    6.17  4.90  6.29
+cpu-main-scroll-sagittal-copy  sagittal  linear   512x714  -          3.49    3.77  2.75  3.90
+cpu-main-scroll                oblique   linear   512x512  -          5.81    6.06  5.50  6.09
+window-lut                     axial     -        512x512  -          0.25    0.27  0.24  0.27
+putImageData                   axial     -        512x512  -          0.32    0.37  0.31  0.38
+cpu-workers-1                  axial     linear   512x512  -          0.93    1.02  0.86  1.02
+cpu-workers-1                  coronal   linear   512x714  -          2.24    2.34  1.88  2.35
+cpu-workers-1                  sagittal  linear   512x714  -          5.56    5.65  5.48  5.67
+cpu-workers-1                  oblique   linear   512x512  -          4.81    5.24  4.69  5.24
+cpu-workers-2                  axial     linear   512x512  -          0.50    0.53  0.48  0.56
+cpu-workers-2                  coronal   linear   512x714  -          1.27    1.38  1.19  1.49
+cpu-workers-2                  sagittal  linear   512x714  -          2.98    3.15  2.88  3.17
+cpu-workers-2                  oblique   linear   512x512  -          2.49    2.72  2.45  2.73
+cpu-workers-4                  axial     linear   512x512  -          0.52    0.62  0.26  0.84
+cpu-workers-4                  coronal   linear   512x714  -          0.65    0.84  0.51  0.90
+cpu-workers-4                  sagittal  linear   512x714  -          1.79    1.99  1.74  2.06
+cpu-workers-4                  oblique   linear   512x512  -          1.43    1.65  1.35  1.78
+sagittal-major copy: 200 MiB, built in 561 ms
+
+WebGL2 r16i: upload 135 ms, 200 MiB texture, staging 0.0 MiB, SAB view accepted: true, error: null
+
+## WebGL2 r16i reslice (ms, SwiftShader)
+plane     size     submit  draw+finish  draw+readPixels  readPixels only  draw+drawImage  maxGreyDiff  frac>1
+--------  -------  ------  -----------  ---------------  ---------------  --------------  -----------  ------
+axial     512x512  0.000   0.00         1.67             0.88             1.84            1            0.0000
+coronal   512x714  0.000   0.00         0.40             0.30             2.18            1            0.0000
+sagittal  512x714  0.000   0.00         0.34             0.31             2.15            1            0.0000
+oblique   512x512  0.000   0.00         0.31             0.24             2.17            1            0.0000
+
+WebGL2 r16f: upload 226 ms, 200 MiB texture, staging 1.0 MiB, SAB view accepted: null, error: null
+
+## WebGL2 r16f reslice (ms, SwiftShader)
+plane     size     submit  draw+finish  draw+readPixels  readPixels only  draw+drawImage  maxGreyDiff  frac>1
+--------  -------  ------  -----------  ---------------  ---------------  --------------  -----------  ------
+axial     512x512  0.000   0.00         0.30             0.23             2.25            1            0.0000
+coronal   512x714  0.000   0.00         0.33             0.31             2.39            3            0.0004
+sagittal  512x714  0.000   0.00         0.42             0.31             2.46            3            0.0005
+oblique   512x512  0.000   0.00         0.27             0.24             2.27            7            0.0008
+
+WebGL2 r32f: upload 160 ms, 400 MiB texture, staging 1.0 MiB, SAB view accepted: null, error: null
+
+## WebGL2 r32f reslice (ms, SwiftShader)
+plane     size     submit  draw+finish  draw+readPixels  readPixels only  draw+drawImage  maxGreyDiff  frac>1
+--------  -------  ------  -----------  ---------------  ---------------  --------------  -----------  ------
+axial     512x512  0.000   0.00         0.25             0.23             2.17            1            0.0000
+coronal   512x714  0.000   0.00         0.38             0.31             2.35            3            0.0003
+sagittal  512x714  0.000   0.00         0.41             0.30             2.29            3            0.0005
+oblique   512x512  0.000   0.00         0.29             0.23             2.16            7            0.0008
+
+## Label maps (ms; paint = per stamp, 24 warm reps / 20 cold trials)
+op                   state  plane     algorithm                       repr                    n   median  p95  
+-------------------  -----  --------  ------------------------------  ----------------------  --  ------  -----
+paint-stamp          warm   axial     voxel                           dense                   24  0.046   0.047
+paint-stamp          cold   axial     voxel                           dense                   20  0.046   0.611
+paint-stamp          warm   axial     voxel                           slice-masks             24  0.054   0.057
+paint-stamp          cold   axial     voxel                           slice-masks             20  0.058   0.249
+paint-stamp          warm   axial     span                            dense                   24  0.008   0.011
+paint-stamp          cold   axial     span                            dense                   20  0.010   0.126
+paint-stamp          warm   axial     span                            slice-masks             24  0.011   0.013
+paint-stamp          cold   axial     span                            slice-masks             20  0.025   0.070
+paint-stamp          warm   axial     span                            bricked                 24  0.009   0.010
+paint-stamp          cold   axial     span                            bricked                 20  0.015   0.059
+paint-stamp          warm   coronal   voxel                           dense                   24  0.042   0.044
+paint-stamp          cold   coronal   voxel                           dense                   20  0.049   0.060
+paint-stamp          warm   coronal   voxel                           slice-masks             24  0.047   0.051
+paint-stamp          cold   coronal   voxel                           slice-masks             20  0.096   0.118
+paint-stamp          warm   coronal   span                            dense                   24  0.007   0.009
+paint-stamp          cold   coronal   span                            dense                   20  0.008   0.100
+paint-stamp          warm   coronal   span                            slice-masks             24  0.009   0.013
+paint-stamp          cold   coronal   span                            slice-masks             20  0.028   0.043
+paint-stamp          warm   coronal   span                            bricked                 24  0.008   0.010
+paint-stamp          cold   coronal   span                            bricked                 20  0.010   0.021
+paint-stamp          warm   sagittal  voxel                           dense                   24  0.057   0.060
+paint-stamp          cold   sagittal  voxel                           dense                   20  0.088   0.100
+paint-stamp          warm   sagittal  voxel                           slice-masks             24  0.058   0.060
+paint-stamp          cold   sagittal  voxel                           slice-masks             20  0.077   0.084
+paint-stamp          warm   sagittal  span                            dense                   24  0.030   0.033
+paint-stamp          cold   sagittal  span                            dense                   20  0.055   0.110
+paint-stamp          warm   sagittal  span                            slice-masks             24  0.029   0.030
+paint-stamp          cold   sagittal  span                            slice-masks             20  0.059   0.096
+paint-stamp          warm   sagittal  span                            bricked                 24  0.032   0.034
+paint-stamp          cold   sagittal  span                            bricked                 20  0.043   0.088
+paint-stamp          warm   oblique   voxel                           dense                   24  0.046   0.047
+paint-stamp          cold   oblique   voxel                           dense                   20  0.056   0.073
+paint-stamp          warm   oblique   voxel                           slice-masks             24  0.049   0.051
+paint-stamp          cold   oblique   voxel                           slice-masks             20  0.094   0.109
+paint-stamp          warm   oblique   span                            dense                   24  0.025   0.028
+paint-stamp          cold   oblique   span                            dense                   20  0.029   0.086
+paint-stamp          warm   oblique   span                            slice-masks             24  0.027   0.029
+paint-stamp          cold   oblique   span                            slice-masks             20  0.045   0.049
+paint-stamp          warm   oblique   span                            bricked                 24  0.027   0.029
+paint-stamp          cold   oblique   span                            bricked                 20  0.029   0.041
+paint-stamp          warm   axial     mask-stampCircle                slice-masks             24  0.006   0.008
+paint-stamp          warm   axial     span (paired with stampCircle)  dense                   24  0.008   0.010
+reslice-for-display  -      axial     -                               dense                   24  1.970   1.985
+reslice-for-display  -      axial     -                               dense-lazily-committed  24  1.960   1.985
+reslice-for-display  -      axial     -                               slice-masks             24  2.760   2.810
+reslice-for-display  -      axial     -                               bricked                 24  2.170   2.180
+reslice-for-display  -      coronal   -                               dense                   24  2.735   2.775
+reslice-for-display  -      coronal   -                               dense-lazily-committed  24  2.735   2.750
+reslice-for-display  -      coronal   -                               slice-masks             24  3.325   3.350
+reslice-for-display  -      coronal   -                               bricked                 24  3.005   3.025
+reslice-for-display  -      sagittal  -                               dense                   24  4.830   4.875
+reslice-for-display  -      sagittal  -                               dense-lazily-committed  24  2.695   2.810
+reslice-for-display  -      sagittal  -                               slice-masks             24  3.300   3.355
+reslice-for-display  -      sagittal  -                               bricked                 24  3.015   3.040
+reslice-for-display  -      oblique   -                               dense                   24  2.170   2.310
+reslice-for-display  -      oblique   -                               dense-lazily-committed  24  2.120   2.165
+reslice-for-display  -      oblique   -                               slice-masks             24  2.985   3.010
+reslice-for-display  -      oblique   -                               bricked                 24  2.700   2.720
+label memory: dense 100.0 MiB (pre-touch 51 ms), slice masks 3.81 MiB in 72 masks, bricked 3.03 MiB in 96 of 3328 bricks; painted 49640 voxels, representation mismatches 0, brick mismatches 0, algorithm mismatches 0
+
+## MPR frame loop, drawer=canvas (medians over reps; ms)
+scenario         method          deco  ann  n  fps med  fps range  frame p95  update med  update p95  reslice  upload  osdDraw  fabric  decor  decor p95  providers  layer  renderAll  #decor
+---------------  --------------  ----  ---  -  -------  ---------  ---------  ----------  ----------  -------  ------  -------  ------  -----  ---------  ---------  -----  ---------  ------
+pan-zoom-axial   cpu             all   18   3  60.0     60.0-60.0  16.8       0.02        0.03        NaN      NaN     NaN      NaN     NaN    NaN        NaN        NaN    NaN        0     
+scroll-axial     cpu             all   18   3  60.0     60.0-60.0  16.8       1.77        2.06        0.82     0.29    0.06     0.06    0.52   0.78       0.05       0.34   0.13       31    
+scroll-coronal   cpu             all   18   3  60.0     60.0-60.0  16.8       3.16        3.49        2.09     0.40    0.06     0.06    0.54   0.71       0.05       0.38   0.13       37    
+scroll-sagittal  cpu             all   18   3  60.0     60.0-60.0  16.8       6.64        7.53        5.44     0.41    0.07     0.06    0.55   0.63       0.06       0.37   0.11       37    
+scroll-sagittal  cpu-transposed  all   18   3  60.0     47.4-60.0  16.7       4.31        4.60        3.29     0.40    0.06     0.06    0.52   0.59       0.05       0.36   0.10       37    
+crosshair        cpu             all   18   3  60.0     60.0-60.0  16.8       10.06       11.15       8.28     1.07    0.12     0.10    0.33   0.53       0.04       0.21   0.07       31    
+crosshair        cpu-transposed  all   18   3  60.0     60.0-60.0  16.8       7.76        8.40        6.17     1.06    0.10     0.09    0.33   0.53       0.04       0.21   0.06       31    
+rotate-oblique   cpu             all   18   3  60.0     60.0-60.0  16.8       7.81        8.60        6.71     0.30    0.07     0.06    0.64   0.69       0.06       0.43   0.15       39    
+rotate-oblique   workers         all   18   3  60.0     60.0-60.0  16.8       4.06        4.44        2.96     0.29    0.06     0.06    0.64   0.69       0.06       0.43   0.14       40    
+scroll-axial     workers         all   18   3  60.0     60.0-60.0  16.8       1.65        2.03        0.59     0.31    0.06     0.06    0.54   0.62       0.05       0.35   0.13       34    
+scroll-sagittal  workers         all   18   3  60.0     60.0-60.0  16.8       4.00        4.46        2.90     0.41    0.06     0.06    0.55   0.63       0.05       0.38   0.11       40    
+crosshair        workers         all   18   3  60.0     60.0-60.0  16.8       5.16        5.85        6.34     1.20    0.16     0.10    0.34   0.56       0.04       0.23   0.07       34    
+rotate-oblique   gl              all   18   3  60.0     52.2-60.0  16.8       0.84        1.02        0.03     0.05    0.07     0.06    0.62   0.75       0.06       0.42   0.14       37    
+scroll-axial     gl              all   18   3  60.0     60.0-60.0  16.8       0.74        1.14        0.03     0.05    0.07     0.06    0.52   0.81       0.05       0.33   0.13       31    
+
+## MPR annotation-count sweep, drawer=canvas (medians over reps; ms)
+scenario      method          deco     ann  n  fps med  fps range  frame p95  update med  update p95  reslice  upload  osdDraw  fabric  decor  decor p95  providers  layer  renderAll  #decor
+------------  --------------  -------  ---  -  -------  ---------  ---------  ----------  ----------  -------  ------  -------  ------  -----  ---------  ---------  -----  ---------  ------
+scroll-axial  cpu             all      18   3  60.0     60.0-60.0  16.8       1.77        1.91        0.83     0.29    0.06     0.05    0.51   0.57       0.05       0.33   0.12       31    
+scroll-axial  cpu             changed  18   3  60.0     60.0-60.0  16.8       1.58        1.80        0.83     0.29    0.06     0.05    0.31   0.36       0.03       0.16   0.13       31    
+crosshair     cpu             all      18   3  60.0     60.0-60.0  16.8       10.20       12.40       8.60     1.06    0.11     0.10    0.35   0.51       0.04       0.23   0.06       31    
+crosshair     cpu             changed  18   3  60.0     60.0-60.0  16.8       9.75        10.94       8.17     1.05    0.11     0.09    0.28   0.47       0.04       0.18   0.06       31    
+crosshair     cpu-transposed  changed  18   3  60.0     60.0-60.0  16.7       7.64        8.17        6.10     1.04    0.10     0.09    0.28   0.48       0.04       0.18   0.06       31    
+scroll-axial  cpu             all      118  3  60.0     60.0-60.0  16.8       2.58        2.89        0.82     0.29    0.06     0.08    1.26   1.38       0.13       0.90   0.23       91    
+scroll-axial  cpu             changed  118  3  60.0     60.0-60.0  16.8       1.75        1.98        0.83     0.29    0.06     0.08    0.45   0.50       0.04       0.17   0.24       91    
+crosshair     cpu             all      118  3  60.0     60.0-60.0  16.8       11.00       12.57       8.29     1.07    0.11     0.25    1.14   1.44       0.13       0.81   0.18       92    
+crosshair     cpu             changed  118  3  60.0     60.0-60.0  16.7       11.29       14.63       8.67     1.07    0.10     0.25    1.10   2.04       0.11       0.77   0.20       92    
+crosshair     cpu-transposed  changed  118  3  60.0     60.0-60.0  16.7       9.02        10.78       6.32     1.07    0.10     0.28    1.13   2.17       0.11       0.81   0.21       92    
+scroll-axial  cpu             all      268  3  60.0     60.0-60.0  16.8       3.77        3.98        0.82     0.29    0.06     0.25    2.33   2.47       0.23       1.69   0.40       182   
+scroll-axial  cpu             changed  268  3  60.0     60.0-60.0  16.7       2.11        2.30        0.83     0.29    0.06     0.25    0.66   0.76       0.05       0.18   0.43       182   
+crosshair     cpu             all      268  3  60.0     60.0-60.0  16.8       12.55       13.97       8.43     1.06    0.10     0.50    2.35   2.63       0.24       1.73   0.40       184   
+crosshair     cpu             changed  268  3  60.0     60.0-60.0  16.8       12.51       14.24       8.60     1.08    0.10     0.50    2.17   2.73       0.19       1.57   0.40       184   
+crosshair     cpu-transposed  changed  268  3  60.0     60.0-60.0  16.8       10.35       11.11       6.36     1.07    0.10     0.50    2.25   2.59       0.19       1.65   0.41       184   
+scroll-axial  cpu             all      518  3  60.0     60.0-60.0  16.7       5.98        6.74        0.82     0.65    0.06     0.27    4.19   4.94       0.40       3.10   0.67       338   
+scroll-axial  cpu             changed  518  3  60.0     60.0-60.0  16.8       2.79        2.94        0.82     0.65    0.06     0.31    0.97   1.04       0.06       0.20   0.70       338   
+crosshair     cpu             all      518  3  56.3     55.0-58.1  33.4       17.38       18.82       9.00     2.63    0.11     0.89    4.58   5.61       0.42       3.39   0.74       340   
+crosshair     cpu             changed  518  3  57.1     56.7-57.1  33.3       16.88       18.08       8.99     2.62    0.10     0.89    4.07   4.54       0.33       2.99   0.73       340   
+crosshair     cpu-transposed  changed  518  3  60.0     60.0-60.0  16.7       14.51       15.44       6.63     2.63    0.09     0.89    4.19   4.49       0.34       3.07   0.76       340   
+sagittal-major copy: 200 MiB, built in 560 ms
+cross-view check: 13 passed, 0 failed
+  PASS rectangle committed by RectangleTool
+  PASS point committed by PointTool
+  PASS axial rectangle shows as one segment in coronal, at its row and edges
+  PASS axial rectangle shows as one segment in sagittal, at its row and edges
+  PASS committed rectangle matches the drag targets within 1 px
+  PASS axial rectangle shows in the oblique cell as one segment in the axial plane, ending on the rectangle
+  PASS axial rectangle is a native Fabric object in axial
+  PASS coronal point shows as a marker in axial (within half a slice)
+  PASS coronal point is absent from sagittal (26 voxels away)
+  PASS marker DOM element is placed at imageToScreen(anchor)
+  PASS every cell draws reference lines for the other three planes
+  PASS after scrolling one slice the rectangle leaves the axial view
+  PASS plane ids of all four cells decode to their planes and re-encode identically
+contexts: {"created":1,"lost":0,"live":1,"byKind":{"webgl2":1}}
+GL allocations (bytes): {"R16F":209715200}
+
+## MPR frame loop, drawer=webgl (ms)
+scenario         method  deco  ann  fps(rAF)  frame p95  update med  update p95  render  reslice  upload  osdDraw  fabric  decor  decor p95  providers  layer  renderAll  #decor
+---------------  ------  ----  ---  --------  ---------  ----------  ----------  ------  -------  ------  -------  ------  -----  ---------  ---------  -----  ---------  ------
+pan-zoom-axial   cpu     all   18   60.0      16.76      0.02        0.04        NaN     NaN      NaN     NaN      NaN     NaN    NaN        NaN        NaN    NaN        0     
+scroll-axial     cpu     all   18   60.0      16.77      2.61        3.11        1.90    0.83     0.33    0.72     0.06    0.63   1.10       0.07       0.39   0.16       31    
+scroll-coronal   cpu     all   18   60.0      16.75      4.17        4.43        3.48    2.15     0.45    0.88     0.06    0.63   0.73       0.06       0.41   0.15       37    
+scroll-sagittal  cpu     all   18   60.0      16.74      7.41        8.45        6.79    5.50     0.44    0.85     0.06    0.54   0.63       0.05       0.37   0.12       37    
+crosshair        cpu     all   18   60.0      16.72      14.13       15.63       13.65   8.94     2.60    1.98     0.10    0.35   0.64       0.05       0.23   0.08       31    
+rotate-oblique   cpu     all   18   60.0      16.71      8.79        9.70        8.06    6.64     0.69    0.69     0.06    0.67   0.72       0.06       0.45   0.15       39    
+rotate-oblique   gl      all   18   54.1      16.76      5.00        7.55        4.23    0.03     0.27    3.85     0.06    0.64   0.80       0.05       0.45   0.13       40    
+cross-view check: 13 passed, 0 failed
+  PASS rectangle committed by RectangleTool
+  PASS point committed by PointTool
+  PASS axial rectangle shows as one segment in coronal, at its row and edges
+  PASS axial rectangle shows as one segment in sagittal, at its row and edges
+  PASS committed rectangle matches the drag targets within 1 px
+  PASS axial rectangle shows in the oblique cell as one segment in the axial plane, ending on the rectangle
+  PASS axial rectangle is a native Fabric object in axial
+  PASS coronal point shows as a marker in axial (within half a slice)
+  PASS coronal point is absent from sagittal (26 voxels away)
+  PASS marker DOM element is placed at imageToScreen(anchor)
+  PASS every cell draws reference lines for the other three planes
+  PASS after scrolling one slice the rectangle leaves the axial view
+  PASS plane ids of all four cells decode to their planes and re-encode identically
+contexts: {"created":9,"lost":4,"live":5,"byKind":{"webgl":8,"webgl2":1}}
+GL allocations (bytes): {"buffer":15744,"RGBA/8bit":9216000,"R16F":209715200}
+
+## Stock Solid ViewerCells: 10 passed, 0 failed
+  PASS plane image ids use the reversible orthogonal form
+  PASS rectangle stored under the axial plane image id
+  PASS point stored under the coronal plane image id
+  PASS every stored image id decodes to the grid slice it was drawn on
+  PASS axial rectangle projected into coronal by the shared provider
+  PASS axial rectangle projected into sagittal by the shared provider
+  PASS coronal point projected into axial as a marker
+  PASS rectangle is a native annotation object in the axial cell
+  PASS each cell draws reference lines for the two other planes
+  PASS after scrolling away and back the rectangle is native again
+scroll: 60.0 fps, frame median 16.66 ms, setImageSource (Solid effects) 0.52 ms, reslice+redraw 1.13 ms, provider runs/frame 3.0; contexts {"created":6,"live":3,"lost":3,"byKind":{"webgl":6}}
+
+## Stock Solid ViewerCells by OSD drawer and cell count (scroll cell 0)
+drawer   cells  fps   frame med  frame p95  redraw med  Solid sync  ctx created  ctx live  ctx lost  errors
+-------  -----  ----  ---------  ---------  ----------  ----------  -----------  --------  --------  ------
+default  3      60.0  16.7       16.7       1.14        0.40        6            3         3         0     
+default  8      60.0  16.7       16.8       1.13        0.54        16           8         8         0     
+default  16     60.0  16.7       16.8       1.13        0.79        32           16        16        0     
+default  20     60.0  16.7       16.8       1.13        1.01        40           16        20        4     
+canvas   3      60.0  16.7       16.7       1.15        0.36        0            0         0         0     
+canvas   8      60.0  16.7       16.7       1.15        0.50        0            0         0         0     
+canvas   16     60.0  16.7       16.8       1.16        0.79        0            0         0         0     
+canvas   20     60.0  16.7       16.8       1.16        0.96        0            0         0         0     
+
+## Niivue 3D cell
+setup: {"version":"1.0.0-rc.37","attachMs":589.0649999999441,"nii2volumeMs":205.9550000000745,"addVolumeAndFirstFramesMs":144.56000000005588,"imgIsOurArray":true,"imgSharesOurBuffer":true,"imgType":"Int16Array","imgBufferIsShared":true}
+contexts: {"before3D":0,"created":1,"live":1,"lost":0,"byKind":{"webgl2":1}} final: {"created":2,"live":2,"lost":0,"byKind":{"webgl2":2}}
+rotate: 59.50 fps (SwiftShader), frame median 16.67 ms; overlay re-projection 0.260 ms for 190 vertices
+shared labels: {"ok":true,"createEmptyDrawingMs":270.16500000003725,"bitmapBytes":104857600,"paintedVoxels":11808,"paintMs":3.140000000130385,"niivueStillHoldsSameBitmap":true,"refreshAndTwoFramesMs":338.29000000003725,"tint2DPerCellMs":4.903333333476136,"uaMemoryDeltaBytes":522634298,"uaMemoryDeltaAfterGcBytes":522612510,"gcAvailable":true,"glMemoryAfterDrawing":{"liveBytes":1469736404,"peakBytes":1469736404,"byKind":{"texture":1469581452,"buffer":154952},"byFormat":{"RGBA/8bit":1575048,"buffer":154952,"R16I":209715200,"RGBA8":1258291200,"R32F":4},"volumeTextures":["texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texStorage3D 3D 512x512x400 R16I levels 1","texStorage3D 3D 512x512x400 RGBA8 levels 1","texStorage3D 3D 1x1x1 R32F levels 1","texImage3D 512x512x400 RGBA8 level 0","texImage3D 512x512x400 RGBA8 level 0"]}}
+GL allocations after volume: 602 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 400, R32F 0)
+GL allocations after drawing: 1402 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 1200, R32F 0)
+GL allocations + shared r16f reslicer: 1602 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 1200, R32F 0, R16F 200); contexts {"created":2,"live":2,"lost":0}
+overlay accuracy (px): az 30: 0.66, az 110: 0.18, az 200: 0.38, az 290: 0.95
+
+## Bundle size (production, minified)
+entry              min KiB  gzip KiB  error
+-----------------  -------  --------  -----
+niivue-webgl2      1514     449            
+osdlabel-mpr-cell  706      173            
+new-packages       31       10             
+
+## Process memory (MiB PSS)
+label                   renderer  gpu-process  browser
+----------------------  --------  -----------  -------
+bench:start             68        62           98     
+bench:volume-built      284       100          100    
+bench:gl-r16i-uploaded  557       354          101    
+bench:gl-r16i-disposed  557       354          101    
+bench:gl-r16f-uploaded  572       354          101    
+bench:gl-r16f-disposed  572       355          101    
+bench:gl-r32f-uploaded  586       359          101    
+bench:gl-r32f-disposed  586       359          101    
+bench:labels            568       359          101    
+mpr-canvas:setup        320       151          103    
+mpr-canvas:after-loops  686       179          104    
+mpr-webgl:setup         322       161          105    
+mpr-webgl:after-loops   373       181          105    
+solid:after             335       163          106    
+solid:drawer-matrix     12        170          108    
+niivue:start            110       160          109    
+niivue:setup            328       318          106    
+niivue:labels           723       1196         105    
+niivue:+reslicer        736       1204         108    
