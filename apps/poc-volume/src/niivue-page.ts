@@ -37,7 +37,7 @@ import {
 } from '@osdlabel/spatial';
 import { buildWindowLut, paintDisc, resliceLabels, type LabelVolume } from '@osdlabel/volume';
 import { installGlMemoryTracker } from './gl-memory.js';
-import { GlReslicer, type GlTextureFormat } from './gl-reslicer.js';
+import { GlReslicer, glErrorText, type GlTextureFormat } from './gl-reslicer.js';
 import { createCell, renderPlane, type MprCell } from './mpr-cell.js';
 import { planeFor, type PlaneKind } from './planes.js';
 import { seedAnnotations } from './seed-annotations.js';
@@ -187,11 +187,17 @@ function reproject3D(): [number, number] {
   return [n, performance.now() - t0];
 }
 
+/** A pending GL error in Niivue's context (it does not report failed uploads itself). */
+function niivueGlError(): string | null {
+  const gl = nv.canvas?.getContext('webgl2');
+  return gl ? glErrorText(gl) : 'no WebGL2 context';
+}
+
 // ── setup / experiments ─────────────────────────────────────────────────
 
 async function setup(): Promise<Record<string, unknown>> {
   const mem0 = await uaMemory();
-  built = buildVolume();
+  built = await buildVolume();
   const g = built.volume.grid;
   const grid = document.getElementById('grid')!;
   // Niivue cell first (top-left).
@@ -276,6 +282,7 @@ async function setup(): Promise<Record<string, unknown>> {
   const t2 = performance.now();
   const held = nv.volumes[0]?.img ?? null;
   const glAfterVolume = glMemory.snapshot();
+  const glError = niivueGlError();
   const mem2 = await uaMemory();
   build3DOverlayModel();
   await nextFrame();
@@ -285,6 +292,7 @@ async function setup(): Promise<Record<string, unknown>> {
     volumeBytes: built.buffer.byteLength,
     niivue: {
       version: '1.0.0-rc.37',
+      glError,
       attachMs: t1 - t0,
       nii2volumeMs: tNii - t1,
       addVolumeAndFirstFramesMs: t2 - tNii,
@@ -385,6 +393,7 @@ async function sharedLabels(): Promise<Record<string, unknown>> {
   await nextFrame();
   const refreshMs = performance.now() - tRefresh;
   const glAfterDrawing = glMemory.snapshot();
+  const glError = niivueGlError();
   // 2D: put the slices through the blob and composite the label map.
   for (const c of cells.values()) {
     c.frame =
@@ -409,6 +418,7 @@ async function sharedLabels(): Promise<Record<string, unknown>> {
   const memAfterGc = await uaMemory();
   return {
     ok: true,
+    glError,
     createEmptyDrawingMs: tCreate,
     bitmapBytes: bitmap.byteLength,
     paintedVoxels: voxels,
@@ -500,7 +510,7 @@ let reslicer: GlReslicer | null = null;
 function addReslicer(format: GlTextureFormat): Record<string, unknown> {
   const before = glMemory.snapshot();
   reslicer?.dispose();
-  reslicer = new GlReslicer(1024, 1024);
+  reslicer = GlReslicer.forPlanes([...cells.values()].map((c) => c.frame));
   const upload = reslicer.upload(built.volume, format);
   return {
     format,

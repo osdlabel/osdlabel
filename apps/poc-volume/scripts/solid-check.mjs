@@ -4,9 +4,12 @@
  * with the binding's own tool wiring, check the other cells' projections,
  * then time slice scrolling through the binding's reactive path.
  */
-export async function solidCheck(page, call, dims, frames) {
+export async function solidCheck(page, call, dims, spacing, frames) {
   const { nx, ny, nz } = dims;
-  const rowOfK = (k) => ((nz - 0.5 - k) * 1.25) / 0.7;
+  const [sx, sy, sz] = spacing;
+  const s = Math.min(sx, sy); // axial pixel size; the others below
+  const pxOf = (kind) => Math.min(kind === 'coronal' ? sx : sy, sz);
+  const rowOfK = (k, kind) => ((nz - 0.5 - k) * sz) / pxOf(kind);
   const kAx = Math.floor(nz / 2);
   const jCor = Math.floor(ny / 2);
   await page.waitForFunction(() => window.__poc.ready(), null, { timeout: 60000 });
@@ -20,8 +23,8 @@ export async function solidCheck(page, call, dims, frames) {
   await call(page, 'setActiveCell', 0);
   await call(page, 'setTool', 'rectangle');
   await page.waitForTimeout(200);
-  const r1 = { x: 0.3 * nx, y: 0.3 * ny };
-  const r2 = { x: 0.6 * nx, y: 0.55 * ny };
+  const r1 = { x: (0.3 * nx * sx) / s, y: (0.3 * ny * sy) / s };
+  const r2 = { x: (0.6 * nx * sx) / s, y: (0.55 * ny * sy) / s };
   const [p, q] = await call(page, 'cellGeometry', 0, [r1, r2]);
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
@@ -35,7 +38,9 @@ export async function solidCheck(page, call, dims, frames) {
   await call(page, 'setTool', 'point');
   await page.waitForTimeout(200);
   const iPt = Math.round(0.45 * nx);
-  const [c] = await call(page, 'cellGeometry', 1, [{ x: iPt + 0.5, y: rowOfK(kAx) }]);
+  const [c] = await call(page, 'cellGeometry', 1, [
+    { x: ((iPt + 0.5) * sx) / pxOf('coronal'), y: rowOfK(kAx, 'coronal') },
+  ]);
   await page.mouse.move(c.x, c.y);
   await page.mouse.down();
   await page.mouse.up();
@@ -69,9 +74,8 @@ export async function solidCheck(page, call, dims, frames) {
   const seen = await call(page, 'inspect');
   for (const i of [1, 2]) {
     const yellow = seen[i].decorationLines.filter((l) => l.stroke === '#ffd400');
-    const hit = yellow.find(
-      (l) => Math.abs(l.y1 - rowOfK(kAx)) < 0.01 && Math.abs(l.y2 - rowOfK(kAx)) < 0.01,
-    );
+    const row = rowOfK(kAx, seen[i].kind);
+    const hit = yellow.find((l) => Math.abs(l.y1 - row) < 0.01 && Math.abs(l.y2 - row) < 0.01);
     check(`axial rectangle projected into ${seen[i].kind} by the shared provider`, hit, {
       yellow: yellow.length,
       hit,

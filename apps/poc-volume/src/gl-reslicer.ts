@@ -79,6 +79,15 @@ export interface UploadReport {
   readonly error: string | null;
 }
 
+/** The context's pending error as text, or null. A lost context counts as an error. */
+export function glErrorText(gl: WebGL2RenderingContext): string | null {
+  const e = gl.getError();
+  if (e === gl.NO_ERROR) return null;
+  if (e === gl.OUT_OF_MEMORY) return 'GL out of memory';
+  if (e === gl.CONTEXT_LOST_WEBGL) return 'WebGL context lost (often GPU memory exhaustion)';
+  return `GL error 0x${e.toString(16)}`;
+}
+
 export class GlReslicer {
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
@@ -99,6 +108,20 @@ export class GlReslicer {
     });
     if (!gl) throw new Error('WebGL2 unavailable');
     this.gl = gl;
+  }
+
+  /** A reslicer whose canvas fits every plane (at least 1024 x 1024). */
+  static forPlanes(planes: readonly { width: number; height: number }[]): GlReslicer {
+    const r = new GlReslicer(
+      Math.max(1024, ...planes.map((p) => p.width)),
+      Math.max(1024, ...planes.map((p) => p.height)),
+    );
+    const { width, height } = r.canvas;
+    if (r.gl.drawingBufferWidth < width || r.gl.drawingBufferHeight < height) {
+      r.release();
+      throw new Error(`the browser cannot give the reslicer a ${width}x${height} drawing buffer`);
+    }
+    return r;
   }
 
   info(): Record<string, unknown> {
@@ -122,9 +145,19 @@ export class GlReslicer {
     this.dims = [nx, ny, nz];
     this.format = format;
     const t0 = performance.now();
+    const max3D = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) as number;
+    if (Math.max(nx, ny, nz) > max3D) {
+      return {
+        format,
+        ms: 0,
+        gpuBytes: 0,
+        stagingBytes: 0,
+        sharedViewAccepted: null,
+        error: `${nx}x${ny}x${nz} exceeds this GPU's MAX_3D_TEXTURE_SIZE of ${max3D}`,
+      };
+    }
     let sharedViewAccepted: boolean | null = null;
     let stagingBytes = 0;
-    let error: string | null = null;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_3D, tex);
     const filter = format === 'r16i' ? gl.NEAREST : gl.LINEAR;
@@ -136,8 +169,15 @@ export class GlReslicer {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     const internal = format === 'r16i' ? gl.R16I : format === 'r16f' ? gl.R16F : gl.R32F;
     gl.texStorage3D(gl.TEXTURE_3D, 1, internal, nx, ny, nz);
+    const refused = glErrorText(gl);
+    const gpuBytes = nx * ny * nz * (format === 'r32f' ? 4 : 2);
+    let error = refused
+      ? `the GPU refused a ${nx}x${ny}x${nz} ${format} texture (${Math.round(gpuBytes / 2 ** 20)} MiB): ${refused}`
+      : null;
     try {
-      if (format === 'r16i') {
+      if (error) {
+        // No storage: every upload would fail with the same cause.
+      } else if (format === 'r16i') {
         for (let k = 0; k < nz; k++) {
           const s = volume.slices[k]!;
           if (k === 0) {
@@ -169,14 +209,14 @@ export class GlReslicer {
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }
-    const glErr = gl.getError();
-    if (glErr !== gl.NO_ERROR && !error) error = `GL error 0x${glErr.toString(16)}`;
+    const glError = glErrorText(gl);
+    error ??= glError;
     this.texture = tex;
-    this.buildProgram(format);
+    if (!error) this.buildProgram(format);
     return {
       format,
       ms: performance.now() - t0,
-      gpuBytes: nx * ny * nz * (format === 'r32f' ? 4 : 2),
+      gpuBytes,
       stagingBytes,
       sharedViewAccepted,
       error,
@@ -252,6 +292,12 @@ export class GlReslicer {
 
   get currentFormat(): GlTextureFormat {
     return this.format;
+  }
+
+  /** Free the texture and the context itself. */
+  release(): void {
+    this.dispose();
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   dispose(): void {

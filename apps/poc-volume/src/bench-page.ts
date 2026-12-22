@@ -76,9 +76,10 @@ function size(f: PlaneFrame): string {
 
 async function build(): Promise<Record<string, unknown>> {
   const before = await uaMemory();
-  built = buildVolume();
+  built = await buildVolume();
   const after = await uaMemory();
   return {
+    source: built.source,
     dims: built.volume.grid.dimensions,
     spacing: built.volume.grid.spacing,
     bytes: built.buffer.byteLength,
@@ -233,7 +234,7 @@ let gl: GlReslicer | null = null;
 function glRun(format: GlTextureFormat, reps: number): Record<string, unknown> {
   const { volume } = vol();
   const grid = volume.grid;
-  gl ??= new GlReslicer(1024, 1024);
+  gl ??= GlReslicer.forPlanes(KINDS.map((k) => planeFor(grid, k)));
   const upload = gl.upload(volume, format);
   const glMemoryAfterUpload = glMemory.snapshot();
   const rows: Record<string, unknown>[] = [];

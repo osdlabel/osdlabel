@@ -79,7 +79,7 @@ export function aggregateLoops(loops) {
 export function printSummary(r) {
   if (r.build) {
     console.log(
-      `\nvolume ${r.build.dims.join('x')} int16 = ${f(r.build.bytes / 2 ** 20, 1)} MiB; alloc ${f(r.build.allocMs, 1)} ms, phantom fill ${f(r.build.fillMs, 0)} ms`,
+      `\nvolume ${r.build.dims.join('x')} int16 = ${f(r.build.bytes / 2 ** 20, 1)} MiB; ${r.build.source === 'nifti' ? `from ${r.meta.volume.file}; ` : ''}alloc ${f(r.build.allocMs, 1)} ms, ${r.build.source === 'nifti' ? 'read' : 'phantom fill'} ${f(r.build.fillMs, 0)} ms`,
     );
   }
   table(
@@ -240,7 +240,7 @@ export function printSummary(r) {
       ['errors', (x) => (x.error ? x.error.slice(0, 60) : (x.pageErrors ?? []).length)],
     ]);
   }
-  if (r.niivue) {
+  if (r.niivue?.setup) {
     const n = r.niivue;
     console.log('\n## Niivue 3D cell');
     console.log('setup:', JSON.stringify(n.setup.niivue));
@@ -250,10 +250,11 @@ export function printSummary(r) {
       'final:',
       JSON.stringify(n.contexts),
     );
-    console.log(
-      `rotate: ${f(n.rotate.fps, 2)} fps (SwiftShader), frame median ${f(n.rotate.frameMs.median)} ms; overlay re-projection ${f(n.rotate.reprojectMs.median, 3)} ms for ${n.setup.overlay3D.vertices} vertices`,
-    );
-    console.log('shared labels:', JSON.stringify(n.labels));
+    if (n.rotate)
+      console.log(
+        `rotate: ${f(n.rotate.fps, 2)} fps (SwiftShader), frame median ${f(n.rotate.frameMs.median)} ms; overlay re-projection ${f(n.rotate.reprojectMs.median, 3)} ms for ${n.setup.overlay3D.vertices} vertices`,
+      );
+    if (n.labels) console.log('shared labels:', JSON.stringify(n.labels));
     const mib = (b) => f(b / 2 ** 20, 0);
     const gm = (s) =>
       s
@@ -262,16 +263,17 @@ export function printSummary(r) {
             .join(', ')})`
         : '-';
     console.log(`GL allocations after volume: ${gm(n.setup.glMemoryAfterVolume)}`);
-    console.log(`GL allocations after drawing: ${gm(n.labels.glMemoryAfterDrawing)}`);
+    if (n.labels) console.log(`GL allocations after drawing: ${gm(n.labels.glMemoryAfterDrawing)}`);
     if (n.composed) {
       console.log(
         `GL allocations + shared ${n.composed.format} reslicer: ${gm(n.composed.glMemoryAfter)}; contexts ${JSON.stringify(n.composed.contexts)}`,
       );
     }
-    console.log(
-      'overlay accuracy (px):',
-      n.accuracy.results.map((x) => `az ${x.azimuth}: ${f(x.errorPx, 2)}`).join(', '),
-    );
+    if (n.accuracy)
+      console.log(
+        'overlay accuracy (px):',
+        n.accuracy.results.map((x) => `az ${x.azimuth}: ${f(x.errorPx, 2)}`).join(', '),
+      );
   }
   if (r.bundle) {
     table(
@@ -290,6 +292,10 @@ export function printSummary(r) {
     ['renderer', (x) => f(x.byType?.renderer?.pssMiB, 0)],
     ['gpu-process', (x) => f(x.byType?.['gpu-process']?.pssMiB, 0)],
     ['browser', (x) => f(x.byType?.browser?.pssMiB, 0)],
+  ]);
+  table('FAILED steps', r.errors, [
+    ['step', (x) => x.step],
+    ['reason', (x) => x.message],
   ]);
 }
 

@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "bench": "node scripts/run.mjs",
+    "fetch-data": "node scripts/fetch-data.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

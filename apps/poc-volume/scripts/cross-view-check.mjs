@@ -8,16 +8,19 @@
  * not from @osdlabel/spatial, so the check is independent of the math under
  * test.
  */
-export async function crossViewCheck(page, call, dims) {
+export async function crossViewCheck(page, call, dims, spacing) {
   const { nx, ny, nz } = dims;
-  const sz = 1.25;
-  const s = 0.7;
+  const [sx, sy, sz] = spacing;
+  // Every view's pixels are square, at the finer of its two axes' spacings.
+  const s = Math.min(sx, sy); // axial
+  const sCor = Math.min(sx, sz);
+  const sSag = Math.min(sy, sz);
   const kAx = Math.floor(nz / 2); // axial cell's slice
   const jCor = Math.floor(ny / 2); // coronal cell's row
   const iSag = Math.floor(nx / 2); // sagittal cell's column
   // Coronal / sagittal image row of axial slice k: corner at k = nz - 0.5,
-  // rows step 0.7 mm towards inferior, slices are 1.25 mm apart.
-  const rowOfK = (k) => ((nz - 0.5 - k) * sz) / s;
+  // rows step one pixel towards inferior, slices are sz mm apart.
+  const rowOfK = (k, px) => ((nz - 0.5 - k) * sz) / px;
 
   const drag = async (cell, a, b) => {
     const g = await call(page, 'cellGeometry', cell, [a, b]);
@@ -37,14 +40,14 @@ export async function crossViewCheck(page, call, dims) {
   };
 
   // 1. Rectangle on the axial view.
-  const r1 = { x: 0.3 * nx, y: 0.3 * ny };
-  const r2 = { x: 0.6 * nx, y: 0.55 * ny };
+  const r1 = { x: (0.3 * nx * sx) / s, y: (0.3 * ny * sy) / s };
+  const r2 = { x: (0.6 * nx * sx) / s, y: (0.55 * ny * sy) / s };
   await call(page, 'activateTool', 'axial', 'rectangle');
   await drag('axial', r1, r2);
   // 2. Point on the coronal view, placed where the axial plane crosses it.
   const iPt = Math.round(0.45 * nx);
   await call(page, 'activateTool', 'coronal', 'point');
-  await click('coronal', { x: iPt + 0.5, y: rowOfK(kAx) });
+  await click('coronal', { x: ((iPt + 0.5) * sx) / sCor, y: rowOfK(kAx, sCor) });
   await call(page, 'deactivateTool');
   await page.waitForTimeout(100);
 
@@ -66,13 +69,15 @@ export async function crossViewCheck(page, call, dims) {
     for (const cell of ['coronal', 'sagittal']) {
       const segs = find(cell, rect.id);
       const seg = segs[0];
-      const expectedRow = rowOfK(kAx);
+      const px = cell === 'coronal' ? sCor : sSag;
+      const expectedRow = rowOfK(kAx, px);
       // Coronal x is i, sagittal x is j, and both cells put voxel centres at
       // the same pixel-centre offsets as the axial view, so the segment's ends
       // are the committed rectangle's edges along that axis, unmirrored and
       // unshifted (a flipped or offset axis fails this, a span check did not).
-      const [lo, hi] =
-        cell === 'coronal' ? [geom.x, geom.x + geom.width] : [geom.y, geom.y + geom.height];
+      const [lo, hi] = (
+        cell === 'coronal' ? [geom.x, geom.x + geom.width] : [geom.y, geom.y + geom.height]
+      ).map((v) => (v * s) / px);
       const x0 = seg ? seg.start.x : NaN;
       const x1 = seg ? seg.end.x : NaN;
       check(
@@ -108,11 +113,11 @@ export async function crossViewCheck(page, call, dims) {
           (p.x - 0.5) * f.pixelSpacing.x * f.rowDirection[a] +
           (p.y - 0.5) * f.pixelSpacing.y * f.columnDirection[a],
       );
-    const gridOrigin = [(-(nx - 1) * s) / 2, (-(ny - 1) * s) / 2, (-(nz - 1) * sz) / 2];
+    const gridOrigin = [(-(nx - 1) * sx) / 2, (-(ny - 1) * sy) / 2, (-(nz - 1) * sz) / 2];
     const zAxial = gridOrigin[2] + kAx * sz;
     const toAxial = (P) => ({
-      x: (P[0] - gridOrigin[0]) / s + 0.5,
-      y: (P[1] - gridOrigin[1]) / s + 0.5,
+      x: (P[0] - gridOrigin[0] + sx / 2) / s,
+      y: (P[1] - gridOrigin[1] + sy / 2) / s,
     });
     // Distance to the rectangle's boundary (its four edge SEGMENTS, so a point
     // on an edge's extension line does not pass).
@@ -157,7 +162,7 @@ export async function crossViewCheck(page, call, dims) {
   }
   if (point) {
     const m = find('axial', point.id);
-    const expected = { x: iPt + 0.5, y: jCor + 0.5 };
+    const expected = { x: ((iPt + 0.5) * sx) / s, y: ((jCor + 0.5) * sy) / s };
     const at = m[0]?.anchor;
     const err = at ? Math.hypot(at.x - expected.x, at.y - expected.y) : NaN;
     check(
@@ -201,7 +206,7 @@ export async function crossViewCheck(page, call, dims) {
   );
 
   // 3. Scroll the axial view one slice: the rectangle stops being native there,
-  //    and a parallel plane 1.25 mm away (> half a slice) must not show it.
+  //    and a parallel plane one slice away (> half a slice) must not show it.
   await call(page, 'setSlice', 'axial', kAx + 1);
   await page.waitForTimeout(200);
   const after = await call(page, 'inspect');
@@ -209,8 +214,10 @@ export async function crossViewCheck(page, call, dims) {
     'after scrolling one slice the rectangle leaves the axial view',
     rect &&
       after.axial.decorations.every((d) => !d.id.startsWith(`xv:${rect.id}:`)) &&
-      after.axial.native < seen.axial.native,
-    { nativeBefore: seen.axial.native, nativeAfter: after.axial.native },
+      // By id: a seed annotation may sit on the next slice (it does for odd nz).
+      seen.axial.nativeIds.includes(rect.id) &&
+      !after.axial.nativeIds.includes(rect.id),
+    { nativeBefore: seen.axial.nativeIds, nativeAfter: after.axial.nativeIds },
   );
   await call(page, 'setSlice', 'axial', kAx);
   await page.waitForTimeout(200);

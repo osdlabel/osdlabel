@@ -5,6 +5,7 @@ import {
   fillSheppLoganPhantom,
   type ScalarVolume,
 } from '@osdlabel/volume';
+import { convertVoxels } from './convert-voxels.js';
 
 /** Page query parameters shared by every PoC page. */
 export function param(name: string, fallback: string): string {
@@ -19,13 +20,15 @@ export function intParam(name: string, fallback: number): number {
 /**
  * The synthetic CT: 512 x 512 x 400 int16 at 0.7 x 0.7 x 1.25 mm (~210 MB),
  * LPS-aligned, centred on the patient origin. `?nx=&ny=&nz=` shrink it for a
- * quick run.
+ * quick run or enlarge it; `?spacing=x,y,z` (mm) comes from a real volume.
  */
 export function makeGrid(): VolumeGrid {
   const nx = intParam('nx', 512);
   const ny = intParam('ny', 512);
   const nz = intParam('nz', 400);
-  const spacing = [0.7, 0.7, 1.25] as const;
+  const [sx = NaN, sy = NaN, sz = NaN] = param('spacing', '0.7,0.7,1.25').split(',').map(Number);
+  if (![sx, sy, sz].every((s) => s > 0)) throw new Error('bad ?spacing=');
+  const spacing = [sx, sy, sz] as const;
   return {
     dimensions: [nx, ny, nz],
     spacing,
@@ -48,20 +51,79 @@ export interface BuiltVolume {
   readonly voxels: Int16Array;
   readonly buffer: SharedArrayBuffer;
   readonly allocMs: number;
+  /** Phantom synthesis, or reading and converting the real volume. */
   readonly fillMs: number;
+  readonly source: 'phantom' | 'nifti';
 }
 
-export function buildVolume(grid: VolumeGrid = makeGrid()): BuiltVolume {
+/**
+ * Fill `volume` from the voxel block the runner serves (`?volume=`, see
+ * scripts/nifti-source.mjs): raw int16 in file order, then byte order, axis
+ * flips to LPS and rescale to HU, all in place.
+ */
+async function loadVoxels(url: string, volume: ScalarVolume, voxels: Int16Array): Promise<void> {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`loading the volume failed: HTTP ${res.status}`);
+  const bytes = new Uint8Array(voxels.buffer, voxels.byteOffset, voxels.byteLength);
+  const reader = res.body.getReader();
+  let at = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (at + value.length > bytes.length)
+      throw new Error('the volume is longer than its header says');
+    bytes.set(value, at);
+    at += value.length;
+  }
+  if (at !== bytes.length) {
+    throw new Error(`the volume is truncated: got ${at} of ${bytes.length} bytes`);
+  }
+  const [flipI = false, flipJ = false, flipK = false] = param('flip', '0,0,0')
+    .split(',')
+    .map((v) => v === '1');
+  convertVoxels(volume, {
+    littleEndian: param('littleEndian', '1') === '1',
+    slope: Number(param('slope', '1')),
+    inter: Number(param('inter', '0')),
+    flip: [flipI, flipJ, flipK],
+  });
+}
+
+export async function buildVolume(grid: VolumeGrid = makeGrid()): Promise<BuiltVolume> {
   const t0 = performance.now();
-  const volume = allocateScalarVolume(grid, { shared: true });
+  const url = param('volume', '');
+  const dims = grid.dimensions.join('x');
+  let volume: ScalarVolume;
+  try {
+    volume = allocateScalarVolume(grid, { shared: true });
+  } catch (e) {
+    const mib = Math.round((grid.dimensions.reduce((a, b) => a * b, 1) * 2) / 2 ** 20);
+    throw new Error(
+      `cannot allocate one ${mib} MiB SharedArrayBuffer for ${dims} int16: ${e instanceof Error ? e.message : String(e)}`,
+      { cause: e },
+    );
+  }
   const t1 = performance.now();
-  fillSheppLoganPhantom(volume);
+  if (url) {
+    const all = contiguousVoxels(volume);
+    if (!all) throw new Error('expected a contiguous volume');
+    await loadVoxels(url, volume, all);
+  } else {
+    fillSheppLoganPhantom(volume);
+  }
   const t2 = performance.now();
   const voxels = contiguousVoxels(volume);
   if (!voxels || !(voxels.buffer instanceof SharedArrayBuffer)) {
     throw new Error('expected a contiguous SharedArrayBuffer volume');
   }
-  return { volume, voxels, buffer: voxels.buffer, allocMs: t1 - t0, fillMs: t2 - t1 };
+  return {
+    volume,
+    voxels,
+    buffer: voxels.buffer,
+    allocMs: t1 - t0,
+    fillMs: t2 - t1,
+    source: url ? 'nifti' : 'phantom',
+  };
 }
 
 /** Summary statistics of a list of samples (ms). */

@@ -1,3 +1,6 @@
 # Benchmark runs are not committed, except the one representative run.
 results/*
 !results/representative.json
+
+# Downloaded CT volumes (scripts/fetch-data.mjs) are never committed.
+data/

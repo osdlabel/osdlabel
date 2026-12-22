@@ -22,7 +22,7 @@ export default {
       'Cross-Origin-Resource-Policy': 'same-origin',
     },
     fs: { allow: [REPO] },
-    watch: { ignored: ['**/results/**'] },
+    watch: { ignored: ['**/results/**', '**/data/**'] },
   },
   optimizeDeps: {
     include: ['fabric', 'openseadragon', '@niivue/niivue'],

@@ -57,7 +57,10 @@ const cellCount = Math.max(1, Number(param('cells', '3')));
 const cellPx = Number(param('cellPx', cellCount > 3 ? '256' : '512'));
 const contexts = installContextCounter();
 const glMemory = installGlMemoryTracker();
-const built = buildVolume();
+const built = await buildVolume().catch((e: unknown) => {
+  document.documentElement.dataset.error = e instanceof Error ? e.message : String(e);
+  throw e;
+});
 const grid = built.volume.grid;
 const lut = buildWindowLut(40, 400);
 const BASE_KINDS: readonly PlaneKind[] = ['axial', 'coronal', 'sagittal'];

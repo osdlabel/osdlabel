@@ -352,9 +352,13 @@ async function loop(
     await pool.ready;
   }
   if (method === 'gl' && !gl) {
-    gl = new GlReslicer(1024, 1024);
-    const report = gl.upload(built.volume, 'r16f');
-    if (report.error) throw new Error(report.error);
+    const reslicer = GlReslicer.forPlanes([...cells.values()].map((c) => c.frame));
+    const report = reslicer.upload(built.volume, 'r16f');
+    if (report.error) {
+      reslicer.release();
+      throw new Error(`r16f volume upload: ${report.error}`);
+    }
+    gl = reslicer;
   }
   const g = built.volume.grid;
   const target: PlaneKind =
@@ -552,6 +556,7 @@ function inspect(): Record<string, unknown> {
         thickness: c.frame.thickness,
       },
       native: objs.filter((o) => (o as { id?: unknown }).id).length,
+      nativeIds: objs.map((o) => (o as { id?: unknown }).id).filter(Boolean),
       fabricLineObjects: objs.filter((o) => !(o as { id?: unknown }).id).length,
       decorations: decorations.map((d) =>
         d.type === 'line'
@@ -601,7 +606,7 @@ function setSlice(k: PlaneKind, index: number): void {
 
 async function setup(): Promise<Record<string, unknown>> {
   const memBefore = await uaMemory();
-  built = buildVolume();
+  built = await buildVolume();
   const g = built.volume.grid;
   const grid = document.getElementById('grid')!;
   const t0 = performance.now();
