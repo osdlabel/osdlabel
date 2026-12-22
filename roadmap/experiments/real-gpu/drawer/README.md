@@ -16,6 +16,8 @@ Bench: `claude/bench-drawer` c4e2522. Slide: CAMELYON16 `normal_108.tif` (CC0, m
 
 The Intel runs came after switching the laptop's BIOS to hybrid graphics. Each folder has `summary.md` (start here), `results.json`, the log and samples of GPU memory (NVIDIA) or clock and CPU temperature (Intel). `aggregate.py` computes the averages below. `raw.json` and the screenshots were left out for size.
 
+To run these again, see [RUNBOOK.md](../RUNBOOK.md).
+
 ## Results
 
 WebGL frame time divided by canvas, paired by repetition: the geometric mean over every gesture, cell count and overlay setting. Below 1 means WebGL is faster.
@@ -47,7 +49,7 @@ Frames over 16.7 ms while tiles load for the first time:
 - One laptop, so one GPU of each kind.
 - The CPU reached 100 C in both Intel runs, so clocks may have been held back. The drawers alternate within each repetition, which spreads that over both.
 - On Intel at 4K pixels with 4 cells, canvas frame times are uneven (p95 up to three times the median), so the median ratios there may overstate the gap. The p95 ratios are smaller.
-- With hybrid graphics on, `--gpu nvidia` no longer selects the NVIDIA GPU (`results/gpu-probe-hybrid.log`). The NVIDIA runs used discrete mode.
+- With hybrid graphics on, `--gpu nvidia` did not select the NVIDIA GPU at this commit (`results/gpu-probe-hybrid.log`); later commits of the bench fix that. The NVIDIA runs used discrete mode.
 - The 4K run has the pixel count of a 4K panel, but the display is not one.
 - The summary averages hide large swings between gestures. The 4-cell results with the overlay on vary most.
 - All cells move together here. In osdlabel only the active one does.

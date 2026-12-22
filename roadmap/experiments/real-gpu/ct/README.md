@@ -15,6 +15,8 @@ Both real volumes are CC BY 4.0. The CPTAC-LUAD citation is doi:10.7937/k9/tcia.
 
 Both exit codes of 1 come from one step, `bench webgl2 r32f`: the GPU refused the 32-bit float volume texture (2,424 and 1,600 MiB) with GL error 0x502. Every other step passed.
 
+To run these again, see [RUNBOOK.md](../RUNBOOK.md).
+
 `results/niivue-check/` is an extra run, not in the instructions. It repeats only the 3D step at four sizes, to test the slow whole-body rotation. `*.gpu-mem.txt` and `*.gpu.txt` sample `nvidia-smi` during each run, for the whole system. About 530 MiB was in use before each run.
 
 ## Frame rates by size
@@ -39,6 +41,17 @@ The 3D view (Niivue), rotating:
 | Phantom, 700 slices       | 9.7        | 1,052 MiB             | 330 MiB                   |
 | Phantom, 975 slices       | 8.4        | 1,464 MiB             | 470 MiB                   |
 | Whole-body CT, 975 slices | 3.1, twice | 1,464 MiB             | 470 MiB                   |
+
+The same step on the laptop's Intel graphics (UHD, TGL GT1), in hybrid mode. This was a short run, with 30 frames per size instead of 120:
+
+| Volume                    | Intel fps | NVIDIA fps |
+| ------------------------- | --------- | ---------- |
+| Phantom, 400 slices       | 59.4      | 59.0       |
+| Phantom, 700 slices       | 59.4      | 9.7        |
+| Phantom, 975 slices       | 59.4      | 8.4        |
+| Whole-body CT, 975 slices | 20.6      | 3.1        |
+
+The weaker GPU being faster fits the memory explanation below, because Intel graphics use system memory for everything. The results are in `results/niivue-check-intel/`.
 
 ## Read these before using the numbers
 

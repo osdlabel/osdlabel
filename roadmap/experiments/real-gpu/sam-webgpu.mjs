@@ -17,7 +17,7 @@ const server = await createServer({
 });
 await server.listen();
 const browser = await chromium.launch({
-  executablePath: '/usr/bin/google-chrome',
+  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
   headless: false,
   args: [
     '--no-sandbox',

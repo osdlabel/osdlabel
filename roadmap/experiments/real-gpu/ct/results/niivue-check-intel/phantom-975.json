@@ -1,0 +1,485 @@
+{
+  "meta": {
+    "when": "2026-12-22T13:53:06.107Z",
+    "git": "87a68695",
+    "quick": true,
+    "dims": {
+      "nx": 512,
+      "ny": 512,
+      "nz": 975
+    },
+    "volume": {
+      "source": "phantom",
+      "dims": [
+        512,
+        512,
+        975
+      ],
+      "spacing": [
+        0.7,
+        0.7,
+        1.25
+      ],
+      "bytes": 511180800
+    },
+    "reps": 8,
+    "mprReps": 1,
+    "chromium": "159.0.8154.112",
+    "executablePath": "/usr/bin/google-chrome",
+    "headless": false,
+    "host": {
+      "cpus": 16,
+      "cpuModel": "11th Gen Intel(R) Core(TM) i9-11950H @ 2.60GHz",
+      "totalMemGiB": 31
+    },
+    "note": "GPU timings are SwiftShader (CPU-emulated) unless meta.gpu says otherwise."
+  },
+  "memory": [
+    {
+      "label": "niivue:start",
+      "byType": {
+        "browser": {
+          "count": 3,
+          "rssMiB": 315.1,
+          "pssMiB": 107.4
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "rssMiB": 128.5,
+          "pssMiB": 35.2
+        },
+        "zygote": {
+          "count": 2,
+          "rssMiB": 153.9,
+          "pssMiB": 22.3
+        },
+        "renderer": {
+          "count": 3,
+          "rssMiB": 391.9,
+          "pssMiB": 111.6
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "rssMiB": 52.2,
+          "pssMiB": 6.6
+        },
+        "gpu-process": {
+          "count": 1,
+          "rssMiB": 222.3,
+          "pssMiB": 76.3
+        }
+      }
+    },
+    {
+      "label": "niivue:setup",
+      "byType": {
+        "browser": {
+          "count": 3,
+          "rssMiB": 314.6,
+          "pssMiB": 106
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "rssMiB": 128.8,
+          "pssMiB": 35.3
+        },
+        "zygote": {
+          "count": 2,
+          "rssMiB": 153.9,
+          "pssMiB": 22.3
+        },
+        "renderer": {
+          "count": 3,
+          "rssMiB": 923.9,
+          "pssMiB": 614.6
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "rssMiB": 52.2,
+          "pssMiB": 6.6
+        },
+        "gpu-process": {
+          "count": 1,
+          "rssMiB": 284.2,
+          "pssMiB": 125
+        }
+      }
+    },
+    {
+      "label": "niivue:labels",
+      "byType": {
+        "browser": {
+          "count": 3,
+          "rssMiB": 314.6,
+          "pssMiB": 106
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "rssMiB": 128.8,
+          "pssMiB": 35.3
+        },
+        "zygote": {
+          "count": 2,
+          "rssMiB": 153.9,
+          "pssMiB": 22.3
+        },
+        "renderer": {
+          "count": 3,
+          "rssMiB": 2888.8,
+          "pssMiB": 1598.4
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "rssMiB": 52.2,
+          "pssMiB": 6.6
+        },
+        "gpu-process": {
+          "count": 1,
+          "rssMiB": 2257.3,
+          "pssMiB": 1117.5
+        }
+      }
+    },
+    {
+      "label": "niivue:+reslicer",
+      "byType": {
+        "browser": {
+          "count": 3,
+          "rssMiB": 317.1,
+          "pssMiB": 107.9
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "rssMiB": 128.8,
+          "pssMiB": 35.3
+        },
+        "zygote": {
+          "count": 2,
+          "rssMiB": 153.9,
+          "pssMiB": 22.3
+        },
+        "renderer": {
+          "count": 3,
+          "rssMiB": 2904.1,
+          "pssMiB": 1605.7
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "rssMiB": 52.2,
+          "pssMiB": 6.6
+        },
+        "gpu-process": {
+          "count": 1,
+          "rssMiB": 2274.6,
+          "pssMiB": 1126.5
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "niivue": {
+    "setup": {
+      "dims": [
+        512,
+        512,
+        975
+      ],
+      "volumeBytes": 511180800,
+      "niivue": {
+        "version": "1.0.0-rc.37",
+        "glError": null,
+        "attachMs": 362.42499999981374,
+        "nii2volumeMs": 513.445000000298,
+        "addVolumeAndFirstFramesMs": 234.07000000029802,
+        "imgIsOurArray": true,
+        "imgSharesOurBuffer": true,
+        "imgType": "Int16Array",
+        "imgBufferIsShared": true
+      },
+      "contexts": {
+        "before3D": 0,
+        "created": 1,
+        "live": 1,
+        "lost": 0,
+        "byKind": {
+          "webgl2": 1
+        }
+      },
+      "uaMemory": {
+        "start": 13127860,
+        "after2DCells": 557405493,
+        "afterNiivue": 560546365
+      },
+      "glMemoryAfterVolume": {
+        "liveBytes": 1535272404,
+        "peakBytes": 1535272404,
+        "byKind": {
+          "texture": 1535117452,
+          "buffer": 154952
+        },
+        "byFormat": {
+          "RGBA/8bit": 1575048,
+          "buffer": 154952,
+          "R16I": 511180800,
+          "RGBA8": 1022361600,
+          "R32F": 4
+        },
+        "volumeTextures": [
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texStorage3D 3D 512x512x975 R16I levels 1",
+          "texStorage3D 3D 512x512x975 RGBA8 levels 1",
+          "texStorage3D 3D 1x1x1 R32F levels 1"
+        ]
+      },
+      "overlay3D": {
+        "annotations": 18,
+        "vertices": 190,
+        "firstProjectionMs": 0.4599999999627471
+      }
+    },
+    "rotate": {
+      "frames": 30,
+      "fps": 59.415352927195734,
+      "frameMs": {
+        "n": 30,
+        "median": 16.705000000001746,
+        "p95": 16.794999999998254,
+        "mean": 16.83066666666685,
+        "min": 16.664999999993597,
+        "max": 20.514999999999418
+      },
+      "drawSceneCallMs": {
+        "n": 30,
+        "median": 0.010000000707805157,
+        "p95": 0.02500000037252903,
+        "mean": 0.013833333489795525,
+        "min": 0.004999999888241291,
+        "max": 0.0800000000745058
+      },
+      "reprojectMs": {
+        "n": 30,
+        "median": 0.17500000074505806,
+        "p95": 0.35499999951571226,
+        "mean": 0.19833333330849806,
+        "min": 0.1650000000372529,
+        "max": 0.5150000005960464
+      },
+      "framesWithoutProjection": 0
+    },
+    "labels": {
+      "ok": true,
+      "glError": null,
+      "createEmptyDrawingMs": 674.445000000298,
+      "bitmapBytes": 255590400,
+      "paintedVoxels": 11808,
+      "paintMs": 2.584999999962747,
+      "niivueStillHoldsSameBitmap": true,
+      "refreshAndTwoFramesMs": 818.230000000447,
+      "tint2DPerCellMs": 8.196666666616997,
+      "uaMemoryDeltaBytes": 1276337110,
+      "uaMemoryDeltaAfterGcBytes": 1276330954,
+      "gcAvailable": true,
+      "glMemoryAfterDrawing": {
+        "liveBytes": 3579995604,
+        "peakBytes": 3579995604,
+        "byKind": {
+          "texture": 3579840652,
+          "buffer": 154952
+        },
+        "byFormat": {
+          "RGBA/8bit": 1575048,
+          "buffer": 154952,
+          "R16I": 511180800,
+          "RGBA8": 3067084800,
+          "R32F": 4
+        },
+        "volumeTextures": [
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texStorage3D 3D 512x512x975 R16I levels 1",
+          "texStorage3D 3D 512x512x975 RGBA8 levels 1",
+          "texStorage3D 3D 1x1x1 R32F levels 1",
+          "texImage3D 512x512x975 RGBA8 level 0",
+          "texImage3D 512x512x975 RGBA8 level 0"
+        ]
+      }
+    },
+    "accuracy": {
+      "centrePatientMm": [
+        -28.671999999999997,
+        0,
+        0
+      ],
+      "results": [
+        {
+          "azimuth": 30,
+          "redPixels": 115,
+          "nonBlackPixels": 115,
+          "centroid": [
+            243.45217391304348,
+            256.61739130434785
+          ],
+          "projected": [
+            244.02249336242676,
+            256.86834812164307
+          ],
+          "errorPx": 0.6230919663194108
+        },
+        {
+          "azimuth": 110,
+          "redPixels": 112,
+          "nonBlackPixels": 112,
+          "centroid": [
+            260.23214285714283,
+            257.66964285714283
+          ],
+          "projected": [
+            260.5372996330261,
+            257.9524562358856
+          ],
+          "errorPx": 0.41605776649811005
+        },
+        {
+          "azimuth": 200,
+          "redPixels": 112,
+          "nonBlackPixels": 112,
+          "centroid": [
+            268.5892857142857,
+            254.64285714285714
+          ],
+          "projected": [
+            268.96232891082764,
+            254.91364645957947
+          ],
+          "errorPx": 0.4609642942106852
+        },
+        {
+          "azimuth": 290,
+          "redPixels": 112,
+          "nonBlackPixels": 112,
+          "centroid": [
+            250.76785714285714,
+            253.33035714285714
+          ],
+          "projected": [
+            251.46270036697388,
+            253.45068168640137
+          ],
+          "errorPx": 0.7051844452907838
+        }
+      ]
+    },
+    "composed": {
+      "format": "r16f",
+      "upload": {
+        "format": "r16f",
+        "ms": 577.9850000003353,
+        "gpuBytes": 511180800,
+        "stagingBytes": 1048576,
+        "sharedViewAccepted": null,
+        "error": null
+      },
+      "glMemoryBefore": {
+        "liveBytes": 3579995604,
+        "peakBytes": 3579995604,
+        "byKind": {
+          "texture": 3579840652,
+          "buffer": 154952
+        },
+        "byFormat": {
+          "RGBA/8bit": 1575048,
+          "buffer": 154952,
+          "R16I": 511180800,
+          "RGBA8": 3067084800,
+          "R32F": 4
+        },
+        "volumeTextures": [
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texStorage3D 3D 512x512x975 R16I levels 1",
+          "texStorage3D 3D 512x512x975 RGBA8 levels 1",
+          "texStorage3D 3D 1x1x1 R32F levels 1",
+          "texImage3D 512x512x975 RGBA8 level 0",
+          "texImage3D 512x512x975 RGBA8 level 0"
+        ]
+      },
+      "glMemoryAfter": {
+        "liveBytes": 4091176404,
+        "peakBytes": 4091176404,
+        "byKind": {
+          "texture": 4091021452,
+          "buffer": 154952
+        },
+        "byFormat": {
+          "RGBA/8bit": 1575048,
+          "buffer": 154952,
+          "R16I": 511180800,
+          "RGBA8": 3067084800,
+          "R32F": 4,
+          "R16F": 511180800
+        },
+        "volumeTextures": [
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texImage3D 2x2x2 RGBA/8bit level 0",
+          "texStorage3D 3D 512x512x975 R16I levels 1",
+          "texStorage3D 3D 512x512x975 RGBA8 levels 1",
+          "texStorage3D 3D 1x1x1 R32F levels 1",
+          "texImage3D 512x512x975 RGBA8 level 0",
+          "texImage3D 512x512x975 RGBA8 level 0",
+          "texStorage3D 3D 512x512x975 R16F levels 1"
+        ]
+      },
+      "contexts": {
+        "created": 2,
+        "live": 2,
+        "lost": 0
+      },
+      "volumeBytes": 511180800
+    },
+    "contexts": {
+      "created": 2,
+      "live": 2,
+      "lost": 0,
+      "byKind": {
+        "webgl2": 2
+      }
+    },
+    "glMemory": {
+      "liveBytes": 4091176404,
+      "peakBytes": 4091176404,
+      "byKind": {
+        "texture": 4091021452,
+        "buffer": 154952
+      },
+      "byFormat": {
+        "RGBA/8bit": 1575048,
+        "buffer": 154952,
+        "R16I": 511180800,
+        "RGBA8": 3067084800,
+        "R32F": 4,
+        "R16F": 511180800
+      },
+      "volumeTextures": [
+        "texImage3D 2x2x2 RGBA/8bit level 0",
+        "texImage3D 2x2x2 RGBA/8bit level 0",
+        "texImage3D 2x2x2 RGBA/8bit level 0",
+        "texImage3D 2x2x2 RGBA/8bit level 0",
+        "texStorage3D 3D 512x512x975 R16I levels 1",
+        "texStorage3D 3D 512x512x975 RGBA8 levels 1",
+        "texStorage3D 3D 1x1x1 R32F levels 1",
+        "texImage3D 512x512x975 RGBA8 level 0",
+        "texImage3D 512x512x975 RGBA8 level 0",
+        "texStorage3D 3D 512x512x975 R16F levels 1"
+      ]
+    }
+  }
+}
