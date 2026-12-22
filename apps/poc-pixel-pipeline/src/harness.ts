@@ -1,5 +1,5 @@
 import OpenSeadragon from 'openseadragon';
-import { getImage, jsHeapMB } from './common.js';
+import { getImage, jsHeapMB, loadRealCt } from './common.js';
 import { decodeRamp, h1Setup } from './exp-h1.js';
 import { h2Full, h2Osd, h2Workers } from './exp-h2.js';
 import { h3Alignment, h3Equivalence, h3Osd, h3ToneSeam, h3Upload } from './exp-h3.js';
@@ -63,5 +63,6 @@ declare global {
   }
 }
 
+await loadRealCt();
 window.__poc = api;
 document.documentElement.dataset['ready'] = 'true';

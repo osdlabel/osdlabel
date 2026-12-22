@@ -19,6 +19,23 @@ export interface LoadedImage {
 
 const images = new Map<ImageName, LoadedImage>();
 
+/** A real CT slice served by the runner (`?ct=<url>&w=&h=`, int16 HU), if any. */
+let realCt: GrayscaleRaster | null = null;
+
+/** Load the `?ct=` slice, so `getImage('ct')` returns it instead of the phantom. */
+export async function loadRealCt(): Promise<void> {
+  const q = new URLSearchParams(location.search);
+  const url = q.get('ct');
+  if (!url) return;
+  const width = Number(q.get('w'));
+  const height = Number(q.get('h'));
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`loading the CT slice failed: HTTP ${res.status}`);
+  const data = new Int16Array(await res.arrayBuffer());
+  if (data.length !== width * height) throw new Error('the CT slice has the wrong size');
+  realCt = { width, height, data };
+}
+
 /**
  * A deterministic W/L drag: `n` windows sweeping centre and width the way a
  * mouse drag does (both change every step).
@@ -37,7 +54,12 @@ export function getImage(name: ImageName): LoadedImage {
   const cached = images.get(name);
   if (cached) return cached;
   const t0 = performance.now();
-  const full = name === 'ct' ? ctHeadPhantom(512) : name === 'mammo' ? mammoPhantom() : valueRamp();
+  const full =
+    name === 'ct'
+      ? (realCt ?? ctHeadPhantom(512))
+      : name === 'mammo'
+        ? mammoPhantom()
+        : valueRamp();
   const levels = buildPyramid(full);
   const range = measureRange(full.data);
   const windows =

@@ -12,6 +12,9 @@
  *   --only h1,h2,h3,osd6,h4,devapp  subset of experiment groups (default: all)
  *   --quick                     fewer steps / shorter rAF windows (smoke run)
  *   --h4-sections a,b           H4 subset: sweeps,records,recovery,foreign,swap
+ *   --ct <file>                 use an axial slice of a local int16 NIfTI (.nii,
+ *                               .nii.gz) as the H2/H3 CT image, not the phantom
+ *   --slice <k>                 which slice (default: the middle one)
  *   --headed                    show the browser (real-GPU runs on a desktop)
  *   --chromium <path>           browser binary (default: $POC_CHROMIUM,
  *                               /opt/pw-browsers/chromium if present, else
@@ -29,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { runGridExperiments, runDevAppExperiment } from './grid.mjs';
+import { readAxialSlice } from './nifti-slice.mjs';
 import { printSummary } from './summary.mjs';
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,8 +76,32 @@ if (!flag('--no-build')) {
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
+const ctFile = opt('--ct');
+const sliceArg = opt('--slice');
+const realCt = ctFile
+  ? await readAxialSlice(
+      path.resolve(ctFile),
+      sliceArg === undefined ? undefined : Number(sliceArg),
+    )
+  : null;
+if (realCt) log('CT image:', JSON.stringify(realCt.info));
+const CT_ROUTE = '/__ct.raw';
+const ctQuery = realCt
+  ? `?ct=${CT_ROUTE}&w=${realCt.info.volumeDims[0]}&h=${realCt.info.volumeDims[1]}`
+  : '';
+const ctServer = {
+  name: 'poc-pixel-ct-slice',
+  configureServer(s) {
+    s.middlewares.use(CT_ROUTE, (_req, res) => {
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.end(Buffer.from(realCt.hu.buffer));
+    });
+  },
+};
+
 const server = await createServer({
   configFile: path.join(APP_DIR, 'vite.config.mjs'),
+  plugins: realCt ? [ctServer] : [],
   server: { port, strictPort: true, host: '127.0.0.1' },
 });
 await server.listen();
@@ -96,6 +124,7 @@ const results = {
     startedAt: new Date().toISOString(),
     quick,
     groups: only,
+    ctImage: realCt?.info ?? { source: 'phantom', dims: [512, 512] },
     host: {
       cpus: os.cpus().length,
       cpuModel: os.cpus()[0]?.model,
@@ -125,7 +154,7 @@ async function harnessPage() {
   page.on('console', (m) => {
     if (m.type() === 'error') console.error('[console]', m.text().slice(0, 300));
   });
-  await page.goto(`${base}/index.html`);
+  await page.goto(`${base}/index.html${ctQuery}`);
   await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, {
     timeout: 60000,
   });
