@@ -13,12 +13,13 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { GPUS, gpuLaunch, isSoftware, matches } from './lib/gpu.mjs';
+import { DEFAULT_SLIDE, dziPath } from './lib/slide.mjs';
 import { summarizePhase } from './lib/stats.mjs';
 import { renderSummary } from './lib/summary.mjs';
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = path.resolve(APP_DIR, '..', '..');
-const DEFAULT_DZI = path.join(APP_DIR, 'data', 'CMU-1', 'CMU-1.dzi');
+const DEFAULT_DZI = dziPath(DEFAULT_SLIDE.name);
 const GESTURES = ['pan-fast', 'pan-slow', 'zoom', 'pan-deep', 'pan-magnified'];
 const DRAWERS = ['canvas', 'webgl'];
 const RUN_TIMEOUT_MS = 240_000;

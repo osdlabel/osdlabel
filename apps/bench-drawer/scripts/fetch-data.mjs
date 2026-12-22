@@ -1,10 +1,11 @@
 /**
- * Make the bench's slide: download one from the OpenSlide test data and cut it
- * into a Deep Zoom pyramid with sharp, whose prebuilt binary needs no system
- * libraries. Run once. Everything lands in data/, which git ignores.
+ * Make the bench's slide: download one and cut it into a Deep Zoom pyramid with
+ * sharp, whose prebuilt binary needs no system libraries. Run once. Everything
+ * lands in data/, which git ignores.
  *
- *   fetch-data                        CMU-1, the default slide
- *   fetch-data --slide <path>         another file of the OpenSlide test data
+ *   fetch-data                        the default slide, from CAMELYON16
+ *   fetch-data --slide <path>         a file of the OpenSlide test data instead,
+ *                                     such as Generic-TIFF/CMU-1.tiff
  *   fetch-data --from <file>          convert a slide you already have
  *   fetch-data --keep                 keep the downloaded original
  */
@@ -13,27 +14,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
+import { DATA_DIR, DEFAULT_SLIDE, dziPath, saysCC0 } from './lib/slide.mjs';
 
-const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
-const HOST = 'https://openslide.cs.cmu.edu/download/openslide-testdata/';
+const OPENSLIDE = 'https://openslide.cs.cmu.edu/download/openslide-testdata/';
 
 const { values: options } = parseArgs({
   args: process.argv.slice(2).filter((a) => a !== '--'),
   options: {
-    // Tiled, pyramidal, JPEG-compressed TIFF: a format sharp can read.
-    slide: { type: 'string', default: 'Generic-TIFF/CMU-1.tiff' },
+    slide: { type: 'string' },
     from: { type: 'string' },
     keep: { type: 'boolean', default: false },
   },
 });
 
-/** The slide's entry in the test data's own index (licence, checksum), or null. */
+/** The slide's entry in the OpenSlide test data's own index (licence, checksum), or null. */
 async function lookUp(slide) {
   try {
-    const response = await fetch(new URL('index.json', HOST));
+    const response = await fetch(new URL('index.json', OPENSLIDE));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return (await response.json())[slide] ?? null;
   } catch (e) {
@@ -42,11 +41,12 @@ async function lookUp(slide) {
   }
 }
 
-async function download(url, file, expectedSha256) {
+/** Download `url` to `file`, which appears only when complete and matching `digest`. */
+async function download(url, file, algorithm, digest) {
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(`${url}: HTTP ${response.status}`);
   const total = Number(response.headers.get('content-length')) || null;
-  const hash = createHash('sha256');
+  const hash = createHash(algorithm);
   let bytes = 0;
   let reported = 0;
   const meter = new Transform({
@@ -62,40 +62,68 @@ async function download(url, file, expectedSha256) {
     },
   });
   await pipeline(Readable.fromWeb(response.body), meter, fs.createWriteStream(`${file}.part`));
-  const sha256 = hash.digest('hex');
-  if (expectedSha256 && sha256 !== expectedSha256) {
-    throw new Error(`checksum mismatch for ${url}: got ${sha256}, expected ${expectedSha256}`);
+  const got = hash.digest('hex');
+  if (digest && got !== digest) {
+    fs.rmSync(`${file}.part`);
+    throw new Error(`checksum mismatch for ${url}: got ${got}, expected ${digest}`);
   }
-  console.log(expectedSha256 ? 'checksum ok' : `checksum not checked (sha256 ${sha256})`);
+  console.log(digest ? `${algorithm} ok` : `checksum not checked (${algorithm} ${got})`);
   fs.renameSync(`${file}.part`, file);
 }
 
+/** The default slide. Stops unless the dataset's licence file still says CC0. */
+async function fetchDefault() {
+  const { name, url, md5, licenceUrl, credit } = DEFAULT_SLIDE;
+  const response = await fetch(licenceUrl);
+  if (!response.ok) throw new Error(`${licenceUrl}: HTTP ${response.status}`);
+  if (!saysCC0(await response.text())) {
+    throw new Error(`${licenceUrl} no longer says CC0; check it before using ${name}`);
+  }
+  console.log(`${name}: licence CC0, credit ${credit}`);
+  const file = path.join(DATA_DIR, path.posix.basename(url));
+  if (!fs.existsSync(file)) {
+    console.log(`downloading ${url}`);
+    await download(url, file, 'md5', md5);
+  }
+  return file;
+}
+
+async function fetchOpenSlide(slide) {
+  const entry = await lookUp(slide);
+  const licence = entry?.license;
+  if (licence && !/^CC0/i.test(licence)) {
+    throw new Error(`${slide} is licensed ${licence}, not CC0; choose another slide`);
+  }
+  console.log(
+    licence
+      ? `${slide}: licence ${licence}, credit ${entry.credit ?? 'not stated'}`
+      : `LICENCE NOT CONFIRMED for ${slide}: check it at ${OPENSLIDE}`,
+  );
+  const file = path.join(DATA_DIR, path.posix.basename(slide));
+  if (!fs.existsSync(file)) {
+    console.log(`downloading ${slide}`);
+    await download(new URL(slide, OPENSLIDE), file, 'sha256', entry?.sha256);
+  }
+  return file;
+}
+
 async function main() {
+  if (!options.from && !options.slide && fs.existsSync(dziPath(DEFAULT_SLIDE.name))) {
+    console.log(`already converted: ${dziPath(DEFAULT_SLIDE.name)}`);
+    return;
+  }
+  fs.mkdirSync(DATA_DIR, { recursive: true });
   let source;
   if (options.from) {
+    // pnpm runs scripts from the package folder; INIT_CWD is where the user typed.
     source = path.resolve(process.env.INIT_CWD ?? process.cwd(), options.from);
   } else {
-    const entry = await lookUp(options.slide);
-    const licence = entry?.license;
-    if (licence && !/^CC0/i.test(licence)) {
-      throw new Error(`${options.slide} is licensed ${licence}, not CC0; choose another slide`);
-    }
-    console.log(
-      licence
-        ? `${options.slide}: licence ${licence}, credit ${entry.credit ?? 'not stated'}`
-        : `LICENCE NOT CONFIRMED for ${options.slide}: check it at ${HOST}`,
-    );
-    source = path.join(DATA_DIR, path.posix.basename(options.slide));
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    if (!fs.existsSync(source)) {
-      console.log(`downloading ${options.slide}`);
-      await download(new URL(options.slide, HOST), source, entry?.sha256);
-    }
+    source = await (options.slide ? fetchOpenSlide(options.slide) : fetchDefault());
   }
 
   const name = path.parse(source).name;
   const folder = path.join(DATA_DIR, name);
-  const dzi = path.join(folder, `${name}.dzi`);
+  const dzi = dziPath(name);
   if (fs.existsSync(dzi)) {
     console.log(`already converted: ${dzi}\nDelete ${folder} to convert it again.`);
     return;

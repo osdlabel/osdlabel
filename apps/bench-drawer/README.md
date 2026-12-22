@@ -18,13 +18,11 @@ pnpm exec turbo build --filter='@osdlabel/bench-drawer^...'
 pnpm --filter @osdlabel/bench-drawer fetch-data
 ```
 
-`fetch-data` downloads the CMU-1 slide (46000x32914) from the
-[OpenSlide test data](https://openslide.cs.cmu.edu/download/openslide-testdata/)
-and cuts it into a Deep Zoom pyramid under `data/`, which git ignores. It prints
-the licence from the test data's own index and stops if that is not CC0. If it
-prints `LICENCE NOT CONFIRMED`, check the page above yourself. To use a slide you
-already have, run `fetch-data --from <file>`: any tiled TIFF or SVS works unless
-it is JPEG 2000. To use an existing pyramid, pass `--dzi <path or url>` below.
+`fetch-data` downloads `normal_108.tif` (45056x35840, 312 MiB) from
+[CAMELYON16](https://camelyon-dataset.s3.amazonaws.com/CAMELYON16/license.txt)
+and cuts it into a Deep Zoom pyramid under `data/`, which git ignores. It stops
+if the dataset's licence file no longer says CC0, or if the md5 does not match.
+"Another image", below, covers other slides.
 
 Check that each GPU can be selected. This takes a few seconds and prints the
 renderer Chrome reports:
@@ -52,7 +50,7 @@ pnpm --filter @osdlabel/bench-drawer bench --gpu intel --uncapped --dpr 2 --wind
 ```
 
 A run is 36 page loads: canvas and WebGL, 1, 4 and 9 cells, overlay on and off, 3
-repetitions. Expect 15 to 20 minutes; the console shows the time left. `--cells 1,4`, `--overlay on` and `--gestures` make it
+repetitions. The first runs took 13 to 27 minutes, longest at `--dpr 2` on Intel; the console shows the time left. `--cells 1,4`, `--overlay on` and `--gestures` make it
 shorter; `--help` lists every option.
 
 Plug the laptop in, close other programs, and keep the screen unlocked and the
@@ -123,12 +121,18 @@ and repeats the timed pass up to twice if a tile still loaded during it. The
 
 ## GPU selection and flags
 
-| Option         | What it does                                                                                                                                             |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--gpu auto`   | Nothing. Chrome picks.                                                                                                                                   |
-| `--gpu nvidia` | Sets `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia`.                                                                               |
-| `--gpu intel`  | Sets `__GLX_VENDOR_LIBRARY_NAME=mesa` and points `__EGL_VENDOR_LIBRARY_FILENAMES` at Mesa, and passes `--render-node-override` with Intel's render node. |
-| `--uncapped`   | Passes `--disable-frame-rate-limit` and `--disable-gpu-vsync`.                                                                                           |
+| Option         | What it does                                                                                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--gpu auto`   | Nothing. Chrome picks.                                                                                                                                                             |
+| `--gpu nvidia` | Sets `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia`, and with a second GPU present passes `--render-node-override` with NVIDIA's render node.                |
+| `--gpu intel`  | Sets `__GLX_VENDOR_LIBRARY_NAME=mesa` and points `__EGL_VENDOR_LIBRARY_FILENAMES` at Mesa, and with a second GPU present passes `--render-node-override` with Intel's render node. |
+| `--uncapped`   | Passes `--disable-frame-rate-limit` and `--disable-gpu-vsync`.                                                                                                                     |
+
+A laptop's BIOS may offer hybrid and discrete-only graphics. `--gpu intel` needs
+hybrid: in discrete-only mode the system has no Intel GPU. `--gpu nvidia` works in
+both, but the two are not the same test: with hybrid graphics, frames drawn on
+the NVIDIA GPU still reach the laptop's own screen through the Intel one. Compare
+NVIDIA runs only with runs in the same mode, and note the mode with the results.
 
 Whatever was asked for, the bench checks what it got. It stops if the renderer
 Chrome reports (`UNMASKED_RENDERER_WEBGL`) is not the GPU asked for, if there is
@@ -139,6 +143,42 @@ not work, start Chrome's environment yourself with `--gpu auto` and
 `--dpr 2` gives the page and both drawers a device pixel ratio of 2 through
 Chrome's emulation. The canvases have the real 4K pixel count, but the display
 does not, so the last step to the screen may cost less than on a real 4K panel.
+
+## Adding a scenario
+
+A run covers every combination of cell count, overlay and drawer, and plays every
+gesture in each. There is no `--scenario` flag: the options below choose what runs.
+
+**A cell count** needs no code: `--cells 2,16`. The grid is as square as it can
+be. Chrome keeps 16 WebGL contexts per page, so from 17 cells the WebGL runs
+fail, usually with "tiles still loading".
+
+**Another image** needs no code either:
+
+- `fetch-data --from <file>` converts a slide you have. Any tiled TIFF or SVS
+  works unless it is JPEG 2000. Then pass `--dzi data/<name>/<name>.dzi`, with the
+  path relative to where you type the command.
+- `fetch-data --slide Generic-TIFF/CMU-1.tiff` takes a file from the
+  [OpenSlide test data](https://openslide.cs.cmu.edu/download/openslide-testdata/).
+  If it prints `LICENCE NOT CONFIRMED`, check that page yourself.
+- `--dzi <path or url>` opens any existing Deep Zoom image.
+- `--center <x>,<y>` moves the gestures. Check that they pass over detail: blank
+  background makes small, cheap tiles.
+
+To change the default, edit `DEFAULT_SLIDE` in `scripts/lib/slide.mjs`. Results
+from different images are not comparable.
+
+**A gesture** takes four edits:
+
+1. `src/trajectory.ts`: add its name to `GESTURES` and its path to `poseAt`, as a
+   function of progress from 0 to 1. The type check fails until `poseAt` covers it.
+2. `src/trajectory.ts`: check that `fillStops` visits every tile the path shows.
+   The default suits a pan loop. Too few stops show up as "Tiles loaded" above 0.
+3. `scripts/run.mjs`: add the name to its own `GESTURES`. A test fails if the two
+   lists differ.
+4. This file: add it to the table under "What is measured".
+
+Then try it alone: `bench --gestures <name> --cells 1 --reps 1`.
 
 ## Smoke test without a GPU
 

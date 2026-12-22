@@ -14,7 +14,10 @@ export const GPUS = ['auto', 'nvidia', 'intel'];
 
 const PCI_VENDOR = { nvidia: '0x10de', intel: '0x8086' };
 
-/** The DRM render node (`/dev/dri/renderD…`) of the first GPU by `vendor`, or null. */
+/**
+ * The DRM render node (`/dev/dri/renderD…`) of the first GPU by `vendor`, or
+ * null if there is none or it is the only GPU, when Chrome needs no pointing.
+ */
 export function findRenderNode(vendor, sysDrm = '/sys/class/drm') {
   let entries;
   try {
@@ -22,7 +25,9 @@ export function findRenderNode(vendor, sysDrm = '/sys/class/drm') {
   } catch {
     return null;
   }
-  for (const name of entries.filter((e) => /^renderD\d+$/.test(e)).sort()) {
+  const nodes = entries.filter((e) => /^renderD\d+$/.test(e)).sort();
+  if (nodes.length < 2) return null;
+  for (const name of nodes) {
     try {
       const id = fs.readFileSync(path.join(sysDrm, name, 'device', 'vendor'), 'utf8').trim();
       if (id === PCI_VENDOR[vendor]) return `/dev/dri/${name}`;
@@ -38,11 +43,13 @@ export function gpuLaunch(
   gpu,
   { exists = fs.existsSync, renderNode = gpu === 'auto' ? null : findRenderNode(gpu) } = {},
 ) {
+  // With hybrid graphics the environment alone leaves Chrome on the primary GPU.
+  const args = renderNode ? [`--render-node-override=${renderNode}`] : [];
   if (gpu === 'nvidia') {
     // NVIDIA's PRIME render offload; harmless when NVIDIA is already primary.
     return {
       env: { __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia' },
-      args: [],
+      args,
     };
   }
   if (gpu === 'intel') {
@@ -53,7 +60,7 @@ export function gpuLaunch(
         __GLX_VENDOR_LIBRARY_NAME: 'mesa',
         ...(exists(MESA_EGL) ? { __EGL_VENDOR_LIBRARY_FILENAMES: MESA_EGL } : {}),
       },
-      args: renderNode ? [`--render-node-override=${renderNode}`] : [],
+      args,
     };
   }
   return { env: {}, args: [] };
