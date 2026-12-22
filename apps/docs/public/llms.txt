@@ -1867,6 +1867,12 @@ length of a stroke. Recolouring re-decodes the two masks whose tint changed —
 the one that lost the selection and the one that gained it — and swaps them in
 place.
 
+That decode is the cost of `selectedFill`, paid on the main thread at each
+selection change and growing with the mask's box: about 0.1 seconds for a mask
+of 4000 × 4000 cells in our measurements, so twice that when the selection moves
+between two such masks. Dimming alone costs no decoding, so leave `selectedFill`
+unset if your masks are large and clicks must feel instant.
+
 ## How a mask is stored
 
 Masks pass through three representations. The split is the point: what is fast
