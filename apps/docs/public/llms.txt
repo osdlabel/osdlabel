@@ -3579,6 +3579,17 @@ OSD renders deep-zoom imagery on its own canvas. osdlabel creates a **second** c
 
 The Fabric canvas element has `pointer-events: none` in CSS. All pointer event routing is handled by an OSD `MouseTracker`, not by CSS hit-testing. This ensures clean control over which library processes each event.
 
+### The image canvas
+
+Every viewer cell uses OSD's **canvas drawer** (`drawer: 'canvas'`), set in `DEFAULT_VIEWER_OPTIONS` from `@osdlabel/osd-helper`, rather than the WebGL drawer OSD picks by itself:
+
+- **Grids.** The WebGL drawer keeps a WebGL context open for every viewer, and a browser allows only so many on a page (16 in Chrome). Past that it drops the oldest, and the cell that owned it stays blank. The canvas drawer uses none.
+- **Speed.** In the repository's benchmark on a whole-slide image, the WebGL drawer was about 40% slower per frame on integrated graphics, and only 5–12% faster on a discrete GPU.
+
+`<Annotator>` and `<ViewerCell>` have no option to change it. If you create a viewer yourself, spread `DEFAULT_VIEWER_OPTIONS` and put your own values after it, as with any other option.
+
+One difference shows up close: for a source whose tiles do not overlap, such as a plain image or most IIIF servers, the canvas drawer stretches each tile by one CSS pixel to hide seams. The far edge of each tile is therefore drawn up to one screen pixel away from where annotations on it are, at any zoom. A DZI with overlapping tiles is not affected.
+
 ## The sync loop
 
 When the user pans or zooms in OSD, the annotation canvas must move in lockstep. The `FabricOverlay` repaints on the events listed in `OSD_SYNC_EVENTS`:
