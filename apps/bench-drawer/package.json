@@ -1,0 +1,30 @@
+{
+  "name": "@osdlabel/bench-drawer",
+  "version": "0.0.0",
+  "author": "Guy Or <guydude1@gmail.com>",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node scripts/run.mjs",
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@osdlabel/fabric-annotations": "workspace:*",
+    "@osdlabel/fabric-osd": "workspace:*",
+    "@osdlabel/osd-helper": "workspace:*",
+    "@osdlabel/viewer-api": "workspace:*",
+    "fabric": "catalog:",
+    "openseadragon": "catalog:"
+  },
+  "devDependencies": {
+    "@types/openseadragon": "catalog:",
+    "playwright": "^1.60.0",
+    "sharp": "^0.33.5",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
