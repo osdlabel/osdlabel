@@ -8,6 +8,7 @@ import {
   POINTER_CANCEL,
   POINTER_DOWN,
   POINTER_MOVE,
+  POINTER_OUT,
   POINTER_UP,
 } from '../../../src/overlay/constants.js';
 
@@ -52,6 +53,7 @@ interface CapturedTracker {
   pressHandler: (event: { originalEvent: PointerEvent }) => void;
   moveHandler: (event: { originalEvent: PointerEvent }) => void;
   releaseHandler: (event: { originalEvent: PointerEvent }) => void;
+  leaveHandler: (event: { originalEvent: PointerEvent }) => void;
 }
 /** What OSD hands `preProcessEventHandler`, with its defaults. */
 function info(eventType: string, originalEvent: PointerEvent): ProcessInfo {
@@ -452,6 +454,33 @@ describe('releases OSD never reports', () => {
       ]);
       // Neither the touch's own cancel nor the new press's lift is another.
       expect(onCancel).toHaveBeenCalledTimes(1);
+    },
+  );
+});
+
+describe('the pointer leaving the viewer (#239)', () => {
+  const leave = event('pointerleave', 1, { pointerType: 'mouse', buttons: 0 });
+
+  it('reaches Fabric as its own pointerout in paint mode, and goes no further', () => {
+    const { tracker, upperCanvas, container } = overlayInMode('paint');
+    const received = vi.fn<(e: Event) => void>();
+    const bubbled = vi.fn();
+    upperCanvas.addEventListener(POINTER_OUT, received);
+    container.addEventListener(POINTER_OUT, bubbled);
+    tracker.leaveHandler({ originalEvent: leave });
+    expect(received).toHaveBeenCalledTimes(1);
+    expect((received.mock.calls[0]![0] as PointerEvent).pointerId).toBe(1);
+    expect(bubbled).not.toHaveBeenCalled();
+  });
+
+  it.each(['navigation', 'annotation', 'customControl'] as const)(
+    'is kept from it in %s mode',
+    (mode) => {
+      const { tracker, upperCanvas } = overlayInMode(mode);
+      const received = vi.fn();
+      upperCanvas.addEventListener(POINTER_OUT, received);
+      tracker.leaveHandler({ originalEvent: leave });
+      expect(received).not.toHaveBeenCalled();
     },
   );
 });

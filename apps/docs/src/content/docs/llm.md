@@ -1808,7 +1808,8 @@ also deselects, but a second press leaves the brush; New mask never does.
 refine the selected mask and dashed when it will create one, its line and dashes
 a fixed size on screen at every zoom. When the stroke would paint a mask at a
 downsample above 1, the ring is drawn as the cells one dab sets rather than as a
-circle, since that is all the precision the mask has there.
+circle, since that is all the precision the mask has there. It is hidden while
+the pointer is off the image.
 
 **To switch which mask you are refining, use the select tool.** While the brush
 is active nothing on the canvas is clickable — the overlay puts it in a `paint`

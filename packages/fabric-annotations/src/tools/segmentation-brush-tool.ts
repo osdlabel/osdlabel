@@ -1,4 +1,4 @@
-import { Circle, Color, FabricImage, Path, type FabricObject } from 'fabric';
+import { Circle, Color, FabricImage, Path, type CanvasEvents, type FabricObject } from 'fabric';
 import { BaseTool, type ToolCallbacks } from './base-tool.js';
 import type { AnnotationId, Point, ToolType } from '@osdlabel/annotation';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
@@ -320,6 +320,7 @@ export class SegmentationBrushTool extends BaseTool {
     super.activate(overlay, imageId, callbacks, shortcuts);
     this.ensureCursor();
     overlay.canvas.on('before:render', this.onBeforeRender);
+    overlay.canvas.on('mouse:out', this.onMouseOut);
   }
 
   /**
@@ -335,6 +336,7 @@ export class SegmentationBrushTool extends BaseTool {
       if (this.painting) this.finishStroke();
     } finally {
       this.overlay?.canvas.off('before:render', this.onBeforeRender);
+      this.overlay?.canvas.off('mouse:out', this.onMouseOut);
       this.removeCursor();
       super.deactivate();
     }
@@ -349,6 +351,19 @@ export class SegmentationBrushTool extends BaseTool {
     if (!this.cursorPoint || !this.overlay) return;
     if (this.overlay.canvas.getZoom() === this.cursorZoom) return;
     this.updateCursor(this.cursorPoint);
+  };
+
+  /**
+   * Hides the ring when the pointer leaves the canvas, where it would mark a
+   * place the pointer no longer is; the next move or press over the canvas
+   * shows it again. Fabric also fires `mouse:out` when the pointer leaves an
+   * object, with the move that left it as `e`. A pointer other than the
+   * stroke's leaving (a palm lifted beside the pen) changes nothing.
+   */
+  private readonly onMouseOut = ({ e }: CanvasEvents['mouse:out']): void => {
+    if (e.type !== 'pointerout' && e.type !== 'mouseout') return;
+    if (this.painting && !this.isStrokePointer(e as PointerEvent)) return;
+    this.hideCursor();
   };
 
   onPointerDown(event: PointerEvent, imagePoint: Point): void {

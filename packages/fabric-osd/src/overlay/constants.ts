@@ -2,6 +2,7 @@
 export const POINTER_DOWN = 'pointerdown' as const;
 export const POINTER_MOVE = 'pointermove' as const;
 export const POINTER_UP = 'pointerup' as const;
+export const POINTER_OUT = 'pointerout' as const;
 export const POINTER_CANCEL = 'pointercancel' as const;
 
 /** A pointer event type the overlay reads but never forwards to Fabric. */

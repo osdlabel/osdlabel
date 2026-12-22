@@ -1367,6 +1367,68 @@ describe('the cursor ring', () => {
   });
 });
 
+describe('the cursor ring when the pointer leaves the canvas (#239)', () => {
+  const cursorOf = (h: Harness) => h.objects.find((o) => o.type === 'circle');
+  /** Fires Fabric's `mouse:out` at the tool's listener. */
+  const out = (h: Harness, type: string, pointerId?: number) => {
+    const listener = h.canvas.on.mock.calls.find(([event]) => event === 'mouse:out')?.[1] as
+      | ((opt: { e: Partial<PointerEvent> }) => void)
+      | undefined;
+    expect(listener).toBeDefined();
+    listener!({ e: { type, ...(pointerId !== undefined ? { pointerId } : {}) } });
+  };
+
+  it('is hidden, and shown again by the next move', () => {
+    const h = harness();
+    move(h.tool, 50, 50);
+    expect(cursorOf(h)?.visible).toBe(true);
+    out(h, 'pointerout');
+    expect(cursorOf(h)?.visible).toBe(false);
+
+    // Nothing brings it back while the pointer is away: a zoom, a resize key.
+    h.setZoom(2);
+    h.render();
+    h.tool.onKeyDown({ key: ']' } as KeyboardEvent);
+    expect(cursorOf(h)?.visible).toBe(false);
+
+    move(h.tool, 60, 50);
+    expect(cursorOf(h)?.visible).toBe(true);
+  });
+
+  it('takes down the outline of cells shown in its place on a coarse mask', () => {
+    const h = harness({ peekTarget: () => ({ downsample: 4 }) });
+    move(h.tool, 50, 50);
+    expect(h.objects.some((o) => o.type === 'path')).toBe(true);
+    out(h, 'pointerout');
+    expect(h.objects.some((o) => o.type === 'path')).toBe(false);
+  });
+
+  it('stays when the pointer only leaves an object on the canvas', () => {
+    const h = harness();
+    move(h.tool, 50, 50);
+    out(h, 'pointermove');
+    expect(cursorOf(h)?.visible).toBe(true);
+  });
+
+  it('leaves the stroke going, and stays when another pointer leaves', () => {
+    const h = harness();
+    h.tool.onPointerDown({ altKey: false, pointerId: 1 } as PointerEvent, { x: 50, y: 50 });
+    out(h, 'pointerout', 2);
+    expect(cursorOf(h)?.visible).toBe(true);
+    out(h, 'pointerout', 1);
+    expect(cursorOf(h)?.visible).toBe(false);
+    h.tool.onPointerUp({ pointerId: 1 } as PointerEvent, { x: 50, y: 50 });
+    expect(h.commits).toHaveLength(1);
+  });
+
+  it('stops listening when the tool is deactivated', () => {
+    const h = harness();
+    const listener = h.canvas.on.mock.calls.find(([event]) => event === 'mouse:out')?.[1];
+    h.tool.deactivate();
+    expect(h.canvas.off).toHaveBeenCalledWith('mouse:out', listener);
+  });
+});
+
 describe('the cursor cue: refine or create', () => {
   const ringOf = (h: Harness) =>
     h.objects.find((o) => !o.id && o.type === 'circle') as
