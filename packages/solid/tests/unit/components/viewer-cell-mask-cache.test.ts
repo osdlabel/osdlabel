@@ -105,6 +105,7 @@ vi.mock('@osdlabel/fabric-osd', () => ({
 vi.mock('@osdlabel/osd-helper', async () => ({
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
   DEFAULT_VIEWER_OPTIONS: {},
+  keepSingleTileSize: vi.fn(),
   openImage: vi.fn(),
 }));
 

@@ -256,6 +256,60 @@ test('the image is drawn where annotations are mapped, in every rotation and fli
   });
 });
 
+/**
+ * How far, in CSS px, the white grid line through an image point is drawn from
+ * where the overlay maps it, measured across the line on a screenshot: the
+ * line's brightness-weighted centre against the mapped centre of its pixel
+ * column (`across: 'x'`) or row.
+ */
+async function gridLineError(
+  page: Page,
+  line: { x: number; y: number },
+  across: 'x' | 'y',
+): Promise<number> {
+  const step = across === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const centre = await imageToClient(page, line);
+  const next = await imageToClient(page, { x: line.x + step.x, y: line.y + step.y });
+  const length = Math.hypot(next.x - centre.x, next.y - centre.y);
+  const direction = { x: (next.x - centre.x) / length, y: (next.y - centre.y) / length };
+  // The view is only ever turned by quarters, so the line runs along one
+  // screen axis: walk the other, one screen pixel at a time.
+  const reach = Math.ceil(length) + 3;
+  const pixels = Array.from({ length: 2 * reach + 1 }, (_, i) => ({
+    x: Math.floor(centre.x) + 0.5 + Math.round(direction.x) * (i - reach),
+    y: Math.floor(centre.y) + 0.5 + Math.round(direction.y) * (i - reach),
+  }));
+  const brightness = (await screenColours(page, pixels)).map((c) => c.r + c.g + c.b);
+  const background = Math.max(brightness[0]!, brightness[brightness.length - 1]!) + 30;
+  let weight = 0;
+  let sum = 0;
+  pixels.forEach((pixel, i) => {
+    const w = Math.max(0, brightness[i]! - background);
+    weight += w;
+    sum += w * ((pixel.x - centre.x) * direction.x + (pixel.y - centre.y) * direction.y);
+  });
+  // No line there at all is a bigger error than any this can measure.
+  return weight === 0 ? Infinity : Math.abs(sum / weight);
+}
+
+test('the far edges of a plain image are within half a pixel of their annotations', async ({
+  page,
+}) => {
+  // Left to itself, OSD's canvas drawer stretches a tile by 1 CSS px, which
+  // moves these lines 0.94 and 0.88 px (`keepSingleTileSize`).
+  await openFromFilmstrip(page, 'landscape', { width: 1280, height: 800 });
+  // Four screen pixels to the image pixel, so a line's centre is well defined.
+  await zoomToImageScale(page, { x: 1200.5, y: 700.5 }, 4);
+  await forEachOrientation(page, async (name) => {
+    const worst = async (): Promise<number> =>
+      Math.max(
+        await gridLineError(page, { x: 1200.5, y: 710 }, 'x'),
+        await gridLineError(page, { x: 1210, y: 700.5 }, 'y'),
+      );
+    await expect.poll(worst, { message: name }).toBeLessThan(0.5);
+  });
+});
+
 test('a tiled image past full size is drawn there too', async ({ page }) => {
   // Past 110% OSD draws several tiles through a second canvas, which it sizes
   // and places differently under rotation.
