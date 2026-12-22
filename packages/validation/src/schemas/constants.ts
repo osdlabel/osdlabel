@@ -65,3 +65,16 @@ export const MAX_MASK_DOWNSAMPLE = 65_536 as const; // 2 ** 16
  * the string check stays a cheap early filter for payloads far outside it.
  */
 export const MAX_MASK_COUNTS_LENGTH = Math.ceil((MAX_MASK_CELLS * 4) / 3) + 4;
+
+/**
+ * The `format` of a versioned annotation document, the object `osdlabel`'s
+ * `serializeDocument` writes. It names the kind of document and never changes
+ * with the layout: {@link ANNOTATION_DOCUMENT_VERSION} is what does.
+ */
+export const ANNOTATION_DOCUMENT_FORMAT = 'osdlabel-annotations' as const;
+/**
+ * The newest document `version` this release reads, and the one it writes. A
+ * positive integer, raised only when a document changes in a way an older
+ * reader would misread; a field such a reader can ignore does not raise it.
+ */
+export const ANNOTATION_DOCUMENT_VERSION = 1 as const;
