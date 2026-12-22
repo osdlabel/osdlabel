@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
 import { colourDistance, decodePng } from './helpers/screen-colour.js';
 import type { Rgb } from './helpers/screen-colour.js';
+import { waitForStableView } from './rectangle/helpers.js';
 import { imageToClient, openFromFilmstrip, zoomToImageScale } from './helpers/viewer.js';
 
 /**
@@ -71,6 +72,58 @@ async function mismatches(
       ? [{ x, y, seen: seen[i], expected: expected(colour) }]
       : [],
   );
+}
+
+/**
+ * Colours on screen at image points, once the page has stopped changing: two
+ * reads in a row agree on where the points are, that no decoration covers
+ * them, and what colour they are.
+ *
+ * Where the points are is asked again for every read. Toolbar buttons come and
+ * go with the tool and the view, which can re-wrap the header and move the
+ * viewer (CI's Linux WebKit at 1280 px, whose fonts are wider), and OSD refits
+ * the image a frame later.
+ */
+async function settledColours(
+  page: Page,
+  points: readonly { x: number; y: number }[],
+): Promise<Rgb[]> {
+  const locate = async () => {
+    const at = await Promise.all(points.map((p) => imageToClient(page, p)));
+    const coveredBy = await page.evaluate(
+      (at) =>
+        [...document.querySelectorAll('[data-osdlabel="decoration-layer"] > *')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return at.some(
+              ({ x, y }) => x > r.left - 2 && x < r.right + 2 && y > r.top - 2 && y < r.bottom + 2,
+            );
+          })
+          .map((el) => el.textContent),
+      at,
+    );
+    return { at, coveredBy };
+  };
+  const read = async () => {
+    const before = await locate();
+    const colours = await screenColours(page, before.at);
+    return { ...before, colours, after: await locate() };
+  };
+  let last = await read();
+  await expect
+    .poll(
+      async () => {
+        const previous = last;
+        last = await read();
+        const settled =
+          JSON.stringify(previous) === JSON.stringify(last) &&
+          JSON.stringify(last.at) === JSON.stringify(last.after.at);
+        return settled && last.coveredBy.length === 0 ? 'settled' : { previous, last };
+      },
+      { message: 'the sampled points settle, clear of every decoration' },
+    )
+    .toBe('settled');
+  return last.colours;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -158,9 +211,12 @@ test('a tone filter changes the image on screen and leaves the annotation above 
   await openFromFilmstrip(page, 'landscape', { width: 1280, height: 800 });
   await page.getByRole('combobox').selectOption({ label: 'General' });
   await page.getByTestId('tool-segmentationBrush').click();
-  // A brush stroke, because it is a solid area to sample.
-  const from = await imageToClient(page, { x: 430, y: 450 });
-  const to = await imageToClient(page, { x: 580, y: 450 });
+  // The brush's own controls can re-wrap the header and move the viewer.
+  await waitForStableView(page);
+  // A brush stroke, because it is a solid area to sample. Long enough to be
+  // sampled away from its area label, which sits on its middle.
+  const from = await imageToClient(page, { x: 350, y: 450 });
+  const to = await imageToClient(page, { x: 620, y: 450 });
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });
@@ -188,37 +244,38 @@ test('a tone filter changes the image on screen and leaves the annotation above 
   expect(layers.fabric).toBeGreaterThan(layers.drawer);
   expect(layers.decorations).toBeGreaterThan(layers.fabric);
 
-  const onMask = await imageToClient(page, { x: 550, y: 450 });
-  const besideMask = await imageToClient(page, { x: 550, y: 650 });
   const read = async () => {
-    const [mask, image] = await screenColours(page, [onMask, besideMask]);
+    const [mask, image] = await settledColours(page, [
+      { x: 580, y: 450 },
+      { x: 580, y: 650 },
+    ]);
     return { mask: mask!, image: image! };
   };
   await expect.poll(() => mismatches(page, LANDSCAPE)).toEqual([]);
   const plain = await read();
-  expect(colourDistance(plain.mask, plain.image)).toBeGreaterThan(40);
+  expect(colourDistance(plain.mask, plain.image), JSON.stringify(plain)).toBeGreaterThan(40);
 
   await page.getByTestId('view-negative').click();
   await expect
     .poll(() => mismatches(page, LANDSCAPE, (c) => rgb(255 - c.r, 255 - c.g, 255 - c.b)))
     .toEqual([]);
-  // The mask is translucent, so its colour on screen is a mix of its own and
-  // the image's; solve for its own from both views. Inverting it too would
-  // give the inverse of `plain.mask` instead.
+  // The mask is translucent, so inverting only the image under it moves the
+  // colour seen there by the same share of the image's change in every channel:
+  // `1 - alpha`, fitted here over all three. Inverting the mask too would move
+  // it by about as much as the image, in other proportions.
   const inverted = await read();
-  const alpha = 1 - (inverted.mask.r - plain.mask.r) / (inverted.image.r - plain.image.r);
-  const mixed = (own: Rgb, image: Rgb): Rgb =>
-    rgb(
-      own.r * alpha + image.r * (1 - alpha),
-      own.g * alpha + image.g * (1 - alpha),
-      own.b * alpha + image.b * (1 - alpha),
-    );
-  const own = (c: keyof Rgb): number => (plain.mask[c] - plain.image[c] * (1 - alpha)) / alpha;
-  expect(alpha).toBeGreaterThan(0.1);
-  expect(alpha).toBeLessThanOrEqual(1.01);
-  expect(
-    colourDistance(inverted.mask, mixed(rgb(own('r'), own('g'), own('b')), inverted.image)),
-  ).toBeLessThan(12);
+  const change = (key: 'mask' | 'image'): number[] =>
+    (['r', 'g', 'b'] as const).map((c) => inverted[key][c] - plain[key][c]);
+  const maskChange = change('mask');
+  const imageChange = change('image');
+  const dot = (a: number[], b: number[]): number => a.reduce((sum, v, i) => sum + v * b[i]!, 0);
+  const share = dot(maskChange, imageChange) / dot(imageChange, imageChange);
+  const alpha = 1 - share;
+  const unexplained = Math.hypot(...maskChange.map((v, i) => v - share * imageChange[i]!));
+  const seen = JSON.stringify({ plain, inverted, alpha, unexplained });
+  expect(alpha, `the mask moved with the image: ${seen}`).toBeGreaterThan(0.1);
+  expect(alpha, `the mask moved against the image: ${seen}`).toBeLessThanOrEqual(1.01);
+  expect(unexplained, `the mask's own colour changed: ${seen}`).toBeLessThan(12);
   await page.getByTestId('view-negative').click();
 
   // Exposure and contrast, one button step each: brightness(1.1) contrast(1.1).
