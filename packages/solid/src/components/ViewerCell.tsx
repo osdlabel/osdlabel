@@ -242,15 +242,8 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
         if (obj && isMask && !cached && !cancelled) maskObjects.set(ann, fill, obj);
         if (obj) {
           // Only active-context annotations may be interactive; mark the rest
-          // `_readOnly` so setMode() keeps them inert too.
-          //
-          // Interactivity itself is the overlay's call, not ours: the current
-          // mode decides. Setting `selectable`/`evented` here directly used to
-          // undo `paint` mode on the first rebuild, so a brush stroke over a
-          // shape started dragging it again after the first commit.
-          const isActiveCtx = ann.contextId === activeContextId;
-          obj._readOnly = !isActiveCtx;
-          ov.applyModeToObject(obj, !isActiveCtx);
+          // `_readOnly`, which keeps them inert in every mode.
+          obj._readOnly = ann.contextId !== activeContextId;
           if (ann.geometry.type === 'mask') {
             obj.set('opacity', maskOpacityFor(ann.id, selectedId, maskStyle));
           }
@@ -262,6 +255,14 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       if (objects.length > 0) {
         ov.canvas.add(...objects);
       }
+      // Interactivity is the overlay's call, not ours: the current mode
+      // decides. Setting `selectable`/`evented` here directly used to undo
+      // `paint` mode on the first rebuild, so a brush stroke over a shape
+      // started dragging it again after the first commit. Asked only now that
+      // the objects are on the canvas: `setMode` sweeps the canvas alone, so
+      // an object given the mode while others were still being built kept it
+      // when the mode changed before they were all added (#153).
+      for (const obj of objects) ov.applyModeToObject(obj, obj._readOnly === true);
       // The selection may have moved while the objects were being built: the
       // build is asynchronous, and a click, a key or a brush commit (which
       // selects a new mask just before adding it) can change the selection in
