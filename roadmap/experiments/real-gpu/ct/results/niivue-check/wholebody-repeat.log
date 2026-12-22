@@ -1,0 +1,25 @@
+[poc-volume] volume: nifti 512x512x975 int16, 487.5 MiB
+[poc-volume] peak need is roughly 1950 MiB of RAM and, for niivue, 3900 MiB of GPU memory
+[poc-volume] niivue
+[poc-volume]  rotate
+[poc-volume]  shared labels
+[poc-volume]  + shared WebGL2 reslicer (composed GPU bill)
+[poc-volume] wrote ../../../../runs/20261222-120121-round2/niivue-check/wholebody-repeat.json
+
+## Niivue 3D cell
+setup: {"version":"1.0.0-rc.37","glError":null,"attachMs":100.48000000044703,"nii2volumeMs":484.96000000089407,"addVolumeAndFirstFramesMs":205.49499999918044,"imgIsOurArray":true,"imgSharesOurBuffer":true,"imgType":"Int16Array","imgBufferIsShared":true}
+contexts: {"before3D":0,"created":1,"live":1,"lost":0,"byKind":{"webgl2":1}} final: {"created":2,"live":2,"lost":0,"byKind":{"webgl2":2}}
+rotate: 3.12 fps (SwiftShader), frame median 333.23 ms; overlay re-projection 0.310 ms for 190 vertices
+shared labels: {"ok":true,"glError":null,"createEmptyDrawingMs":675.7649999987334,"bitmapBytes":255590400,"paintedVoxels":7440,"paintMs":2.375,"niivueStillHoldsSameBitmap":true,"refreshAndTwoFramesMs":816.8100000005215,"tint2DPerCellMs":5.724999999627471,"uaMemoryDeltaBytes":1276440766,"uaMemoryDeltaAfterGcBytes":1276405074,"gcAvailable":true,"glMemoryAfterDrawing":{"liveBytes":3579995604,"peakBytes":3579995604,"byKind":{"texture":3579840652,"buffer":154952},"byFormat":{"RGBA/8bit":1575048,"buffer":154952,"R16I":511180800,"RGBA8":3067084800,"R32F":4},"volumeTextures":["texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texStorage3D 3D 512x512x975 R16I levels 1","texStorage3D 3D 512x512x975 RGBA8 levels 1","texStorage3D 3D 1x1x1 R32F levels 1","texImage3D 512x512x975 RGBA8 level 0","texImage3D 512x512x975 RGBA8 level 0"]}}
+GL allocations after volume: 1464 MiB live (RGBA/8bit 2, buffer 0, R16I 488, RGBA8 975, R32F 0)
+GL allocations after drawing: 3414 MiB live (RGBA/8bit 2, buffer 0, R16I 488, RGBA8 2925, R32F 0)
+GL allocations + shared r16f reslicer: 3902 MiB live (RGBA/8bit 2, buffer 0, R16I 488, RGBA8 2925, R32F 0, R16F 488); contexts {"created":2,"live":2,"lost":0}
+overlay accuracy (px): az 30: 0.69, az 110: 0.40, az 200: 0.40, az 290: 0.94
+
+## Process memory (MiB PSS)
+label             renderer  gpu-process  browser
+----------------  --------  -----------  -------
+niivue:start      111       80           101    
+niivue:setup      610       412          99     
+niivue:labels     1582      2036         98     
+niivue:+reslicer  1596      2050         102    

@@ -1,0 +1,24 @@
+[poc-volume] volume: phantom 512x512x400 int16, 200 MiB
+[poc-volume] niivue
+[poc-volume]  rotate
+[poc-volume]  shared labels
+[poc-volume]  + shared WebGL2 reslicer (composed GPU bill)
+[poc-volume] wrote ../../../../runs/20261222-120121-round2/niivue-check/phantom-400.json
+
+## Niivue 3D cell
+setup: {"version":"1.0.0-rc.37","glError":null,"attachMs":204.1699999999255,"nii2volumeMs":202.875,"addVolumeAndFirstFramesMs":112.375,"imgIsOurArray":true,"imgSharesOurBuffer":true,"imgType":"Int16Array","imgBufferIsShared":true}
+contexts: {"before3D":0,"created":1,"live":1,"lost":0,"byKind":{"webgl2":1}} final: {"created":2,"live":2,"lost":0,"byKind":{"webgl2":2}}
+rotate: 59.02 fps (SwiftShader), frame median 16.67 ms; overlay re-projection 0.280 ms for 190 vertices
+shared labels: {"ok":true,"glError":null,"createEmptyDrawingMs":270.554999999702,"bitmapBytes":104857600,"paintedVoxels":11808,"paintMs":3.5899999998509884,"niivueStillHoldsSameBitmap":true,"refreshAndTwoFramesMs":333.5800000000745,"tint2DPerCellMs":4.593333333109816,"uaMemoryDeltaBytes":522755138,"uaMemoryDeltaAfterGcBytes":522712864,"gcAvailable":true,"glMemoryAfterDrawing":{"liveBytes":1469736404,"peakBytes":1469736404,"byKind":{"texture":1469581452,"buffer":154952},"byFormat":{"RGBA/8bit":1575048,"buffer":154952,"R16I":209715200,"RGBA8":1258291200,"R32F":4},"volumeTextures":["texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texImage3D 2x2x2 RGBA/8bit level 0","texStorage3D 3D 512x512x400 R16I levels 1","texStorage3D 3D 512x512x400 RGBA8 levels 1","texStorage3D 3D 1x1x1 R32F levels 1","texImage3D 512x512x400 RGBA8 level 0","texImage3D 512x512x400 RGBA8 level 0"]}}
+GL allocations after volume: 602 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 400, R32F 0)
+GL allocations after drawing: 1402 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 1200, R32F 0)
+GL allocations + shared r16f reslicer: 1602 MiB live (RGBA/8bit 2, buffer 0, R16I 200, RGBA8 1200, R32F 0, R16F 200); contexts {"created":2,"live":2,"lost":0}
+overlay accuracy (px): az 30: 0.66, az 110: 0.18, az 200: 0.38, az 290: 0.95
+
+## Process memory (MiB PSS)
+label             renderer  gpu-process  browser
+----------------  --------  -----------  -------
+niivue:start      109       80           101    
+niivue:setup      325       272          99     
+niivue:labels     723       1108         99     
+niivue:+reslicer  730       1121         102    

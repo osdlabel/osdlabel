@@ -1,0 +1,167 @@
+building dependencies (turbo, cached)…
+10:25:29 CT image: {"source":"nifti","file":"highres-1024x1024x606.nii","fileBytes":1270874464,"volumeDims":[1024,1024,606],"volumeBytes":1270874112,"slice":303,"sliceBytes":2097152,"dataset":{"name":"highres","title":"CPTAC-LUAD, patient C3N-03765, series \"HiRes lung\" (NCI Imaging Data Commons)","license":"CC BY 4.0","citation":"CPTAC-LUAD, The Cancer Imaging Archive, doi:10.7937/k9/tcia.2018.pat12tbs","url":"https://idc-open-data.s3.amazonaws.com/adcd177a-13a6-4874-b25f-cfadefd6c0e0/","sha256":"57fe5483eba8e29009bf0b06583c87616410eb6a03bf6f7e562640b5f9312e58"}}
+10:25:31 environment {"userAgent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","hardwareConcurrency":16,"devicePixelRatio":1,"crossOriginIsolated":true,"webgl2":true,"renderer":"ANGLE (NVIDIA Corporation, NVIDIA RTX A2000 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)","maxTextureSize":32768,"extTextureNorm16":true,"oesTextureFloatLinear":true,"osdVersion":"5.0.1"}
+10:25:31 H2 full ct lut32
+10:25:31 H2 full ct lutBytes
+10:25:31 H2 full ct direct
+10:25:32 H2 full mammo lut32
+10:25:33 H2 full mammo lutBytes
+10:25:34 H2 full mammo direct
+10:25:35 H2 workers mammo x1
+10:25:36 H2 workers mammo x2
+10:25:37 H2 workers mammo x4
+10:25:38 H2 osd ct fit canvas
+10:25:42 H2 osd ct fit webgl-stock
+10:25:48 H2 osd ct 1:1 canvas
+10:25:53 H2 osd ct 1:1 webgl-stock
+10:25:59 H2 osd mammo fit canvas
+10:26:06 H2 osd mammo fit webgl-stock
+10:26:16 H2 osd mammo 1:1 canvas
+10:26:22 H2 osd mammo 1:1 webgl-stock
+10:26:30 H2 scaling mammo 1:1 canvas 512px
+10:26:33 H2 scaling mammo 1:1 canvas 1024px
+10:26:38 H2 scaling mammo 1:1 canvas 1536px
+10:26:45 H2 scaling mammo 1:1 canvas 2048px
+10:27:05 H3 upload rgba8 256
+10:27:05 H3 upload r16i 256
+10:27:05 H3 upload rg8 256
+10:27:05 H3 upload r32f 256
+10:27:05 H3 upload r16f 256
+10:27:05 H3 upload rgba8 512
+10:27:05 H3 upload r16i 512
+10:27:05 H3 upload rg8 512
+10:27:05 H3 upload r32f 512
+10:27:05 H3 upload r16f 512
+10:27:05 H3 osd ct fit r16i own
+10:27:09 H3 osd ct fit r32f own
+10:27:13 H3 osd ct fit rg8 own
+10:27:16 H3 osd ct 1:1 r16i own
+10:27:20 H3 osd ct 1:1 r32f own
+10:27:24 H3 osd ct 1:1 rg8 own
+10:27:28 H3 osd mammo fit r16i own
+10:27:32 H3 osd mammo fit r32f own
+10:27:37 H3 osd mammo fit rg8 own
+10:27:41 H3 osd mammo 1:1 r16i own
+10:27:47 H3 osd mammo 1:1 r32f own
+10:27:52 H3 osd mammo 1:1 rg8 own
+10:27:57 H3 osd mammo 1:1 r16i shared
+10:28:02 H3 osd mammo 1:1 r16f own
+10:28:07 H3 scaling mammo 1:1 r16i 512px
+10:28:10 H3 scaling mammo 1:1 r16i 1024px
+10:28:14 H3 scaling mammo 1:1 r16i 1536px
+10:28:18 H3 scaling mammo 1:1 r16i 2048px
+10:28:25 H3 equivalence ct vs webgl rot=0 flip=false smooth=false r16i
+10:28:26 H3 equivalence ct vs webgl rot=90 flip=true smooth=false r16i
+10:28:27 H3 equivalence ct vs webgl rot=0 flip=false smooth=true r16i
+10:28:28 H3 equivalence ct vs webgl rot=0 flip=false smooth=true rg8
+10:28:29 H3 equivalence ct vs webgl rot=0 flip=false smooth=true r32f
+10:28:30 H3 equivalence ct vs canvas rot=0 flip=false smooth=false r16i
+10:28:31 H3 equivalence ct vs canvas rot=90 flip=true smooth=false r16i
+10:28:32 H3 equivalence ct vs canvas rot=0 flip=false smooth=true r16i
+10:28:33 H3 alignment with FabricOverlay
+10:28:33 H3 tone seam: FabricOverlay.applyImageFilters -> VOI window
+
+H2 whole-image CPU re-window per W/L step (ms, median; p95)
+image  impl      Mpx    lut   apply  putImageData  display  total        fps-equiv
+-----  --------  -----  ----  -----  ------------  -------  -----------  ---------
+ct     lut32     1.05   0.03  2.0    0.2           0.2      2.4; 4.1     409.8    
+ct     lutBytes  1.05   0.03  3.0    0.2           0.2      3.4; 5.0     290.3    
+ct     direct    1.05   0.00  6.3    0.2           0.2      6.7; 8.4     148.3    
+mammo  lut32     13.63  0.40  24.0   5.2           2.5      32.0; 136.5  31.2     
+mammo  lutBytes  13.63  0.39  37.9   5.3           2.5      46.2; 171.6  21.6     
+mammo  direct    13.63  0.00  41.4   5.3           2.5      49.3; 207.8  20.3     
+
+H2 worker pool, mammogram (ms, median)
+workers  wall  main blocked  slowest worker  SAB copy
+-------  ----  ------------  --------------  --------
+1        37.4  10.9          26.2            5.1     
+2        24.0  10.9          12.9            5.1     
+4        17.8  10.8          6.8             5.0     
+
+H2 tiled CPU path inside OSD (1024x1024 viewer): per W/L step
+image  zoom  drawer  W/L visible w/o private API  tiles  Mpx   draw complete ms (med; p95)  rAF fps
+-----  ----  ------  ---------------------------  -----  ----  ---------------------------  -------
+ct     fit   canvas  true                         16     1.05  11.2; 19.3                   59.3   
+ct     fit   webgl   false                        16     1.05  16.7; 33.5                   50.4   
+ct     1:1   canvas  true                         16     1.05  14.7; 18.8                   58.3   
+ct     1:1   webgl   false                        16     1.05  17.5; 28.3                   53.7   
+mammo  fit   canvas  true                         56     3.41  18.5; 26.3                   48.4   
+mammo  fit   webgl   false                        56     3.41  41.3; 56.5                   23.9   
+mammo  1:1   canvas  true                         25     1.64  13.7; 20.5                   57.7   
+mammo  1:1   webgl   false                        25     1.64  25.1; 37.2                   31.7   
+
+H2/H3 scaling, mammogram at 1:1, by drawn area
+path                                viewer     Mpx re-windowed/step  ms/step (med; p95)  rAF fps
+----------------------------------  ---------  --------------------  ------------------  -------
+CPU tiles (canvas drawer)           512x512    0.59                  4.6; 5.8            60.0   
+CPU tiles (canvas drawer)           1024x1024  1.64                  17.9; 20.5          59.0   
+CPU tiles (canvas drawer)           1536x1536  3.21                  34.2; 39.1          33.4   
+CPU tiles (canvas drawer)           2048x2048  5.31                  46.0; 63.3          18.8   
+GPU r16i (VOI drawer, SwiftShader)  512x512    -                     0.3; 1.5            60.0   
+GPU r16i (VOI drawer, SwiftShader)  1024x1024  -                     1.1; 1.9            60.0   
+GPU r16i (VOI drawer, SwiftShader)  1536x1536  -                     1.9; 4.6            60.0   
+GPU r16i (VOI drawer, SwiftShader)  2048x2048  -                     1.8; 2.5            60.0   
+
+H3 texture upload (per tile, incl. GPU drain)
+format  tile  ms/tile  MB/s (16-bit eq.)  B/tile 
+------  ----  -------  -----------------  -------
+rgba8   256   0.166    751                262144 
+r16i    256   0.056    2222               131072 
+rg8     256   0.054    2326               131072 
+r32f    256   0.193    648                262144 
+r16f    256   0.234    535                131072 
+rgba8   512   0.754    663                1048576
+r16i    512   0.201    2483               524288 
+rg8     512   0.204    2452               524288 
+r32f    512   0.867    577                1048576
+r16f    512   1.167    428                524288 
+
+H3 GPU W/L drag inside OSD (1024x1024 viewer)
+image  zoom  format  target  tiles/frame  uploads during drag  draw JS ms  draw+GPU ms (med; p95)  rAF fps  tex MB
+-----  ----  ------  ------  -----------  -------------------  ----------  ----------------------  -------  ------
+ct     fit   r16i    own     16           0                    0.06        0.5; 1.0                60.0     2.0   
+ct     fit   r32f    own     16           0                    0.05        0.9; 1.6                60.0     4.0   
+ct     fit   rg8     own     16           0                    0.06        1.3; 2.6                60.0     2.0   
+ct     1:1   r16i    own     16           0                    0.06        1.2; 1.8                60.0     2.0   
+ct     1:1   r32f    own     16           0                    0.06        1.3; 1.8                60.0     4.0   
+ct     1:1   rg8     own     16           0                    0.05        1.1; 1.6                60.0     2.0   
+mammo  fit   r16i    own     56           0                    0.18        2.0; 3.5                60.0     8.1   
+mammo  fit   r32f    own     56           0                    0.18        1.9; 5.1                60.0     16.3  
+mammo  fit   rg8     own     56           0                    0.18        1.8; 3.2                60.0     8.1   
+mammo  1:1   r16i    own     25           0                    0.07        1.1; 1.8                60.0     11.3  
+mammo  1:1   r32f    own     25           0                    0.08        1.1; 1.7                60.0     22.5  
+mammo  1:1   rg8     own     25           0                    0.08        1.1; 1.8                60.0     11.3  
+mammo  1:1   r16i    shared  25           0                    0.10        1.2; 8.3                60.0     11.3  
+mammo  1:1   r16f    own     25           0                    0.08        1.1; 3.2                60.0     11.3  
+
+H3 VOI drawer vs a stock OSD drawer fed CPU-windowed tiles (CT, 512x512, zoom 1.37, worst of 4 windows)
+reference  rotation  flip   smoothing  format  differing px  >2 levels  >2 not a 1px shift  max diff
+---------  --------  -----  ---------  ------  ------------  ---------  ------------------  --------
+webgl      0         false  false      r16i    0.40%         0.25%      0.000%              30      
+webgl      90        true   false      r16i    0.41%         0.27%      0.000%              31      
+webgl      0         false  true       r16i    27.27%        24.65%     9.610%              200     
+webgl      0         false  true       rg8     27.27%        24.65%     9.610%              200     
+webgl      0         false  true       r32f    27.23%        24.65%     9.605%              200     
+canvas     0         false  false      r16i    38.06%        34.53%     0.184%              131     
+canvas     90        true   false      r16i    38.06%        34.53%     0.184%              131     
+canvas     0         false  true       r16i    61.31%        45.79%     12.628%             68      
+
+H3 registration: FabricOverlay.imageToScreen vs VOI drawer output
+rotation  flippedH  matched
+--------  --------  -------
+0         false     37/37  
+0         true      37/37  
+90        false     37/37  
+90        true      37/37  
+180       false     37/37  
+180       true      37/37  
+270       false     37/37  
+270       true      37/37  
+
+H3 tone seam: FabricOverlay.applyImageFilters({ exposure: 0.25, contrast: 0.5, inverted: true }) on the VOI drawer
+        window                      invert  centre pixel  CSS filter
+------  --------------------------  ------  ------------  ----------
+before  {"center":-100,"width":80}  false   54            -         
+after   {"center":-120,"width":40}  true    145           ''        
+
+wrote ../../../../runs/20261222-120121-round2/ct-pixel-highres.json
