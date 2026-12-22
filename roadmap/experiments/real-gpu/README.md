@@ -2,20 +2,22 @@
 
 The raw output behind question 16 in [roadmap.md](../../roadmap.md): the five proof-of-concept benchmarks, run on real hardware instead of SwiftShader. All five exited 0.
 
+Larger CT volumes, run later the same day, are in [ct/](ct/README.md).
+
 ## Machine
 
 NVIDIA RTX A2000 Laptop GPU (driver 595.112.13), Intel i9-11950H (16 threads), Linux 7.3.10, Google Chrome 159.0.8154.112, headed, on a 60 Hz display. Chrome's WebGL renderer was checked before the run (`results/env.txt`). The benchmarks ran one at a time.
 
 ## Files
 
-| Benchmark | Branch and commit | Time | Results |
-| --- | --- | --- | --- |
-| Pixel pipeline (drawer, windowing, contexts) | `claude/poc-pixel-pipeline` d2d7cb7 | 318 s | `results/pixel-pipeline.{json,log}` |
-| Frame axis (stacks, cine) | `claude/poc-frame-axis` 275c43c | 1550 s | `results/frame-axis.{json,log}` |
-| Volume (MPR, Niivue) | `claude/poc-volume` 1689530 | 401 s | `results/volume.{json,log}` |
-| SAM | `claude/poc-sam` 39579b8 | 786 s | `results/sam.{json,log}` |
-| SAM on WebGPU, repeated | `claude/poc-sam` 39579b8 | under 3 min | `results/sam-webgpu-repeated.json` |
-| Video (H2 only) | `claude/poc-video` 0616a9a | 1099 s | `results/video.{json,log}` |
+| Benchmark                                    | Branch and commit                   | Time        | Results                             |
+| -------------------------------------------- | ----------------------------------- | ----------- | ----------------------------------- |
+| Pixel pipeline (drawer, windowing, contexts) | `claude/poc-pixel-pipeline` d2d7cb7 | 318 s       | `results/pixel-pipeline.{json,log}` |
+| Frame axis (stacks, cine)                    | `claude/poc-frame-axis` 275c43c     | 1550 s      | `results/frame-axis.{json,log}`     |
+| Volume (MPR, Niivue)                         | `claude/poc-volume` 1689530         | 401 s       | `results/volume.{json,log}`         |
+| SAM                                          | `claude/poc-sam` 39579b8            | 786 s       | `results/sam.{json,log}`            |
+| SAM on WebGPU, repeated                      | `claude/poc-sam` 39579b8            | under 3 min | `results/sam-webgpu-repeated.json`  |
+| Video (H2 only)                              | `claude/poc-video` 0616a9a          | 1099 s      | `results/video.{json,log}`          |
 
 Each log ends with that benchmark's summary tables. `run.sh` prepares and runs the five benchmarks; `sam-webgpu.mjs` is the extra SAM run.
 

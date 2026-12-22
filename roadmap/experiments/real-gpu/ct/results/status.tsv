@@ -1,0 +1,4 @@
+ct-wholebody	0	489s	gpu before 537 MiB, 4096 MiB, 46
+ct-highres	1	457s	gpu before 529 MiB, 4096 MiB, 53
+ct-phantom-1600	1	501s	gpu before 535 MiB, 4096 MiB, 48
+ct-pixel-highres	0	186s	gpu before 535 MiB, 4096 MiB, 45

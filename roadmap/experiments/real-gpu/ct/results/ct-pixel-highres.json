@@ -1,0 +1,2767 @@
+{
+  "meta": {
+    "startedAt": "2026-12-22T10:25:29.630Z",
+    "quick": false,
+    "groups": [
+      "h2",
+      "h3"
+    ],
+    "ctImage": {
+      "source": "nifti",
+      "file": "highres-1024x1024x606.nii",
+      "fileBytes": 1270874464,
+      "volumeDims": [
+        1024,
+        1024,
+        606
+      ],
+      "volumeBytes": 1270874112,
+      "slice": 303,
+      "sliceBytes": 2097152,
+      "dataset": {
+        "name": "highres",
+        "title": "CPTAC-LUAD, patient C3N-03765, series \"HiRes lung\" (NCI Imaging Data Commons)",
+        "license": "CC BY 4.0",
+        "citation": "CPTAC-LUAD, The Cancer Imaging Archive, doi:10.7937/k9/tcia.2018.pat12tbs",
+        "url": "https://idc-open-data.s3.amazonaws.com/adcd177a-13a6-4874-b25f-cfadefd6c0e0/",
+        "sha256": "57fe5483eba8e29009bf0b06583c87616410eb6a03bf6f7e562640b5f9312e58"
+      }
+    },
+    "host": {
+      "cpus": 16,
+      "cpuModel": "11th Gen Intel(R) Core(TM) i9-11950H @ 2.60GHz",
+      "totalMemGB": 31.106651306152344,
+      "loadavg": [
+        1.9,
+        1.21,
+        0.9
+      ]
+    },
+    "browser": {
+      "version": "159.0.8154.112",
+      "launch": {
+        "headless": false,
+        "args": [
+          "--no-sandbox",
+          "--enable-unsafe-webgpu",
+          "--enable-precise-memory-info",
+          "--hide-scrollbars"
+        ],
+        "channel": "chrome"
+      }
+    },
+    "gitHead": "66d24f630413a06377a59a70a78b49c2503e9844",
+    "finishedAt": "2026-12-22T10:28:34.336Z"
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 16,
+    "devicePixelRatio": 1,
+    "crossOriginIsolated": true,
+    "webgl2": true,
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA RTX A2000 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "maxTextureSize": 32768,
+    "extTextureNorm16": true,
+    "oesTextureFloatLinear": true,
+    "osdVersion": "5.0.1"
+  },
+  "images": {
+    "ct": {
+      "width": 1024,
+      "height": 1024,
+      "type": "Int16Array",
+      "range": {
+        "min": -1024,
+        "max": 1713
+      },
+      "levels": 11,
+      "generateMs": 6.130000000819564
+    },
+    "mammo": {
+      "width": 4096,
+      "height": 3328,
+      "type": "Uint16Array",
+      "range": {
+        "min": 860,
+        "max": 51920
+      },
+      "levels": 13,
+      "generateMs": 924.9050000011921
+    },
+    "ramp": {
+      "width": 64,
+      "height": 64,
+      "type": "Int16Array",
+      "range": {
+        "min": -1000,
+        "max": 3000
+      },
+      "levels": 7,
+      "generateMs": 0.27500000037252903
+    }
+  },
+  "h2": {
+    "full": [
+      {
+        "image": "ct",
+        "impl": "lut32",
+        "pixels": 1048576,
+        "lutEntries": 2738,
+        "lut": {
+          "n": 120,
+          "mean": 0.03279166673310101,
+          "median": 0.02500000037252903,
+          "p95": 0.03500000014901161,
+          "max": 0.525000000372529
+        },
+        "apply": {
+          "n": 120,
+          "mean": 1.931749999973302,
+          "median": 1.9950000010430813,
+          "p95": 2.150000000372529,
+          "max": 3.3049999997019768
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.3689166666784634,
+          "median": 0.21000000089406967,
+          "p95": 0.39000000059604645,
+          "max": 8.644999999552965
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 0.5602916665996115,
+          "median": 0.21000000089406967,
+          "p95": 1.6349999997764826,
+          "max": 16.570000000298023
+        },
+        "total": {
+          "n": 120,
+          "mean": 2.893749999984478,
+          "median": 2.4400000013411045,
+          "p95": 4.089999999850988,
+          "max": 29.044999999925494
+        }
+      },
+      {
+        "image": "ct",
+        "impl": "lutBytes",
+        "pixels": 1048576,
+        "lutEntries": 2738,
+        "lut": {
+          "n": 120,
+          "mean": 0.024666666705161332,
+          "median": 0.02500000037252903,
+          "p95": 0.030000001192092896,
+          "max": 0.04000000096857548
+        },
+        "apply": {
+          "n": 120,
+          "mean": 2.9442916666312766,
+          "median": 2.9799999985843897,
+          "p95": 3.144999999552965,
+          "max": 4.470000000670552
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.2894166667169581,
+          "median": 0.2149999998509884,
+          "p95": 0.36999999918043613,
+          "max": 4.769999999552965
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 0.4082083332818002,
+          "median": 0.2149999998509884,
+          "p95": 1.5950000006705523,
+          "max": 4.700000001117587
+        },
+        "total": {
+          "n": 120,
+          "mean": 3.666583333335196,
+          "median": 3.4450000002980232,
+          "p95": 5.0150000005960464,
+          "max": 12.405000001192093
+        }
+      },
+      {
+        "image": "ct",
+        "impl": "direct",
+        "pixels": 1048576,
+        "lutEntries": 2738,
+        "lut": {
+          "n": 120,
+          "mean": 0.00033333335692683856,
+          "median": 0,
+          "p95": 0.005000000819563866,
+          "max": 0.005000000819563866
+        },
+        "apply": {
+          "n": 120,
+          "mean": 6.108833333353202,
+          "median": 6.275000000372529,
+          "p95": 6.580000000074506,
+          "max": 6.910000000149012
+        },
+        "putImageData": {
+          "n": 120,
+          "mean": 0.29254166659278175,
+          "median": 0.2149999998509884,
+          "p95": 0.39499999955296516,
+          "max": 4.804999999701977
+        },
+        "displayDrawImage": {
+          "n": 120,
+          "mean": 0.41145833337989945,
+          "median": 0.2299999985843897,
+          "p95": 1.5800000000745058,
+          "max": 4.4599999990314245
+        },
+        "total": {
+          "n": 120,
+          "mean": 6.813166666682809,
+          "median": 6.745000001043081,
+          "p95": 8.375,
+          "max": 13.434999998658895
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "lut32",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.4022500001825392,
+          "median": 0.40000000037252903,
+          "p95": 0.4299999997019768,
+          "max": 0.4299999997019768
+        },
+        "apply": {
+          "n": 20,
+          "mean": 26.09374999990687,
+          "median": 23.96499999985099,
+          "p95": 43.53500000014901,
+          "max": 43.53500000014901
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 9.284999999869616,
+          "median": 5.2349999994039536,
+          "p95": 64.30499999970198,
+          "max": 64.30499999970198
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.3325000000186265,
+          "median": 2.4649999998509884,
+          "p95": 40.24500000104308,
+          "max": 40.24500000104308
+        },
+        "total": {
+          "n": 20,
+          "mean": 40.11349999997765,
+          "median": 32.03000000119209,
+          "p95": 136.49000000022352,
+          "max": 136.49000000022352
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "lutBytes",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.37749999994412065,
+          "median": 0.39000000059604645,
+          "p95": 0.4299999997019768,
+          "max": 0.4299999997019768
+        },
+        "apply": {
+          "n": 20,
+          "mean": 40.338000000081955,
+          "median": 37.934999998658895,
+          "p95": 58.96499999985099,
+          "max": 58.96499999985099
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 10.600000000093132,
+          "median": 5.310000000521541,
+          "p95": 81.42500000074506,
+          "max": 81.42500000074506
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.540249999891967,
+          "median": 2.4649999998509884,
+          "p95": 43.169999999925494,
+          "max": 43.169999999925494
+        },
+        "total": {
+          "n": 20,
+          "mean": 55.85575000001118,
+          "median": 46.209999999031425,
+          "p95": 171.55499999970198,
+          "max": 171.55499999970198
+        }
+      },
+      {
+        "image": "mammo",
+        "impl": "direct",
+        "pixels": 13631488,
+        "lutEntries": 51061,
+        "lut": {
+          "n": 20,
+          "mean": 0.00024999994784593584,
+          "median": 0,
+          "p95": 0.004999998956918716,
+          "max": 0.004999998956918716
+        },
+        "apply": {
+          "n": 20,
+          "mean": 41.65525000002235,
+          "median": 41.41000000014901,
+          "p95": 51.11500000022352,
+          "max": 51.11500000022352
+        },
+        "putImageData": {
+          "n": 20,
+          "mean": 14.135499999858439,
+          "median": 5.25,
+          "p95": 126.65000000037253,
+          "max": 126.65000000037253
+        },
+        "displayDrawImage": {
+          "n": 20,
+          "mean": 4.44925000006333,
+          "median": 2.469999998807907,
+          "p95": 42.30000000074506,
+          "max": 42.30000000074506
+        },
+        "total": {
+          "n": 20,
+          "mean": 60.240249999891965,
+          "median": 49.255000000819564,
+          "p95": 207.76500000059605,
+          "max": 207.76500000059605
+        }
+      }
+    ],
+    "workers": [
+      {
+        "image": "mammo",
+        "workers": 1,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 43.51974999988452,
+          "median": 37.42999999970198,
+          "p95": 112.87999999895692,
+          "max": 112.87999999895692
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 16.522999999765307,
+          "median": 10.865000000223517,
+          "p95": 87.07499999925494,
+          "max": 87.07499999925494
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 26.770250000059605,
+          "median": 26.175000000745058,
+          "p95": 38.205000000074506,
+          "max": 38.205000000074506
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.566999999992549,
+          "median": 5.149999998509884,
+          "p95": 13.21000000089407,
+          "max": 13.21000000089407
+        }
+      },
+      {
+        "image": "mammo",
+        "workers": 2,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 33.43199999993667,
+          "median": 23.955000000074506,
+          "p95": 143.35999999940395,
+          "max": 143.35999999940395
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 20.09400000013411,
+          "median": 10.889999998733401,
+          "p95": 130.23499999940395,
+          "max": 130.23499999940395
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 13.158750000037253,
+          "median": 12.865000000223517,
+          "p95": 20.825000001117587,
+          "max": 20.825000001117587
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.541999999899417,
+          "median": 5.125,
+          "p95": 13.33500000089407,
+          "max": 13.33500000089407
+        }
+      },
+      {
+        "image": "mammo",
+        "workers": 4,
+        "pixels": 13631488,
+        "wall": {
+          "n": 20,
+          "mean": 28.617500000167638,
+          "median": 17.800000000745058,
+          "p95": 142.64499999955297,
+          "max": 142.64499999955297
+        },
+        "mainThreadBlocked": {
+          "n": 20,
+          "mean": 20.04950000019744,
+          "median": 10.779999999329448,
+          "p95": 130.1749999988824,
+          "max": 130.1749999988824
+        },
+        "slowestWorker": {
+          "n": 20,
+          "mean": 8.357750000152738,
+          "median": 6.779999999329448,
+          "p95": 16.99500000104308,
+          "max": 16.99500000104308
+        },
+        "sabCopy": {
+          "n": 20,
+          "mean": 5.453499999828637,
+          "median": 5.044999999925494,
+          "p95": 13.144999999552965,
+          "max": 13.144999999552965
+        }
+      }
+    ],
+    "osd": [
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 16,
+          "median": 16,
+          "p95": 16,
+          "max": 16
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1048576,
+          "median": 1048576,
+          "p95": 1048576,
+          "max": 1048576
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 1.6936666666685294,
+          "median": 1.625,
+          "p95": 2.1650000009685755,
+          "max": 2.5899999998509884
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.21500000027008354,
+          "median": 0.20500000566244125,
+          "p95": 0.2949999999254942,
+          "max": 0.5549999997019768
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 2.482041666517034,
+          "median": 2.450000001117587,
+          "p95": 3.580000000074506,
+          "max": 4.1099999994039536
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 11.643999999932324,
+          "median": 11.240000000223517,
+          "p95": 19.27500000037253,
+          "max": 22.845000000670552
+        },
+        "raf": {
+          "n": 178,
+          "mean": 16.854044943820227,
+          "median": 16.665000000000873,
+          "p95": 16.769999999998618,
+          "max": 33.33499999999913,
+          "fps": 59.33293778041479
+        },
+        "memory": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 4,
+          "jsHeapDeltaMB": 2.6098623275756836
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 16,
+          "median": 16,
+          "p95": 16,
+          "max": 16
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1048576,
+          "median": 1048576,
+          "p95": 1048576,
+          "max": 1048576
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 1.6400000000062087,
+          "median": 1.6250000055879354,
+          "p95": 1.7400000020861626,
+          "max": 1.8399999998509884
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.24804166673372188,
+          "median": 0.24500000290572643,
+          "p95": 0.2900000028312206,
+          "max": 0.32499999925494194
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 14.253333333351959,
+          "median": 12.27000000141561,
+          "p95": 28.934999998658895,
+          "max": 33.625
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 18.455083333390455,
+          "median": 16.68999999947846,
+          "p95": 33.5149999987334,
+          "max": 38
+        },
+        "raf": {
+          "n": 152,
+          "mean": 19.846151315789474,
+          "median": 16.665000000000873,
+          "p95": 33.3849999999984,
+          "max": 50.11000000000058,
+          "fps": 50.387603323592835
+        },
+        "memory": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 4,
+          "jsHeapDeltaMB": -52.49504089355469
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 16,
+          "median": 16,
+          "p95": 16,
+          "max": 16
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1048576,
+          "median": 1048576,
+          "p95": 1048576,
+          "max": 1048576
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 1.637833333791544,
+          "median": 1.610000004991889,
+          "p95": 1.805000001564622,
+          "max": 1.8499999959021807
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.17504166630096735,
+          "median": 0.17499999701976776,
+          "p95": 0.20999999903142452,
+          "max": 0.22499999776482582
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 1.913583333355685,
+          "median": 1.8849999997764826,
+          "p95": 2.1299999989569187,
+          "max": 2.169999999925494
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 15.01249999992239,
+          "median": 14.68999999947846,
+          "p95": 18.7649999987334,
+          "max": 19.375
+        },
+        "raf": {
+          "n": 175,
+          "mean": 17.14342857142856,
+          "median": 16.665000000000873,
+          "p95": 16.80000000000291,
+          "max": 33.55499999999665,
+          "fps": 58.33138895370158
+        },
+        "memory": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 4,
+          "jsHeapDeltaMB": 1.5968055725097656
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 16,
+          "median": 16,
+          "p95": 16,
+          "max": 16
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1048576,
+          "median": 1048576,
+          "p95": 1048576,
+          "max": 1048576
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 1.6212083337362855,
+          "median": 1.6149999983608723,
+          "p95": 1.6900000013411045,
+          "max": 1.8349999971687794
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.24374999968955915,
+          "median": 0.24000000581145287,
+          "p95": 0.2800000011920929,
+          "max": 0.28999999910593033
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 15.1341249999435,
+          "median": 13.089999999850988,
+          "p95": 23.830000000074506,
+          "max": 27.96499999985099
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 19.578666666615753,
+          "median": 17.509999999776483,
+          "p95": 28.259999999776483,
+          "max": 32.78999999910593
+        },
+        "raf": {
+          "n": 162,
+          "mean": 18.620123456790118,
+          "median": 16.665000000000873,
+          "p95": 33.31499999999869,
+          "max": 33.63999999999942,
+          "fps": 53.705336719200666
+        },
+        "memory": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 4,
+          "jsHeapDeltaMB": 1.108865737915039
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 56,
+          "median": 56,
+          "p95": 56,
+          "max": 56
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 3407872,
+          "median": 3407872,
+          "p95": 3407872,
+          "max": 3407872
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 6.430083332660918,
+          "median": 6.3149999883025885,
+          "p95": 7.20499999076128,
+          "max": 7.404999997466803
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.6517916675657034,
+          "median": 0.6200000084936619,
+          "p95": 0.7800000105053186,
+          "max": 1.2550000008195639
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 7.418958333305394,
+          "median": 7.264999998733401,
+          "p95": 8.355000000447035,
+          "max": 8.56000000052154
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 19.24654166668964,
+          "median": 18.455000000074506,
+          "p95": 26.31000000052154,
+          "max": 27.649999998509884
+        },
+        "raf": {
+          "n": 146,
+          "mean": 20.661849315068526,
+          "median": 16.669999999998254,
+          "p95": 33.33999999999651,
+          "max": 33.41000000000349,
+          "fps": 48.39837832283037
+        },
+        "memory": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 18,
+          "jsHeapDeltaMB": 16.79444694519043
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 56,
+          "median": 56,
+          "p95": 56,
+          "max": 56
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 3407872,
+          "median": 3407872,
+          "p95": 3407872,
+          "max": 3407872
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 6.260083332393939,
+          "median": 6.2249999940395355,
+          "p95": 6.529999991878867,
+          "max": 6.6799999959766865
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.8296250007115304,
+          "median": 0.8200000170618296,
+          "p95": 0.9200000129640102,
+          "max": 1.3100000098347664
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 38.89316666671075,
+          "median": 37.42499999888241,
+          "p95": 52.28000000119209,
+          "max": 60.21499999985099
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 42.87108333328118,
+          "median": 41.31499999947846,
+          "p95": 56.455000000074506,
+          "max": 64.38499999977648
+        },
+        "raf": {
+          "n": 72,
+          "mean": 41.90006944444435,
+          "median": 33.36000000000058,
+          "p95": 66.68499999999767,
+          "max": 66.72000000000116,
+          "fps": 23.866308893017667
+        },
+        "memory": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 18,
+          "jsHeapDeltaMB": 23.564207077026367
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 3.2520833330694585,
+          "median": 3.2450000029057264,
+          "p95": 3.4500000048428774,
+          "max": 3.8049999997019768
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.2938750001912316,
+          "median": 0.2850000075995922,
+          "p95": 0.3449999988079071,
+          "max": 0.9149999972432852
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 3.703833333325262,
+          "median": 3.6600000001490116,
+          "p95": 4.025000000372529,
+          "max": 5.78999999910593
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 15.362749999947846,
+          "median": 13.720000000670552,
+          "p95": 20.5149999987334,
+          "max": 21.904999999329448
+        },
+        "raf": {
+          "n": 173,
+          "mean": 17.341098265895923,
+          "median": 16.665000000000873,
+          "p95": 16.804999999993015,
+          "max": 33.53500000000349,
+          "fps": 57.666474445085285
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": 10.098100662231445
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "webgl-stock",
+        "drawerType": "webgl",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": false,
+        "tilesPerStep": {
+          "n": 120,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 120,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 120,
+          "mean": 3.171166667000701,
+          "median": 3.1600000001490116,
+          "p95": 3.2799999993294477,
+          "max": 3.494999995455146
+        },
+        "putImageDataMsPerStep": {
+          "n": 120,
+          "mean": 0.38220833345937233,
+          "median": 0.380000002682209,
+          "p95": 0.43500000424683094,
+          "max": 0.465000007301569
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 22.180583333425844,
+          "median": 20.490000000223517,
+          "p95": 32.05000000074506,
+          "max": 34.21499999985099
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 26.875,
+          "median": 25.149999998509884,
+          "p95": 37.18500000052154,
+          "max": 39.02500000037253
+        },
+        "raf": {
+          "n": 95,
+          "mean": 31.57910526315789,
+          "median": 33.325000000004366,
+          "p95": 50.13999999999942,
+          "max": 50.20999999999913,
+          "fps": 31.666508334125
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": -9.239853858947754
+        }
+      }
+    ],
+    "scaling": [
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "512x512",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 9,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 589824,
+          "median": 589824,
+          "p95": 589824,
+          "max": 589824
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 1.4098333332687616,
+          "median": 1.3899999968707561,
+          "p95": 1.550000000745058,
+          "max": 1.7099999990314245
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.09166666688397526,
+          "median": 0.08999999985098839,
+          "p95": 0.11500000022351742,
+          "max": 0.15000000037252903
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 1.554666666748623,
+          "median": 1.525000000372529,
+          "p95": 1.7050000000745058,
+          "max": 1.925000000745058
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 4.717833333307256,
+          "median": 4.595000000670552,
+          "p95": 5.75,
+          "max": 6.350000001490116
+        },
+        "raf": {
+          "n": 121,
+          "mean": 16.66586776859504,
+          "median": 16.665000000000873,
+          "p95": 16.724999999998545,
+          "max": 16.75,
+          "fps": 60.002876170923905
+        },
+        "memory": {
+          "tiles": 29,
+          "rawMB": 3.625,
+          "canvasMB": 7.25,
+          "jsHeapDeltaMB": -32.12207508087158
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1024x1024",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 25,
+          "median": 25,
+          "p95": 25,
+          "max": 25
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 1638400,
+          "median": 1638400,
+          "p95": 1638400,
+          "max": 1638400
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 3.2202500007115304,
+          "median": 3.1600000020116568,
+          "p95": 3.4800000060349703,
+          "max": 3.755000002682209
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.2860000001266599,
+          "median": 0.2800000011920929,
+          "p95": 0.3349999971687794,
+          "max": 0.3399999886751175
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 3.6907500000670552,
+          "median": 3.5950000006705523,
+          "p95": 4.099999999627471,
+          "max": 5.83500000089407
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 17.9674166667896,
+          "median": 17.93999999947846,
+          "p95": 20.5,
+          "max": 22.359999999403954
+        },
+        "raf": {
+          "n": 119,
+          "mean": 16.94638655462181,
+          "median": 16.66500000000815,
+          "p95": 16.755000000004657,
+          "max": 33.42500000000291,
+          "fps": 59.00962997490864
+        },
+        "memory": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 24.25,
+          "jsHeapDeltaMB": 21.824541091918945
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "1536x1536",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 49,
+          "median": 49,
+          "p95": 49,
+          "max": 49
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 3211264,
+          "median": 3211264,
+          "p95": 3211264,
+          "max": 3211264
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 5.967916666157544,
+          "median": 5.9550000093877316,
+          "p95": 6.260000005364418,
+          "max": 6.28999999538064
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 0.6295000002719462,
+          "median": 0.6249999925494194,
+          "p95": 0.7099999934434891,
+          "max": 0.735000004991889
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 6.901083333355685,
+          "median": 6.8599999994039536,
+          "p95": 7.28999999910593,
+          "max": 7.384999999776483
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 34.461333333297326,
+          "median": 34.20000000111759,
+          "p95": 39.05000000074506,
+          "max": 41.105000000447035
+        },
+        "raf": {
+          "n": 68,
+          "mean": 29.89985294117629,
+          "median": 33.32499999999709,
+          "p95": 49.77500000000873,
+          "max": 50.00500000000466,
+          "fps": 33.44498054780931
+        },
+        "memory": {
+          "tiles": 105,
+          "rawMB": 13.125,
+          "canvasMB": 26.25,
+          "jsHeapDeltaMB": 12.858226776123047
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "drawer": "canvas",
+        "drawerType": "canvas",
+        "viewport": "2048x2048",
+        "devicePixelRatio": 1,
+        "wlReachesScreenWithoutPrivateApi": true,
+        "tilesPerStep": {
+          "n": 60,
+          "mean": 81,
+          "median": 81,
+          "p95": 81,
+          "max": 81
+        },
+        "pixelsPerStep": {
+          "n": 60,
+          "mean": 5308416,
+          "median": 5308416,
+          "p95": 5308416,
+          "max": 5308416
+        },
+        "lutApplyMsPerStep": {
+          "n": 60,
+          "mean": 10.207166666847964,
+          "median": 10.249999994412065,
+          "p95": 10.529999986290932,
+          "max": 10.629999997094274
+        },
+        "putImageDataMsPerStep": {
+          "n": 60,
+          "mean": 1.1154166659340263,
+          "median": 1.1050000134855509,
+          "p95": 1.2199999932199717,
+          "max": 1.2999999970197678
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 11.889416666608303,
+          "median": 11.889999998733401,
+          "p95": 12.375,
+          "max": 12.429999999701977
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 49.18591666671758,
+          "median": 45.96999999880791,
+          "p95": 63.27000000141561,
+          "max": 64.99499999918044
+        },
+        "raf": {
+          "n": 38,
+          "mean": 53.06960526315762,
+          "median": 50.00500000000466,
+          "p95": 66.75,
+          "max": 66.76000000000931,
+          "fps": 18.84317765397489
+        },
+        "memory": {
+          "tiles": 264,
+          "rawMB": 33,
+          "canvasMB": 66,
+          "jsHeapDeltaMB": 48.68178653717041
+        }
+      }
+    ]
+  },
+  "h3": {
+    "upload": [
+      {
+        "format": "rgba8",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 262144,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.1496093750174623,
+          "median": 0.14000000059604645,
+          "p95": 0.24499999918043613,
+          "max": 0.43999999947845936
+        },
+        "totalMsInclGpu": 10.655000001192093,
+        "gpuDrainMs": 1.025000000372529,
+        "msPerTileInclGpu": 0.16648437501862645,
+        "mbPerSecond": 750.8212106151996
+      },
+      {
+        "format": "r16i",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.046484375023283064,
+          "median": 0.04000000096857548,
+          "p95": 0.0800000000745058,
+          "max": 0.24500000104308128
+        },
+        "totalMsInclGpu": 3.599999999627471,
+        "gpuDrainMs": 0.599999999627471,
+        "msPerTileInclGpu": 0.056249999994179234,
+        "mbPerSecond": 2222.2222224521784
+      },
+      {
+        "format": "rg8",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.044374999997671694,
+          "median": 0.044999999925494194,
+          "p95": 0.0800000000745058,
+          "max": 0.10499999858438969
+        },
+        "totalMsInclGpu": 3.4399999994784594,
+        "gpuDrainMs": 0.5950000006705523,
+        "msPerTileInclGpu": 0.05374999999185093,
+        "mbPerSecond": 2325.58139570142
+      },
+      {
+        "format": "r32f",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 262144,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.17812500000582077,
+          "median": 0.14000000059604645,
+          "p95": 0.34999999962747097,
+          "max": 0.8450000006705523
+        },
+        "totalMsInclGpu": 12.355000000447035,
+        "gpuDrainMs": 0.9500000011175871,
+        "msPerTileInclGpu": 0.19304687500698492,
+        "mbPerSecond": 647.5111290741028
+      },
+      {
+        "format": "r16f",
+        "tileSize": 256,
+        "count": 64,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 131072,
+        "cpuPerTile": {
+          "n": 64,
+          "mean": 0.18515624999417923,
+          "median": 0.17500000074505806,
+          "p95": 0.2649999987334013,
+          "max": 0.47499999962747097
+        },
+        "totalMsInclGpu": 14.945000000298023,
+        "gpuDrainMs": 3.0950000006705523,
+        "msPerTileInclGpu": 0.2335156250046566,
+        "mbPerSecond": 535.2960856366992
+      },
+      {
+        "format": "rgba8",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 1048576,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.6843750000698492,
+          "median": 0.6950000002980232,
+          "p95": 0.974999999627471,
+          "max": 1.125
+        },
+        "totalMsInclGpu": 24.12000000104308,
+        "gpuDrainMs": 2.2149999998509884,
+        "msPerTileInclGpu": 0.7537500000325963,
+        "mbPerSecond": 663.3499170525735
+      },
+      {
+        "format": "r16i",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.16500000009546056,
+          "median": 0.1749999988824129,
+          "p95": 0.27999999932944775,
+          "max": 0.4249999988824129
+        },
+        "totalMsInclGpu": 6.445000000298023,
+        "gpuDrainMs": 1.1549999993294477,
+        "msPerTileInclGpu": 0.20140625000931323,
+        "mbPerSecond": 2482.544608108634
+      },
+      {
+        "format": "rg8",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.1639062500325963,
+          "median": 0.1749999988824129,
+          "p95": 0.24000000022351742,
+          "max": 0.375
+        },
+        "totalMsInclGpu": 6.525000000372529,
+        "gpuDrainMs": 1.2699999995529652,
+        "msPerTileInclGpu": 0.20390625001164153,
+        "mbPerSecond": 2452.1072795534897
+      },
+      {
+        "format": "r32f",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 1048576,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.7984375000232831,
+          "median": 0.7700000014156103,
+          "p95": 1.3699999991804361,
+          "max": 1.9649999998509884
+        },
+        "totalMsInclGpu": 27.734999999403954,
+        "gpuDrainMs": 2.1799999997019768,
+        "msPerTileInclGpu": 0.8667187499813735,
+        "mbPerSecond": 576.8884081609465
+      },
+      {
+        "format": "r16f",
+        "tileSize": 512,
+        "count": 32,
+        "floatLinearFiltering": true,
+        "bytesPerTile": 524288,
+        "cpuPerTile": {
+          "n": 32,
+          "mean": 0.7496875000069849,
+          "median": 0.7649999987334013,
+          "p95": 1.155000001192093,
+          "max": 1.2250000014901161
+        },
+        "totalMsInclGpu": 37.34500000067055,
+        "gpuDrainMs": 13.349999999627471,
+        "msPerTileInclGpu": 1.1670312500209548,
+        "mbPerSecond": 428.43754183191083
+      }
+    ],
+    "osd": [
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 0.48000000044703484,
+          "bytes": 2097152
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 2,
+        "jsHeapDeltaMB": 14.616913795471191,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.0639166666350017,
+          "median": 0.06000000052154064,
+          "p95": 0.09999999962747097,
+          "max": 0.16500000096857548
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 0.5894166666703919,
+          "median": 0.5350000001490116,
+          "p95": 1,
+          "max": 1.155000001192093
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.666805555555523,
+          "median": 16.66500000000815,
+          "p95": 16.704999999987194,
+          "max": 16.80000000000291,
+          "fps": 59.99950000416675
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 5.10499999858439,
+          "bytes": 4194304
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 4,
+        "jsHeapDeltaMB": 5.338687896728516,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.05479166667597989,
+          "median": 0.054999999701976776,
+          "p95": 0.06999999843537807,
+          "max": 0.14000000059604645
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.0589999999850987,
+          "median": 0.9299999997019768,
+          "p95": 1.6450000014156103,
+          "max": 2.024999998509884
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667083333333316,
+          "median": 16.66500000000815,
+          "p95": 16.710000000006403,
+          "max": 16.77500000000873,
+          "fps": 59.99850003749912
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "fit",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 0.5549999978393316,
+          "bytes": 2097152
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 2,
+        "jsHeapDeltaMB": 1.2674942016601562,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.06395833327745398,
+          "median": 0.06499999947845936,
+          "p95": 0.07000000029802322,
+          "max": 0.125
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.3822500000086924,
+          "median": 1.3149999994784594,
+          "p95": 2.6349999997764826,
+          "max": 3.794999999925494
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.666464088397817,
+          "median": 16.66500000000815,
+          "p95": 16.739999999990687,
+          "max": 16.77499999999418,
+          "fps": 60.000729290632165
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 0.4750000014901161,
+          "bytes": 2097152
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 2,
+        "jsHeapDeltaMB": -1.0817832946777344,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.05770833330849807,
+          "median": 0.05999999865889549,
+          "p95": 0.07000000029802322,
+          "max": 0.11500000022351742
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.2023333332967012,
+          "median": 1.1600000001490116,
+          "p95": 1.8300000000745058,
+          "max": 2.8900000005960464
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.666381215469563,
+          "median": 16.66500000000815,
+          "p95": 16.745000000009895,
+          "max": 16.760000000009313,
+          "fps": 60.00102764191007
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 3.7200000006705523,
+          "bytes": 4194304
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 4,
+        "jsHeapDeltaMB": 2.8652381896972656,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.05870833331719041,
+          "median": 0.05999999865889549,
+          "p95": 0.07000000029802322,
+          "max": 0.11999999918043613
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.2749166666685292,
+          "median": 1.2599999997764826,
+          "p95": 1.7700000014156103,
+          "max": 2.9149999991059303
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667305555555586,
+          "median": 16.66500000000815,
+          "p95": 16.72500000000582,
+          "max": 16.77500000000873,
+          "fps": 59.99770008816318
+        }
+      },
+      {
+        "image": "ct",
+        "zoom": "1:1",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 16,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 16,
+          "ms": 0.49999999813735485,
+          "bytes": 2097152
+        },
+        "liveTextures": 16,
+        "liveTextureMB": 2,
+        "jsHeapDeltaMB": -119.9275951385498,
+        "cachedTiles": {
+          "tiles": 16,
+          "rawMB": 2,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.05170833328738809,
+          "median": 0.05000000074505806,
+          "p95": 0.07000000029802322,
+          "max": 0.15499999932944775
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.022583333402872,
+          "median": 1.069999998435378,
+          "p95": 1.6400000005960464,
+          "max": 1.824999999254942
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667222222222254,
+          "median": 16.66500000000815,
+          "p95": 16.764999999999418,
+          "max": 16.805000000007567,
+          "fps": 59.99800006666433
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 2.0200000051409006,
+          "bytes": 8519680
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 8.125,
+        "jsHeapDeltaMB": 13.089151382446289,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.18100000000558794,
+          "median": 0.17500000074505806,
+          "p95": 0.2149999998509884,
+          "max": 0.2900000009685755
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.241499999988203,
+          "median": 1.9949999991804361,
+          "p95": 3.525000000372529,
+          "max": 5.1099999994039536
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.666602209944745,
+          "median": 16.66500000000815,
+          "p95": 16.729999999995925,
+          "max": 16.930000000007567,
+          "fps": 60.00023204509633
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 15.300000000745058,
+          "bytes": 17039360
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 16.25,
+        "jsHeapDeltaMB": 23.269902229309082,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.17991666660333674,
+          "median": 0.17500000074505806,
+          "p95": 0.20999999903142452,
+          "max": 0.29500000178813934
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.1952916666089246,
+          "median": 1.900000000372529,
+          "p95": 5.060000000521541,
+          "max": 6.240000000223517
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.666464088397817,
+          "median": 16.66500000000815,
+          "p95": 16.729999999995925,
+          "max": 16.770000000004075,
+          "fps": 60.000729290632165
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "fit",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 56,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 72,
+          "ms": 1.6600000113248825,
+          "bytes": 8519680
+        },
+        "liveTextures": 72,
+        "liveTextureMB": 8.125,
+        "jsHeapDeltaMB": -29.68538761138916,
+        "cachedTiles": {
+          "tiles": 72,
+          "rawMB": 9,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.17745833347241083,
+          "median": 0.17500000074505806,
+          "p95": 0.2050000000745058,
+          "max": 0.2949999999254942
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.7389166666660458,
+          "median": 1.8399999998509884,
+          "p95": 3.1600000001490116,
+          "max": 5.189999999478459
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667111111111122,
+          "median": 16.66500000000815,
+          "p95": 16.744999999995343,
+          "max": 16.770000000004075,
+          "fps": 59.99840004266549
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.190000008791685,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": -5.644318580627441,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07558333332029482,
+          "median": 0.07499999925494194,
+          "p95": 0.0800000000745058,
+          "max": 0.15000000037252903
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.169458333356306,
+          "median": 1.1399999987334013,
+          "p95": 1.8149999994784594,
+          "max": 1.9900000002235174
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.667055555555596,
+          "median": 16.66500000000815,
+          "p95": 16.704999999987194,
+          "max": 16.730000000010477,
+          "fps": 59.99860003266576
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r32f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 19.459999995306134,
+          "bytes": 23592960
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 22.5,
+        "jsHeapDeltaMB": -26.0038423538208,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07920833335568507,
+          "median": 0.07500000111758709,
+          "p95": 0.09500000067055225,
+          "max": 0.15499999932944775
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.132083333361273,
+          "median": 1.0599999986588955,
+          "p95": 1.719999998807907,
+          "max": 2.8700000010430813
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66716666666665,
+          "median": 16.66500000000815,
+          "p95": 16.70000000001164,
+          "max": 16.76500000001397,
+          "fps": 59.998200053998445
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "rg8",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.165000006556511,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 22.30648136138916,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07616666671819985,
+          "median": 0.07500000111758709,
+          "p95": 0.08500000089406967,
+          "max": 0.13000000081956387
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.2028333333320915,
+          "median": 1.1449999995529652,
+          "p95": 1.799999998882413,
+          "max": 1.8900000005960464
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66719444444445,
+          "median": 16.66500000000815,
+          "p95": 16.714999999996508,
+          "max": 16.75,
+          "fps": 59.99810006016474
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "shared",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.290000008419156,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 11.993203163146973,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.10458333341715237,
+          "median": 0.09999999962747097,
+          "p95": 0.1600000001490116,
+          "max": 0.17999999970197678
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 2.075000000015522,
+          "median": 1.1799999997019768,
+          "p95": 8.300000000745058,
+          "max": 15.800000000745058
+        },
+        "raf": {
+          "n": 180,
+          "mean": 16.66675000000008,
+          "median": 16.66500000000815,
+          "p95": 16.70999999999185,
+          "max": 16.79000000000815,
+          "fps": 59.99970000149971
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16f",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 19.18500000052154,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": 3.80301570892334,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 120,
+          "mean": 0.07724999996523062,
+          "median": 0.0800000000745058,
+          "p95": 0.09999999962747097,
+          "max": 0.14499999955296516
+        },
+        "drawComplete": {
+          "n": 120,
+          "mean": 1.2434583332855254,
+          "median": 1.1399999987334013,
+          "p95": 3.1849999986588955,
+          "max": 5.21000000089407
+        },
+        "raf": {
+          "n": 181,
+          "mean": 16.66654696132591,
+          "median": 16.66500000000815,
+          "p95": 16.68499999999767,
+          "max": 16.73499999998603,
+          "fps": 60.00043094232189
+        }
+      }
+    ],
+    "equivalence": [
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.001590728759765625,
+            "over2Fraction": 0.0015106201171875,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 125,
+            "meanDiff": 0.047882080078125
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.003978729248046875,
+            "over2Fraction": 0.003383636474609375,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 50,
+            "meanDiff": 0.036174774169921875
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.0039520263671875,
+            "over2Fraction": 0.002735137939453125,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 26,
+            "meanDiff": 0.02059173583984375
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.004001617431640625,
+            "over2Fraction": 0.002483367919921875,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 30,
+            "meanDiff": 0.01578521728515625
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 90,
+        "flip": true,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.001590728759765625,
+            "over2Fraction": 0.0015411376953125,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 128,
+            "meanDiff": 0.0627593994140625
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.003986358642578125,
+            "over2Fraction": 0.00347900390625,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 55,
+            "meanDiff": 0.042934417724609375
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.004009246826171875,
+            "over2Fraction": 0.002960205078125,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 34,
+            "meanDiff": 0.024517059326171875
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.00408935546875,
+            "over2Fraction": 0.002689361572265625,
+            "over2NotExplainedBy1pxShift": 0,
+            "maxDiff": 31,
+            "meanDiff": 0.018829345703125
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r16i",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.2727317810058594,
+            "over2Fraction": 0.2465362548828125,
+            "over2NotExplainedBy1pxShift": 0.09610366821289062,
+            "maxDiff": 200,
+            "meanDiff": 8.254508972167969
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.16374969482421875,
+            "over2Fraction": 0.046924591064453125,
+            "over2NotExplainedBy1pxShift": 0.0219573974609375,
+            "maxDiff": 67,
+            "meanDiff": 0.5299491882324219
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.13067626953125,
+            "over2Fraction": 0.01949310302734375,
+            "over2NotExplainedBy1pxShift": 0.006893157958984375,
+            "maxDiff": 36,
+            "meanDiff": 0.23938751220703125
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12479400634765625,
+            "over2Fraction": 0.012542724609375,
+            "over2NotExplainedBy1pxShift": 0.0025177001953125,
+            "maxDiff": 31,
+            "meanDiff": 0.18733596801757812
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "rg8",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.2727317810058594,
+            "over2Fraction": 0.2465362548828125,
+            "over2NotExplainedBy1pxShift": 0.09610366821289062,
+            "maxDiff": 200,
+            "meanDiff": 8.254508972167969
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.16374969482421875,
+            "over2Fraction": 0.046924591064453125,
+            "over2NotExplainedBy1pxShift": 0.0219573974609375,
+            "maxDiff": 67,
+            "meanDiff": 0.5299491882324219
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.13067626953125,
+            "over2Fraction": 0.01949310302734375,
+            "over2NotExplainedBy1pxShift": 0.006893157958984375,
+            "maxDiff": 36,
+            "meanDiff": 0.23938751220703125
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12479400634765625,
+            "over2Fraction": 0.012542724609375,
+            "over2NotExplainedBy1pxShift": 0.0025177001953125,
+            "maxDiff": 31,
+            "meanDiff": 0.18733596801757812
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r32f",
+        "reference": "webgl",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.2723236083984375,
+            "over2Fraction": 0.2465362548828125,
+            "over2NotExplainedBy1pxShift": 0.09604644775390625,
+            "maxDiff": 200,
+            "meanDiff": 8.253990173339844
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.157440185546875,
+            "over2Fraction": 0.046932220458984375,
+            "over2NotExplainedBy1pxShift": 0.02201080322265625,
+            "maxDiff": 67,
+            "meanDiff": 0.5236473083496094
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12896347045898438,
+            "over2Fraction": 0.01947784423828125,
+            "over2NotExplainedBy1pxShift": 0.006862640380859375,
+            "maxDiff": 36,
+            "meanDiff": 0.23769378662109375
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12394332885742188,
+            "over2Fraction": 0.012531280517578125,
+            "over2NotExplainedBy1pxShift": 0.00252532958984375,
+            "maxDiff": 31,
+            "meanDiff": 0.18645477294921875
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12590408325195312,
+            "over2Fraction": 0.12590408325195312,
+            "over2NotExplainedBy1pxShift": 0.000949859619140625,
+            "maxDiff": 255,
+            "meanDiff": 16.933269500732422
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.361907958984375,
+            "over2Fraction": 0.3497047424316406,
+            "over2NotExplainedBy1pxShift": 0.002277374267578125,
+            "maxDiff": 255,
+            "meanDiff": 14.307025909423828
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.36611175537109375,
+            "over2Fraction": 0.3428230285644531,
+            "over2NotExplainedBy1pxShift": 0.001979827880859375,
+            "maxDiff": 175,
+            "meanDiff": 8.042755126953125
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.380615234375,
+            "over2Fraction": 0.3452796936035156,
+            "over2NotExplainedBy1pxShift": 0.001842498779296875,
+            "maxDiff": 131,
+            "meanDiff": 5.947620391845703
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 90,
+        "flip": true,
+        "smoothing": false,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.12590408325195312,
+            "over2Fraction": 0.12590408325195312,
+            "over2NotExplainedBy1pxShift": 0.000949859619140625,
+            "maxDiff": 255,
+            "meanDiff": 16.933269500732422
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.361907958984375,
+            "over2Fraction": 0.3497047424316406,
+            "over2NotExplainedBy1pxShift": 0.002277374267578125,
+            "maxDiff": 255,
+            "meanDiff": 14.307025909423828
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.36611175537109375,
+            "over2Fraction": 0.3428230285644531,
+            "over2NotExplainedBy1pxShift": 0.001979827880859375,
+            "maxDiff": 175,
+            "meanDiff": 8.042755126953125
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.380615234375,
+            "over2Fraction": 0.3452796936035156,
+            "over2NotExplainedBy1pxShift": 0.001842498779296875,
+            "maxDiff": 131,
+            "meanDiff": 5.947620391845703
+          }
+        ]
+      },
+      {
+        "image": "ct",
+        "rotation": 0,
+        "flip": false,
+        "smoothing": true,
+        "format": "r16i",
+        "reference": "canvas",
+        "perWindow": [
+          {
+            "window": {
+              "center": -100,
+              "width": 80
+            },
+            "pixels": 262144,
+            "differingFraction": 0.397125244140625,
+            "over2Fraction": 0.3596992492675781,
+            "over2NotExplainedBy1pxShift": 0.20817184448242188,
+            "maxDiff": 255,
+            "meanDiff": 15.979087829589844
+          },
+          {
+            "window": {
+              "center": 101,
+              "width": 562
+            },
+            "pixels": 262144,
+            "differingFraction": 0.599517822265625,
+            "over2Fraction": 0.5413017272949219,
+            "over2NotExplainedBy1pxShift": 0.28862762451171875,
+            "maxDiff": 163,
+            "meanDiff": 9.548942565917969
+          },
+          {
+            "window": {
+              "center": 298,
+              "width": 1044
+            },
+            "pixels": 262144,
+            "differingFraction": 0.5909500122070312,
+            "over2Fraction": 0.4874610900878906,
+            "over2NotExplainedBy1pxShift": 0.1773223876953125,
+            "maxDiff": 99,
+            "meanDiff": 5.334175109863281
+          },
+          {
+            "window": {
+              "center": 97,
+              "width": 1526
+            },
+            "pixels": 262144,
+            "differingFraction": 0.6131095886230469,
+            "over2Fraction": 0.4578819274902344,
+            "over2NotExplainedBy1pxShift": 0.12627792358398438,
+            "maxDiff": 68,
+            "meanDiff": 4.029518127441406
+          }
+        ]
+      }
+    ],
+    "alignment": {
+      "cases": [
+        {
+          "rotation": 0,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 0,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 90,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 90,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 180,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 180,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 270,
+          "flippedH": false,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        },
+        {
+          "rotation": 270,
+          "flippedH": true,
+          "matched": 37,
+          "total": 37,
+          "misses": []
+        }
+      ]
+    },
+    "scaling": [
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "512x512",
+        "tilesPerFrame": 9,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 29,
+          "ms": 0.6699999943375587,
+          "bytes": 3309568
+        },
+        "liveTextures": 29,
+        "liveTextureMB": 3.15625,
+        "jsHeapDeltaMB": 10.679557800292969,
+        "cachedTiles": {
+          "tiles": 29,
+          "rawMB": 3.625,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.03725000008319815,
+          "median": 0.03500000014901161,
+          "p95": 0.05000000074505806,
+          "max": 0.1100000012665987
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 0.5716666666790843,
+          "median": 0.2850000001490116,
+          "p95": 1.5400000009685755,
+          "max": 1.594999998807907
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.666958333333362,
+          "median": 16.66500000000815,
+          "p95": 16.70999999999185,
+          "max": 16.72500000000582,
+          "fps": 59.99895001837457
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1024x1024",
+        "tilesPerFrame": 25,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 97,
+          "ms": 2.015000006183982,
+          "bytes": 11796480
+        },
+        "liveTextures": 97,
+        "liveTextureMB": 11.25,
+        "jsHeapDeltaMB": -4.575560569763184,
+        "cachedTiles": {
+          "tiles": 97,
+          "rawMB": 12.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.08000000016763806,
+          "median": 0.0800000000745058,
+          "p95": 0.08999999985098839,
+          "max": 0.13499999977648258
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 1.2385833334488174,
+          "median": 1.1349999997764826,
+          "p95": 1.8899999987334013,
+          "max": 3.4150000009685755
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.666791666666782,
+          "median": 16.66500000000815,
+          "p95": 16.730000000010477,
+          "max": 16.785000000003492,
+          "fps": 59.99955000337456
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "1536x1536",
+        "tilesPerFrame": 49,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 105,
+          "ms": 2.330000001937151,
+          "bytes": 13238272
+        },
+        "liveTextures": 105,
+        "liveTextureMB": 12.625,
+        "jsHeapDeltaMB": -15.091970443725586,
+        "cachedTiles": {
+          "tiles": 105,
+          "rawMB": 13.125,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.16683333329856395,
+          "median": 0.1600000001490116,
+          "p95": 0.22500000149011612,
+          "max": 0.24000000022351742
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 2.2242499999391536,
+          "median": 1.9149999991059303,
+          "p95": 4.639999998733401,
+          "max": 4.889999998733401
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.667791666666744,
+          "median": 16.66500000000815,
+          "p95": 16.720000000001164,
+          "max": 16.755000000004657,
+          "fps": 59.99595027335627
+        }
+      },
+      {
+        "image": "mammo",
+        "zoom": "1:1",
+        "format": "r16i",
+        "target": "own",
+        "viewport": "2048x2048",
+        "tilesPerFrame": 81,
+        "uploadsDuringDrag": 0,
+        "loadUploads": {
+          "count": 264,
+          "ms": 6.154999986290932,
+          "bytes": 34078720
+        },
+        "liveTextures": 264,
+        "liveTextureMB": 32.5,
+        "jsHeapDeltaMB": -2.501267433166504,
+        "cachedTiles": {
+          "tiles": 264,
+          "rawMB": 33,
+          "canvasMB": 0
+        },
+        "drawSync": {
+          "n": 60,
+          "mean": 0.28516666665673257,
+          "median": 0.26999999955296516,
+          "p95": 0.3700000010430813,
+          "max": 0.4050000011920929
+        },
+        "drawComplete": {
+          "n": 60,
+          "mean": 1.7882499999987582,
+          "median": 1.8300000000745058,
+          "p95": 2.455000000074506,
+          "max": 2.644999999552965
+        },
+        "raf": {
+          "n": 120,
+          "mean": 16.66716666666665,
+          "median": 16.66500000000815,
+          "p95": 16.730000000010477,
+          "max": 16.77499999999418,
+          "fps": 59.998200053998445
+        }
+      }
+    ],
+    "toneSeam": {
+      "base": {
+        "center": -100,
+        "width": 80
+      },
+      "before": {
+        "window": {
+          "center": -100,
+          "width": 80
+        },
+        "centre": 54
+      },
+      "after": {
+        "window": {
+          "center": -120,
+          "width": 40
+        },
+        "invert": true,
+        "centre": 145,
+        "cssFilter": ""
+      },
+      "applyMs": 0.10500000044703484
+    }
+  }
+}
