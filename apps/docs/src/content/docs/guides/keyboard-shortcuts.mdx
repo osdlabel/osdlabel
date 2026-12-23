@@ -71,7 +71,7 @@ still `toggleNegative`, mid-stroke too.
 
 `.` and `,` step through the `contexts` array in the order you configured it,
 wrapping around at both ends. This is the keyboard equivalent of picking an
-entry in the [`ContextSwitcher`](/osdlabel/api/components/) — nothing else about
+entry in the [`ContextSwitcher`](/osdlabel/guides/components/#contextswitcher) — nothing else about
 the session changes.
 
 Contexts scoped to other images (via `AnnotationContext.imageIds`) are skipped,
@@ -130,7 +130,7 @@ Or via the `Annotator` component:
 <Annotator images={images} contexts={contexts} keyboardShortcuts={{ rectangleTool: 'b' }} />
 ```
 
-Unspecified keys keep their default bindings. See [`KeyboardShortcutMap`](/osdlabel/api/types/#keyboardshortcutmap) for all available keys.
+Unspecified keys keep their default bindings. See [`KeyboardShortcutMap`](/osdlabel/api/reference/osdlabel/viewer-api/interfaces/keyboardshortcutmap/) for all available keys.
 
 The prop can change after mount, so a host can let users rebind keys. A new binding takes effect on the next keypress, in SolidJS and React alike. The bindings are compared by value, so an inline object literal that a re-rendering parent re-creates with the same keys changes nothing. A genuine change rebuilds the active tool, which discards a path being drawn, so change bindings from settled state, such as a settings dialog, rather than mid-stroke.
 
@@ -161,7 +161,7 @@ The browser may draw its default focus ring around the image when the viewer tak
 }
 ```
 
-`Escape` is additionally ignored whenever an element is displayed fullscreen, including one your own app put there. The browser exits fullscreen on `Escape` and the keypress cannot be intercepted, so acting on it as well would make one press do two unrelated things. Every other shortcut keeps working while fullscreen. See [Fullscreen](/guides/basic-controls/#fullscreen).
+`Escape` is additionally ignored whenever an element is displayed fullscreen, including one your own app put there. The browser exits fullscreen on `Escape` and the keypress cannot be intercepted, so acting on it as well would make one press do two unrelated things. Every other shortcut keeps working while fullscreen. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
 
 ## Toolbar buttons and focus
 
