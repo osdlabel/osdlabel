@@ -1865,9 +1865,37 @@ mask belongs to the image and context the stroke began in. A change to another
 context that has the brush does not interrupt the stroke, which still lands in
 the context it began in.
 
-Two things drop an open stroke instead. Unmounting the whole annotator does, and
-your callbacks are not called for it. So does `actions.loadAnnotations`, so that
-a stroke painted on one document never lands in the next.
+Unmounting the whole annotator drops an open stroke instead, and
+`onAnnotationsChange` is not called for it. Nor, but for two rare cases, is any
+other callback: with React before 19.2, when the annotator is removed while a
+`<Suspense>` around it shows its fallback, and in Solid, when the annotator is
+removed in one transition while another that removes its cell is still pending, a
+brush callback such as `onCoarsen` can still run.
+
+**Loading annotations mid-stroke.** `actions.loadAnnotations` keeps the open
+stroke, for the user's release to commit, when it is painting a new mask or when
+the mask it refines is still there and unchanged: the same id, image and context,
+with the same stored pixels, resolution and tint. So an autosave that loads its
+own result back does not cost the user a stroke. If the mask is gone or changed,
+the stroke is dropped. Once annotations have been loaded under a stroke, only the
+release commits it: a change of image, tool, context, cell or grid that would
+have, drops it, since the load may have been another document. One case is not
+caught: a user still painting when another document is loaded that shows the same
+image id, with the button released afterwards. A new mask then lands in the new
+document, and so does a refining stroke if that document holds an identical mask
+under the same id.
+
+:::caution[Switching documents]
+A change of image commits the open stroke, so the order of a document switch
+matters. Reassigning a cell's image **before** loading the new document reports
+the old document's stroke to `onAnnotationsChange` when your code may already
+consider the new one current, and save it there. Call `actions.loadAnnotations`
+(with `{}` if the new annotations are not ready) before
+`actions.assignImageToCell`, or mount one annotator per document, with a `key` in
+React or a keyed `<Show>` in Solid. Either way, capture the document's id when the
+annotator mounts, rather than reading a value that moves inside
+`onAnnotationsChange`.
+:::
 
 On a tablet, a hand resting on the glass does not paint. A touch that lands
 while the pencil is down is ignored, and so is one the platform rejects as a
@@ -1905,7 +1933,8 @@ refine the selected mask and dashed when it will create one, its line and dashes
 a fixed size on screen at every zoom. When the stroke would paint a mask at a
 downsample above 1, the ring is drawn as the cells one dab sets rather than as a
 circle, since that is all the precision the mask has there. It is hidden while
-the pointer is off the image.
+the pointer is off the image, except that changing the radius from there, as
+with the slider, shows it for a moment where the pointer left.
 
 **To switch which mask you are refining, use the select tool.** While the brush
 is active nothing on the canvas is clickable — the overlay puts it in a `paint`

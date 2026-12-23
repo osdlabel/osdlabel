@@ -102,6 +102,14 @@ export interface SegmentationBrushToolConfig {
    * that mask; returning `null` starts a new one.
    */
   readonly getTarget: () => BrushTarget | null;
+  /**
+   * Whether the mask the open stroke refines is still what
+   * {@link SegmentationBrushToolConfig.getTarget} returned at the press. Asked
+   * after the host replaced its annotations mid-stroke; when it is not, or
+   * this is omitted, the stroke is discarded. Never asked for a stroke that
+   * creates a mask.
+   */
+  readonly isTargetUnchanged?: (() => boolean) | undefined;
   /** Persists a finished stroke (create or update). */
   readonly onCommit: (commit: BrushStrokeCommit) => void;
   /**
@@ -178,6 +186,11 @@ class SideOverflow extends Error {}
 
 /** The cursor cue's line width, in screen pixels whatever the zoom. */
 const CURSOR_STROKE_SCREEN_PX = 1;
+/**
+ * How long the ring shows a radius changed while the pointer is away (on the
+ * toolbar's slider, say), after the last change.
+ */
+const CURSOR_AWAY_MS = 800;
 /** The dash of a cue for a stroke that will create a mask, in screen pixels. */
 const CURSOR_DASH_SCREEN_PX = [5, 4] as const;
 
@@ -258,6 +271,15 @@ export class SegmentationBrushTool extends BaseTool {
   /** The radius the cue was last drawn at, so a resize without a move redraws it. */
   private cursorRadius: number | undefined;
   /**
+   * While the pointer is off the image: where it left, the radius last shown,
+   * and the timer hiding a ring shown there meanwhile. See `showAwayRadius`.
+   */
+  private away: {
+    readonly point: Point;
+    radius: number;
+    timer: ReturnType<typeof setTimeout> | null;
+  } | null = null;
+  /**
    * A box, in cells, holding every cell the stroke's mask can have set: the
    * target's own box, grown by each region painted into. Tighter than the
    * buffer's allocation, which is rounded out to its growth chunks, so a mask
@@ -307,6 +329,11 @@ export class SegmentationBrushTool extends BaseTool {
   private hiddenTargetId: AnnotationId | null = null;
 
   private painting = false;
+  /**
+   * The host replaced its annotations during this stroke. Only the user's own
+   * release may commit it now; see `onAnnotationsReplace`.
+   */
+  private replacedMidStroke = false;
   /** The pointer that started the stroke; moves and releases from any other are ignored. */
   private strokePointerId: number | null = null;
   private erasing = false;
@@ -335,11 +362,12 @@ export class SegmentationBrushTool extends BaseTool {
    * grid, with the button possibly still down. A half-drawn shape is dropped
    * then, as `BaseTool` does, but a stroke is finished pixels (#239), so it
    * ends as its release would end it. A stroke that was cancelled
-   * (`pointercancel`, Escape) has already been discarded by now.
+   * (`pointercancel`, Escape) has already been discarded by now, and one the
+   * annotations were replaced under is discarded here.
    */
   deactivate(): void {
     try {
-      if (this.painting) this.finishStroke();
+      if (this.painting && !this.replacedMidStroke) this.finishStroke();
     } finally {
       this.overlay?.canvas.off('before:render', this.onBeforeRender);
       this.overlay?.canvas.off('mouse:out', this.onMouseOut);
@@ -356,7 +384,14 @@ export class SegmentationBrushTool extends BaseTool {
    * render under way.
    */
   private readonly onBeforeRender = (): void => {
-    if (!this.cursorPoint || !this.overlay) return;
+    if (!this.overlay) return;
+    // The rebuild after a mid-stroke load puts a new object for the refined
+    // mask on the canvas, which would show under the stroke's preview.
+    if (this.painting && this.replacedMidStroke && this.targetId) {
+      this.hideCommittedTarget(this.targetId);
+    }
+    this.showAwayRadius();
+    if (!this.cursorPoint) return;
     if (
       this.overlay.canvas.getZoom() === this.cursorZoom &&
       Object.is(this.radius(), this.cursorRadius)
@@ -367,16 +402,70 @@ export class SegmentationBrushTool extends BaseTool {
   };
 
   /**
+   * Shows the ring where the pointer left the image when the radius changed
+   * since, so a mouse on the toolbar's slider sees the size it sets, and hides
+   * it again {@link CURSOR_AWAY_MS} after the last change.
+   */
+  private showAwayRadius(): void {
+    const away = this.away;
+    if (!away || Object.is(this.radius(), away.radius)) return;
+    away.radius = this.radius();
+    if (away.timer !== null) clearTimeout(away.timer);
+    away.timer = setTimeout(() => {
+      away.timer = null;
+      this.hideCursor();
+    }, CURSOR_AWAY_MS);
+    this.updateCursor(away.point);
+  }
+
+  /** The pointer is back, or the ring must not come back without it. */
+  private endAway(): void {
+    if (this.away?.timer != null) clearTimeout(this.away.timer);
+    this.away = null;
+  }
+
+  /**
+   * The host is about to replace every annotation with the button down.
+   *
+   * An autosave echoing back, or a collaborator's sync, must not cost the user
+   * the stroke they are painting: it stays open, and their release commits it
+   * as usual, when it creates a mask or when the mask it refines came through
+   * unchanged. Otherwise what it was painted on is gone, and so is the stroke.
+   *
+   * But the replacement may as well be another document, so from here on only
+   * the release commits: a change of image, tool, context, cell or grid, which
+   * otherwise would (see `deactivate`), discards. That holds during the
+   * replacement too, which can itself switch the brush off.
+   */
+  onAnnotationsReplace(): () => void {
+    if (this.painting) this.replacedMidStroke = true;
+    return () => {
+      if (!this.painting || !this.replacedMidStroke || this.targetId === null) return;
+      if (!(this.config.isTargetUnchanged?.() ?? false)) this.cancel();
+    };
+  }
+
+  /** Discards the stroke, as every tool does, and the ring until the next move. */
+  onPointerCancel(event: PointerEvent, pressSeq: number): void {
+    super.onPointerCancel(event, pressSeq);
+    this.endAway();
+    this.hideCursor();
+  }
+
+  /**
    * Hides the ring when the pointer leaves the canvas, where it would mark a
    * place the pointer no longer is; the next move or press over the canvas
-   * shows it again. Fabric also fires `mouse:out` when the pointer leaves an
+   * shows it again, and a change of radius does briefly. Fabric also fires `mouse:out` when the pointer leaves an
    * object, with the move that left it as `e`. A pointer other than the
    * stroke's leaving (a palm lifted beside the pen) changes nothing.
    */
   private readonly onMouseOut = ({ e }: CanvasEvents['mouse:out']): void => {
     if (e.type !== 'pointerout' && e.type !== 'mouseout') return;
     if (this.painting && !this.isStrokePointer(e as PointerEvent)) return;
+    const point = this.cursorPoint;
+    this.endAway();
     this.hideCursor();
+    if (point) this.away = { point, radius: this.radius(), timer: null };
   };
 
   onPointerDown(event: PointerEvent, imagePoint: Point): void {
@@ -464,6 +553,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.lastPoint = imagePoint;
     if (this.targetId) this.hideCommittedTarget(this.targetId);
     // A tap paints a dot; it should show the ring it painted with.
+    this.endAway();
     this.updateCursor(imagePoint);
 
     this.paint(
@@ -478,6 +568,7 @@ export class SegmentationBrushTool extends BaseTool {
     // Fabric already drops non-primary pointers; this guards the host-driven
     // path, and a palm or second finger must never steer the stroke.
     if (this.painting && !this.isStrokePointer(event)) return;
+    this.endAway();
     this.updateCursor(imagePoint);
 
     if (!this.painting || !this.buffer || !this.lastPoint) {
@@ -1393,6 +1484,7 @@ export class SegmentationBrushTool extends BaseTool {
       return;
     }
     this.hiddenTargetId = null;
+    if (this.hiddenTarget === committed && !committed.visible) return;
     this.hiddenTarget = committed;
     committed.set({ visible: false, dirty: true });
   }
@@ -1414,6 +1506,7 @@ export class SegmentationBrushTool extends BaseTool {
     this.hiddenTargetId = null;
     this.restoreCommittedTarget();
     this.painting = false;
+    this.replacedMidStroke = false;
     this.lastPoint = null;
     this.buffer = null;
     this.paintedBounds = null;
@@ -1585,6 +1678,7 @@ export class SegmentationBrushTool extends BaseTool {
   }
 
   private removeCursor(): void {
+    this.endAway();
     if (this.overlay && this.cursor) this.overlay.canvas.remove(this.cursor);
     if (this.overlay && this.cursorCells) this.overlay.canvas.remove(this.cursorCells);
     this.cursor = null;

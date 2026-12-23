@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { act, Activity, startTransition, StrictMode, type ReactNode } from 'react';
+import { act, Activity, Component, startTransition, StrictMode, type ReactNode } from 'react';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
+import type { AnnotationId } from '@osdlabel/annotation';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import type { OsdAnnotation } from 'osdlabel';
@@ -26,6 +27,7 @@ const brushContext = createAnnotationContextId('ctx-brush');
 const secondBrushContext = createAnnotationContextId('ctx-brush-2');
 const noBrushContext = createAnnotationContextId('ctx-no-brush');
 
+type ByImage = Record<ImageId, Record<AnnotationId, OsdAnnotation>>;
 type Listener = (...args: unknown[]) => unknown;
 
 /** Structural stand-in for the overlay: only what the hook and the brush touch. */
@@ -74,6 +76,7 @@ function createMockOverlay() {
         emit('mouse:down', 50, 50);
         emit('mouse:move', 90, 50);
       }),
+    extendStroke: () => act(() => emit('mouse:move', 200, 50)),
     continueStroke: () => act(() => emit('mouse:move', 150, 50)),
     release: () => act(() => emit('mouse:up', 90, 50)),
     cancelPress: () =>
@@ -237,30 +240,121 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     expect(escaped.masks()).toHaveLength(0);
   });
 
-  it('is not carried into a document loaded under it', () => {
-    const s = setup();
-    s.mo.beginStroke();
-    s.h.run((a) => {
-      a.loadAnnotations({});
-      a.assignImageToCell(0, otherImageId);
-    });
-    s.renderCell({ imageId: otherImageId });
-    s.mo.release();
-    expect(s.stored()).toEqual({});
+  describe('with annotations loaded under it', () => {
+    const width = (m: OsdAnnotation | undefined) =>
+      m?.geometry.type === 'mask' ? m.geometry.width : 0;
+    /** What a host gets back from its server: equal, sharing no object. */
+    const echo = (byImage: ByImage): ByImage => JSON.parse(JSON.stringify(byImage)) as ByImage;
+    /** A first mask saved, and a second stroke open that widens it. */
+    function refining() {
+      const h = setup();
+      h.mo.beginStroke();
+      h.mo.release();
+      const saved = echo(h.stored());
+      expect(width(h.masks()[0])).toBe(64);
+      h.mo.beginStroke();
+      h.mo.continueStroke();
+      return { h, saved };
+    }
 
-    // Nor by the release alone, and the brush goes on to paint in the new one.
-    s.mo.beginStroke();
-    s.h.run((a) => a.loadAnnotations({}));
-    s.mo.continueStroke();
-    s.mo.release();
-    expect(s.stored()).toEqual({});
-    s.mo.beginStroke();
-    s.mo.release();
-    expect(Object.keys(s.stored())).toEqual([otherImageId]);
+    it('refining a mask that comes back unchanged, is committed by its release', () => {
+      const { h, saved } = refining();
+      h.h.run((a) => a.loadAnnotations(saved));
+      h.mo.release();
+      expect(h.masks()).toHaveLength(1);
+      expect(width(h.masks()[0])).toBe(124);
+    });
+
+    it('creating a mask, is committed by its release', () => {
+      const h = setup();
+      h.mo.beginStroke();
+      h.h.run((a) => a.loadAnnotations({}));
+      h.mo.continueStroke();
+      h.mo.release();
+      expect(width(h.masks()[0])).toBe(124);
+    });
+
+    it.each<[string, (saved: ByImage) => ByImage]>([
+      ['is gone', () => ({})],
+      ['is on another image', (saved) => ({ [otherImageId]: saved[imageId]! })],
+      ['has other pixels', (saved) => edited(saved, (mask) => void (mask.data['counts'] = 'AAE='))],
+      ['has another tint', (saved) => edited(saved, (mask) => void (mask.data['fill'] = '#f00'))],
+      [
+        'is in another context',
+        (saved) => edited(saved, (_mask, ann) => void (ann['contextId'] = noBrushContext)),
+      ],
+    ])('is dropped when the mask it refines %s', (_name, change) => {
+      const { h, saved } = refining();
+      const next = change(saved);
+      h.h.run((a) => a.loadAnnotations(next));
+      h.mo.continueStroke();
+      h.mo.release();
+      expect(echo(h.stored())).toEqual(echo(next));
+    });
+
+    /** `saved` with its one mask changed. */
+    function edited(
+      saved: ByImage,
+      change: (raw: { data: Record<string, unknown> }, ann: Record<string, unknown>) => void,
+    ): ByImage {
+      const next = echo(saved);
+      const [ann] = Object.values(next[imageId]!);
+      change(
+        ann!.rawAnnotationData as unknown as { data: Record<string, unknown> },
+        ann as unknown as Record<string, unknown>,
+      );
+      return next;
+    }
+
+    // Kept by the load, since it may be the same document; dropped by what
+    // follows, since it may not.
+    it.each<[string, (h: Setup) => void]>([
+      ['another image in the cell', (s) => s.renderCell({ imageId: otherImageId })],
+      ['another tool', (s) => s.h.run((a) => a.setActiveTool('rectangle'))],
+      ['a context without the brush', (s) => s.h.run((a) => a.setActiveContext(noBrushContext))],
+      ['another active cell', (s) => s.renderCell({ isActive: false })],
+      ['the cell unmounting', (s) => s.unmountCell()],
+    ])('is dropped by %s after the load', (_name, interrupt) => {
+      const { h, saved } = refining();
+      h.h.run((a) => a.loadAnnotations(saved));
+      interrupt(h);
+      h.mo.release();
+      expect(width(h.masks()[0])).toBe(64);
+
+      const creating = setup();
+      creating.mo.beginStroke();
+      creating.h.run((a) => a.loadAnnotations({}));
+      interrupt(creating);
+      creating.mo.release();
+      expect(creating.stored()).toEqual({});
+    });
+
+    it('leaves the next stroke to be committed by an interruption as usual', () => {
+      const { h, saved } = refining();
+      h.h.run((a) => a.loadAnnotations(saved));
+      h.mo.release();
+      h.mo.beginStroke();
+      h.mo.extendStroke();
+      h.h.run((a) => a.setActiveTool('rectangle'));
+      expect(width(h.masks()[0])).toBeGreaterThan(124);
+    });
   });
 
   /** Caps the mask so that the stroke `beginStroke` paints coarsens it. */
   const COARSENS = { maxCells: 1_024 } as const;
+
+  function Fails(): never {
+    throw new Error('a sibling failed');
+  }
+  class Boundary extends Component<{ readonly children: ReactNode }> {
+    override state = { failed: false };
+    static getDerivedStateFromError() {
+      return { failed: true };
+    }
+    override render() {
+      return this.state.failed ? null : this.props.children;
+    }
+  }
 
   /** The annotator as a host mounts it, inside `wrap`, removable on its own. */
   function mountInHost(props: ProviderProps, wrap: (tree: ReactNode) => ReactNode = (t) => t) {
@@ -270,23 +364,34 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
       annotator = useAnnotator();
       return null;
     }
-    const tree = (shown: boolean) =>
+    const tree = ({ shown = true, cell = true, key = 'a', fail = false } = {}) =>
       wrap(
-        shown && (
-          <AnnotatorProvider {...props}>
-            <Probe />
-            <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
-          </AnnotatorProvider>
-        ),
+        <>
+          {shown && (
+            <AnnotatorProvider key={key} {...props}>
+              <Probe />
+              {cell && <Cell overlay={mo.asOverlay} imageId={imageId} isActive />}
+            </AnnotatorProvider>
+          )}
+          {fail && <Fails />}
+        </>,
       );
-    const m = mount(tree(true));
+    const m = mount(tree());
     act(() => activateBrush(annotator!.actions));
     const { store } = annotator!;
     return {
       mo,
       stored: () => store.getSnapshot().annotationState.byImage,
       activeTool: () => store.getSnapshot().uiState.activeTool,
-      remove: () => m.rerender(tree(false)),
+      remove: () => m.rerender(tree({ shown: false })),
+      removeCellThenAll: () =>
+        act(() => {
+          // Two updates, one commit.
+          m.rerender(tree({ cell: false }));
+          m.rerender(tree({ shown: false }));
+        }),
+      rekey: () => m.rerender(tree({ key: 'b' })),
+      failBeside: () => m.rerender(tree({ fail: true })),
       unmountRoot: () => m.unmount(),
     };
   }
@@ -295,10 +400,14 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
   describe('when the whole annotator unmounts', () => {
     const strict = (tree: ReactNode) => <StrictMode>{tree}</StrictMode>;
     const plain = (tree: ReactNode) => tree;
+    const bounded = (tree: ReactNode) => <Boundary>{tree}</Boundary>;
     const waysOut: readonly [string, typeof plain, (h: Host) => void][] = [
       ['removed by the host', plain, (h) => h.remove()],
       ['removed by the host under StrictMode', strict, (h) => h.remove()],
       ['removed in a transition', plain, (h) => act(() => startTransition(() => h.remove()))],
+      ['its cell removed with it', plain, (h) => h.removeCellThenAll()],
+      ['replaced by a fresh one under a new key', plain, (h) => h.rekey()],
+      ['removed by an error beside it', bounded, (h) => h.failBeside()],
       ['the root unmounted', plain, (h) => h.unmountRoot()],
       ['the root unmounted under StrictMode', strict, (h) => h.unmountRoot()],
     ];
@@ -320,7 +429,11 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
 
       expect(h.stored()).toEqual({});
       expect(callback).not.toHaveBeenCalled();
-      expect(logged).not.toHaveBeenCalled();
+      // The frameworks log the error beside it; the tool must log none.
+      expect(logged).not.toHaveBeenCalledWith(
+        expect.stringContaining('a tool failed to deactivate'),
+        expect.anything(),
+      );
       logged.mockRestore();
       // Gone: the release and the keys reach nothing.
       h.mo.release();

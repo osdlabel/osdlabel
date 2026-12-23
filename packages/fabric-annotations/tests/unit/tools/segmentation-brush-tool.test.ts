@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { FabricImage, FabricObject, Rect } from 'fabric';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
@@ -647,6 +647,63 @@ describe('SegmentationBrushTool: deactivated mid-stroke (#239)', () => {
     expect(() => h.tool.deactivate()).toThrow('host callback failed');
     expect(h.objects).toEqual([existing]);
     expect(existing.visible).toBe(true);
+  });
+});
+
+describe('SegmentationBrushTool: annotations replaced mid-stroke (#239)', () => {
+  const setUnchanged = (h: Harness, value: boolean) => {
+    (
+      h.tool as unknown as { config: { isTargetUnchanged: () => boolean } }
+    ).config.isTargetUnchanged = () => value;
+  };
+  const target = () => ({
+    annotationId: createAnnotationId('mask-1'),
+    snapshot: paintedSnapshot(),
+  });
+
+  it('keeps a stroke whose target came through, and hides the object rebuilt for it', () => {
+    const before = committedObject('mask-1');
+    const h = harness({ target: target(), existingObjects: [before] });
+    setUnchanged(h, true);
+    down(h.tool, 110, 80);
+    h.tool.onAnnotationsReplace()();
+    // The rebuild that follows a load.
+    const after = committedObject('mask-1');
+    h.objects.splice(h.objects.indexOf(before), 1, after);
+    h.render();
+    expect(after.visible).toBe(false);
+    up(h.tool, 110, 80);
+    expect(h.commits).toHaveLength(1);
+    expect(after.visible).toBe(true);
+  });
+
+  it('discards it when the target did not, or the host cannot say', () => {
+    for (const unchanged of [false, undefined]) {
+      const h = harness({ target: target() });
+      if (unchanged !== undefined) setUnchanged(h, unchanged);
+      down(h.tool, 110, 80);
+      h.tool.onAnnotationsReplace()();
+      up(h.tool, 110, 80);
+      expect(h.commits).toHaveLength(0);
+    }
+  });
+
+  it('discards on being deactivated from the replacement on, but not the next stroke', () => {
+    const during = harness();
+    down(during.tool, 50, 50);
+    const settle = during.tool.onAnnotationsReplace();
+    // The replacement itself can switch the brush off.
+    during.tool.deactivate();
+    settle();
+    expect(during.commits).toHaveLength(0);
+
+    const next = harness();
+    down(next.tool, 50, 50);
+    next.tool.onAnnotationsReplace()();
+    up(next.tool, 50, 50);
+    down(next.tool, 90, 50);
+    next.tool.deactivate();
+    expect(next.commits).toHaveLength(2);
   });
 });
 
@@ -1464,6 +1521,99 @@ describe('the cursor ring when the pointer leaves the canvas (#239)', () => {
     expect(cursorOf(h)?.visible).toBe(false);
     h.tool.onPointerUp({ pointerId: 1 } as PointerEvent, { x: 50, y: 50 });
     expect(h.commits).toHaveLength(1);
+  });
+
+  describe('and the radius changes meanwhile, as on the slider', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    /** A ring at (50, 50) whose pointer has left, and a radius to change. */
+    function away() {
+      const h = harness();
+      let radius = 5;
+      (h.tool as unknown as { config: { getBrushRadius: () => number } }).config.getBrushRadius =
+        () => radius;
+      move(h.tool, 50, 50);
+      out(h, 'pointerout');
+      return {
+        h,
+        /** What the slider does: a new radius, and the host asks for a render. */
+        resize: (next: number) => {
+          radius = next;
+          h.render();
+        },
+        shown: () => cursorOf(h)?.visible,
+      };
+    }
+
+    it('shows it where the pointer left, until shortly after the last change', () => {
+      const { h, resize, shown } = away();
+      h.render();
+      expect(shown()).toBe(false);
+
+      resize(20);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 20, left: 50, top: 50 });
+      vi.advanceTimersByTime(700);
+      resize(30);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 30 });
+      vi.advanceTimersByTime(700);
+      expect(shown()).toBe(true);
+      vi.advanceTimersByTime(200);
+      expect(shown()).toBe(false);
+
+      // A render alone does not bring it back; another change does.
+      h.render();
+      expect(shown()).toBe(false);
+      resize(40);
+      expect(shown()).toBe(true);
+    });
+
+    it('follows the pointer once it is back, with no timer to hide it', () => {
+      const { h, resize } = away();
+      resize(20);
+      move(h.tool, 90, 60);
+      vi.advanceTimersByTime(5_000);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 20, left: 90, top: 60 });
+    });
+
+    it('is not shown before the pointer was ever on the image, nor after a finger lifted', () => {
+      const h = harness();
+      out(h, 'pointerout');
+      h.render();
+      expect(cursorOf(h)?.visible).toBe(false);
+
+      const { h: touch, resize, shown } = away();
+      move(touch.tool, 50, 50);
+      touch.tool.onPointerUp({ pointerType: 'touch' } as PointerEvent, { x: 50, y: 50 });
+      out(touch, 'pointerout');
+      resize(20);
+      expect(shown()).toBe(false);
+    });
+
+    it('is not shown after a cancelled press', () => {
+      const { h, resize, shown } = away();
+      down(h.tool, 50, 50);
+      h.tool.onPointerCancel({} as PointerEvent, 1);
+      out(h, 'pointerout');
+      resize(20);
+      expect(shown()).toBe(false);
+
+      const showing = away();
+      showing.resize(20);
+      showing.h.tool.onPointerCancel({} as PointerEvent, 1);
+      expect(showing.shown()).toBe(false);
+      showing.resize(30);
+      expect(showing.shown()).toBe(false);
+    });
+
+    it('leaves no timer behind when the tool is deactivated', () => {
+      const { h, resize } = away();
+      resize(20);
+      expect(vi.getTimerCount()).toBe(1);
+      h.tool.deactivate();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(h.objects).toHaveLength(0);
+    });
   });
 
   it('stops listening when the tool is deactivated', () => {

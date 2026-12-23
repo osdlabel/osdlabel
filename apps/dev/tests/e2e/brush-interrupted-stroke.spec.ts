@@ -172,17 +172,47 @@ test.describe('A brush stroke interrupted mid-press', () => {
     expect(images).toEqual(['landscape']);
   });
 
-  test('but loading a document drops it, so it does not land in the new one', async ({ page }) => {
+  /** Imports `doc` with the mouse button still down on the image. */
+  async function loadMidStroke(page: Page, doc: unknown, paint: () => Promise<void>) {
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
-    await page.getByPlaceholder('Paste exported JSON here...').fill('[]');
-    await page.getByTestId('tool-segmentationBrush').click();
-    await beginStroke(page);
+    const input = page.getByPlaceholder('Paste exported JSON here...');
+    await input.fill(JSON.stringify(doc));
+    await paint();
     await page.getByRole('button', { name: 'Confirm', exact: true }).dispatchEvent('click');
-    await expect(page.getByPlaceholder('Paste exported JSON here...')).toHaveCount(0);
+    await expect(input).toHaveCount(0);
+  }
+
+  test('but not by another image once a document was loaded under it', async ({ page }) => {
+    await page.getByTestId('tool-segmentationBrush').click();
+    await loadMidStroke(page, [], () => beginStroke(page));
     await page.getByTestId('filmstrip-thumb-portrait').dispatchEvent('click');
     await page.mouse.up();
     await page.waitForTimeout(300);
     expect(await readAnnotations(page)).toHaveLength(0);
+  });
+
+  test('and not lost to its own document loaded back, released after', async ({ page }) => {
+    await page.getByTestId('tool-segmentationBrush').click();
+    await beginStroke(page);
+    await page.mouse.up();
+    const first = await expectOneMask(page);
+    const doc = await page.evaluate(() =>
+      (window as unknown as { __osdTest: { serialize(): unknown } }).__osdTest.serialize(),
+    );
+
+    const box = (await lastCanvas(page).boundingBox())!;
+    const y = box.y + box.height / 2 + 60;
+    await loadMidStroke(page, doc, async () => {
+      await page.mouse.move(box.x + box.width / 2 - 40, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 40, y, { steps: 8 });
+    });
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await readAnnotations(page))[0]!.geometry.pixelCount!)
+      .toBeGreaterThan(first.geometry.pixelCount! * 1.5);
+    expect(await readAnnotations(page)).toHaveLength(1);
   });
 
   test('but Escape still abandons it', async ({ page }) => {

@@ -105,6 +105,13 @@ export interface AnnotationTool {
    */
   onPointerCancel?(event: PointerEvent, pressSeq: number): void;
 
+  /**
+   * Called before the host replaces every annotation at once (`loadAnnotations`);
+   * the function it returns, right after. Optional: for a tool whose work in
+   * progress depends on a stored annotation.
+   */
+  onAnnotationsReplace?(): () => void;
+
   /** Handle key down - returns true if the key was consumed */
   onKeyDown(event: KeyboardEvent): boolean;
 

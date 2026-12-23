@@ -33,7 +33,6 @@ import type {
   VertexMarkerOptions,
 } from 'osdlabel';
 import {
-  createAnnotatorLifecycle,
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
@@ -50,6 +49,7 @@ import {
   selectActiveImageId,
   type AnnotatorStoreReader,
 } from './annotator-store.js';
+import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 
@@ -145,6 +145,18 @@ const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
 export interface AnnotatorProviderProps {
   readonly children: ReactNode;
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
+  /**
+   * Called when annotation state changes (after initial mount).
+   *
+   * Not told which document the annotations belong to, so do not read a value
+   * that moves (`currentDocId`) in here. A brush stroke still open when a cell
+   * gets another image is committed then, to the image it was painted on: a
+   * host that points itself at the next document, reassigns the image and only
+   * then loads would be called with the old document's annotations while
+   * already on the next one. Either mount one annotator per document (a `key`
+   * in React, a keyed `<Show>` in Solid) and capture its id at mount, or call
+   * `actions.loadAnnotations` before reassigning images.
+   */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
@@ -310,6 +322,11 @@ export function AnnotatorProvider({
   // ahead of every passive effect, and at no other time: StrictMode's rehearsal
   // and an `<Activity>` being hidden, after either of which the provider goes
   // on, run layout and passive cleanups but not these.
+  //
+  // Before React 19.2 one removal skips them: that of a provider whose
+  // `<Suspense>` boundary is showing its fallback. An open stroke is then
+  // committed to the dying store, and a brush callback such as `onCoarsen` can
+  // run. `onAnnotationsChange` does not.
   const [lifecycle] = useState(createAnnotatorLifecycle);
   useInsertionEffect(() => {
     lifecycle.unmounting = false;
@@ -328,7 +345,7 @@ export function AnnotatorProvider({
         () => store.getSnapshot().uiState,
         () => store.getSnapshot().annotationState,
         (imageId) => getInitialCellTransformRef.current?.(imageId),
-        () => lifecycle.notifyAnnotationsReplaced(),
+        (write) => lifecycle.replaceAnnotations(write),
       ),
     [store, lifecycle],
   );

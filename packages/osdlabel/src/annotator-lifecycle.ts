@@ -3,6 +3,9 @@ import type { AnnotationTool } from '@osdlabel/fabric-annotations';
 /**
  * What an annotator provider tells the tools running under it about itself,
  * shared by the Solid and React providers and their `useAnnotationTool`.
+ *
+ * Plumbing between this package and the two bindings, which import it as
+ * `osdlabel/annotator-lifecycle`. Not in the package's barrel on purpose.
  */
 export interface AnnotatorLifecycle {
   /**
@@ -10,22 +13,39 @@ export interface AnnotatorLifecycle {
    * any tool under it is retired; see {@link retireTool}.
    */
   unmounting: boolean;
-  /** Calls `listener` before all annotations are replaced (`loadAnnotations`). Returns the unsubscribe. */
-  onAnnotationsReplaced(listener: () => void): () => void;
-  /** Tells the listeners. Called by the provider's `loadAnnotations`. */
-  notifyAnnotationsReplaced(): void;
+  /**
+   * Calls `listener` before all annotations are replaced (`loadAnnotations`),
+   * and what it returns, right after. Returns the unsubscribe.
+   */
+  onAnnotationsReplace(listener: () => (() => void) | undefined): () => void;
+  /**
+   * Runs `write`, which replaces all annotations, between the two calls. A
+   * listener that throws is reported, and stops neither the write nor the rest.
+   */
+  replaceAnnotations(write: () => void): void;
 }
 
 export function createAnnotatorLifecycle(): AnnotatorLifecycle {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<() => (() => void) | undefined>();
   return {
     unmounting: false,
-    onAnnotationsReplaced(listener) {
+    onAnnotationsReplace(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    notifyAnnotationsReplaced() {
-      for (const listener of [...listeners]) listener();
+    replaceAnnotations(write) {
+      const after: (() => void)[] = [];
+      for (const listener of [...listeners]) {
+        attempt(() => {
+          const then = listener();
+          if (then) after.push(then);
+        }, reportUncaught);
+      }
+      try {
+        write();
+      } finally {
+        for (const then of after) attempt(then, reportUncaught);
+      }
     },
   };
 }
@@ -47,16 +67,25 @@ export function createAnnotatorLifecycle(): AnnotatorLifecycle {
  * belong to the next document.
  */
 export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle): void {
-  try {
-    if (lifecycle.unmounting) tool.cancel();
-    tool.deactivate();
-  } catch (error) {
-    if (lifecycle.unmounting) {
-      console.error('osdlabel: a tool failed to deactivate while the annotator unmounted', error);
-    } else {
-      reportUncaught(error);
-    }
+  if (!lifecycle.unmounting) {
+    attempt(() => tool.deactivate(), reportUncaught);
+    return;
   }
+  // Apart, so that a failure to discard still deactivates.
+  attempt(() => tool.cancel(), logWhileUnmounting);
+  attempt(() => tool.deactivate(), logWhileUnmounting);
+}
+
+function attempt(run: () => void, onError: (error: unknown) => void): void {
+  try {
+    run();
+  } catch (error) {
+    onError(error);
+  }
+}
+
+function logWhileUnmounting(error: unknown): void {
+  console.error('osdlabel: a tool failed to deactivate while the annotator unmounted', error);
 }
 
 function reportUncaught(error: unknown): void {

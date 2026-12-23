@@ -268,6 +268,22 @@ test.describe('Segmentation brush', () => {
     // `fill` sets the slider's value and fires its input event; the mouse stays put.
     await radius.fill('40');
     await expect.poll(ringRadius).toBe(40);
+
+    // As a mouse does it: over the slider, so off the image. The ring shows
+    // each size where the pointer left, then goes until the pointer is back.
+    const slider = (await radius.boundingBox())!;
+    const y = slider.y + slider.height / 2;
+    await page.mouse.move(slider.x + slider.width * 0.3, y, { steps: 5 });
+    await expect.poll(ringRadius).toBe(null);
+    await page.mouse.down();
+    await page.mouse.move(slider.x + slider.width * 0.6, y, { steps: 5 });
+    const size = Number(await radius.inputValue());
+    expect(size).toBeGreaterThan(40);
+    expect(await ringRadius()).toBe(size);
+    await page.mouse.up();
+    await expect.poll(ringRadius).toBe(null);
+    await page.mouse.move(box.x + 220, box.y + 160);
+    await expect.poll(ringRadius).toBe(size);
   });
 
   test('exports painted masks as COCO RLE from the demo toolbar', async ({ page }) => {

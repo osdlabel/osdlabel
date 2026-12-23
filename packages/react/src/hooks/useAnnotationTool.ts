@@ -14,11 +14,11 @@ import {
   getToneValue,
   processToolAddAnnotation,
   processToolUpdateAnnotation,
-  retireTool,
   VIEWER_CONTROL_SPECS,
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
+import { retireTool } from 'osdlabel/annotator-lifecycle';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -302,13 +302,8 @@ export function useAnnotationTool(
       tool.onPointerCancel?.(e, pressSeq);
     });
 
-    // Loading another document replaces everything the open stroke was painted
-    // against: committed after it, by a release or by the image change that
-    // usually follows, the stroke would land in the new document. The shape
-    // tools keep a path in progress, as they always have.
-    const unsubscribeReplaced = lifecycle.onAnnotationsReplaced(() => {
-      if (tool.type === 'segmentationBrush') tool.cancel();
-    });
+    // Lets the brush judge its open stroke against what is loaded.
+    const unsubscribeReplace = lifecycle.onAnnotationsReplace(() => tool.onAnnotationsReplace?.());
 
     overlay.canvas.on('mouse:down', handleDown);
     overlay.canvas.on('mouse:move', handleMove);
@@ -320,7 +315,7 @@ export function useAnnotationTool(
       }
       unsubscribeDoubleClick();
       unsubscribePointerCancel();
-      unsubscribeReplaced();
+      unsubscribeReplace();
       overlay.canvas.off('mouse:down', handleDown);
       overlay.canvas.off('mouse:move', handleMove);
       overlay.canvas.off('mouse:up', handleUp);

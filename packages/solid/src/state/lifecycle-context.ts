@@ -1,5 +1,5 @@
 import { createContext } from 'solid-js';
-import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel';
+import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 
 /**
  * The provider's {@link AnnotatorLifecycle}, for `useAnnotationTool`. Internal,

@@ -25,6 +25,7 @@ import type {
 } from '@osdlabel/fabric-annotations';
 import { createMaskAnnotation, maskAnnotationFields } from './create-mask-annotation.js';
 import { displayBudget } from './display-budget.js';
+import { sameMaskPayload } from './mask-object-cache.js';
 import type { CoarsenEvent } from './brush-options.js';
 import type { OsdAnnotation, OsdFields } from './types.js';
 
@@ -168,6 +169,12 @@ export function buildSegmentationBrushConfig(
 
   /** The fill recorded on the mask currently being refined, if any. */
   let targetFill: string | undefined;
+  /** The mask the stroke under way refines, as it was at the press. */
+  let targetAtPress: {
+    readonly id: AnnotationId;
+    readonly contextId: AnnotationContextId;
+    readonly raw: MaskRawAnnotationData;
+  } | null = null;
   /** Whether the stroke under way refines a mask, rather than creating one. */
   let strokeRefines = false;
 
@@ -184,13 +191,20 @@ export function buildSegmentationBrushConfig(
     // user is not working in — that annotation may not even be displayed.
     const activeContextId = accessors.getActiveContextId();
     if (activeContextId && annotation.contextId !== activeContextId) return null;
-    return { id, data: annotation.rawAnnotationData.data };
+    return { id, contextId: annotation.contextId, data: annotation.rawAnnotationData.data };
   };
 
   const resolveTarget = (): BrushTarget | null => {
     targetFill = undefined;
     const selected = selectedMask();
     strokeRefines = selected !== null;
+    // Copied, not referenced: every field is a primitive, and a store may
+    // hand out a live view of its data.
+    targetAtPress = selected && {
+      id: selected.id,
+      contextId: selected.contextId,
+      raw: { format: MASK_RAW_FORMAT, data: { ...selected.data } },
+    };
     if (!selected) return null;
 
     // Remember the mask's own tint; re-encoding without it would silently
@@ -208,6 +222,24 @@ export function buildSegmentationBrushConfig(
       snapshot: decodeCanonicalRaster(selected.data, { maxCells: maxCells }),
       ...(previewFill !== undefined ? { fill: previewFill } : {}),
     };
+  };
+
+  /**
+   * Whether a load brought the refined mask back as it was: the same id on
+   * the same image, in the same context, with a payload equal field for field.
+   * The payload decides every pixel and the tint, and the geometry is computed
+   * from it, so neither is compared again; nor is a label, which the commit
+   * leaves alone. The one long field, `counts`, is a string comparison.
+   */
+  const isTargetUnchanged = (): boolean => {
+    const imageId = accessors.getImageId();
+    if (!targetAtPress || !imageId) return false;
+    const now = accessors.getAnnotationState().byImage[imageId]?.[targetAtPress.id];
+    return (
+      now !== undefined &&
+      now.contextId === targetAtPress.contextId &&
+      sameMaskPayload(targetAtPress.raw, now.rawAnnotationData)
+    );
   };
 
   const commit = (stroke: BrushStrokeCommit): void => {
@@ -306,6 +338,7 @@ export function buildSegmentationBrushConfig(
     isErasing: accessors.isErasing,
     getImageSize: accessors.getImageSize,
     getTarget: resolveTarget,
+    isTargetUnchanged,
     // The same answer as `getTarget`, without decoding: the cursor asks on
     // every pointer move. The payload's box is in image pixels, so the cue
     // can show the grid a press would re-grid the mask to.
