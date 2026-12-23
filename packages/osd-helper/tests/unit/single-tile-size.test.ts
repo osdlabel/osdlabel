@@ -73,6 +73,25 @@ describe('keepSingleTileSize', () => {
     expect(ask(image([[2, 1]]))).toBe(true);
   });
 
+  it('overrides a drawer once, however often it is called', () => {
+    const osd = vi.fn(() => true);
+    const drawer = { minimumOverlapRequired: osd as (image: TiledImageLike) => boolean };
+    const viewer = { drawer } as unknown as OpenSeadragon.Viewer;
+    keepSingleTileSize(viewer);
+    const once = drawer.minimumOverlapRequired;
+    keepSingleTileSize(viewer);
+    expect(drawer.minimumOverlapRequired).toBe(once);
+  });
+
+  it.each([
+    ['a drawer without the method', {}],
+    ['no drawer', null],
+  ])('leaves %s alone', (_name, drawer) => {
+    const viewer = { drawer } as unknown as OpenSeadragon.Viewer;
+    expect(() => keepSingleTileSize(viewer)).not.toThrow();
+    expect(viewer.drawer).toEqual(drawer);
+  });
+
   it('overrides a method the canvas drawer has, and that asks for the stretch', () => {
     const { minimumOverlapRequired } = OpenSeadragon.CanvasDrawer.prototype as unknown as {
       minimumOverlapRequired: (image: TiledImageLike) => boolean;

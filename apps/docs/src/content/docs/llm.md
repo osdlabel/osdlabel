@@ -3580,26 +3580,36 @@ Every viewer cell uses OSD's **canvas drawer** (`drawer: 'canvas'`), set in `DEF
 - **Grids.** The WebGL drawer keeps a WebGL context open for every viewer, and a browser allows only so many on a page (16 in Chrome). Past that it drops the oldest, and the cell that owned it stays blank. The canvas drawer uses none.
 - **Speed.** In the repository's benchmark on a whole-slide image, the WebGL drawer was about 40% slower per frame on integrated graphics, and only 5–12% faster on a discrete GPU.
 
-`<Annotator>` and `<ViewerCell>` have no option to change it. If you create a viewer yourself, spread `DEFAULT_VIEWER_OPTIONS`, put your own values after it, and call `keepSingleTileSize` once:
+`<Annotator>` and `<ViewerCell>` have no option to change it. If you create a viewer yourself, spread `DEFAULT_VIEWER_OPTIONS`, put your own values after it, and call `prepareViewer` once, before opening an image:
 
 ```ts
-import { DEFAULT_VIEWER_OPTIONS, keepSingleTileSize } from '@osdlabel/osd-helper';
+import { DEFAULT_VIEWER_OPTIONS, prepareViewer } from '@osdlabel/osd-helper';
 
 const viewer = OpenSeadragon({ ...DEFAULT_VIEWER_OPTIONS, element });
-keepSingleTileSize(viewer);
+prepareViewer(viewer);
 ```
+
+`prepareViewer` corrects two things the canvas drawer gets wrong under annotations, described below: the size of a plain image, and a tiled image that loses its sides when rotated. Calling it twice is harmless. If you replace the drawer with `viewer.requestDrawer()`, call it again, because the size correction belongs to the drawer it was made on.
+
+#### Alignment
 
 By itself, the canvas drawer stretches every tile of a source without tile overlap by one CSS pixel in width and height, to hide the seams between tiles. What that means for annotations depends on the source:
 
-- **One tile at every level**, such as a plain image: there are no seams, so `keepSingleTileSize` turns the stretch off and the image lines up with its annotations as it did with WebGL.
+- **One tile at every level**, such as a plain image: there are no seams, so `prepareViewer` turns the stretch off and the image lines up with its annotations as it did with WebGL.
 - **Several tiles that overlap**, such as most DZIs: never stretched.
 - **Several tiles without overlap**, such as most IIIF servers: still stretched, because the seams are real. Each tile starts in the right place and drifts to one CSS pixel out at its far edge. The next tile starts in the right place again, so the error does not add up across the image. It is one _screen_ pixel at any zoom, so it covers less of the image the further you zoom in. Stored annotations are not affected.
+
+If you place several one-tile images edge to edge in one viewer, the stretch that would hide a seam between them is off too, so a hairline may show there.
+
+#### Rotated tiled images
+
+When an image is drawn from several tiles above 110% of full size, OSD composes them on a second canvas first and draws that one rotated. A rotated view needs it to be a square with the cell's diagonal as its side. OSD enlarges it on the first turn only, and a resize at 0° shrinks it back to the cell's size, so a later turn left up to half of the cell blank. `prepareViewer` enlarges it on every turn that needs it.
 
 #### Check on a tablet
 
 These follow from OSD's source and have not been tried on a device:
 
-- When an image is drawn from several tiles above 110% of full size, OSD composes them on a second canvas first. If the view is rotated, that canvas is a square with the cell's diagonal as its side. iOS draws nothing on a canvas of more than 16,777,216 pixels, which such a square passes when the diagonal is over 4096 device pixels. A full-screen cell on a 13-inch iPad stays under it (about 3440); one on a large external display may not.
+- Once the view has been rotated, the second canvas described above is a square with the cell's diagonal as its side. Turning the view back to 0° keeps it that size until the cell is next resized. iOS draws nothing on a canvas of more than 16,777,216 pixels, which such a square passes when the diagonal is over 4096 device pixels. A full-screen cell on a 13-inch iPad stays under it (about 3440); one on a large external display may not.
 - OSD leaves that second canvas out on iOS because it can crash the browser there, but it recognizes iOS by `iPhone`, `iPad` or `iPod` in the user agent. Safari on an iPad normally identifies itself as a Mac, so the second canvas is probably in use on iPads.
 
 If you support iPads, zoom into a tiled image, rotate it and pan for a while on a real one.

@@ -21,8 +21,8 @@ import type { ImageSource } from '@osdlabel/viewer-api';
 import {
   DEFAULT_VIEWER_OPTIONS,
   isSameTileSource,
-  keepSingleTileSize,
   openImage,
+  prepareViewer,
 } from '@osdlabel/osd-helper';
 import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
@@ -87,7 +87,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       ...DEFAULT_VIEWER_OPTIONS,
       element: containerRef,
     });
-    keepSingleTileSize(viewer);
+    prepareViewer(viewer);
 
     viewer.addHandler('open', () => {
       if (!viewer || overlay()) return;

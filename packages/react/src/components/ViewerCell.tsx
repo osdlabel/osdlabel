@@ -11,8 +11,8 @@ import type { ImageSource } from '@osdlabel/viewer-api';
 import {
   DEFAULT_VIEWER_OPTIONS,
   isSameTileSource,
-  keepSingleTileSize,
   openImage,
+  prepareViewer,
 } from '@osdlabel/osd-helper';
 import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
@@ -99,7 +99,7 @@ export default function ViewerCell({
       ...DEFAULT_VIEWER_OPTIONS,
       element: containerRef.current,
     });
-    keepSingleTileSize(viewer);
+    prepareViewer(viewer);
     viewerRef.current = viewer;
 
     viewer.addHandler('open', () => {

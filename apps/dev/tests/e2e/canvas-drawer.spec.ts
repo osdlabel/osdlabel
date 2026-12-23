@@ -47,6 +47,17 @@ const TILED_ORIGIN: readonly ImagePoint[] = [
   { x: 52, y: 68, colour: rgb(120, 78, 38) },
 ];
 
+/** The colour bands of `tiled.dzi`, each 200 px wide. */
+const TILED_BANDS = [rgb(120, 78, 38), rgb(140, 96, 46), rgb(160, 114, 54), rgb(180, 132, 62)];
+
+/** Points 25 px apart all over `tiled.dzi`, clear of its grid lines and marker. */
+const TILED_EVERYWHERE: readonly ImagePoint[] = Array.from({ length: 32 * 24 }, (_, i) => ({
+  x: 25 * (i % 32),
+  y: 25 * Math.floor(i / 32),
+}))
+  .filter(({ x, y }) => x % 100 !== 0 && y % 100 !== 0 && (x > 75 || y > 75))
+  .map(({ x, y }) => ({ x, y, colour: TILED_BANDS[Math.floor(x / 200)]! }));
+
 /** Colours on screen at client points, all from one screenshot. */
 async function screenColours(
   page: Page,
@@ -353,7 +364,7 @@ test('the far edges of a plain image are within half a pixel of their annotation
   page,
 }) => {
   // Left to itself, OSD's canvas drawer stretches a tile by 1 CSS px, which
-  // moves these lines 0.94 and 0.88 px (`keepSingleTileSize`).
+  // moves these lines 0.94 and 0.88 px (`prepareViewer`).
   await openFromFilmstrip(page, 'landscape', { width: 1280, height: 800 });
   // Four screen pixels to the image pixel, so a line's centre is well defined.
   await zoomToImageScale(page, { x: 1200.5, y: 700.5 }, 4);
@@ -384,4 +395,60 @@ test('a tiled image past full size is drawn there too', async ({ page }) => {
   await forEachOrientation(page, async (name) => {
     await expect.poll(() => mismatches(page, TILED_ORIGIN), { message: name }).toEqual([]);
   });
+});
+
+test('a rotated tiled image fills the cell again after the cell was resized', async ({ page }) => {
+  // OSD enlarges its second canvas for a rotated view only on the first turn.
+  // A resize at 0 degrees shrinks it again, and the next turn then left both
+  // sides of the cell blank (`prepareViewer`).
+  await openFromFilmstrip(page, 'tiled', { width: 800, height: 600 });
+  // Large enough that the image covers the cell whichever way it is turned.
+  await zoomToImageScale(page, { x: 400, y: 300 }, 2.5);
+  const wrong = async (): Promise<unknown> => {
+    const client = await page.evaluate((points) => {
+      const el = document.querySelector('.openseadragon-canvas') as Element & {
+        __osdOverlay: { imageToScreen(p: { x: number; y: number }): { x: number; y: number } };
+      };
+      const { width, height } = el.getBoundingClientRect();
+      const inside = points.map((point) => {
+        const { x, y } = el.__osdOverlay.imageToScreen(point);
+        return x > 5 && y > 5 && x < width - 5 && y < height - 5 ? x : null;
+      });
+      return { inside, width };
+    }, TILED_EVERYWHERE);
+    const across = client.inside.filter((x) => x !== null);
+    // The points must reach both sides, where the blank was.
+    if (Math.min(...across) > 100 || Math.max(...across) < client.width - 100) {
+      return 'the sampled points do not span the cell';
+    }
+    return mismatches(
+      page,
+      TILED_EVERYWHERE.filter((_, i) => client.inside[i] !== null),
+    );
+  };
+  await expect.poll(wrong, { message: 'as opened' }).toEqual([]);
+
+  await page.getByTestId('view-rotate-cw').click();
+  await expect.poll(wrong, { message: 'first turn' }).toEqual([]);
+  await page.getByTestId('view-rotate-ccw').click();
+  await expect.poll(wrong, { message: 'turned back' }).toEqual([]);
+
+  const drawnWidth = (): Promise<number> =>
+    page.evaluate(() => {
+      const el = document.querySelector('.openseadragon-canvas') as Element & {
+        __osdViewer: { drawer: { canvas: HTMLCanvasElement } };
+      };
+      return el.__osdViewer.drawer.canvas.width;
+    });
+  const before = await drawnWidth();
+  await page.setViewportSize({ width: 1180, height: 700 });
+  await expect.poll(drawnWidth, { message: 'OSD drew the new size' }).toBeLessThan(before);
+  await expect.poll(wrong, { message: 'resized' }).toEqual([]);
+
+  for (const turn of ['90', '180', '270']) {
+    await page.getByTestId('view-rotate-cw').click();
+    await expect.poll(wrong, { message: `${turn} degrees, after the resize` }).toEqual([]);
+  }
+  await page.getByTestId('view-flip-h').click();
+  await expect.poll(wrong, { message: '270 degrees and flipped' }).toEqual([]);
 });

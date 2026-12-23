@@ -43,7 +43,7 @@ vi.mock('@osdlabel/osd-helper', async () => ({
   // The real openImage and isSameTileSource; what sets the viewer up is stubbed.
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
   DEFAULT_VIEWER_OPTIONS: {},
-  keepSingleTileSize: vi.fn(),
+  prepareViewer: vi.fn(),
 }));
 
 const mockState = createMockAnnotator({

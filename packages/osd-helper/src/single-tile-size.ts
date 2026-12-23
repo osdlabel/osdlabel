@@ -11,10 +11,13 @@ export interface TiledImageLike {
   readonly wrapVertical?: boolean;
 }
 
-/** The drawer method OSD asks before stretching a tile; `@private` in its docs. */
+/** The drawer method OSD asks before stretching a tile; private, so it may be missing. */
 interface OverlapDrawer {
-  minimumOverlapRequired(tiledImage: TiledImageLike): boolean;
+  minimumOverlapRequired?(tiledImage: TiledImageLike): boolean;
 }
+
+/** Drawers already overridden, so a second call does not wrap the first. */
+const overridden = new WeakSet<OverlapDrawer>();
 
 /**
  * Whether some tile of the image has another beside it, so that a seam could
@@ -41,12 +44,17 @@ export function canHaveSeams(image: TiledImageLike): boolean {
  * that pixel at the far edges. Sources with several tiles keep OSD's
  * behaviour, which hides real seams.
  *
- * Call it once, right after creating the viewer. It overrides the drawer's
- * `minimumOverlapRequired`, which OSD marks private: 5.0.1 and 6.1.1 have it
- * with the same meaning, and `canvas-drawer.spec.ts` fails if that changes.
+ * It overrides the drawer's `minimumOverlapRequired`, which OSD marks private:
+ * 5.0.1 and 6.1.1 have it with the same meaning. A drawer without it is left
+ * alone, and `canvas-drawer.spec.ts` fails if the stretch comes back.
+ *
+ * @internal
  */
 export function keepSingleTileSize(viewer: OpenSeadragon.Viewer): void {
-  const drawer = viewer.drawer as unknown as OverlapDrawer;
+  const drawer = viewer.drawer as unknown as OverlapDrawer | null | undefined;
+  if (!drawer || typeof drawer.minimumOverlapRequired !== 'function') return;
+  if (overridden.has(drawer)) return;
+  overridden.add(drawer);
   const osdDecision = drawer.minimumOverlapRequired.bind(drawer);
   // OSD asks for every tile on every frame, and an open source's grid is fixed.
   const seams = new WeakMap<TiledImageLike, boolean>();

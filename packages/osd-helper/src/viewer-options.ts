@@ -24,7 +24,7 @@ const MIN_ZOOM_IMAGE_RATIO = 0.5;
  *
  * ```ts
  * const viewer = OpenSeadragon({ ...DEFAULT_VIEWER_OPTIONS, element });
- * keepSingleTileSize(viewer);
+ * prepareViewer(viewer);
  * ```
  *
  * Note `minZoomLevel` is deliberately absent: zoom-out is bounded relative
