@@ -308,6 +308,9 @@ const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
 
+`serialize` returns a bare array of annotations. `serializeDocument` wraps the
+same array in `{ format, version, annotations }`, and `deserialize` reads both.
+
 ## Development
 
 This is a pnpm workspace monorepo using Turborepo. The library is split into
