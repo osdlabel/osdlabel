@@ -315,6 +315,9 @@ importers:
       '@osdlabel/fabric-osd':
         specifier: workspace:*
         version: link:../../packages/fabric-osd
+      '@osdlabel/osd-helper':
+        specifier: workspace:*
+        version: link:../../packages/osd-helper
       fabric:
         specifier: 'catalog:'
         version: 7.4.0

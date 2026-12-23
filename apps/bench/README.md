@@ -58,6 +58,9 @@ worktrees under `apps/bench/.worktrees/`.
 
 Nothing is fetched off-origin: the sample image is `apps/dev/sample-data/landscape.png`
 served through Vite's `/@fs/` prefix, and both builds are fed the identical file.
+The viewer's options are osdlabel's `DEFAULT_VIEWER_OPTIONS`, also taken from this
+checkout for both builds, so both draw the image with the same drawer even when the
+base ref predates an option.
 
 ## Flags
 
