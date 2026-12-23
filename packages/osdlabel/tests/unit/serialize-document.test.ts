@@ -4,6 +4,8 @@
  * the same refusals.
  */
 import { describe, expect, it } from 'vitest';
+import * as v from 'valibot';
+import { AnnotationDocumentSchema } from '@osdlabel/validation';
 import { createImageId, type AnnotationState, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
 import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
@@ -161,6 +163,16 @@ describe('deserialize: an envelope is read as the array in it', () => {
 
   it('does not say which form it read: the result has the same fields', () => {
     expect(Object.keys(deserialize(envelope([])))).toEqual(['byImage', 'skipped']);
+  });
+});
+
+describe('AnnotationDocumentSchema', () => {
+  it('says whether deserialize reads the envelope, without reading what it holds', () => {
+    const readable = (doc: unknown) => v.safeParse(AnnotationDocumentSchema, doc).success;
+    expect(readable(serializeDocument(state))).toBe(true);
+    expect(readable(envelope([null]))).toBe(true);
+    expect(readable(envelope([], { version: 99 }))).toBe(false);
+    expect(readable(envelope([], { format: 'geojson' }))).toBe(false);
   });
 });
 

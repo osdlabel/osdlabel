@@ -326,7 +326,56 @@ describe('extensionSchema: what refuses the document', () => {
   });
 });
 
+describe('deserializeWithExtensions: a missing or unusable schema', () => {
+  // Read without a schema, a document would load and lose the host's fields.
+  const untyped = deserializeWithExtensions as (...args: unknown[]) => unknown;
+
+  it.each<[string, readonly unknown[], string]>([
+    ['no options', [], 'undefined'],
+    ['null options', [null], 'undefined'],
+    ['empty options', [{}], 'undefined'],
+    ['extensionSchema: undefined', [{ extensionSchema: undefined }], 'undefined'],
+    ['a misspelt key', [{ schema: ReviewSchema }], 'undefined'],
+    ['extensionSchema: null', [{ extensionSchema: null }], 'null'],
+    ['a schema that is {}', [{ extensionSchema: {} }], 'an object'],
+    ['a schema with no validate', [{ extensionSchema: { '~standard': {} } }], 'an object'],
+    ['a plain function', [{ extensionSchema: () => true }], 'a function'],
+  ])('%s is refused, whatever the document holds', (_name, options, shown) => {
+    const message =
+      `deserializeWithExtensions needs an extensionSchema that implements Standard Schema, ` +
+      `got ${shown}; to read a document without one, use deserialize`;
+    for (const doc of [[], [saved(rectangle, { reviewer: 'ann' })], { format: 'other' }]) {
+      const read = () => untyped(doc, ...options);
+      expect(read).toThrow(SerializationError);
+      expect(read).toThrow(message);
+    }
+  });
+
+  it('a schema that is itself a function is used', () => {
+    const extensionSchema = Object.assign(
+      () => undefined,
+      schemaOf(() => ({ value: { n: 1 } })),
+    );
+    const { byImage } = deserializeWithExtensions([rectangle], { extensionSchema });
+    expect(byImage[imageId]![rId]!.n).toBe(1);
+  });
+});
+
 describe('extensionSchema: hostile fields', () => {
+  it("escapes and cuts short the annotation's id in its own messages", () => {
+    const id = `\u202e\n${'x'.repeat(300)}`;
+    const err = rejection([{ ...rectangle, id }], ReviewSchema);
+    expect(err.message).toContain(
+      `Annotation "\\u202e\\u000a${'x'.repeat(98)}…" does not match extensionSchema at reviewer`,
+    );
+  });
+
+  it('never gives the schema a field osdlabel owns, so one it requires is missing', () => {
+    expect(rejection([rectangle], v.object({ label: v.string() })).message).toContain(
+      'does not match extensionSchema at label: ',
+    );
+  });
+
   it('escapes and cuts short what an issue quotes, its path and its message', () => {
     const long = 'x'.repeat(1_000_000);
     const at = (message: string, path: PropertyKey[]) =>

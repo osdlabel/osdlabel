@@ -63,7 +63,8 @@ function hostFieldsOf(entry: object): Record<string, unknown> {
   return fields;
 }
 
-/** The most of another library's message, and of one path key, a refusal quotes. */
+/** The most of an annotation's id, of another library's message and of one path key a refusal quotes. */
+const ID_LENGTH = 100;
 const MESSAGE_LENGTH = 200;
 const PATH_KEY_LENGTH = 32;
 const PATH_KEYS = 8;
@@ -146,6 +147,23 @@ function outcomeOf(result: unknown): Outcome {
 }
 
 /**
+ * The schema in `options`, or a `TypeError` when there is none that can
+ * validate. A schema may be a function, as ArkType's are, so only its
+ * `validate` says whether it is one.
+ */
+export function requireExtensionSchema<E extends object>(
+  options: { readonly extensionSchema?: ExtensionSchema<E> | null | undefined } | null | undefined,
+): ExtensionSchema<E> {
+  const schema = options?.extensionSchema;
+  const standard: { readonly validate?: unknown } | null | undefined = schema?.['~standard'];
+  if (schema && typeof standard?.validate === 'function') return schema;
+  throw new TypeError(
+    `deserializeWithExtensions needs an extensionSchema that implements Standard Schema, got ` +
+      `${kindOf(schema)}; to read a document without one, use deserialize`,
+  );
+}
+
+/**
  * `annotation` with the host fields of `entry`, the document entry it was
  * validated from, as `schema` returns them. The annotation is what the
  * library's own schema produced, and none of its fields can be replaced but
@@ -161,7 +179,7 @@ export function withHostFields(
   schema: ExtensionSchema<object>,
 ): OsdAnnotation {
   const refuse = (problem: string, cause?: unknown): Error =>
-    new Error(`Annotation "${annotation.id}" ${problem}`, { cause });
+    new Error(`Annotation "${plainText(annotation.id, ID_LENGTH)}" ${problem}`, { cause });
 
   let result: unknown;
   try {

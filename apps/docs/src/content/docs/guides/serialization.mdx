@@ -174,7 +174,16 @@ Validation failed: Document version must be a positive integer, got "1.0.0"
 Validation failed: Document annotations must be an array, got undefined
 ```
 
-It ignores any other field of the envelope, so you can add your own beside these three, such as when the document was exported or by which version of your app. `deserialize()` does not return them; read them from the parsed JSON.
+To ask whether this release can read a versioned document before you load it, check it with the schema `deserialize()` uses. It reads the envelope only, not the annotations. A bare array has no envelope to check, and is always a form `deserialize()` reads:
+
+```ts
+import * as v from 'valibot';
+import { AnnotationDocumentSchema } from '@osdlabel/solid'; // or '@osdlabel/react'
+
+const readable = Array.isArray(doc) || v.safeParse(AnnotationDocumentSchema, doc).success;
+```
+
+`deserialize()` ignores any other field of the envelope, so you can add your own beside these three, such as when the document was exported or by which version of your app. `deserialize()` does not return them; read them from the parsed JSON.
 
 Ignoring a field also means losing it: an app that loads a document and saves it again writes only the fields it knows, so your own are gone unless you add them again, and an older osdlabel would drop one that a later release adds. That is why a field that must survive raises `version`, and why a field of your own should not be the only copy of anything.
 
@@ -265,8 +274,9 @@ Any library that implements [Standard Schema](https://standardschema.dev/) works
 
 - **The schema sees only your fields**, never osdlabel's own (`id`, `geometry`, `label` and so on), and may not return one of those. The example above keeps the fields it declares and drops the rest; `v.looseObject` keeps every field, and `v.strictObject` refuses a document with one it does not declare.
 - **Of your fields, what the schema returns is what is kept**, so defaults and transforms apply.
-- **`metadata` is the exception.** osdlabel no longer writes this field but still reads it, so it is kept even when your schema does not return it. Your schema is given it too, so a `v.strictObject` must declare it to accept a document that has it, and it must be an object: osdlabel refuses anything else before your schema runs.
+- **`metadata` is the exception.** osdlabel no longer creates this field but still reads it, so it is kept even when your schema does not return it. Your schema is given it too, so a `v.strictObject` must declare it to accept a document that has it, and it must be an object: osdlabel refuses anything else before your schema runs.
 - **A field that does not match refuses the document**, as a fault in osdlabel's own fields does. If older annotations lack a field, declare it optional.
+- **A field osdlabel owns never reaches your schema**, so if it requires `label`, say, that is reported missing. A later release may add a field to annotations, and your schema would then stop receiving one of the same name, so prefix your fields or keep them all under one field of your own (`acme: { reviewer, score }`).
 - **`geometry` and `rawAnnotationData` are not covered.** Keep your data at the top level of the annotation.
 
 ```text

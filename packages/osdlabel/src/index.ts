@@ -254,6 +254,7 @@ export {
 
 // Validation schemas (re-exported from @osdlabel/validation)
 export {
+  AnnotationDocumentSchema,
   GeometrySchema,
   PointSchema,
   BaseAnnotationSchema,

@@ -22,7 +22,11 @@ import type {
   MaskRasterInput,
 } from '@osdlabel/mask';
 import { maskAnnotationFields, maskGeometryFromSnapshot } from './create-mask-annotation.js';
-import { withHostFields, type ExtensionSchema } from './extension-schema.js';
+import {
+  requireExtensionSchema,
+  withHostFields,
+  type ExtensionSchema,
+} from './extension-schema.js';
 import type { OsdFields } from './types.js';
 import * as v from 'valibot';
 
@@ -160,7 +164,11 @@ export interface DeserializeExtensionOptions<E extends object> extends Deseriali
    * not declare. It covers the top level of an annotation only, not
    * `geometry` or `rawAnnotationData`.
    *
-   * `metadata`, which osdlabel no longer writes but still reads, is the
+   * A field osdlabel owns (`label`, say) never reaches it, so one it requires
+   * is reported missing. A later release may come to own more, so prefix your
+   * fields, or keep them all under one field of your own.
+   *
+   * `metadata`, which osdlabel no longer creates but still reads, is the
    * exception. The schema is given it, so a `v.strictObject` must declare it to
    * accept a document that has it, but it is kept even when the schema does not
    * return it, and one that is not an object is refused before the schema runs.
@@ -377,15 +385,25 @@ export function deserialize(
  * or may not have a schema picks the function:
  * `schema ? deserializeWithExtensions(doc, { extensionSchema: schema }) : deserialize(doc)`.
  *
- * @throws {@link SerializationError} as `deserialize` does, and when
- * `extensionSchema` refuses an annotation's fields or cannot check them.
+ * @throws {@link SerializationError} as `deserialize` does, when
+ * `extensionSchema` is missing or is no Standard Schema (whatever the document
+ * holds, since dropping your fields instead would lose them), and when it
+ * refuses an annotation's fields or cannot check them.
  */
 export function deserializeWithExtensions<E extends object>(
   doc: unknown,
   options: DeserializeExtensionOptions<E>,
 ): DeserializeResult<OsdFields & E> {
+  // The type rules out a missing schema, but a caller without types, or a
+  // circular import, can still leave it undefined.
+  let schema: ExtensionSchema<E>;
+  try {
+    schema = requireExtensionSchema(options);
+  } catch (err) {
+    throw new SerializationError(err instanceof Error ? err.message : String(err), { cause: err });
+  }
   // `withHostFields` put `E` on every annotation; nothing here can show it.
-  return readDocument(doc, options, options.extensionSchema) as DeserializeResult<OsdFields & E>;
+  return readDocument(doc, options, schema) as DeserializeResult<OsdFields & E>;
 }
 
 /**
