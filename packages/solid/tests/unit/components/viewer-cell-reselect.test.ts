@@ -74,6 +74,8 @@ vi.mock('openseadragon', async () => {
 
 vi.mock('@osdlabel/osd-helper', async () => ({
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
+  // The stub viewer has no drawer to correct; `prepareViewer` has its own tests.
+  prepareViewer: vi.fn(),
   openImage: vi.fn(),
 }));
 
