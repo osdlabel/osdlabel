@@ -42,7 +42,7 @@
   "scripts": {
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "typecheck": "tsc -p tsconfig.tests.json",
-    "test": "vitest run",
+    "test": "vitest run && vitest run --config vitest.config.production.ts",
     "test:watch": "vitest",
     "lint": "eslint ."
   },

@@ -25,6 +25,7 @@ import type {
   VertexMarkerOptions,
 } from 'osdlabel';
 import {
+  createAnnotatorLifecycle,
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
@@ -37,6 +38,7 @@ import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
+import { LifecycleContext } from './lifecycle-context.js';
 import { shallowEqual } from './shallow-equal.js';
 
 export interface ActiveToolKeyHandlerRef {
@@ -232,6 +234,21 @@ export interface AnnotatorProviderProps {
 }
 
 export function AnnotatorProvider(props: AnnotatorProviderProps) {
+  // Whatever unmounts the annotator, the tools under it must find it marked
+  // before they are cleaned up. A component has no owner of its own in Solid's
+  // production build, so its `onCleanup` runs with the host's, after the
+  // children in an ordinary update and before them in a transition. But the
+  // computations it creates are always cleaned up in order: last to first in
+  // an ordinary update or a root's disposal, first to last when a transition
+  // lands. So one marker is created before everything else here and another
+  // after everything else, and one of the two always comes before the children.
+  const lifecycle = createAnnotatorLifecycle();
+  const markUnmounting = () =>
+    onCleanup(() => {
+      lifecycle.unmounting = true;
+    });
+  createRenderEffect(markUnmounting);
+
   const { state: annotationState, setState: setAnnotationState } = createAnnotationStore();
   const { state: uiState, setState: setUIState } = createUIStore();
   const { state: contextState, setState: setContextState } = createContextStore();
@@ -244,6 +261,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     uiState,
     annotationState,
     (imageId) => props.getInitialCellTransform?.(imageId),
+    () => lifecycle.notifyAnnotationsReplaced(),
   );
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
   const constraintStatus = createConstraintStatus(
@@ -336,41 +354,18 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   }
 
   // Fire onAnnotationsChange when annotations change (defer: skip initial mount)
-  let reportedChange = annotationState.changeCounter;
-  const reportAnnotations = () => {
-    reportedChange = annotationState.changeCounter;
-    if (props.onAnnotationsChange) {
-      const allAnnotations = getAllAnnotationsFlat(annotationState);
-      props.onAnnotationsChange(allAnnotations);
-    }
-  };
-  /** Set once the annotator starts to unmount; see the marker at the end. */
-  let unmounting = false;
-  const reportAtUnmount = () => {
-    try {
-      reportAnnotations();
-    } catch (error) {
-      // Thrown on, it would stop Solid's teardown half way and leave the
-      // unmounted UI on screen: a handler reading a `<Show>` accessor that
-      // has just gone false throws, for one.
-      console.error('onAnnotationsChange threw while the annotator unmounted', error);
-    }
-  };
   createEffect(
     on(
       () => annotationState.changeCounter,
-      () => (unmounting ? reportAtUnmount() : reportAnnotations()),
+      () => {
+        if (props.onAnnotationsChange) {
+          const allAnnotations = getAllAnnotationsFlat(annotationState);
+          props.onAnnotationsChange(allAnnotations);
+        }
+      },
       { defer: true },
     ),
   );
-  // Unmounting mid-stroke commits the stroke (#239) from the cell's cleanup.
-  // Removed by a host's `<Show>`, the effect above is already dead by then:
-  // this runs after the children's cleanups, so the host still hears of a
-  // write nothing has reported. When the root is disposed instead, the effect
-  // is still alive and reports it from inside that cleanup.
-  onCleanup(() => {
-    if (annotationState.changeCounter !== reportedChange) reportAtUnmount();
-  });
 
   // Fire onConstraintChange when constraint status changes (defer: skip initial mount)
   createEffect(
@@ -421,21 +416,18 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
 
   const view = (
     <AnnotatorContext.Provider value={value}>
-      <KeyboardHandler
-        shortcuts={mergedShortcuts}
-        activeToolKeyHandlerRef={activeToolKeyHandlerRef}
-        shouldSkipTargetPredicate={props.shouldSkipKeyboardShortcutPredicate}
-      />
-      {props.children}
+      <LifecycleContext.Provider value={lifecycle}>
+        <KeyboardHandler
+          shortcuts={mergedShortcuts}
+          activeToolKeyHandlerRef={activeToolKeyHandlerRef}
+          shouldSkipTargetPredicate={props.shouldSkipKeyboardShortcutPredicate}
+        />
+        {props.children}
+      </LifecycleContext.Provider>
     </AnnotatorContext.Provider>
   );
-  // Solid cleans up what an owner created last first, so created after the
-  // children this is cleaned up before any of them.
-  createRenderEffect(() => {
-    onCleanup(() => {
-      unmounting = true;
-    });
-  });
+  // The second marker; see the top.
+  createRenderEffect(markUnmounting);
   return view;
 }
 

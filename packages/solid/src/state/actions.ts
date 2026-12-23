@@ -38,6 +38,8 @@ export function createActions(
    */
   getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
     undefined,
+  /** Called before `loadAnnotations` replaces every annotation. */
+  onAnnotationsReplaced: () => void = () => {},
 ) {
   /**
    * The host function, called untracked: an action called from a host's
@@ -240,6 +242,7 @@ export function createActions(
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
+    onAnnotationsReplaced();
     setAnnotationState(
       produce((draft) =>
         applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),

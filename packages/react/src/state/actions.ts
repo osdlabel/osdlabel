@@ -51,6 +51,8 @@ export function createActions(
    */
   getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
     undefined,
+  /** Called before `loadAnnotations` replaces every annotation. */
+  onAnnotationsReplaced: () => void = () => {},
 ) {
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, getContextState())) return;
@@ -183,6 +185,7 @@ export function createActions(
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
+    onAnnotationsReplaced();
     dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
   }
 

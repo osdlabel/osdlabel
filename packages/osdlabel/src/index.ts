@@ -292,6 +292,8 @@ export {
 } from './mask-style.js';
 export type { MaskSwapOutcome, MaskTintOverride, MaskTintSwapHost } from './mask-style.js';
 export { MaskObjectCache } from './mask-object-cache.js';
+export { createAnnotatorLifecycle, retireTool } from './annotator-lifecycle.js';
+export type { AnnotatorLifecycle } from './annotator-lifecycle.js';
 export type {
   BrushConfigAccessors,
   BrushConfigDispatchers,

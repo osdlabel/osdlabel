@@ -1,4 +1,4 @@
-import { createEffect, createMemo, onCleanup, untrack } from 'solid-js';
+import { createEffect, createMemo, onCleanup, untrack, useContext } from 'solid-js';
 import type { FabricObject } from 'fabric';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationTool, AddAnnotationParams } from '@osdlabel/fabric-annotations';
@@ -14,12 +14,14 @@ import {
   getToneValue,
   processToolAddAnnotation,
   processToolUpdateAnnotation,
+  retireTool,
   VIEWER_CONTROL_SPECS,
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
+import { LifecycleContext } from '../state/lifecycle-context.js';
 
 interface FabricPointerEvent {
   readonly e: MouseEvent | PointerEvent | TouchEvent;
@@ -40,6 +42,7 @@ export function useAnnotationTool(
   cell?: { readonly seedMaskObject?: (seed: MaskObjectSeed) => void },
 ) {
   const annotator = useAnnotator();
+  const lifecycle = useContext(LifecycleContext);
   const {
     uiState,
     contextState,
@@ -298,6 +301,14 @@ export function useAnnotationTool(
       tool.onPointerCancel?.(e, pressSeq);
     });
 
+    // Loading another document replaces everything the open stroke was painted
+    // against: committed after it, by a release or by the image change that
+    // usually follows, the stroke would land in the new document. The shape
+    // tools keep a path in progress, as they always have.
+    const unsubscribeReplaced = lifecycle.onAnnotationsReplaced(() => {
+      if (tool.type === 'segmentationBrush') tool.cancel();
+    });
+
     ov.canvas.on('mouse:down', handleDown);
     ov.canvas.on('mouse:move', handleMove);
     ov.canvas.on('mouse:up', handleUp);
@@ -308,12 +319,11 @@ export function useAnnotationTool(
       }
       unsubscribeDoubleClick();
       unsubscribePointerCancel();
+      unsubscribeReplaced();
       ov.canvas.off('mouse:down', handleDown);
       ov.canvas.off('mouse:move', handleMove);
       ov.canvas.off('mouse:up', handleUp);
-      if (tool) {
-        tool.deactivate();
-      }
+      retireTool(tool, lifecycle);
     });
   });
 }

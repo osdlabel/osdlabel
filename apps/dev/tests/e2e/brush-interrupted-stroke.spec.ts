@@ -172,6 +172,19 @@ test.describe('A brush stroke interrupted mid-press', () => {
     expect(images).toEqual(['landscape']);
   });
 
+  test('but loading a document drops it, so it does not land in the new one', async ({ page }) => {
+    await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
+    await page.getByPlaceholder('Paste exported JSON here...').fill('[]');
+    await page.getByTestId('tool-segmentationBrush').click();
+    await beginStroke(page);
+    await page.getByRole('button', { name: 'Confirm', exact: true }).dispatchEvent('click');
+    await expect(page.getByPlaceholder('Paste exported JSON here...')).toHaveCount(0);
+    await page.getByTestId('filmstrip-thumb-portrait').dispatchEvent('click');
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect(await readAnnotations(page)).toHaveLength(0);
+  });
+
   test('but Escape still abandons it', async ({ page }) => {
     await page.getByTestId('tool-segmentationBrush').click();
     await beginStroke(page);

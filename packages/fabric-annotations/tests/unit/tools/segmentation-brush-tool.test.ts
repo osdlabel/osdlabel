@@ -621,6 +621,33 @@ describe('SegmentationBrushTool: deactivated mid-stroke (#239)', () => {
     up(h.tool, 90, 90);
     expect(h.commits).toHaveLength(1);
   });
+
+  it('is torn down even when the host throws on being told of a refused stroke', () => {
+    // The stroke #243 Q1 refuses at its end: coarsened, its target is empty.
+    const buffer = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+    buffer.set(10, 10, 1);
+    buffer.set(60, 60, 1);
+    const existing = committedObject('sparse');
+    const h = harness({
+      imageSize: { width: 100, height: 100 },
+      maxCells: 2_700,
+      radius: 1.5,
+      maxDownsample: 4,
+      target: { annotationId: createAnnotationId('sparse'), snapshot: buffer.raster() },
+      existingObjects: [existing],
+      viewport: { zoom: 1 / 8, width: 800, height: 800 },
+    });
+    const { config } = h.tool as unknown as {
+      config: { onCapacityExceeded: (error: BrushCapacityError) => void };
+    };
+    config.onCapacityExceeded = () => {
+      throw new Error('host callback failed');
+    };
+    down(h.tool, -1, 50);
+    expect(() => h.tool.deactivate()).toThrow('host callback failed');
+    expect(h.objects).toEqual([existing]);
+    expect(existing.visible).toBe(true);
+  });
 });
 
 describe('SegmentationBrushTool: the committed object it hides while painting', () => {

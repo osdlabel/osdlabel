@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { act, Component, StrictMode, type ReactNode } from 'react';
+import { act, Activity, startTransition, StrictMode, type ReactNode } from 'react';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
@@ -98,7 +98,10 @@ const CONTEXTS = [
   {
     id: brushContext,
     label: 'Brush',
-    tools: [{ type: 'segmentationBrush' as const }, { type: 'rectangle' as const }],
+    tools: [
+      { type: 'segmentationBrush' as const, brush: { maxDownsample: 16 } },
+      { type: 'rectangle' as const },
+    ],
   },
   {
     id: secondBrushContext,
@@ -116,14 +119,20 @@ function activateBrush(actions: ReturnType<typeof useAnnotator>['actions']): voi
 }
 
 /** The real provider with the brush active on one cell. */
-function setup() {
+function setup(props: ProviderProps = {}, onChange?: () => void) {
   const mo = createMockOverlay();
   const changes: (readonly OsdAnnotation[])[] = [];
   const cell = (overrides: Partial<Parameters<typeof Cell>[0]> = {}) => (
     <Cell overlay={mo.asOverlay} imageId={imageId} isActive {...overrides} />
   );
   const h: AnnotatorHarness = renderAnnotator(
-    { onAnnotationsChange: (annotations) => changes.push(annotations) },
+    {
+      onAnnotationsChange: (annotations) => {
+        changes.push(annotations);
+        onChange?.();
+      },
+      ...props,
+    },
     cell(),
   );
   h.run(activateBrush);
@@ -132,6 +141,7 @@ function setup() {
     mo,
     changes,
     masks: () => Object.values(h.current.annotationState.byImage[imageId] ?? {}),
+    stored: () => h.current.store.getSnapshot().annotationState.byImage,
     renderCell: (overrides: Partial<Parameters<typeof Cell>[0]>) => h.rerender({}, cell(overrides)),
     unmountCell: () => h.rerender({}, null),
     setProps: (props: ProviderProps) => h.rerender(props),
@@ -227,190 +237,174 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     expect(escaped.masks()).toHaveLength(0);
   });
 
-  it('reaches the host when the whole annotator unmounts', () => {
-    // The commit lands while the provider is being torn down, after its own
-    // change effect has gone: without a last notice the host never hears of
-    // the stroke, and the state holding it is gone.
+  it('is not carried into a document loaded under it', () => {
     const s = setup();
     s.mo.beginStroke();
-    expect(s.changes).toHaveLength(0);
-    s.h.unmount();
-    expect(s.changes).toHaveLength(1);
-    expect(s.changes[0]).toHaveLength(1);
-    expect(s.changes[0]![0]!.geometry.type).toBe('mask');
-  });
+    s.h.run((a) => {
+      a.loadAnnotations({});
+      a.assignImageToCell(0, otherImageId);
+    });
+    s.renderCell({ imageId: otherImageId });
+    s.mo.release();
+    expect(s.stored()).toEqual({});
 
-  it('tells the host nothing at unmount when nothing was left to say', () => {
-    const s = setup();
+    // Nor by the release alone, and the brush goes on to paint in the new one.
+    s.mo.beginStroke();
+    s.h.run((a) => a.loadAnnotations({}));
+    s.mo.continueStroke();
+    s.mo.release();
+    expect(s.stored()).toEqual({});
     s.mo.beginStroke();
     s.mo.release();
-    expect(s.changes).toHaveLength(1);
-    s.h.unmount();
-    expect(s.changes).toHaveLength(1);
+    expect(Object.keys(s.stored())).toEqual([otherImageId]);
   });
 
-  it('tells the host once per change under StrictMode, which re-runs effects at mount', () => {
-    // React only: StrictMode cleans every effect up and runs it again on
-    // mount, so a last-notice set up by that cleanup must not outlive it.
+  /** Caps the mask so that the stroke `beginStroke` paints coarsens it. */
+  const COARSENS = { maxCells: 1_024 } as const;
+
+  /** The annotator as a host mounts it, inside `wrap`, removable on its own. */
+  function mountInHost(props: ProviderProps, wrap: (tree: ReactNode) => ReactNode = (t) => t) {
     const mo = createMockOverlay();
-    const changes: (readonly OsdAnnotation[])[] = [];
-    let actions: ReturnType<typeof useAnnotator>['actions'] | undefined;
+    let annotator: ReturnType<typeof useAnnotator> | undefined;
     function Probe() {
-      actions = useAnnotator().actions;
+      annotator = useAnnotator();
       return null;
     }
-    const m = mount(
-      <StrictMode>
-        <AnnotatorProvider onAnnotationsChange={(annotations) => changes.push(annotations)}>
-          <Probe />
-          <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
-        </AnnotatorProvider>
-      </StrictMode>,
-    );
-    act(() => activateBrush(actions!));
-    const atMount = changes.length;
-    mo.beginStroke();
-    mo.release();
-    expect(changes).toHaveLength(atMount + 1);
-    mo.beginStroke();
-    mo.continueStroke();
-    m.unmount();
-    expect(changes).toHaveLength(atMount + 2);
-  });
+    const tree = (shown: boolean) =>
+      wrap(
+        shown && (
+          <AnnotatorProvider {...props}>
+            <Probe />
+            <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
+          </AnnotatorProvider>
+        ),
+      );
+    const m = mount(tree(true));
+    act(() => activateBrush(annotator!.actions));
+    const { store } = annotator!;
+    return {
+      mo,
+      stored: () => store.getSnapshot().annotationState.byImage,
+      activeTool: () => store.getSnapshot().uiState.activeTool,
+      remove: () => m.rerender(tree(false)),
+      unmountRoot: () => m.unmount(),
+    };
+  }
+  type Host = ReturnType<typeof mountInHost>;
 
-  describe('with a host handler that throws', () => {
-    const boom = new Error('host handler failed');
-    let logged: ReturnType<typeof vi.spyOn>;
-    beforeEach(() => {
-      logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  describe('when the whole annotator unmounts', () => {
+    const strict = (tree: ReactNode) => <StrictMode>{tree}</StrictMode>;
+    const plain = (tree: ReactNode) => tree;
+    const waysOut: readonly [string, typeof plain, (h: Host) => void][] = [
+      ['removed by the host', plain, (h) => h.remove()],
+      ['removed by the host under StrictMode', strict, (h) => h.remove()],
+      ['removed in a transition', plain, (h) => act(() => startTransition(() => h.remove()))],
+      ['the root unmounted', plain, (h) => h.unmountRoot()],
+      ['the root unmounted under StrictMode', strict, (h) => h.unmountRoot()],
+    ];
+
+    it.each(waysOut)('drops the stroke and calls no host: %s', (_name, wrap, leave) => {
+      const callback = vi.fn();
+      const h = mountInHost(
+        {
+          onAnnotationsChange: callback,
+          onConstraintChange: callback,
+          brushOptions: { ...COARSENS, onCoarsen: callback, onCapacityExceeded: callback },
+        },
+        wrap,
+      );
+      h.mo.beginStroke();
+      callback.mockClear();
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+      leave(h);
+
+      expect(h.stored()).toEqual({});
+      expect(callback).not.toHaveBeenCalled();
+      expect(logged).not.toHaveBeenCalled();
+      logged.mockRestore();
+      // Gone: the release and the keys reach nothing.
+      h.mo.release();
+      press('v');
+      expect(h.stored()).toEqual({});
+      expect(h.activeTool()).toBe('segmentationBrush');
     });
-    afterEach(() => logged.mockRestore());
 
-    class Boundary extends Component<{
-      readonly onError: (error: unknown) => void;
-      readonly children: ReactNode;
-    }> {
-      override state = { failed: false };
-      static getDerivedStateFromError() {
-        return { failed: true };
-      }
-      override componentDidCatch(error: unknown) {
-        this.props.onError(error);
-      }
-      override render() {
-        return this.state.failed ? <p>failed</p> : this.props.children;
-      }
-    }
-
-    /** The annotator inside a host's error boundary, which outlives it. */
-    function mountInHost() {
+    it('but an <Activity> hiding it keeps the stroke, as it keeps the state', () => {
+      // React only: every passive effect is cleaned up, but the provider goes
+      // on when shown again.
+      let mode: 'visible' | 'hidden' = 'visible';
+      const changes: number[] = [];
       const mo = createMockOverlay();
-      const caught: unknown[] = [];
-      let calls = 0;
       let annotator: ReturnType<typeof useAnnotator> | undefined;
       function Probe() {
         annotator = useAnnotator();
         return null;
       }
-      const onAnnotationsChange = () => {
-        calls += 1;
-        throw boom;
-      };
-      const tree = (shown: boolean) => (
-        <Boundary onError={(error) => caught.push(error)}>
-          <p>host</p>
-          {shown && (
-            <AnnotatorProvider onAnnotationsChange={onAnnotationsChange}>
-              <Probe />
-              <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
-              <p>annotator</p>
-            </AnnotatorProvider>
-          )}
-        </Boundary>
+      const tree = () => (
+        <Activity mode={mode}>
+          <AnnotatorProvider
+            onAnnotationsChange={(annotations) => changes.push(annotations.length)}
+          >
+            <Probe />
+            <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
+          </AnnotatorProvider>
+        </Activity>
       );
-      const m = mount(tree(true));
+      const m = mount(tree());
       act(() => activateBrush(annotator!.actions));
-      return {
-        mo,
-        caught,
-        calls: () => calls,
-        text: () => m.container.textContent,
-        masks: () =>
-          Object.values(annotator!.store.getSnapshot().annotationState.byImage[imageId] ?? {}),
-        removeAnnotator: () => m.rerender(tree(false)),
-        unmountRoot: () => m.unmount(),
-      };
-    }
-    type Host = ReturnType<typeof mountInHost>;
+      mo.beginStroke();
+      mode = 'hidden';
+      m.rerender(tree());
+      expect(changes).toEqual([]);
+      mode = 'visible';
+      m.rerender(tree());
+      expect(changes.at(-1)).toBe(1);
+      expect(Object.keys(annotator!.annotationState.byImage[imageId] ?? {})).toHaveLength(1);
+      // Marked as staying: a later interruption still commits.
+      mo.beginStroke();
+      mo.continueStroke();
+      act(() => annotator!.actions.setActiveTool('select'));
+      const [mask] = Object.values(annotator!.annotationState.byImage[imageId]!);
+      expect(mask!.geometry.type === 'mask' && mask!.geometry.width).toBeGreaterThan(90);
+    });
+  });
 
+  describe('with a host callback that throws', () => {
+    const boom = new Error('host callback failed');
+    const throwing = () => {
+      throw boom;
+    };
+    const reported = vi.fn<(error: unknown) => void>();
+    beforeEach(() => {
+      reported.mockClear();
+      vi.stubGlobal('reportError', reported);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    // As when the release ends the stroke: the browser reports an error thrown
+    // inside the DOM event as uncaught, and the annotator stays up. Thrown out
+    // of the cleanup it would reach the host's error boundary instead.
     it.each([
-      ['the host removes the annotator', (h: Host) => h.removeAnnotator(), 'host'],
-      ['the root is unmounted', (h: Host) => h.unmountRoot(), ''],
-    ])('unmounts whole when %s, and logs the error once', (_name, unmount, left) => {
-      const h = mountInHost();
-      h.mo.beginStroke();
-      expect(() => unmount(h)).not.toThrow();
-
-      expect(h.text()).toBe(left);
-      expect(h.caught).toEqual([]);
-      expect(h.calls()).toBe(1);
-      expect(logged).toHaveBeenCalledTimes(1);
-      expect(logged).toHaveBeenCalledWith(
-        'onAnnotationsChange threw while the annotator unmounted',
-        boom,
-      );
-      // The teardown ran to its end: nothing listens.
-      h.mo.beginStroke();
-      press('b');
-      expect(h.masks()).toHaveLength(1);
+      ['another tool', (s: Setup) => s.h.run((a) => a.setActiveTool('rectangle'))],
+      ['the cell unmounting', (s: Setup) => s.unmountCell()],
+    ])('reports the error and finishes: %s', (_name, interrupt) => {
+      const s = setup({ brushOptions: { ...COARSENS, onCoarsen: throwing } });
+      s.mo.beginStroke();
+      expect(() => interrupt(s)).not.toThrow();
+      expect(reported.mock.calls).toEqual([[boom]]);
+      expect(s.masks()).toHaveLength(1);
+      s.mo.beginStroke();
+      s.mo.release();
+      expect(s.masks()).toHaveLength(1);
     });
 
-    it('logs a change still unreported when the unmount begins, and no later write', async () => {
-      // React only: the provider's own cleanup reports first, and then
-      // listens to the store until the teardown is over.
-      const m = mountInHost();
-      let write: (() => void) | undefined;
-      function LateWriter() {
-        const { actions } = useAnnotator();
-        write = () => actions.loadAnnotations({});
-        return null;
-      }
-      m.unmountRoot();
-      logged.mockClear();
-
-      const mounted = mount(
-        <AnnotatorProvider
-          onAnnotationsChange={() => {
-            throw boom;
-          }}
-        >
-          <LateWriter />
-        </AnnotatorProvider>,
-      );
-      act(() => {
-        write!();
-        mounted.unmount();
-      });
-      expect(logged).toHaveBeenCalledTimes(1);
-
-      // Unsubscribed although the handler threw.
-      await Promise.resolve();
-      write!();
-      expect(logged).toHaveBeenCalledTimes(1);
-    });
-
-    it('still reaches the error boundary while mounted', () => {
-      const h = mountInHost();
-      h.mo.beginStroke();
-      h.mo.release();
-      expect(h.caught).toEqual([boom]);
-      expect(h.text()).toBe('failed');
-      // Told once: the unmount the boundary causes does not repeat it.
-      expect(h.calls()).toBe(1);
-      expect(logged).not.toHaveBeenCalledWith(
-        'onAnnotationsChange threw while the annotator unmounted',
-        boom,
-      );
+    it('throws from onAnnotationsChange as for any other change', () => {
+      // From an effect, so to the nearest error boundary, or here, without
+      // one, out of the root.
+      const s = setup({}, throwing);
+      s.mo.beginStroke();
+      expect(() => s.h.run((a) => a.setActiveTool('rectangle'))).toThrow(boom);
+      expect(s.changes).toHaveLength(1);
     });
   });
 });

@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useInsertionEffect,
   useMemo,
   useEffect,
   useRef,
@@ -32,6 +33,7 @@ import type {
   VertexMarkerOptions,
 } from 'osdlabel';
 import {
+  createAnnotatorLifecycle,
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
@@ -48,6 +50,7 @@ import {
   selectActiveImageId,
   type AnnotatorStoreReader,
 } from './annotator-store.js';
+import { LifecycleContext } from './lifecycle-context.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 
 export interface ActiveToolKeyHandlerRef {
@@ -302,6 +305,19 @@ export function AnnotatorProvider({
   const getInitialCellTransformRef = useRef(getInitialCellTransform);
   getInitialCellTransformRef.current = getInitialCellTransform;
 
+  // Marked before any tool under the provider is cleaned up when it unmounts.
+  // An insertion effect because React cleans those up as it removes the tree,
+  // ahead of every passive effect, and at no other time: StrictMode's rehearsal
+  // and an `<Activity>` being hidden, after either of which the provider goes
+  // on, run layout and passive cleanups but not these.
+  const [lifecycle] = useState(createAnnotatorLifecycle);
+  useInsertionEffect(() => {
+    lifecycle.unmounting = false;
+    return () => {
+      lifecycle.unmounting = true;
+    };
+  }, [lifecycle]);
+
   const actions = useMemo(
     () =>
       createActions(
@@ -312,8 +328,9 @@ export function AnnotatorProvider({
         () => store.getSnapshot().uiState,
         () => store.getSnapshot().annotationState,
         (imageId) => getInitialCellTransformRef.current?.(imageId),
+        () => lifecycle.notifyAnnotationsReplaced(),
       ),
-    [store],
+    [store, lifecycle],
   );
 
   const activeImageId = selectActiveImageId(uiState);
@@ -395,39 +412,14 @@ export function AnnotatorProvider({
   );
 
   // Fire onAnnotationsChange when annotations change (skip initial render)
-  const onAnnotationsChangeRef = useRef(onAnnotationsChange);
-  onAnnotationsChangeRef.current = onAnnotationsChange;
-  const reportedChangeRef = useRef(annotationState.changeCounter);
+  const isFirstAnnotationRender = useRef(true);
   useEffect(() => {
-    if (annotationState.changeCounter === reportedChangeRef.current) return;
-    reportedChangeRef.current = annotationState.changeCounter;
+    if (isFirstAnnotationRender.current) {
+      isFirstAnnotationRender.current = false;
+      return;
+    }
     onAnnotationsChange?.(getAllAnnotationsFlat(annotationState));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Unmounting mid-stroke commits the stroke (#239), but nothing renders after
-  // it to run the effect above. React cleans a parent's effects up before its
-  // children's, so the write is still to come here: listen to the store for
-  // the rest of this teardown, which is synchronous, and tell the host then.
-  // StrictMode runs this cleanup at mount too, where there is nothing to say.
-  useEffect(
-    () => () => {
-      const reportUnreported = () => {
-        const latest = store.getSnapshot().annotationState;
-        if (latest.changeCounter === reportedChangeRef.current) return;
-        // Reported even if the handler throws, as while mounted: it was told.
-        reportedChangeRef.current = latest.changeCounter;
-        try {
-          onAnnotationsChangeRef.current?.(getAllAnnotationsFlat(latest));
-        } catch (error) {
-          // Thrown on, it would escape from the store write inside another
-          // component's cleanup and take the host's error boundary with it.
-          console.error('onAnnotationsChange threw while the annotator unmounted', error);
-        }
-      };
-      reportUnreported();
-      queueMicrotask(store.subscribe(reportUnreported));
-    },
-    [store],
-  );
 
   // Fire onConstraintChange when constraint status changes (skip initial render)
   const isFirstConstraintRender = useRef(true);
@@ -532,7 +524,11 @@ export function AnnotatorProvider({
     ],
   );
 
-  return <AnnotatorContext.Provider value={value}>{children}</AnnotatorContext.Provider>;
+  return (
+    <AnnotatorContext.Provider value={value}>
+      <LifecycleContext.Provider value={lifecycle}>{children}</LifecycleContext.Provider>
+    </AnnotatorContext.Provider>
+  );
 }
 
 export function useAnnotator() {

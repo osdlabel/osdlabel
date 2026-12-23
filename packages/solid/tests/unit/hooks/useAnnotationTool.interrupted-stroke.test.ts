@@ -2,11 +2,16 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import {
   createComponent,
   createMemo,
+  createResource,
   createRoot,
   createSignal,
+  DEV,
   onCleanup,
+  startTransition,
+  Suspense,
   untrack,
   type Accessor,
+  type JSX,
 } from 'solid-js';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import { createImageId, type ImageId, type KeyboardShortcutMap } from '@osdlabel/viewer-api';
@@ -90,14 +95,23 @@ afterEach(() => {
 });
 
 /** The real provider with the brush active on one cell. */
-function setup(onChange?: () => void) {
+function setup(
+  host: {
+    /** Runs inside `onAnnotationsChange`. */
+    readonly onChange?: () => void;
+    readonly brushOptions?: BrushOptions;
+    readonly onConstraintChange?: () => void;
+    /** Mount the annotator under a `<Suspense>`, which is what makes transitions real. */
+    readonly suspense?: boolean;
+  } = {},
+) {
   const mo = createMockOverlay();
   const [active, setActive] = createSignal(true);
   const [image, setImage] = createSignal<ImageId | undefined>(imageId);
   const [cellMounted, setCellMounted] = createSignal(true);
   const [annotatorMounted, setAnnotatorMounted] = createSignal(true);
   const [shortcuts, setShortcuts] = createSignal<Partial<KeyboardShortcutMap>>({});
-  const [brushOptions, setBrushOptions] = createSignal<BrushOptions>({});
+  const [brushOptions, setBrushOptions] = createSignal<BrushOptions>(host.brushOptions ?? {});
   const changes: (readonly OsdAnnotation[])[] = [];
   let annotator: ReturnType<typeof useAnnotator> | undefined;
 
@@ -110,43 +124,64 @@ function setup(onChange?: () => void) {
   createRoot((d) => {
     dispose = d;
     onCleanup(hostCleanup);
-    shown = showWhile(annotatorMounted, () =>
-      createComponent(AnnotatorProvider, {
-        get keyboardShortcuts() {
-          return shortcuts();
-        },
-        get brushOptions() {
-          return brushOptions();
-        },
-        onAnnotationsChange: (annotations) => {
-          changes.push(annotations);
-          onChange?.();
-        },
+    const annotatorTree = () =>
+      showWhile(annotatorMounted, () =>
+        createComponent(AnnotatorProvider, {
+          get keyboardShortcuts() {
+            return shortcuts();
+          },
+          get brushOptions() {
+            return brushOptions();
+          },
+          onAnnotationsChange: (annotations) => {
+            changes.push(annotations);
+            host.onChange?.();
+          },
+          onConstraintChange: () => host.onConstraintChange?.(),
+          get children() {
+            untrack(() => {
+              annotator = useAnnotator();
+              annotator.actions.setContexts([
+                {
+                  id: brushContext,
+                  label: 'Brush',
+                  tools: [
+                    { type: 'segmentationBrush', brush: { maxDownsample: 16 } },
+                    { type: 'rectangle' },
+                  ],
+                },
+                {
+                  id: secondBrushContext,
+                  label: 'Brush 2',
+                  tools: [{ type: 'segmentationBrush' }],
+                },
+                { id: noBrushContext, label: 'No brush', tools: [{ type: 'rectangle' }] },
+              ]);
+              annotator.actions.setActiveContext(brushContext);
+              annotator.actions.assignImageToCell(0, imageId);
+              annotator.actions.setActiveTool('segmentationBrush');
+              showWhile(cellMounted, () => useAnnotationTool(() => mo.asOverlay, image, active));
+            });
+            return null;
+          },
+        }),
+      );
+    if (host.suspense) {
+      // Read, as an insertion into the DOM would: Solid's memos are eager, but
+      // Suspense shows its children through one.
+      const boundary = createComponent(Suspense, {
         get children() {
-          untrack(() => {
-            annotator = useAnnotator();
-            annotator.actions.setContexts([
-              {
-                id: brushContext,
-                label: 'Brush',
-                tools: [{ type: 'segmentationBrush' }, { type: 'rectangle' }],
-              },
-              {
-                id: secondBrushContext,
-                label: 'Brush 2',
-                tools: [{ type: 'segmentationBrush' }],
-              },
-              { id: noBrushContext, label: 'No brush', tools: [{ type: 'rectangle' }] },
-            ]);
-            annotator.actions.setActiveContext(brushContext);
-            annotator.actions.assignImageToCell(0, imageId);
-            annotator.actions.setActiveTool('segmentationBrush');
-            showWhile(cellMounted, () => useAnnotationTool(() => mo.asOverlay, image, active));
-          });
-          return null;
+          return createMemo(annotatorTree()) as unknown as JSX.Element;
         },
-      }),
-    );
+      });
+      shown = createMemo(() => {
+        let node: unknown = boundary;
+        while (typeof node === 'function') node = (node as () => unknown)();
+        return node;
+      });
+    } else {
+      shown = annotatorTree();
+    }
   });
   expect(annotator).toBeDefined();
   const { annotationState, actions, uiState } = annotator!;
@@ -159,6 +194,7 @@ function setup(onChange?: () => void) {
     uiState,
     changes,
     masks: () => Object.values(annotationState.byImage[imageId] ?? {}),
+    stored: () => annotationState.byImage,
     setActive,
     setImage,
     setCellMounted,
@@ -255,82 +291,146 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     expect(escaped.masks()).toHaveLength(0);
   });
 
-  it('reaches the host when the whole annotator unmounts', () => {
-    // The commit lands while the provider is being torn down, after its own
-    // change effect has gone: without a last notice the host never hears of
-    // the stroke, and the state holding it is gone.
+  it('is not carried into a document loaded under it', () => {
     const h = setup();
     h.mo.beginStroke();
-    expect(h.changes).toHaveLength(0);
-    h.setAnnotatorMounted(false);
-    expect(h.changes).toHaveLength(1);
-    expect(h.changes[0]).toHaveLength(1);
-    expect(h.changes[0]![0]!.geometry.type).toBe('mask');
-  });
+    h.actions.loadAnnotations({});
+    h.actions.assignImageToCell(0, otherImageId);
+    h.setImage(otherImageId);
+    h.mo.release();
+    expect(h.stored()).toEqual({});
 
-  it('tells the host nothing at unmount when nothing was left to say', () => {
-    const h = setup();
+    // Nor by the release alone, and the brush goes on to paint in the new one.
+    h.mo.beginStroke();
+    h.actions.loadAnnotations({});
+    h.mo.continueStroke();
+    h.mo.release();
+    expect(h.stored()).toEqual({});
     h.mo.beginStroke();
     h.mo.release();
-    expect(h.changes).toHaveLength(1);
-    h.setAnnotatorMounted(false);
-    expect(h.changes).toHaveLength(1);
+    expect(Object.keys(h.stored())).toEqual([otherImageId]);
   });
 
-  describe('with a host handler that throws', () => {
-    const boom = new Error('host handler failed');
-    const throwing = () => {
-      throw boom;
-    };
-    let logged: ReturnType<typeof vi.spyOn>;
-    beforeEach(() => {
-      logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-    });
-    afterEach(() => logged.mockRestore());
+  /** Caps the mask so that the stroke `beginStroke` paints coarsens it. */
+  const COARSENS = { maxCells: 1_024 } as const;
 
-    // Two ways out, which reach the handler differently: a host's own
-    // `<Show>` removes the annotator inside a Solid update, when the change
-    // effect is already dead, and disposing the root runs outside one, when
-    // that effect is still alive and runs inside the cell's cleanup.
-    it.each([
-      ['the host removes the annotator', (h: Setup) => void h.setAnnotatorMounted(false)],
-      ['the root is disposed', () => dispose!()],
-    ])('unmounts whole when %s, and logs the error once', (_name, unmount) => {
-      const h = setup(throwing);
-      h.mo.beginStroke();
-      expect(() => unmount(h)).not.toThrow();
+  describe('when the whole annotator unmounts', () => {
+    // The ways out differ in the order Solid cleans up: see the markers in
+    // `AnnotatorProvider`. A development build hides the transition's order,
+    // since a component has an owner of its own there, so this file also runs
+    // against the production build (`vitest.config.production.ts`).
+    const waysOut: readonly [string, boolean, (h: Setup) => unknown][] = [
+      ['removed by the host', false, (h) => h.setAnnotatorMounted(false)],
+      ['removed by the host under <Suspense>', true, (h) => h.setAnnotatorMounted(false)],
+      [
+        'removed in a transition',
+        true,
+        (h) => startTransition(() => void h.setAnnotatorMounted(false)),
+      ],
+      ['the root disposed', false, () => dispose!()],
+      ['the root disposed under <Suspense>', true, () => dispose!()],
+    ];
 
-      expect(h.changes).toHaveLength(1);
-      expect(logged).toHaveBeenCalledTimes(1);
-      expect(logged).toHaveBeenCalledWith(
-        'onAnnotationsChange threw while the annotator unmounted',
-        boom,
-      );
-      // The teardown ran to its end: nothing listens, and the host moved on.
+    it.each(waysOut)('drops the stroke and calls no host: %s', async (_name, suspense, leave) => {
+      const callback = vi.fn();
+      const h = setup({
+        suspense,
+        onChange: callback,
+        onConstraintChange: callback,
+        brushOptions: { ...COARSENS, onCoarsen: callback, onCapacityExceeded: callback },
+      });
       h.mo.beginStroke();
-      press('b');
-      expect(h.masks()).toHaveLength(1);
+      callback.mockClear();
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await leave(h);
+
+      expect(h.stored()).toEqual({});
+      expect(callback).not.toHaveBeenCalled();
+      expect(logged).not.toHaveBeenCalled();
+      logged.mockRestore();
+      // Gone: the release and the keys reach nothing.
+      h.mo.release();
+      press('v');
+      expect(h.stored()).toEqual({});
+      expect(h.uiState.activeTool).toBe('segmentationBrush');
       dispose!();
       expect(h.hostCleanup).toHaveBeenCalledTimes(1);
     });
 
-    it('takes the annotator off the screen', () => {
-      const h = setup(throwing);
+    it('keeps the stroke while a transition is pending, with the annotator still up', async () => {
+      const h = setup({ suspense: true });
+      let load: ((value: string) => void) | undefined;
+      const [source, setSource] = createSignal<string | null>(null);
+      createRoot(() => {
+        const [data] = createResource(
+          source,
+          () => new Promise<string>((resolve) => (load = resolve)),
+        );
+        createComponent(Suspense, {
+          get children() {
+            return createMemo(() => data()) as unknown as JSX.Element;
+          },
+        });
+      });
       h.mo.beginStroke();
-      h.setAnnotatorMounted(false);
-      expect(h.shown()).toBeNull();
+      const done = startTransition(() => {
+        setSource('next');
+        h.setAnnotatorMounted(false);
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(load).toBeDefined();
+      h.mo.release();
+      expect(h.masks()).toHaveLength(1);
+      load!('loaded');
+      await done;
+      h.mo.beginStroke();
+      expect(h.masks()).toHaveLength(1);
+    });
+  });
+
+  describe('with a host callback that throws', () => {
+    const boom = new Error('host callback failed');
+    const throwing = () => {
+      throw boom;
+    };
+    const reported = vi.fn<(error: unknown) => void>();
+    beforeEach(() => {
+      reported.mockClear();
+      vi.stubGlobal('reportError', reported);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    // As when the release ends the stroke: the browser reports an error thrown
+    // inside the DOM event as uncaught, and nothing else is disturbed.
+    it.each([
+      ['another tool', (h: Setup) => h.actions.setActiveTool('rectangle')],
+      ['the cell unmounting', (h: Setup) => h.setCellMounted(false)],
+    ])('reports the error and finishes: %s', (_name, interrupt) => {
+      const h = setup({ brushOptions: { ...COARSENS, onCoarsen: throwing } });
+      h.mo.beginStroke();
+      expect(() => interrupt(h)).not.toThrow();
+      expect(reported.mock.calls).toEqual([[boom]]);
+      expect(h.masks()).toHaveLength(1);
+      h.mo.beginStroke();
+      h.mo.release();
+      expect(h.masks()).toHaveLength(1);
     });
 
-    it('still throws out of the change while mounted', () => {
-      const h = setup(throwing);
+    it('throws from onAnnotationsChange out of the change, as for any other', () => {
+      const h = setup({ onChange: throwing });
       h.mo.beginStroke();
-      expect(() => h.mo.release()).toThrow(boom);
+      expect(() => h.actions.setActiveTool('rectangle')).toThrow(boom);
       expect(h.masks()).toHaveLength(1);
-      expect(logged).not.toHaveBeenCalled();
-      // Told once: the unmount does not repeat a failed report.
-      h.setAnnotatorMounted(false);
       expect(h.changes).toHaveLength(1);
-      expect(logged).not.toHaveBeenCalled();
+      expect(() => h.setAnnotatorMounted(false)).not.toThrow();
+      expect(h.shown()).toBeNull();
+      expect(h.changes).toHaveLength(1);
     });
+  });
+
+  it('runs against the build of Solid its config names', () => {
+    const { env } = import.meta as unknown as { env: Record<string, string | undefined> };
+    expect(DEV === undefined).toBe(env['VITE_SOLID_BUILD'] === 'production');
   });
 });

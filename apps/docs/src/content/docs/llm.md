@@ -1767,11 +1767,14 @@ under it.
 
 Anything else that takes the brush away mid-stroke **commits** what has been
 painted so far, as releasing would: a tool shortcut or button, a change to a
-context without the brush, another active cell or image, a grid change, or
-unmounting the annotator (the host gets a last `onAnnotationsChange`). The mask
-belongs to the image and context the stroke began in. A change to another
+context without the brush, another active cell or image, or a grid change. The
+mask belongs to the image and context the stroke began in. A change to another
 context that has the brush does not interrupt the stroke, which still lands in
 the context it began in.
+
+Two things drop an open stroke instead. Unmounting the whole annotator does, and
+your callbacks are not called for it. So does `actions.loadAnnotations`, so that
+a stroke painted on one document never lands in the next.
 
 On a tablet, a hand resting on the glass does not paint. A touch that lands
 while the pencil is down is ignored, and so is one the platform rejects as a

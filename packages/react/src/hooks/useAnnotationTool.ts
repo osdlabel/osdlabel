@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import type { FabricObject } from 'fabric';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationTool, AddAnnotationParams } from '@osdlabel/fabric-annotations';
@@ -14,12 +14,14 @@ import {
   getToneValue,
   processToolAddAnnotation,
   processToolUpdateAnnotation,
+  retireTool,
   VIEWER_CONTROL_SPECS,
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
+import { LifecycleContext } from '../state/lifecycle-context.js';
 
 interface FabricPointerEvent {
   readonly e: MouseEvent | PointerEvent | TouchEvent;
@@ -51,6 +53,8 @@ export function useAnnotationTool(
     vertexMarkerOptions,
     brushOptions,
   } = useAnnotator();
+
+  const lifecycle = useContext(LifecycleContext);
 
   // Read per stroke through a ref, as Solid reads them per stroke through its
   // getters: the selected tint and the capacity callback must not be
@@ -281,6 +285,14 @@ export function useAnnotationTool(
       tool.onPointerCancel?.(e, pressSeq);
     });
 
+    // Loading another document replaces everything the open stroke was painted
+    // against: committed after it, by a release or by the image change that
+    // usually follows, the stroke would land in the new document. The shape
+    // tools keep a path in progress, as they always have.
+    const unsubscribeReplaced = lifecycle.onAnnotationsReplaced(() => {
+      if (tool.type === 'segmentationBrush') tool.cancel();
+    });
+
     overlay.canvas.on('mouse:down', handleDown);
     overlay.canvas.on('mouse:move', handleMove);
     overlay.canvas.on('mouse:up', handleUp);
@@ -291,10 +303,11 @@ export function useAnnotationTool(
       }
       unsubscribeDoubleClick();
       unsubscribePointerCancel();
+      unsubscribeReplaced();
       overlay.canvas.off('mouse:down', handleDown);
       overlay.canvas.off('mouse:move', handleMove);
       overlay.canvas.off('mouse:up', handleUp);
-      tool.deactivate();
+      retireTool(tool, lifecycle);
     };
   }, [
     overlay,
@@ -309,5 +322,6 @@ export function useAnnotationTool(
     actions,
     store,
     activeToolKeyHandlerRef,
+    lifecycle,
   ]);
 }
