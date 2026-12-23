@@ -20,6 +20,8 @@ npm install @osdlabel/validation valibot
 - `GeometrySchema`, `PointSchema`, `ToolTypeSchema`
 - `BaseAnnotationSchema`, `OsdFieldsSchema`, `OsdAnnotationSchema`
 - `FabricRawAnnotationDataSchema`
+- `AnnotationDocumentSchema`, the envelope of a versioned document, with
+  `ANNOTATION_DOCUMENT_FORMAT` and `ANNOTATION_DOCUMENT_VERSION`
 
 ## Usage
 

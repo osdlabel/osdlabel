@@ -25,6 +25,12 @@ const osdHomeZoom = (imageAspect: number, containerAspect: number): number => {
 };
 
 describe('DEFAULT_VIEWER_OPTIONS', () => {
+  // Left out, OSD prefers its WebGL drawer, which holds a WebGL context per
+  // viewer: a browser's per-page limit then blanks cells of a large grid.
+  it('draws every viewer with the canvas drawer', () => {
+    expect(DEFAULT_VIEWER_OPTIONS.drawer).toBe('canvas');
+  });
+
   it('bounds zoom-out relative to home zoom, not by an absolute floor', () => {
     expect(DEFAULT_VIEWER_OPTIONS).not.toHaveProperty('minZoomLevel');
     expect(DEFAULT_VIEWER_OPTIONS.minZoomImageRatio).toBeLessThanOrEqual(1);

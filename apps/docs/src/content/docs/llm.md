@@ -1244,7 +1244,7 @@ osdlabel provides built-in functions for serializing its internal state into a s
 
 ## Document format
 
-osdlabel uses a flat JSON array format for persisting annotations:
+A document is a flat JSON array of annotations, which `serialize()` writes, or the same array in a [versioned envelope](#versioned-documents), which `serializeDocument()` writes. `deserialize()` reads both. This is the array:
 
 ```json
 [
@@ -1382,6 +1382,51 @@ says — larger values are clamped), and it is checked on write too —
 `MaskCapacityExceededError` rather than produce a payload every reader would
 refuse.
 
+### Versioned documents
+
+A bare array cannot say what it is. `serializeDocument()` writes the same array inside an object that can:
+
+```json
+{
+  "format": "osdlabel-annotations",
+  "version": 1,
+  "annotations": [ ... ]
+}
+```
+
+- **`format`** is always `"osdlabel-annotations"`.
+- **`version`** is a positive integer. It is raised only when a document changes in a way an older release would misread, or would lose something that matters. A release may read a newer version than the one it writes.
+- **`annotations`** is exactly what `serialize()` returns for the same arguments.
+
+`deserialize()` checks these before it looks at any annotation, and throws a `SerializationError` that says which is wrong:
+
+```text
+Validation failed: Document format is "geojson", not "osdlabel-annotations"
+Validation failed: Document version is 2, but this release of osdlabel reads versions up to 1; upgrade osdlabel to read it
+Validation failed: Document version must be a positive integer, got "1.0.0"
+Validation failed: Document annotations must be an array, got undefined
+```
+
+To ask whether this release can read a versioned document before you load it, check it with the schema `deserialize()` uses. It reads the envelope only, not the annotations. A bare array has no envelope to check, and is always a form `deserialize()` reads:
+
+```ts
+
+const readable = Array.isArray(doc) || v.safeParse(AnnotationDocumentSchema, doc).success;
+```
+
+`deserialize()` ignores any other field of the envelope, so you can add your own beside these three, such as when the document was exported or by which version of your app. `deserialize()` does not return them; read them from the parsed JSON.
+
+Ignoring a field also means losing it: an app that loads a document and saves it again writes only the fields it knows, so your own are gone unless you add them again, and an older osdlabel would drop one that a later release adds. That is why a field that must survive raises `version`, and why a field of your own should not be the only copy of anything.
+
+One difference from a bare array concerns only a live array you pass without going through JSON: its holes are ignored in a bare array, but refuse the document inside an envelope.
+
+### Which one should I use?
+
+- **You already save what `serialize()` or `onAnnotationsChange` gives you.** You need not change anything. Neither has changed, and `deserialize()` will always read a bare array.
+- **You are starting out, or your documents are files that travel between apps or outlive releases.** Prefer `serializeDocument()`. If a later release has to change the format, a reader too old for it says so, rather than failing on some field deep inside.
+
+There is one incompatibility to know before you switch: **osdlabel 0.25.0 and older cannot read the envelope.** They refuse the whole document with `Invalid type: Expected Array but received Object`. Upgrade everything that reads your documents before anything writes one. A store may hold both forms, so there is nothing to migrate.
+
 ## Exporting annotations
 
 Use `serialize()` to create a flat array of annotations from the current state:
@@ -1396,9 +1441,16 @@ const json = JSON.stringify(doc, null, 2);
 // Save to file, send to API, etc.
 ```
 
+For a [versioned document](#versioned-documents), use `serializeDocument()`. It takes the same arguments:
+
+```tsx
+
+const json = JSON.stringify(serializeDocument(annotationState), null, 2);
+```
+
 ## Importing annotations
 
-Use `deserialize()` to parse an array and load it into the store:
+Use `deserialize()` to check a document, a bare array or a versioned one, and load it into the store:
 
 ```tsx
 
@@ -1409,19 +1461,59 @@ const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
 
-`deserialize()` checks a document in three steps, the cheap one first:
+`deserialize()` checks a document's annotations in three steps, the cheap one first:
 
 1. Before it decodes any mask, it checks what each annotation declares against itself, with `OsdAnnotationCrossFieldSchema` from `@osdlabel/validation`: that its `geometry.type` and the kind of its `rawAnnotationData` agree ([below](#geometry-and-the-saved-fabric-object)), and that its `toolType` draws that geometry ([Choosing a `toolType`](#choosing-a-tooltype)).
 2. It converts mask payloads written in another format and decodes every mask (see [Importing](/osdlabel/guides/segmentation-brush/#importing) in the Segmentation Brush guide).
 3. It checks every annotation whole with `OsdAnnotationSchema` (see [Validation](#validation)).
 
-If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskCells` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the document holds.
+If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskCells` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the annotations hold.
+
+### Keeping your own fields
+
+`deserialize()` returns only the fields osdlabel knows. If your app adds fields to its annotations, they are saved, since `serialize()` writes whatever is in state, but **dropped when the document is loaded, without an error**. That goes for a field at the top level of an annotation, inside its `geometry`, and inside its `rawAnnotationData`. (A saved Fabric object, `rawAnnotationData.data` on a vector annotation, is kept whole.)
+
+To keep your top-level fields, read the document with `deserializeWithExtensions()` and declare them in its `extensionSchema`:
+
+```ts
+
+const ReviewFields = v.object({
+  reviewer: v.string(),
+  score: v.optional(v.number()),
+});
+
+const { byImage } = deserializeWithExtensions(JSON.parse(jsonString), {
+  extensionSchema: ReviewFields,
+});
+// Each annotation is typed with `reviewer: string` and `score?: number`.
+```
+
+It reads the same documents as `deserialize()` and takes the same options besides. The schema is required, and `deserialize()` takes none, so if your code may or may not have one, let it pick the function:
+
+```ts
+const result = schema
+  ? deserializeWithExtensions(doc, { extensionSchema: schema })
+  : deserialize(doc);
+```
+
+Any library that implements [Standard Schema](https://standardschema.dev/) works, such as Valibot, Zod or ArkType, as long as the schema validates synchronously.
+
+- **The schema sees only your fields**, never osdlabel's own (`id`, `geometry`, `label` and so on), and may not return one of those. The example above keeps the fields it declares and drops the rest; `v.looseObject` keeps every field, and `v.strictObject` refuses a document with one it does not declare.
+- **Of your fields, what the schema returns is what is kept**, so defaults and transforms apply.
+- **`metadata` is the exception.** osdlabel no longer creates this field but still reads it, so it is kept even when your schema does not return it. Your schema is given it too, so a `v.strictObject` must declare it to accept a document that has it, and it must be an object: osdlabel refuses anything else before your schema runs.
+- **A field that does not match refuses the document**, as a fault in osdlabel's own fields does. If older annotations lack a field, declare it optional.
+- **A field osdlabel owns never reaches your schema**, so if it requires `label`, say, that is reported missing. A later release may add a field to annotations, and your schema would then stop receiving one of the same name, so prefix your fields or keep them all under one field of your own (`acme: { reviewer, score }`).
+- **`geometry` and `rawAnnotationData` are not covered.** Keep your data at the top level of the annotation.
+
+```text
+Validation failed: Annotation "a1" does not match extensionSchema at score: Invalid type: Expected number but received "high"
+```
 
 ### Flat out, keyed in
 
 The two directions are intentionally **asymmetric**, and it trips people up:
 
-- **`serialize(state)` returns a flat `Annotation[]`** — and so does the `onAnnotationsChange` callback (see [below](#listening-to-changes)). That flat array **is** your persistable document; you can save the callback's argument directly without calling `serialize` yourself.
+- **`serialize(state)` returns a flat `Annotation[]`** — and so does the `onAnnotationsChange` callback (see [below](#listening-to-changes)). That flat array **is** your persistable document; you can save the callback's argument directly without calling `serialize` yourself. (`serializeDocument(state)` returns the same array under `annotations`.)
 - **`deserialize(doc)` returns a keyed `{ byImage }` map** — `Record<ImageId, Record<AnnotationId, Annotation>>` — which is the exact shape `loadAnnotations` expects for the store.
 
 So: persist the **flat** array, load it back through `deserialize` to get the **keyed** map. If you keep your own annotation list (e.g. a flat `Annotation[]` from `onAnnotationsChange`), you still pass it through `deserialize` to seed the store.
@@ -1652,7 +1744,8 @@ Validation checks include:
 - Required string fields (`id`, `imageId`, timestamps)
 - Geometry type and shape validation
 - Numeric bounds checking (coordinates, dimensions)
-- Extension fields (when composed into a custom schema)
+- Extension fields (when composed into a custom schema, or passed to [`deserializeWithExtensions`](#keeping-your-own-fields))
+- A versioned document's `format` and `version` (`AnnotationDocumentSchema`, which `deserialize` uses)
 - That a mask geometry has a mask payload, and a vector geometry a Fabric one (`OsdAnnotationSchema`, which is what `deserialize` uses)
 - That the saved Fabric object is the class that paints the geometry's type (also `OsdAnnotationSchema`; see [above](#geometry-and-the-saved-fabric-object))
 - That the `toolType` is a tool that draws the geometry's type (also `OsdAnnotationSchema`; see [Choosing a `toolType`](#choosing-a-tooltype))
@@ -3573,6 +3666,47 @@ OSD renders deep-zoom imagery on its own canvas. osdlabel creates a **second** c
 ```
 
 The Fabric canvas element has `pointer-events: none` in CSS. All pointer event routing is handled by an OSD `MouseTracker`, not by CSS hit-testing. This ensures clean control over which library processes each event.
+
+### The image canvas
+
+Every viewer cell uses OSD's **canvas drawer** (`drawer: 'canvas'`), set in `DEFAULT_VIEWER_OPTIONS` from `@osdlabel/osd-helper`, rather than the WebGL drawer OSD picks by itself:
+
+- **Grids.** The WebGL drawer keeps a WebGL context open for every viewer, and a browser allows only so many on a page (16 in Chrome). Past that it drops the oldest, and the cell that owned it stays blank. The canvas drawer uses none.
+- **Speed.** In the repository's benchmark on a whole-slide image, the WebGL drawer was about 40% slower per frame on integrated graphics, and only 5–12% faster on a discrete GPU.
+
+`<Annotator>` and `<ViewerCell>` have no option to change it. If you create a viewer yourself, spread `DEFAULT_VIEWER_OPTIONS`, put your own values after it, and call `prepareViewer` once, before opening an image:
+
+```ts
+import { DEFAULT_VIEWER_OPTIONS, prepareViewer } from '@osdlabel/osd-helper';
+
+const viewer = OpenSeadragon({ ...DEFAULT_VIEWER_OPTIONS, element });
+prepareViewer(viewer);
+```
+
+`prepareViewer` corrects two things the canvas drawer gets wrong under annotations, described below: the size of a plain image, and a tiled image that loses its sides when rotated. Calling it twice is harmless. If you replace the drawer with `viewer.requestDrawer()`, call it again, because the size correction belongs to the drawer it was made on.
+
+#### Alignment
+
+By itself, the canvas drawer stretches every tile of a source without tile overlap by one CSS pixel in width and height, to hide the seams between tiles. What that means for annotations depends on the source:
+
+- **One tile at every level**, such as a plain image: there are no seams, so `prepareViewer` turns the stretch off and the image lines up with its annotations as it did with WebGL.
+- **Several tiles that overlap**, such as most DZIs: never stretched.
+- **Several tiles without overlap**, such as most IIIF servers: still stretched, because the seams are real. Each tile starts in the right place and drifts to one CSS pixel out at its far edge. The next tile starts in the right place again, so the error does not add up across the image. It is one _screen_ pixel at any zoom, so it covers less of the image the further you zoom in. Stored annotations are not affected.
+
+If you place several one-tile images edge to edge in one viewer, the stretch that would hide a seam between them is off too, so a hairline may show there.
+
+#### Rotated tiled images
+
+When an image is drawn from several tiles above 110% of full size, OSD composes them on a second canvas first and draws that one rotated. A rotated view needs it to be a square with the cell's diagonal as its side. OSD enlarges it on the first turn only, and a resize at 0° shrinks it back to the cell's size, so a later turn left up to half of the cell blank. `prepareViewer` enlarges it on every turn that needs it.
+
+#### Check on a tablet
+
+These follow from OSD's source and have not been tried on a device:
+
+- Once the view has been rotated, the second canvas described above is a square with the cell's diagonal as its side. Turning the view back to 0° keeps it that size until the cell is next resized. iOS draws nothing on a canvas of more than 16,777,216 pixels, which such a square passes when the diagonal is over 4096 device pixels. A full-screen cell on a 13-inch iPad stays under it (about 3440); one on a large external display may not.
+- OSD leaves that second canvas out on iOS because it can crash the browser there, but it recognizes iOS by `iPhone`, `iPad` or `iPod` in the user agent. Safari on an iPad normally identifies itself as a Mac, so the second canvas is probably in use on iPads.
+
+If you support iPads, zoom into a tiled image, rotate it and pan for a while on a real one.
 
 ## The sync loop
 

@@ -18,7 +18,12 @@ import type { OverlayMode } from '@osdlabel/fabric-osd';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import type { ImageSource } from '@osdlabel/viewer-api';
-import { DEFAULT_VIEWER_OPTIONS, isSameTileSource, openImage } from '@osdlabel/osd-helper';
+import {
+  DEFAULT_VIEWER_OPTIONS,
+  isSameTileSource,
+  openImage,
+  prepareViewer,
+} from '@osdlabel/osd-helper';
 import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import type { Annotation } from '@osdlabel/annotation';
@@ -82,6 +87,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       ...DEFAULT_VIEWER_OPTIONS,
       element: containerRef,
     });
+    prepareViewer(viewer);
 
     viewer.addHandler('open', () => {
       if (!viewer || overlay()) return;
@@ -242,15 +248,8 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
         if (obj && isMask && !cached && !cancelled) maskObjects.set(ann, fill, obj);
         if (obj) {
           // Only active-context annotations may be interactive; mark the rest
-          // `_readOnly` so setMode() keeps them inert too.
-          //
-          // Interactivity itself is the overlay's call, not ours: the current
-          // mode decides. Setting `selectable`/`evented` here directly used to
-          // undo `paint` mode on the first rebuild, so a brush stroke over a
-          // shape started dragging it again after the first commit.
-          const isActiveCtx = ann.contextId === activeContextId;
-          obj._readOnly = !isActiveCtx;
-          ov.applyModeToObject(obj, !isActiveCtx);
+          // `_readOnly`, which keeps them inert in every mode.
+          obj._readOnly = ann.contextId !== activeContextId;
           if (ann.geometry.type === 'mask') {
             obj.set('opacity', maskOpacityFor(ann.id, selectedId, maskStyle));
           }
@@ -259,6 +258,18 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       });
       if (cancelled) return;
       maskObjects.retain(maskIds);
+      // Interactivity is the overlay's call, not ours: the current mode
+      // decides. Setting `selectable`/`evented` here directly used to undo
+      // `paint` mode on the first rebuild, so a brush stroke over a shape
+      // started dragging it again after the first commit.
+      //
+      // Asked in one pass right before the add, with nothing asynchronous in
+      // between. Not as each object is built: `setMode` sweeps the canvas
+      // alone, so a mode change while others were still being built missed the
+      // ones already done (#153). And not after the add: `object:added`
+      // listeners (`reselectWhenAdded`) read `selectable`, and a read-only
+      // shape must not pass for a selectable one.
+      for (const obj of objects) ov.applyModeToObject(obj, obj._readOnly === true);
       if (objects.length > 0) {
         ov.canvas.add(...objects);
       }
