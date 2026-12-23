@@ -3,6 +3,7 @@ import {
   useContext,
   createEffect,
   createMemo,
+  createRenderEffect,
   onCleanup,
   on,
   type JSX,
@@ -343,12 +344,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       props.onAnnotationsChange(allAnnotations);
     }
   };
-  createEffect(on(() => annotationState.changeCounter, reportAnnotations, { defer: true }));
-  // Unmounting mid-stroke commits the stroke (#239), and the children's
-  // cleanups that do it can run once the effect above is gone. This one runs
-  // after theirs, so the host still hears of a write nothing has reported.
-  onCleanup(() => {
-    if (annotationState.changeCounter === reportedChange) return;
+  /** Set once the annotator starts to unmount; see the marker at the end. */
+  let unmounting = false;
+  const reportAtUnmount = () => {
     try {
       reportAnnotations();
     } catch (error) {
@@ -357,6 +355,21 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       // has just gone false throws, for one.
       console.error('onAnnotationsChange threw while the annotator unmounted', error);
     }
+  };
+  createEffect(
+    on(
+      () => annotationState.changeCounter,
+      () => (unmounting ? reportAtUnmount() : reportAnnotations()),
+      { defer: true },
+    ),
+  );
+  // Unmounting mid-stroke commits the stroke (#239) from the cell's cleanup.
+  // Removed by a host's `<Show>`, the effect above is already dead by then:
+  // this runs after the children's cleanups, so the host still hears of a
+  // write nothing has reported. When the root is disposed instead, the effect
+  // is still alive and reports it from inside that cleanup.
+  onCleanup(() => {
+    if (annotationState.changeCounter !== reportedChange) reportAtUnmount();
   });
 
   // Fire onConstraintChange when constraint status changes (defer: skip initial mount)
@@ -406,7 +419,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     },
   };
 
-  return (
+  const view = (
     <AnnotatorContext.Provider value={value}>
       <KeyboardHandler
         shortcuts={mergedShortcuts}
@@ -416,6 +429,14 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       {props.children}
     </AnnotatorContext.Provider>
   );
+  // Solid cleans up what an owner created last first, so created after the
+  // children this is cleaned up before any of them.
+  createRenderEffect(() => {
+    onCleanup(() => {
+      unmounting = true;
+    });
+  });
+  return view;
 }
 
 export function useAnnotator() {

@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import {
   createComponent,
   createMemo,
   createRoot,
   createSignal,
+  onCleanup,
   untrack,
   type Accessor,
 } from 'solid-js';
@@ -89,7 +90,7 @@ afterEach(() => {
 });
 
 /** The real provider with the brush active on one cell. */
-function setup() {
+function setup(onChange?: () => void) {
   const mo = createMockOverlay();
   const [active, setActive] = createSignal(true);
   const [image, setImage] = createSignal<ImageId | undefined>(imageId);
@@ -104,9 +105,12 @@ function setup() {
   const showWhile = (when: Accessor<boolean>, make: () => unknown) =>
     createMemo(() => (when() ? untrack(make) : null));
 
+  const hostCleanup = vi.fn();
+  let shown: Accessor<unknown> | undefined;
   createRoot((d) => {
     dispose = d;
-    showWhile(annotatorMounted, () =>
+    onCleanup(hostCleanup);
+    shown = showWhile(annotatorMounted, () =>
       createComponent(AnnotatorProvider, {
         get keyboardShortcuts() {
           return shortcuts();
@@ -114,7 +118,10 @@ function setup() {
         get brushOptions() {
           return brushOptions();
         },
-        onAnnotationsChange: (annotations) => changes.push(annotations),
+        onAnnotationsChange: (annotations) => {
+          changes.push(annotations);
+          onChange?.();
+        },
         get children() {
           untrack(() => {
             annotator = useAnnotator();
@@ -145,6 +152,9 @@ function setup() {
   const { annotationState, actions, uiState } = annotator!;
   return {
     mo,
+    hostCleanup,
+    /** What the host shows: `null` once the annotator is gone. */
+    shown: () => shown!(),
     actions,
     uiState,
     changes,
@@ -265,5 +275,62 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     expect(h.changes).toHaveLength(1);
     h.setAnnotatorMounted(false);
     expect(h.changes).toHaveLength(1);
+  });
+
+  describe('with a host handler that throws', () => {
+    const boom = new Error('host handler failed');
+    const throwing = () => {
+      throw boom;
+    };
+    let logged: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => logged.mockRestore());
+
+    // Two ways out, which reach the handler differently: a host's own
+    // `<Show>` removes the annotator inside a Solid update, when the change
+    // effect is already dead, and disposing the root runs outside one, when
+    // that effect is still alive and runs inside the cell's cleanup.
+    it.each([
+      ['the host removes the annotator', (h: Setup) => void h.setAnnotatorMounted(false)],
+      ['the root is disposed', () => dispose!()],
+    ])('unmounts whole when %s, and logs the error once', (_name, unmount) => {
+      const h = setup(throwing);
+      h.mo.beginStroke();
+      expect(() => unmount(h)).not.toThrow();
+
+      expect(h.changes).toHaveLength(1);
+      expect(logged).toHaveBeenCalledTimes(1);
+      expect(logged).toHaveBeenCalledWith(
+        'onAnnotationsChange threw while the annotator unmounted',
+        boom,
+      );
+      // The teardown ran to its end: nothing listens, and the host moved on.
+      h.mo.beginStroke();
+      press('b');
+      expect(h.masks()).toHaveLength(1);
+      dispose!();
+      expect(h.hostCleanup).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes the annotator off the screen', () => {
+      const h = setup(throwing);
+      h.mo.beginStroke();
+      h.setAnnotatorMounted(false);
+      expect(h.shown()).toBeNull();
+    });
+
+    it('still throws out of the change while mounted', () => {
+      const h = setup(throwing);
+      h.mo.beginStroke();
+      expect(() => h.mo.release()).toThrow(boom);
+      expect(h.masks()).toHaveLength(1);
+      expect(logged).not.toHaveBeenCalled();
+      // Told once: the unmount does not repeat a failed report.
+      h.setAnnotatorMounted(false);
+      expect(h.changes).toHaveLength(1);
+      expect(logged).not.toHaveBeenCalled();
+    });
   });
 });

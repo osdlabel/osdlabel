@@ -8,4 +8,4 @@ A brush stroke is no longer lost when the brush is taken away mid-stroke (#239).
 
 `SegmentationBrushTool.deactivate()` commits the stroke in progress, so a host driving the tool itself gets `onCommit` from inside that call; call `cancel()` first to discard the stroke instead. The other drawing tools still drop a half-drawn shape.
 
-Unmounting the annotator mid-stroke commits the stroke too, and `onAnnotationsChange` is then called once while the annotator unmounts. It is not called at unmount when every change has already been reported.
+Unmounting the annotator mid-stroke commits the stroke too, and `onAnnotationsChange` is then called once while the annotator unmounts. It is not called at unmount when every change has already been reported, and an error the handler throws there is logged with `console.error`, not thrown, so it cannot break the unmount.

@@ -413,8 +413,15 @@ export function AnnotatorProvider({
       const reportUnreported = () => {
         const latest = store.getSnapshot().annotationState;
         if (latest.changeCounter === reportedChangeRef.current) return;
+        // Reported even if the handler throws, as while mounted: it was told.
         reportedChangeRef.current = latest.changeCounter;
-        onAnnotationsChangeRef.current?.(getAllAnnotationsFlat(latest));
+        try {
+          onAnnotationsChangeRef.current?.(getAllAnnotationsFlat(latest));
+        } catch (error) {
+          // Thrown on, it would escape from the store write inside another
+          // component's cleanup and take the host's error boundary with it.
+          console.error('onAnnotationsChange threw while the annotator unmounted', error);
+        }
       };
       reportUnreported();
       queueMicrotask(store.subscribe(reportUnreported));

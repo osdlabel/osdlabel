@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, StrictMode } from 'react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { act, Component, StrictMode, type ReactNode } from 'react';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
@@ -276,5 +276,141 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     mo.continueStroke();
     m.unmount();
     expect(changes).toHaveLength(atMount + 2);
+  });
+
+  describe('with a host handler that throws', () => {
+    const boom = new Error('host handler failed');
+    let logged: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => logged.mockRestore());
+
+    class Boundary extends Component<{
+      readonly onError: (error: unknown) => void;
+      readonly children: ReactNode;
+    }> {
+      override state = { failed: false };
+      static getDerivedStateFromError() {
+        return { failed: true };
+      }
+      override componentDidCatch(error: unknown) {
+        this.props.onError(error);
+      }
+      override render() {
+        return this.state.failed ? <p>failed</p> : this.props.children;
+      }
+    }
+
+    /** The annotator inside a host's error boundary, which outlives it. */
+    function mountInHost() {
+      const mo = createMockOverlay();
+      const caught: unknown[] = [];
+      let calls = 0;
+      let annotator: ReturnType<typeof useAnnotator> | undefined;
+      function Probe() {
+        annotator = useAnnotator();
+        return null;
+      }
+      const onAnnotationsChange = () => {
+        calls += 1;
+        throw boom;
+      };
+      const tree = (shown: boolean) => (
+        <Boundary onError={(error) => caught.push(error)}>
+          <p>host</p>
+          {shown && (
+            <AnnotatorProvider onAnnotationsChange={onAnnotationsChange}>
+              <Probe />
+              <Cell overlay={mo.asOverlay} imageId={imageId} isActive />
+              <p>annotator</p>
+            </AnnotatorProvider>
+          )}
+        </Boundary>
+      );
+      const m = mount(tree(true));
+      act(() => activateBrush(annotator!.actions));
+      return {
+        mo,
+        caught,
+        calls: () => calls,
+        text: () => m.container.textContent,
+        masks: () =>
+          Object.values(annotator!.store.getSnapshot().annotationState.byImage[imageId] ?? {}),
+        removeAnnotator: () => m.rerender(tree(false)),
+        unmountRoot: () => m.unmount(),
+      };
+    }
+    type Host = ReturnType<typeof mountInHost>;
+
+    it.each([
+      ['the host removes the annotator', (h: Host) => h.removeAnnotator(), 'host'],
+      ['the root is unmounted', (h: Host) => h.unmountRoot(), ''],
+    ])('unmounts whole when %s, and logs the error once', (_name, unmount, left) => {
+      const h = mountInHost();
+      h.mo.beginStroke();
+      expect(() => unmount(h)).not.toThrow();
+
+      expect(h.text()).toBe(left);
+      expect(h.caught).toEqual([]);
+      expect(h.calls()).toBe(1);
+      expect(logged).toHaveBeenCalledTimes(1);
+      expect(logged).toHaveBeenCalledWith(
+        'onAnnotationsChange threw while the annotator unmounted',
+        boom,
+      );
+      // The teardown ran to its end: nothing listens.
+      h.mo.beginStroke();
+      press('b');
+      expect(h.masks()).toHaveLength(1);
+    });
+
+    it('logs a change still unreported when the unmount begins, and no later write', async () => {
+      // React only: the provider's own cleanup reports first, and then
+      // listens to the store until the teardown is over.
+      const m = mountInHost();
+      let write: (() => void) | undefined;
+      function LateWriter() {
+        const { actions } = useAnnotator();
+        write = () => actions.loadAnnotations({});
+        return null;
+      }
+      m.unmountRoot();
+      logged.mockClear();
+
+      const mounted = mount(
+        <AnnotatorProvider
+          onAnnotationsChange={() => {
+            throw boom;
+          }}
+        >
+          <LateWriter />
+        </AnnotatorProvider>,
+      );
+      act(() => {
+        write!();
+        mounted.unmount();
+      });
+      expect(logged).toHaveBeenCalledTimes(1);
+
+      // Unsubscribed although the handler threw.
+      await Promise.resolve();
+      write!();
+      expect(logged).toHaveBeenCalledTimes(1);
+    });
+
+    it('still reaches the error boundary while mounted', () => {
+      const h = mountInHost();
+      h.mo.beginStroke();
+      h.mo.release();
+      expect(h.caught).toEqual([boom]);
+      expect(h.text()).toBe('failed');
+      // Told once: the unmount the boundary causes does not repeat it.
+      expect(h.calls()).toBe(1);
+      expect(logged).not.toHaveBeenCalledWith(
+        'onAnnotationsChange threw while the annotator unmounted',
+        boom,
+      );
+    });
   });
 });
