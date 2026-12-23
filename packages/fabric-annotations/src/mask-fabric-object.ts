@@ -83,11 +83,6 @@ export function buildMaskFabricObject(
   const cells = raster.cells;
   if (cells.width === 0 || cells.height === 0) return null;
 
-  const [red, green, blue, alpha] = new Color(
-    options.fill ?? raw.data.fill ?? DEFAULT_MASK_FILL,
-  ).getSource();
-  const alphaByte = Math.round((alpha ?? 1) * 255);
-
   const canvas = document.createElement('canvas');
   canvas.width = cells.width;
   canvas.height = cells.height;
@@ -98,7 +93,7 @@ export function buildMaskFabricObject(
   // One 32-bit word per pixel, so a span is a single native fill instead of
   // four byte writes per pixel: 58 ms to 17 on a 16-megapixel mask (#238).
   const words = new Uint32Array(imageData.data.buffer);
-  const tint = packRgba(red, green, blue, alphaByte);
+  const tint = maskTint(options.fill ?? raw.data.fill ?? DEFAULT_MASK_FILL);
   raster.forEachSpan((cy, x0, x1) => {
     const rowStart = (cy - cells.y) * cells.width - cells.x;
     words.fill(tint, rowStart + x0, rowStart + x1);
@@ -201,9 +196,19 @@ export function maskFabricObjectFromCanvas(
 }
 
 /**
+ * A mask's `fill` as the pixel its set cells are drawn with. The renderer and
+ * the brush's live preview both take their tint from here, so a mask does not
+ * change colour as it is painted or committed.
+ */
+export function maskTint(fill: string): number {
+  const [red, green, blue, alpha] = new Color(fill).getSource();
+  return packRgba(red, green, blue, Math.round((alpha ?? 1) * 255));
+}
+
+/**
  * An RGBA pixel as the 32-bit word `ImageData`'s bytes make in this
  * platform's byte order — built through the bytes, so it is right on either.
  */
-export function packRgba(red: number, green: number, blue: number, alpha: number): number {
+function packRgba(red: number, green: number, blue: number, alpha: number): number {
   return new Uint32Array(Uint8ClampedArray.of(red, green, blue, alpha).buffer)[0]!;
 }

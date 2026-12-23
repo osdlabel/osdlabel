@@ -91,6 +91,8 @@ function makeOverlay(): FabricOverlay {
 }
 
 interface Harness {
+  readonly overlay: FabricOverlay;
+  readonly setBrushOptions: Setter<BrushOptions>;
   readonly setShortcuts: Setter<Partial<KeyboardShortcutMap> | undefined>;
   readonly setMarkers: Setter<VertexMarkerOptions | undefined>;
   readonly setLongPress: Setter<number | undefined>;
@@ -108,6 +110,7 @@ function setup(): Harness {
   const [markers, setMarkers] = createSignal<VertexMarkerOptions | undefined>({ radius: 4 });
   const [longPress, setLongPress] = createSignal<number | undefined>(500);
   const [tolerance, setTolerance] = createSignal<number | undefined>(6);
+  const [brushOptions, setBrushOptions] = createSignal<BrushOptions>({ maxCells: 1_000 });
   let annotator: ReturnType<typeof useAnnotator> | undefined;
   const overlay = makeOverlay();
 
@@ -125,6 +128,9 @@ function setup(): Harness {
       },
       get vertexEditMoveTolerancePx() {
         return tolerance();
+      },
+      get brushOptions() {
+        return brushOptions();
       },
       get children() {
         // Untracked, as a component body is: Solid evaluates `children` inside
@@ -156,7 +162,15 @@ function setup(): Harness {
   });
 
   expect(annotator).toBeDefined();
-  return { setShortcuts, setMarkers, setLongPress, setTolerance, annotator: annotator! };
+  return {
+    overlay,
+    setBrushOptions,
+    setShortcuts,
+    setMarkers,
+    setLongPress,
+    setTolerance,
+    annotator: annotator!,
+  };
 }
 
 describe('useAnnotationTool with the provider config (#219)', () => {
@@ -270,6 +284,55 @@ describe('useAnnotationTool with the provider config (#219)', () => {
       h.setMarkers({ radius: 9 });
       expect(deactivate).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('is not rebuilt by a new `brushOptions.maxCells` unless it is the brush (#163)', () => {
+    // The brush config was built for every tool, so its cap was a dependency
+    // of every tool: a new one dropped a polyline in progress.
+    const h = setup();
+    const deactivate = vi.spyOn(createdTools[0]!.tool, 'deactivate');
+    h.setBrushOptions({ maxCells: 500 });
+    expect(createdTools).toHaveLength(1);
+    expect(deactivate).not.toHaveBeenCalled();
+    expect(createdTools[0]!.options).toMatchObject({ segmentationBrush: undefined });
+
+    // The brush, picked afterwards, is built with the new cap, and rebuilt for a newer one.
+    h.annotator.actions.setContexts([
+      {
+        id: contextId,
+        label: 'Test',
+        tools: [{ type: 'polyline' }, { type: 'segmentationBrush' }],
+      },
+    ]);
+    h.annotator.actions.setActiveTool('segmentationBrush');
+    expect(createdTools).toHaveLength(2);
+    expect(createdTools[1]!.options).toMatchObject({ segmentationBrush: { maxCells: 500 } });
+    h.setBrushOptions({ maxCells: 400 });
+    expect(createdTools).toHaveLength(3);
+    expect(createdTools[2]!.options).toMatchObject({ segmentationBrush: { maxCells: 400 } });
+  });
+
+  it('asks for a render when the brush radius changes, so the ring resizes (#163)', () => {
+    // The toolbar slider writes the radius with no pointer move and no key
+    // for the tool to see; the tool redraws its ring as the canvas renders.
+    const h = setup();
+    const requestRenderAll = vi.mocked(h.overlay.canvas.requestRenderAll);
+    requestRenderAll.mockClear();
+    h.annotator.actions.setBrushRadius(20);
+    expect(requestRenderAll).not.toHaveBeenCalled();
+
+    h.annotator.actions.setContexts([
+      {
+        id: contextId,
+        label: 'Test',
+        tools: [{ type: 'polyline' }, { type: 'segmentationBrush' }],
+      },
+    ]);
+    h.annotator.actions.setActiveTool('segmentationBrush');
+    requestRenderAll.mockClear();
+    h.annotator.actions.setBrushRadius(30);
+    expect(requestRenderAll).toHaveBeenCalledTimes(1);
+    expect(createdTools).toHaveLength(2);
   });
 
   it('canAddAnnotation sees an annotation added earlier in the same batch (#217)', () => {
