@@ -24,6 +24,7 @@ const MIN_ZOOM_IMAGE_RATIO = 0.5;
  *
  * ```ts
  * const viewer = OpenSeadragon({ ...DEFAULT_VIEWER_OPTIONS, element });
+ * prepareViewer(viewer);
  * ```
  *
  * Note `minZoomLevel` is deliberately absent: zoom-out is bounded relative
@@ -31,6 +32,12 @@ const MIN_ZOOM_IMAGE_RATIO = 0.5;
  * reachable regardless of the image/cell aspect ratios.
  */
 export const DEFAULT_VIEWER_OPTIONS = {
+  // OSD's own default is its WebGL drawer first. That one is slower than canvas
+  // on integrated graphics (`apps/bench-drawer`), and each viewer holds a WebGL
+  // context for its whole life while a browser keeps only so many per page (16
+  // in Chrome), so a large grid blanks cells for good. No fallback list: the
+  // Fabric overlay needs a 2D canvas anyway.
+  drawer: 'canvas',
   prefixUrl: '',
   showNavigationControl: false,
   animationTime: 0.3,

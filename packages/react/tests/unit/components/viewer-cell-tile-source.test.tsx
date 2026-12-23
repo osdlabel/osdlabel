@@ -40,9 +40,10 @@ vi.mock('@osdlabel/fabric-osd', () => ({
 }));
 
 vi.mock('@osdlabel/osd-helper', async () => ({
-  // The real openImage and isSameTileSource; only the viewer options are stubbed.
+  // The real openImage and isSameTileSource; what sets the viewer up is stubbed.
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
   DEFAULT_VIEWER_OPTIONS: {},
+  prepareViewer: vi.fn(),
 }));
 
 const mockState = createMockAnnotator({

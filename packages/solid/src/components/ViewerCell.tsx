@@ -18,7 +18,12 @@ import type { OverlayMode } from '@osdlabel/fabric-osd';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import type { ImageSource } from '@osdlabel/viewer-api';
-import { DEFAULT_VIEWER_OPTIONS, isSameTileSource, openImage } from '@osdlabel/osd-helper';
+import {
+  DEFAULT_VIEWER_OPTIONS,
+  isSameTileSource,
+  openImage,
+  prepareViewer,
+} from '@osdlabel/osd-helper';
 import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import type { Annotation } from '@osdlabel/annotation';
@@ -82,6 +87,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       ...DEFAULT_VIEWER_OPTIONS,
       element: containerRef,
     });
+    prepareViewer(viewer);
 
     viewer.addHandler('open', () => {
       if (!viewer || overlay()) return;
