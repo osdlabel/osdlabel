@@ -96,6 +96,8 @@ vi.mock('@osdlabel/fabric-osd', () => ({
 
 vi.mock('@osdlabel/osd-helper', async () => ({
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
+  // The stub viewer has no drawer to correct; `prepareViewer` has its own tests.
+  prepareViewer: vi.fn(),
   DEFAULT_VIEWER_OPTIONS: {},
   openImage: vi.fn(),
 }));
