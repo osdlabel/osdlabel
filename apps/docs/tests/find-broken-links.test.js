@@ -73,6 +73,16 @@ test('ignores other sites, other schemes and canonical URLs', () => {
   );
 });
 
+test('ignores another site on the same host, but not a missing base path', () => {
+  assert.deepEqual(
+    check(
+      '<a href="https://example.com/other/"></a><a href="//example.com/other/"></a>' +
+        '<a href="/other/"></a>',
+    ),
+    [['/other/', "outside the site's base path /base/"]],
+  );
+});
+
 test('reports a link repeated on one page once', () => {
   assert.equal(check('<a href="/base/x/">1</a><a href="/base/x/">2</a>').length, 1);
 });
@@ -93,4 +103,15 @@ test('parses attributes in any quoting, past a `>` in an earlier value', () => {
   );
   assert.deepEqual(links, ['/x/?a=1&b=2', '/s.js']);
   assert.deepEqual([...ids], ['one', 'two']);
+});
+
+test('a tag inside an attribute value neither opens nor closes a skipped element', () => {
+  // Expressive Code leaves `<` unescaped in `data-code`.
+  const { links, ids } = parsePage(
+    '<button data-code="<Script src=\'/sample.js\' />\n<!-- "></button>' +
+      '<h2 id="lost">Lost</h2><a href="/lost/">x</a>' +
+      '<script data-x="</script>">const s = \'<a href="/js/">\';</script><h2 id="after">After</h2>',
+  );
+  assert.deepEqual(links, ['/lost/']);
+  assert.deepEqual([...ids], ['lost', 'after']);
 });

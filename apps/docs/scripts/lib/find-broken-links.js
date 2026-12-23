@@ -4,12 +4,19 @@
  *
  * It reads the built HTML rather than the Markdown sources, so it covers the
  * generated API reference, and the sidebar and other markup the theme adds.
+ *
+ * Only `href` and `src` attributes are read. Not covered: `srcset`, `<meta>`
+ * URLs such as `og:image`, `url()` in CSS, and links that an island renders
+ * only in the browser.
  */
 
-// Comments, and the bodies (not the tags) of elements whose text is not markup.
-const NON_MARKUP = /<!--[\s\S]*?-->|(<(script|style|template|textarea)\b[^>]*>)[\s\S]*?<\/\2>/gi;
-// Quoted attribute values may contain `>`, so step over them explicitly.
-const TAG = /<([a-z][a-z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+// A comment or an opening tag. Quoted attribute values may contain `>`, so step
+// over them explicitly. They may also contain unescaped tags (Expressive Code's
+// `data-code` holds the sample's source), so the page is read left to right:
+// whatever a tag's attributes hold is consumed with that tag.
+const COMMENT_OR_TAG = /<!--[\s\S]*?-->|<([a-z][a-z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+// Elements whose content is not markup of the page.
+const NON_MARKUP = new Set(['script', 'style', 'template', 'textarea']);
 const ATTRIBUTE = /([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/g;
 const ENTITIES = { '&amp;': '&', '&#38;': '&', '&#x26;': '&', '&quot;': '"', '&#34;': '"' };
 
@@ -40,7 +47,16 @@ export function parsePage(html) {
   const links = [];
   /** @type {Set<string>} */
   const ids = new Set();
-  for (const [, tag = '', rawAttributes = ''] of html.replace(NON_MARKUP, '$1').matchAll(TAG)) {
+  const tags = new RegExp(COMMENT_OR_TAG);
+  for (let match = tags.exec(html); match; match = tags.exec(html)) {
+    const [, rawTag, rawAttributes = ''] = match;
+    if (rawTag === undefined) continue; // a comment
+    const tag = rawTag.toLowerCase();
+    if (NON_MARKUP.has(tag)) {
+      const end = new RegExp(`</${tag}\\s*>`, 'gi');
+      end.lastIndex = tags.lastIndex;
+      if (end.test(html)) tags.lastIndex = end.lastIndex;
+    }
     /** @type {Record<string, string>} */
     const attributes = {};
     for (const [, name = '', double, single, bare] of rawAttributes.matchAll(ATTRIBUTE)) {
@@ -48,7 +64,7 @@ export function parsePage(html) {
     }
     if (attributes.id) ids.add(attributes.id);
     // A canonical URL is metadata, not a link: the 404 page's names no file.
-    const isCanonical = tag.toLowerCase() === 'link' && attributes.rel === 'canonical';
+    const isCanonical = tag === 'link' && attributes.rel === 'canonical';
     for (const link of [attributes.href, attributes.src]) {
       if (link !== undefined && !isCanonical) links.push(link);
     }
@@ -80,6 +96,9 @@ export function findBrokenLinks({ pages, files, siteUrl }) {
       // `/base` itself redirects to `/base/`.
       const pathname = `${url.pathname}/` === root.pathname ? root.pathname : url.pathname;
       if (!pathname.startsWith(root.pathname)) {
+        // With a host it names another site there; without, it is a link to this
+        // site that forgot the base path.
+        if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(link)) continue;
         broken.push({ page, link, reason: `outside the site's base path ${root.pathname}` });
         continue;
       }

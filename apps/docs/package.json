@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generate-llm-page.js && pnpm check:typedoc && astro build && node scripts/check-rendered-tables.js && node scripts/check-internal-links.js",
+    "build": "node scripts/generate-llm-page.js && pnpm check:typedoc && astro build && node scripts/check-rendered-tables.js && node scripts/check-internal-links.js && node scripts/check-search-scope.js",
     "check:typedoc": "typedoc --options typedoc.config.mjs --emit none --treatWarningsAsErrors",
     "preview": "astro preview",
     "test": "node --test \"tests/**/*.test.js\"",
