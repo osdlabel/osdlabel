@@ -95,6 +95,17 @@ export function useAnnotationTool(
     );
   });
 
+  // The brush redraws its cursor ring as the canvas renders, so a radius
+  // changed with no pointer move and no key for the tool to see (the toolbar's
+  // slider, a host's own control) needs a render to show (#163). Its own
+  // effect: the tool effect below must never depend on the radius.
+  createEffect(() => {
+    const ov = overlay();
+    if (!ov || !isActive() || uiState.activeTool !== 'segmentationBrush') return;
+    void uiState.brushRadius;
+    ov.canvas.requestRenderAll();
+  });
+
   createEffect(() => {
     const ov = overlay();
     const active = isActive();
@@ -152,44 +163,51 @@ export function useAnnotationTool(
     const tool: AnnotationTool | null = createAnnotationTool(type, {
       vertexEdit: annotator.vertexEditConfig,
       vertexMarkers: annotator.vertexMarkerOptions,
-      segmentationBrush: buildSegmentationBrushConfig(
-        {
-          getBrushRadius: () => uiState.brushRadius,
-          isErasing: () => uiState.brushErasing,
-          getImageSize: () => ov.getImageSize(),
-          getSelectedAnnotationId: () => uiState.selectedAnnotationId,
-          getAnnotationState: () => annotationState,
-          getImageId: () => imgId,
-          getActiveContextId: () => contextState.activeContextId,
-          maxCells: brushMaxCells(),
-          // Read per stroke, inside the accessor, so it is not a dependency here.
-          getSelectedFill: () => annotator.brushOptions.maskStyle?.selectedFill,
-          // Read when a capacity failure is reported, not a dependency here.
-          getNewMaskShortcut: () => annotator.shortcuts.newMask,
-          canStartNewMask: () => canAddAnnotation(constraintStatus(), 'segmentationBrush'),
-          // Read at the press and at an overflow, not dependencies here:
-          // changing either never rebuilds the tool or drops a stroke.
-          getMaxDownsample: () => activeBrushConstraint()?.brush?.maxDownsample,
-          getCoarsenStrategy: () => annotator.brushOptions.coarsen,
-          // The display budget the live preview is drawn under, read at each press.
-          getMaxCanvasPixels: () => annotator.brushOptions.maxCanvasPixels,
-        },
-        {
-          addAnnotation: (annotation) => actions.addAnnotation(annotation),
-          updateAnnotation: (id, imageIdArg, patch) =>
-            actions.updateAnnotation(id, imageIdArg, patch),
-          deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-          setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
-          adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
-          // Called through, not read here: reading the getter inside this
-          // effect would track it, so a host deriving `brushOptions` from a
-          // signal would rebuild the tool — and discard an in-progress stroke —
-          // when only the callback changed. React defers it for the same reason.
-          onCapacityExceeded: (error) => annotator.brushOptions.onCapacityExceeded?.(error),
-          seedMaskObject: (seed) => cell?.seedMaskObject?.(seed),
-          onCoarsen: (event) => annotator.brushOptions.onCoarsen?.(event),
-        },
-      ),
+      // Built for the brush alone: `maxCells` is read, and so tracked, here,
+      // and a changed cap must not tear down another tool (#163).
+      segmentationBrush:
+        type === 'segmentationBrush'
+          ? buildSegmentationBrushConfig(
+              {
+                // Untracked: the tool also asks while the canvas renders, and the
+                // overlay renders inside effects of its own (a view transform).
+                getBrushRadius: () => untrack(() => uiState.brushRadius),
+                isErasing: () => uiState.brushErasing,
+                getImageSize: () => ov.getImageSize(),
+                getSelectedAnnotationId: () => uiState.selectedAnnotationId,
+                getAnnotationState: () => annotationState,
+                getImageId: () => imgId,
+                getActiveContextId: () => contextState.activeContextId,
+                maxCells: brushMaxCells(),
+                // Read per stroke, inside the accessor, so it is not a dependency here.
+                getSelectedFill: () => annotator.brushOptions.maskStyle?.selectedFill,
+                // Read when a capacity failure is reported, not a dependency here.
+                getNewMaskShortcut: () => annotator.shortcuts.newMask,
+                canStartNewMask: () => canAddAnnotation(constraintStatus(), 'segmentationBrush'),
+                // Read at the press and at an overflow, not dependencies here:
+                // changing either never rebuilds the tool or drops a stroke.
+                getMaxDownsample: () => activeBrushConstraint()?.brush?.maxDownsample,
+                getCoarsenStrategy: () => annotator.brushOptions.coarsen,
+                // The display budget the live preview is drawn under, read at each press.
+                getMaxCanvasPixels: () => annotator.brushOptions.maxCanvasPixels,
+              },
+              {
+                addAnnotation: (annotation) => actions.addAnnotation(annotation),
+                updateAnnotation: (id, imageIdArg, patch) =>
+                  actions.updateAnnotation(id, imageIdArg, patch),
+                deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
+                setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+                adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
+                // Called through, not read here: reading the getter inside this
+                // effect would track it, so a host deriving `brushOptions` from a
+                // signal would rebuild the tool — and discard an in-progress stroke —
+                // when only the callback changed. React defers it for the same reason.
+                onCapacityExceeded: (error) => annotator.brushOptions.onCapacityExceeded?.(error),
+                seedMaskObject: (seed) => cell?.seedMaskObject?.(seed),
+                onCoarsen: (event) => annotator.brushOptions.onCoarsen?.(event),
+              },
+            )
+          : undefined,
     });
     const shortcuts = annotator.shortcuts;
 

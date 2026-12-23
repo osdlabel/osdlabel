@@ -708,7 +708,10 @@ export class FabricOverlay {
    * *after* it runs — the annotation layer is cleared and rebuilt on every
    * state change. Those rebuilt objects have to be brought under the same rule,
    * and they cannot get it from `setMode`: it early-returns when the mode has
-   * not changed, so calling it again is a no-op.
+   * not changed, so calling it again is a no-op. Call this right
+   * before `canvas.add`, in the same task: a `setMode` between the two would
+   * not reach the object (#153), and `object:added` listeners already read
+   * `selectable`.
    *
    * Before this existed, `ViewerCell` set `selectable`/`evented` itself, which
    * silently undid `paint` mode the first time a stroke committed — the next
@@ -739,14 +742,17 @@ export class FabricOverlay {
     // lift could go unseen.
     this._heldPointers.clear();
 
+    // Only annotation mode makes objects interactive, and even then not those
+    // marked `_readOnly` (displayed-but-not-active contexts, decorations).
+    this._fabricCanvas.forEachObject((obj) => {
+      this.applyModeToObject(obj, obj._readOnly === true);
+    });
+
     switch (mode) {
       case 'navigation':
         // Fabric non-interactive, OSD handles all input
         this._overlayTracker.setTracking(false);
         this._fabricCanvas.selection = false;
-        this._fabricCanvas.forEachObject((obj) => {
-          this.applyModeToObject(obj, obj._readOnly === true);
-        });
         // Deselect any active Fabric selection so controls disappear
         this._fabricCanvas.discardActiveObject();
         this._viewer.setMouseNavEnabled(true);
@@ -755,15 +761,11 @@ export class FabricOverlay {
       case 'annotation':
         // Fabric interactive: selection, moving, and drawing.
         // OSD mouse nav is disabled.
-        // Respect per-object _readOnly flag set by displayed-but-not-active contexts.
         // Group selection (drag-box, Shift+click) stays off: the select tool
         // turns it on while it is active. On for every tool, a drawing drag
         // across shapes also selected them as a group.
         this._overlayTracker.setTracking(true);
         this._fabricCanvas.selection = false;
-        this._fabricCanvas.forEachObject((obj) => {
-          this.applyModeToObject(obj, obj._readOnly === true);
-        });
         this._viewer.setMouseNavEnabled(false);
         break;
 
@@ -774,9 +776,6 @@ export class FabricOverlay {
         // painting, and `object:modified` then persists the accidental move.
         this._overlayTracker.setTracking(true);
         this._fabricCanvas.selection = false;
-        this._fabricCanvas.forEachObject((obj) => {
-          this.applyModeToObject(obj, obj._readOnly === true);
-        });
         this._fabricCanvas.discardActiveObject();
         this._viewer.setMouseNavEnabled(false);
         break;
@@ -787,9 +786,6 @@ export class FabricOverlay {
         // inert and OSD mouse nav is disabled.
         this._overlayTracker.setTracking(true);
         this._fabricCanvas.selection = false;
-        this._fabricCanvas.forEachObject((obj) => {
-          this.applyModeToObject(obj, obj._readOnly === true);
-        });
         this._fabricCanvas.discardActiveObject();
         this._viewer.setMouseNavEnabled(false);
         break;

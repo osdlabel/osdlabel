@@ -236,6 +236,40 @@ test.describe('Segmentation brush', () => {
     await expect(page.getByTestId('brush-radius-value')).toHaveText('30px');
   });
 
+  test('the radius slider resizes the cursor ring without a pointer move (#163)', async ({
+    page,
+  }) => {
+    const box = await page.locator('canvas.upper-canvas').boundingBox();
+    if (!box) throw new Error('canvas not found');
+    await page.getByTestId('tool-segmentationBrush').click();
+    const radius = page.getByTestId('brush-radius');
+    await radius.fill('10');
+    await page.mouse.move(box.x + 200, box.y + 160);
+    // The ring is the canvas's one circle with no id: never an annotation.
+    const ringRadius = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('.openseadragon-canvas') as
+          | (Element & {
+              __osdOverlay?: {
+                canvas: {
+                  getObjects(): { id?: string; type: string; visible: boolean; radius?: number }[];
+                };
+              };
+            })
+          | null;
+        if (!el?.__osdOverlay) throw new Error('test hooks not installed');
+        const ring = el.__osdOverlay.canvas
+          .getObjects()
+          .find((o) => o.id === undefined && o.type === 'circle' && o.visible);
+        return ring?.radius ?? null;
+      });
+    await expect.poll(ringRadius).toBe(10);
+
+    // `fill` sets the slider's value and fires its input event; the mouse stays put.
+    await radius.fill('40');
+    await expect.poll(ringRadius).toBe(40);
+  });
+
   test('exports painted masks as COCO RLE from the demo toolbar', async ({ page }) => {
     const box = await page.locator('canvas.upper-canvas').boundingBox();
     if (!box) throw new Error('canvas not found');

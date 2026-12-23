@@ -254,6 +254,7 @@ export {
 
 // Validation schemas (re-exported from @osdlabel/validation)
 export {
+  AnnotationDocumentSchema,
   GeometrySchema,
   PointSchema,
   BaseAnnotationSchema,
@@ -261,6 +262,8 @@ export {
   MaskGeometrySchema,
   MaskRawAnnotationDataSchema,
   ToolTypeSchema,
+  ANNOTATION_DOCUMENT_FORMAT,
+  ANNOTATION_DOCUMENT_VERSION,
   MAX_IMAGE_DIMENSION,
   MAX_MASK_COUNTS_LENGTH,
   // `MAX_MASK_CELLS` is not re-exported from here: `@osdlabel/validation`'s
@@ -320,6 +323,7 @@ export type {
 export {
   serialize,
   deserialize,
+  deserializeWithExtensions,
   SerializationError,
   DEFAULT_MAX_TOTAL_MASK_CELLS,
 } from './serialization-configured.js';
@@ -328,8 +332,12 @@ export type {
   DeserializeSkip,
   SerializeOptions,
   DeserializeOptions,
+  DeserializeExtensionOptions,
   ExportedAnnotation,
 } from './serialization-configured.js';
+export { serializeDocument } from './serialize-document.js';
+export type { AnnotationDocument } from './serialize-document.js';
+export type { ExtensionSchema, ExtensionSchemaIssue } from './extension-schema.js';
 
 // Pure action types and reducers
 export {

@@ -1392,6 +1392,24 @@ describe('the cursor ring', () => {
     expect(h.radiusAdjustments).toEqual([1]);
     expect(cursorOf(h)?.radius).toBe(13);
   });
+
+  it('takes a radius changed elsewhere on the next render, with no pointer move (#163)', () => {
+    // The toolbar slider: the host writes the radius and asks for a render.
+    let radius = 10;
+    const h = harness();
+    (h.tool as unknown as { config: { getBrushRadius: () => number } }).config.getBrushRadius =
+      () => radius;
+    // Before the pointer has been over the image there is no ring to resize.
+    radius = 11;
+    h.render();
+    expect(cursorOf(h)?.visible).toBe(false);
+
+    move(h.tool, 100, 100);
+    expect(cursorOf(h)?.radius).toBe(11);
+    radius = 30;
+    h.render();
+    expect(cursorOf(h)).toMatchObject({ radius: 30, left: 100, top: 100, visible: true });
+  });
 });
 
 describe('the cursor ring when the pointer leaves the canvas (#239)', () => {
