@@ -252,17 +252,21 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       });
       if (cancelled) return;
       maskObjects.retain(maskIds);
-      if (objects.length > 0) {
-        ov.canvas.add(...objects);
-      }
       // Interactivity is the overlay's call, not ours: the current mode
       // decides. Setting `selectable`/`evented` here directly used to undo
       // `paint` mode on the first rebuild, so a brush stroke over a shape
-      // started dragging it again after the first commit. Asked only now that
-      // the objects are on the canvas: `setMode` sweeps the canvas alone, so
-      // an object given the mode while others were still being built kept it
-      // when the mode changed before they were all added (#153).
+      // started dragging it again after the first commit.
+      //
+      // Asked in one pass right before the add, with nothing asynchronous in
+      // between. Not as each object is built: `setMode` sweeps the canvas
+      // alone, so a mode change while others were still being built missed the
+      // ones already done (#153). And not after the add: `object:added`
+      // listeners (`reselectWhenAdded`) read `selectable`, and a read-only
+      // shape must not pass for a selectable one.
       for (const obj of objects) ov.applyModeToObject(obj, obj._readOnly === true);
+      if (objects.length > 0) {
+        ov.canvas.add(...objects);
+      }
       // The selection may have moved while the objects were being built: the
       // build is asynchronous, and a click, a key or a brush commit (which
       // selects a new mask just before adding it) can change the selection in

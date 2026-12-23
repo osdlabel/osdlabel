@@ -707,8 +707,10 @@ export class FabricOverlay {
    * *after* it runs — the annotation layer is cleared and rebuilt on every
    * state change. Those rebuilt objects have to be brought under the same rule,
    * and they cannot get it from `setMode`: it early-returns when the mode has
-   * not changed, so calling it again is a no-op. Call this once the object is
-   * on the canvas: a `setMode` between the two would not reach it (#153).
+   * not changed, so calling it again is a no-op. Call this right
+   * before `canvas.add`, in the same task: a `setMode` between the two would
+   * not reach the object (#153), and `object:added` listeners already read
+   * `selectable`.
    *
    * Before this existed, `ViewerCell` set `selectable`/`evented` itself, which
    * silently undid `paint` mode the first time a stroke committed — the next
