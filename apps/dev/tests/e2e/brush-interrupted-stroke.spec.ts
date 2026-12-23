@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
-import { readAnnotations } from './helpers/annotations.js';
+import { clearAnnotations, readAnnotations } from './helpers/annotations.js';
 import { fabricAlphaAt, imageToClient } from './helpers/viewer.js';
 
 /**
@@ -189,6 +189,24 @@ test.describe('A brush stroke interrupted mid-press', () => {
     await page.mouse.up();
     await page.waitForTimeout(300);
     expect(await readAnnotations(page)).toHaveLength(0);
+  });
+
+  test('but not past the limit of one mask, filled by the document loaded', async ({ page }) => {
+    await page.getByRole('combobox').selectOption({ label: 'Single mask' });
+    await page.getByTestId('tool-segmentationBrush').click();
+    await beginStroke(page);
+    await page.mouse.up();
+    const first = await expectOneMask(page);
+    const doc = await page.evaluate(() =>
+      (window as unknown as { __osdTest: { serialize(): unknown } }).__osdTest.serialize(),
+    );
+    // Emptied with the mask still selected, then its document loaded back
+    // while a stroke is painting a new one.
+    await clearAnnotations(page);
+    await loadMidStroke(page, doc, () => beginStroke(page));
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect((await readAnnotations(page)).map((a) => a.geometry)).toEqual([first.geometry]);
   });
 
   test('and not lost to its own document loaded back, released after', async ({ page }) => {

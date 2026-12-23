@@ -20,7 +20,7 @@ import { DEV as STORE_DEV } from 'solid-js/store';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationId } from '@osdlabel/annotation';
 import { createImageId, type ImageId, type KeyboardShortcutMap } from '@osdlabel/viewer-api';
-import { createAnnotationContextId } from '@osdlabel/annotation-context';
+import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import type { BrushOptions, OsdAnnotation } from 'osdlabel';
 import { AnnotatorProvider, useAnnotator } from '../../../src/state/annotator-context.js';
 import { useAnnotationTool } from '../../../src/hooks/useAnnotationTool.js';
@@ -39,6 +39,15 @@ const secondBrushContext = createAnnotationContextId('ctx-brush-2');
 const noBrushContext = createAnnotationContextId('ctx-no-brush');
 
 type ByImage = Record<ImageId, Record<AnnotationId, OsdAnnotation>>;
+/** The brush's context, one mask at most. */
+const LIMITED: AnnotationContext[] = [
+  {
+    id: brushContext,
+    label: 'Brush',
+    tools: [{ type: 'segmentationBrush', maxCount: 1 }],
+  },
+];
+
 type Listener = (...args: unknown[]) => unknown;
 
 /** Structural stand-in for the overlay: only what the hook and the brush touch. */
@@ -368,10 +377,60 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
     ])('is dropped when the mask it refines %s', (_name, change) => {
       const { h, saved } = refining();
       const next = change(saved);
+      // Copied before the load: a store may adopt `next` as its own data, and a
+      // stroke wrongly committed would then change both sides.
+      const expected = echo(next);
       h.actions.loadAnnotations(next);
       h.mo.continueStroke();
       h.mo.release();
-      expect(echo(h.stored())).toEqual(echo(next));
+      expect(echo(h.stored())).toEqual(expected);
+    });
+
+    it('creating a mask, is dropped when the load fills the limit of its context', () => {
+      const h = setup();
+      h.actions.setContexts(LIMITED);
+      h.mo.beginStroke();
+      h.mo.release();
+      const saved = echo(h.stored());
+      const [id] = Object.keys(saved[imageId]!) as [AnnotationId];
+      const loaded = echo(saved);
+
+      // Emptied, the selection goes too, and the next stroke makes a new mask.
+      h.actions.loadAnnotations({});
+      expect(h.uiState.selectedAnnotationId).toBeNull();
+      h.mo.beginStroke();
+      h.mo.continueStroke();
+      h.actions.loadAnnotations(loaded);
+      h.mo.release();
+      expect(echo(h.stored())).toEqual(saved);
+
+      // The same with the brush kept on by a selection made in that very load.
+      const again = echo(saved);
+      h.actions.loadAnnotations({});
+      h.actions.setActiveTool('segmentationBrush');
+      h.mo.beginStroke();
+      batch(() => {
+        h.actions.loadAnnotations(again);
+        h.actions.setSelectedAnnotation(id);
+      });
+      h.mo.release();
+      expect(echo(h.stored())).toEqual(saved);
+    });
+
+    it('is dropped by a release in another context with the brush', () => {
+      const { h, saved } = refining();
+      h.actions.loadAnnotations(saved);
+      h.actions.setActiveContext(secondBrushContext);
+      h.mo.release();
+      expect(width(h.masks()[0])).toBe(64);
+    });
+
+    it('keeps the selection of an annotation the load brings back, on any image', () => {
+      const { h, saved } = refining();
+      const id = h.uiState.selectedAnnotationId;
+      expect(id).not.toBeNull();
+      h.actions.loadAnnotations({ [otherImageId]: saved[imageId]! });
+      expect(h.uiState.selectedAnnotationId).toBe(id);
     });
 
     /** `saved` with its one mask changed. */

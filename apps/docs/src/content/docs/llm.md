@@ -1877,9 +1877,12 @@ stroke, for the user's release to commit, when it is painting a new mask or when
 the mask it refines is still there and unchanged: the same id, image and context,
 with the same stored pixels, resolution and tint. So an autosave that loads its
 own result back does not cost the user a stroke. If the mask is gone or changed,
-the stroke is dropped. Once annotations have been loaded under a stroke, only the
-release commits it: a change of image, tool, context, cell or grid that would
-have, drops it, since the load may have been another document. One case is not
+the stroke is dropped, and so is a new mask if the load filled its context's
+`maxCount`. A selection naming an annotation that was not loaded is cleared.
+
+Once annotations have been loaded under a stroke, only the release commits it,
+and only in the context it began in. A change of image, tool, context, cell or
+grid drops it, since the load may have been another document. One case is not
 caught: a user still painting when another document is loaded that shows the same
 image id, with the button released afterwards. A new mask then lands in the new
 document, and so does a refining stroke if that document holds an identical mask

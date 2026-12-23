@@ -105,9 +105,11 @@ export interface SegmentationBrushToolConfig {
   /**
    * Whether the mask the open stroke refines is still what
    * {@link SegmentationBrushToolConfig.getTarget} returned at the press. Asked
-   * after the host replaced its annotations mid-stroke; when it is not, or
-   * this is omitted, the stroke is discarded. Never asked for a stroke that
-   * creates a mask.
+   * after the host replaced its annotations mid-stroke, which it tells the
+   * tool of through {@link SegmentationBrushTool.onAnnotationsReplace}. When it
+   * is not, or this is omitted, the stroke is discarded: a host that drives the
+   * tool directly must supply this for its refining strokes to outlive a load.
+   * Never asked for a stroke that creates a mask.
    */
   readonly isTargetUnchanged?: (() => boolean) | undefined;
   /** Persists a finished stroke (create or update). */
@@ -433,9 +435,10 @@ export class SegmentationBrushTool extends BaseTool {
    * unchanged. Otherwise what it was painted on is gone, and so is the stroke.
    *
    * But the replacement may as well be another document, so from here on only
-   * the release commits: a change of image, tool, context, cell or grid, which
-   * otherwise would (see `deactivate`), discards. That holds during the
-   * replacement too, which can itself switch the brush off.
+   * the release commits. One that was lost, and is noticed at the next move or
+   * press, is still the user's release. A change of image, tool, context, cell
+   * or grid, which otherwise would commit (see `deactivate`), discards. That
+   * holds during the replacement too, which can itself switch the brush off.
    */
   onAnnotationsReplace(): () => void {
     if (this.painting) this.replacedMidStroke = true;
@@ -455,9 +458,10 @@ export class SegmentationBrushTool extends BaseTool {
   /**
    * Hides the ring when the pointer leaves the canvas, where it would mark a
    * place the pointer no longer is; the next move or press over the canvas
-   * shows it again, and a change of radius does briefly. Fabric also fires `mouse:out` when the pointer leaves an
-   * object, with the move that left it as `e`. A pointer other than the
-   * stroke's leaving (a palm lifted beside the pen) changes nothing.
+   * shows it again, and a change of radius does briefly. Fabric also fires
+   * `mouse:out` when the pointer leaves an object, with the move that left it
+   * as `e`. A pointer other than the stroke's leaving (a palm lifted beside the
+   * pen) changes nothing.
    */
   private readonly onMouseOut = ({ e }: CanvasEvents['mouse:out']): void => {
     if (e.type !== 'pointerout' && e.type !== 'mouseout') return;
@@ -642,6 +646,11 @@ export class SegmentationBrushTool extends BaseTool {
       return;
     }
 
+    if (this.replacedMidStroke && !this.mayCommitAfterReplace()) {
+      this.endStroke();
+      return;
+    }
+
     const snapshot = this.buffer.raster();
     // A paint stroke never empties its target: the empty result of one that
     // coarsened a sparse mask away (every feature smaller than a coarse cell)
@@ -678,6 +687,17 @@ export class SegmentationBrushTool extends BaseTool {
     };
     this.endStroke();
     this.config.onCommit(commit);
+  }
+
+  /**
+   * Whether a stroke kept through a replacement may still be committed: in the
+   * context it began in, and for a new mask only if one may be added, asked
+   * again because the annotations loaded can have filled the limit since the
+   * press. Refused as a press at the limit is, with no callback.
+   */
+  private mayCommitAfterReplace(): boolean {
+    if (this.callbacks?.getActiveContextId() !== this.contextId) return false;
+    return this.targetId !== null || this.callbacks.canAddAnnotation(this.type);
   }
 
   /**

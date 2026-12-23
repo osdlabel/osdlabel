@@ -107,8 +107,10 @@ export interface AnnotationTool {
 
   /**
    * Called before the host replaces every annotation at once (`loadAnnotations`);
-   * the function it returns, right after. Optional: for a tool whose work in
-   * progress depends on a stored annotation.
+   * the function it returns, right after. A host that drives a tool directly
+   * must make both calls around such a load, or a brush stroke open during it
+   * may be committed into the annotations loaded. Optional: for a tool whose
+   * work in progress depends on what is stored.
    */
   onAnnotationsReplace?(): () => void;
 

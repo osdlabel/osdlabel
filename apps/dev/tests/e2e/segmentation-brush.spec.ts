@@ -279,7 +279,7 @@ test.describe('Segmentation brush', () => {
     await page.mouse.move(slider.x + slider.width * 0.6, y, { steps: 5 });
     const size = Number(await radius.inputValue());
     expect(size).toBeGreaterThan(40);
-    expect(await ringRadius()).toBe(size);
+    await expect.poll(ringRadius).toBe(size);
     await page.mouse.up();
     await expect.poll(ringRadius).toBe(null);
     await page.mouse.move(box.x + 220, box.y + 160);

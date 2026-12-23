@@ -677,6 +677,50 @@ describe('SegmentationBrushTool: annotations replaced mid-stroke (#239)', () => 
     expect(after.visible).toBe(true);
   });
 
+  it('takes a lost release for the release, under the same rule', () => {
+    const noticed: ((h: Harness) => void)[] = [
+      // The next move has no button down.
+      (h) => h.tool.onPointerMove({ buttons: 0 } as PointerEvent, { x: 120, y: 80 }),
+      // The next press.
+      (h) => down(h.tool, 200, 200),
+    ];
+    for (const notice of noticed) {
+      const kept = harness({ target: target() });
+      setUnchanged(kept, true);
+      down(kept.tool, 110, 80);
+      kept.tool.onAnnotationsReplace()();
+      notice(kept);
+      expect(kept.commits).toHaveLength(1);
+      expect(kept.commits[0]!.annotationId).toBe('mask-1');
+
+      const dropped = harness({ target: target() });
+      setUnchanged(dropped, false);
+      down(dropped.tool, 110, 80);
+      dropped.tool.onAnnotationsReplace()();
+      notice(dropped);
+      expect(dropped.commits).toHaveLength(0);
+    }
+  });
+
+  it('refuses a new mask at the release when the load filled the limit', () => {
+    const options = { canAdd: true };
+    const h = harness();
+    vi.spyOn(h.callbacks, 'canAddAnnotation').mockImplementation(() => options.canAdd);
+    down(h.tool, 50, 50);
+    h.tool.onAnnotationsReplace()();
+    options.canAdd = false;
+    up(h.tool, 50, 50);
+    expect(h.commits).toHaveLength(0);
+    expect(h.capacityErrors).toHaveLength(0);
+    // A refining stroke adds nothing, so the limit does not apply.
+    const refining = harness({ target: target(), canAdd: false });
+    setUnchanged(refining, true);
+    down(refining.tool, 110, 80);
+    refining.tool.onAnnotationsReplace()();
+    up(refining.tool, 110, 80);
+    expect(refining.commits).toHaveLength(1);
+  });
+
   it('discards it when the target did not, or the host cannot say', () => {
     for (const unchanged of [false, undefined]) {
       const h = harness({ target: target() });
