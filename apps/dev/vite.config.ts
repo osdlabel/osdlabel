@@ -26,10 +26,18 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
+    alias: [
       // During development, resolve the library from its TypeScript source
       // so Vite's HMR picks up changes immediately without a tsc rebuild.
-      osdlabel: resolve(__dirname, '../../packages/osdlabel/src/index.ts'),
-    },
+      {
+        find: /^osdlabel$/,
+        replacement: resolve(__dirname, '../../packages/osdlabel/src/index.ts'),
+      },
+      // Its subpaths too: a bare string key would append them to `index.ts`.
+      {
+        find: /^osdlabel\/(.+)$/,
+        replacement: `${resolve(__dirname, '../../packages/osdlabel/src')}/$1.ts`,
+      },
+    ],
   },
 });

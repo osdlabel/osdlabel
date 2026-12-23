@@ -38,6 +38,8 @@ export function createActions(
    */
   getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
     undefined,
+  /** Runs the write that replaces every annotation (`loadAnnotations`). */
+  replaceAnnotations: (write: () => void) => void = (write) => write(),
 ) {
   /**
    * The host function, called untracked: an action called from a host's
@@ -240,11 +242,20 @@ export function createActions(
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
-    setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),
-      ),
-    );
+    replaceAnnotations(() => {
+      setAnnotationState(
+        produce((draft) =>
+          applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),
+        ),
+      );
+      // A selection naming nothing loaded would come alive again if a later
+      // load brought its id back. After the load, not before: at a context's
+      // limit the brush is enabled only by the selection.
+      const selected = untrack(() => uiState.selectedAnnotationId);
+      if (selected !== null && !Object.values(byImage).some((m) => Object.hasOwn(m, selected))) {
+        setSelectedAnnotation(null);
+      }
+    });
   }
 
   function rotateActiveImageCW(): void {

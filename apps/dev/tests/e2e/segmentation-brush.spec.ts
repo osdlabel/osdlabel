@@ -268,6 +268,22 @@ test.describe('Segmentation brush', () => {
     // `fill` sets the slider's value and fires its input event; the mouse stays put.
     await radius.fill('40');
     await expect.poll(ringRadius).toBe(40);
+
+    // As a mouse does it: over the slider, so off the image. The ring shows
+    // each size where the pointer left, then goes until the pointer is back.
+    const slider = (await radius.boundingBox())!;
+    const y = slider.y + slider.height / 2;
+    await page.mouse.move(slider.x + slider.width * 0.3, y, { steps: 5 });
+    await expect.poll(ringRadius).toBe(null);
+    await page.mouse.down();
+    await page.mouse.move(slider.x + slider.width * 0.6, y, { steps: 5 });
+    const size = Number(await radius.inputValue());
+    expect(size).toBeGreaterThan(40);
+    await expect.poll(ringRadius).toBe(size);
+    await page.mouse.up();
+    await expect.poll(ringRadius).toBe(null);
+    await page.mouse.move(box.x + 220, box.y + 160);
+    await expect.poll(ringRadius).toBe(size);
   });
 
   test('exports painted masks as COCO RLE from the demo toolbar', async ({ page }) => {
@@ -324,8 +340,8 @@ test.describe('Segmentation brush', () => {
     await page.getByTestId('tool-segmentationBrush').click();
 
     // Resizing while painting is a routine gesture. It must not tear the tool
-    // down: `deactivate()` cancels the open stroke, and everything painted so
-    // far would be discarded with no feedback.
+    // down: `deactivate()` ends the open stroke, and the rest of the drag
+    // would paint nothing.
     await page.mouse.move(box.x + 200, box.y + 160);
     await page.mouse.down();
     await page.mouse.move(box.x + 240, box.y + 160, { steps: 5 });
@@ -337,6 +353,48 @@ test.describe('Segmentation brush', () => {
     const annotations = await readAnnotations(page);
     expect(annotations).toHaveLength(1);
     expect(annotations[0]?.geometry.pixelCount ?? 0).toBeGreaterThan(0);
+  });
+
+  test('the cursor ring leaves with the pointer and returns with it', async ({ page }) => {
+    const box = await page.locator('canvas.upper-canvas').boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const ringShown = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('.openseadragon-canvas') as
+          | (Element & {
+              __osdOverlay?: {
+                canvas: { getObjects(): { type: string; id?: string; visible: boolean }[] };
+              };
+            })
+          | null;
+        if (!el?.__osdOverlay) throw new Error('test hooks not installed');
+        const rings = el.__osdOverlay.canvas
+          .getObjects()
+          .filter((o) => o.type === 'circle' && o.id === undefined);
+        if (rings.length !== 1) throw new Error(`${rings.length} rings on the canvas`);
+        return rings[0]!.visible;
+      });
+
+    await page.getByTestId('tool-segmentationBrush').click();
+    await page.mouse.move(box.x + 200, box.y + 160, { steps: 3 });
+    expect(await ringShown()).toBe(true);
+    // Up to the toolbar, as to pick a radius.
+    const radius = (await page.getByTestId('brush-radius').boundingBox())!;
+    await page.mouse.move(radius.x + 5, radius.y + 5, { steps: 5 });
+    expect(await ringShown()).toBe(false);
+    await page.mouse.move(box.x + 200, box.y + 160, { steps: 3 });
+    expect(await ringShown()).toBe(true);
+
+    // A stroke dragged off the image and released there: the stroke is whole
+    // and no ring is left behind.
+    await page.mouse.down();
+    await page.mouse.move(radius.x + 5, radius.y + 5, { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.move(radius.x + 15, radius.y + 5);
+    await expect.poll(ringShown).toBe(false);
+    const annotations = await readAnnotations(page);
+    expect(annotations).toHaveLength(1);
+    expect(annotations[0]!.geometry.height!).toBeGreaterThanOrEqual(160);
   });
 
   test('dims the other masks while one is selected', async ({ page }) => {

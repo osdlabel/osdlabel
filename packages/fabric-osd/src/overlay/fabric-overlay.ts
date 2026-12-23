@@ -13,6 +13,7 @@ import { observeDevicePixelRatio, syncFabricDevicePixelRatio } from './device-pi
 import {
   POINTER_DOWN,
   POINTER_MOVE,
+  POINTER_OUT,
   POINTER_UP,
   POINTER_CANCEL,
   LOST_POINTER_CAPTURE,
@@ -863,7 +864,12 @@ export class FabricOverlay {
    * `apps/docs/src/content/docs/guides/osd-fabric-integration.md`. See #175.
    */
   private _forwardToFabric(
-    type: typeof POINTER_DOWN | typeof POINTER_MOVE | typeof POINTER_UP | typeof POINTER_CANCEL,
+    type:
+      | typeof POINTER_DOWN
+      | typeof POINTER_MOVE
+      | typeof POINTER_UP
+      | typeof POINTER_OUT
+      | typeof POINTER_CANCEL,
     originalEvent: ForwardedPointerFields,
     /**
      * The sequence to stamp on the dispatched event, passed by the one caller
@@ -892,8 +898,9 @@ export class FabricOverlay {
       // Withholding the press costs Fabric nothing: it binds `pointerdown` on
       // the upper canvas itself, so the event arrives AT_TARGET. See the
       // doc comment above for why the move must still bubble and the release
-      // must start above the tracker's element.
-      const bubbles = type !== POINTER_DOWN;
+      // must start above the tracker's element. An out is Fabric's alone too:
+      // it listens on the upper canvas, and the real one is OSD's already.
+      const bubbles = type !== POINTER_DOWN && type !== POINTER_OUT;
       const target =
         type === POINTER_UP ? (this._fabricContainer.parentElement ?? upperCanvas) : upperCanvas;
       const syntheticEvent = new PointerEvent(type, {
@@ -1656,6 +1663,14 @@ export class FabricOverlay {
         const press = this._pendingPress;
         if (press !== null && press.pointerId !== originalEvent.pointerId) return;
         this._releasePress(originalEvent);
+      },
+
+      leaveHandler: (event: OpenSeadragon.MouseTrackerEvent) => {
+        // The upper canvas takes no pointer events of its own, so Fabric never
+        // hears the pointer leave and the brush's ring stayed where it did
+        // (#239). Paint mode only: no other mode draws a cursor to take down.
+        if (this._forwarding || this._mode !== 'paint') return;
+        this._forwardToFabric(POINTER_OUT, event.originalEvent as PointerEvent);
       },
 
       scrollHandler: (event: OpenSeadragon.MouseTrackerEvent) => {

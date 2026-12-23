@@ -1,0 +1,32 @@
+import { defineConfig } from 'vitest/config';
+import solidPlugin from 'vite-plugin-solid';
+import { fileURLToPath } from 'node:url';
+
+const solid = (path: string) =>
+  fileURLToPath(new URL(`./node_modules/solid-js/${path}`, import.meta.url));
+
+/**
+ * The teardown tests again, against Solid's production build. Its components
+ * have no owner of their own, so an unmount cleans up in another order than in
+ * the development build the main config resolves (#239). The test file checks
+ * that this config got the build it asks for.
+ */
+export default defineConfig({
+  plugins: [solidPlugin({ dev: false })],
+  resolve: {
+    // By file: vitest resolves the `development` condition whatever is asked.
+    alias: [
+      { find: /^solid-js$/, replacement: solid('dist/solid.js') },
+      { find: /^solid-js\/web$/, replacement: solid('web/dist/web.js') },
+      { find: /^solid-js\/store$/, replacement: solid('store/dist/store.js') },
+    ],
+  },
+  test: {
+    server: { deps: { inline: [/solid-js/] } },
+    env: { VITE_SOLID_BUILD: 'production' },
+    environment: 'jsdom',
+    globals: true,
+    include: ['tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts'],
+    setupFiles: ['./tests/setup.ts'],
+  },
+});

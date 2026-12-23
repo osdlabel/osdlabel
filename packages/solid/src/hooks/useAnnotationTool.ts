@@ -1,4 +1,4 @@
-import { createEffect, createMemo, onCleanup, untrack } from 'solid-js';
+import { createEffect, createMemo, onCleanup, untrack, useContext } from 'solid-js';
 import type { FabricObject } from 'fabric';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationTool, AddAnnotationParams } from '@osdlabel/fabric-annotations';
@@ -18,8 +18,10 @@ import {
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
+import { retireTool } from 'osdlabel/annotator-lifecycle';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
+import { LifecycleContext } from '../state/lifecycle-context.js';
 
 interface FabricPointerEvent {
   readonly e: MouseEvent | PointerEvent | TouchEvent;
@@ -40,6 +42,7 @@ export function useAnnotationTool(
   cell?: { readonly seedMaskObject?: (seed: MaskObjectSeed) => void },
 ) {
   const annotator = useAnnotator();
+  const lifecycle = useContext(LifecycleContext);
   const {
     uiState,
     contextState,
@@ -249,11 +252,11 @@ export function useAnnotationTool(
     // Untracked: a tool may read its config accessors during `activate` (the
     // brush sizes its cursor ring from `uiState.brushRadius`), and anything
     // read here becomes a dependency of this effect. That turned a radius
-    // change into a full teardown — `onCleanup` → `deactivate()` → `cancel()`
-    // — which silently discards a stroke in progress. Resizing mid-stroke is
-    // a routine painting gesture, so the whole stroke vanished with no
-    // feedback. React is immune only because it reads through refs; this is
-    // the structural equivalent.
+    // change into a full teardown — `onCleanup` → `deactivate()` — which ends
+    // a stroke in progress. Resizing mid-stroke is a routine painting gesture,
+    // so the stroke stopped there while the button was still down. React is
+    // immune only because it reads through refs; this is the structural
+    // equivalent.
     untrack(() => tool.activate(ov, imgId, callbacks, shortcuts));
 
     const keyHandler = (e: KeyboardEvent) => tool!.onKeyDown(e);
@@ -316,6 +319,9 @@ export function useAnnotationTool(
       tool.onPointerCancel?.(e, pressSeq);
     });
 
+    // Lets the brush judge its open stroke against what is loaded.
+    const unsubscribeReplace = lifecycle.onAnnotationsReplace(() => tool.onAnnotationsReplace?.());
+
     ov.canvas.on('mouse:down', handleDown);
     ov.canvas.on('mouse:move', handleMove);
     ov.canvas.on('mouse:up', handleUp);
@@ -326,12 +332,11 @@ export function useAnnotationTool(
       }
       unsubscribeDoubleClick();
       unsubscribePointerCancel();
+      unsubscribeReplace();
       ov.canvas.off('mouse:down', handleDown);
       ov.canvas.off('mouse:move', handleMove);
       ov.canvas.off('mouse:up', handleUp);
-      if (tool) {
-        tool.deactivate();
-      }
+      retireTool(tool, lifecycle);
     });
   });
 }

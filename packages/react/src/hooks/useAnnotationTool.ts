@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import type { FabricObject } from 'fabric';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationTool, AddAnnotationParams } from '@osdlabel/fabric-annotations';
@@ -18,8 +18,10 @@ import {
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
+import { retireTool } from 'osdlabel/annotator-lifecycle';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
+import { LifecycleContext } from '../state/lifecycle-context.js';
 
 interface FabricPointerEvent {
   readonly e: MouseEvent | PointerEvent | TouchEvent;
@@ -51,6 +53,8 @@ export function useAnnotationTool(
     vertexMarkerOptions,
     brushOptions,
   } = useAnnotator();
+
+  const lifecycle = useContext(LifecycleContext);
 
   // Read per stroke through a ref, as Solid reads them per stroke through its
   // getters: the selected tint and the capacity callback must not be
@@ -298,6 +302,9 @@ export function useAnnotationTool(
       tool.onPointerCancel?.(e, pressSeq);
     });
 
+    // Lets the brush judge its open stroke against what is loaded.
+    const unsubscribeReplace = lifecycle.onAnnotationsReplace(() => tool.onAnnotationsReplace?.());
+
     overlay.canvas.on('mouse:down', handleDown);
     overlay.canvas.on('mouse:move', handleMove);
     overlay.canvas.on('mouse:up', handleUp);
@@ -308,10 +315,11 @@ export function useAnnotationTool(
       }
       unsubscribeDoubleClick();
       unsubscribePointerCancel();
+      unsubscribeReplace();
       overlay.canvas.off('mouse:down', handleDown);
       overlay.canvas.off('mouse:move', handleMove);
       overlay.canvas.off('mouse:up', handleUp);
-      tool.deactivate();
+      retireTool(tool, lifecycle);
     };
   }, [
     overlay,
@@ -326,5 +334,6 @@ export function useAnnotationTool(
     actions,
     store,
     activeToolKeyHandlerRef,
+    lifecycle,
   ]);
 }

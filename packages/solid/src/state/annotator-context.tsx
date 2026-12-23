@@ -3,7 +3,10 @@ import {
   useContext,
   createEffect,
   createMemo,
+  createRenderEffect,
+  onCleanup,
   on,
+  untrack,
   type JSX,
   type Accessor,
 } from 'solid-js';
@@ -35,6 +38,8 @@ import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
+import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
+import { LifecycleContext } from './lifecycle-context.js';
 import { shallowEqual } from './shallow-equal.js';
 
 export interface ActiveToolKeyHandlerRef {
@@ -127,7 +132,18 @@ export interface AnnotatorProviderProps {
   readonly children: JSX.Element;
   /** Pre-existing annotations to load on mount */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
-  /** Called when annotation state changes (after initial mount) */
+  /**
+   * Called when annotation state changes (after initial mount).
+   *
+   * Not told which document the annotations belong to, so do not read a value
+   * that moves (`currentDocId`) in here. A brush stroke still open when a cell
+   * gets another image is committed then, to the image it was painted on: a
+   * host that points itself at the next document, reassigns the image and only
+   * then loads would be called with the old document's annotations while
+   * already on the next one. Either mount one annotator per document (a `key`
+   * in React, a keyed `<Show>` in Solid) and capture its id at mount, or call
+   * `actions.loadAnnotations` before reassigning images.
+   */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   /** Called when constraint status changes (after initial mount) */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
@@ -230,6 +246,27 @@ export interface AnnotatorProviderProps {
 }
 
 export function AnnotatorProvider(props: AnnotatorProviderProps) {
+  // Whatever unmounts the annotator, the tools under it must find it marked
+  // before they are cleaned up. A component has no owner of its own in Solid's
+  // production build, so its `onCleanup` runs with the host's, after the
+  // children in an ordinary update and before them in a transition. But the
+  // computations it creates are always cleaned up in order: last to first in
+  // an ordinary update or a root's disposal, first to last when a transition
+  // lands. So one marker is created before everything else here and another
+  // after everything else, and one of the two always comes before the children.
+  //
+  // One case escapes: a cell removed in a transition still pending when a
+  // second one removes the annotator. Solid cleans the cell up on its own,
+  // ahead of both markers, so its open stroke is committed to the dying store
+  // and a brush callback such as `onCoarsen` can run. `onAnnotationsChange`
+  // does not.
+  const lifecycle = createAnnotatorLifecycle();
+  const markUnmounting = () =>
+    onCleanup(() => {
+      lifecycle.unmounting = true;
+    });
+  createRenderEffect(markUnmounting);
+
   const { state: annotationState, setState: setAnnotationState } = createAnnotationStore();
   const { state: uiState, setState: setUIState } = createUIStore();
   const { state: contextState, setState: setContextState } = createContextStore();
@@ -242,6 +279,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     uiState,
     annotationState,
     (imageId) => props.getInitialCellTransform?.(imageId),
+    // Untracked: the brush reads its target back from the store in here, and a
+    // host may load from an effect of its own.
+    (write) => untrack(() => lifecycle.replaceAnnotations(write)),
   );
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
   const constraintStatus = createConstraintStatus(
@@ -394,16 +434,21 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     },
   };
 
-  return (
+  const view = (
     <AnnotatorContext.Provider value={value}>
-      <KeyboardHandler
-        shortcuts={mergedShortcuts}
-        activeToolKeyHandlerRef={activeToolKeyHandlerRef}
-        shouldSkipTargetPredicate={props.shouldSkipKeyboardShortcutPredicate}
-      />
-      {props.children}
+      <LifecycleContext.Provider value={lifecycle}>
+        <KeyboardHandler
+          shortcuts={mergedShortcuts}
+          activeToolKeyHandlerRef={activeToolKeyHandlerRef}
+          shouldSkipTargetPredicate={props.shouldSkipKeyboardShortcutPredicate}
+        />
+        {props.children}
+      </LifecycleContext.Provider>
     </AnnotatorContext.Provider>
   );
+  // The second marker; see the top.
+  createRenderEffect(markUnmounting);
+  return view;
 }
 
 export function useAnnotator() {

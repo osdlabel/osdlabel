@@ -61,7 +61,7 @@ const PAYLOAD_FIELDS = [
 ] as const;
 
 /** Whether two mask envelopes hold the same payload, field for field. */
-function samePayload(a: unknown, b: unknown): boolean {
+export function sameMaskPayload(a: unknown, b: unknown): boolean {
   if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
   const left = a as { format?: unknown; data?: Record<string, unknown> };
   const right = b as { format?: unknown; data?: Record<string, unknown> };
@@ -108,7 +108,7 @@ export class MaskObjectCache {
       return undefined;
     }
     if (entry.raw === annotation.rawAnnotationData) return entry.object;
-    if (entry.seeded && samePayload(entry.raw, annotation.rawAnnotationData)) {
+    if (entry.seeded && sameMaskPayload(entry.raw, annotation.rawAnnotationData)) {
       entry.raw = annotation.rawAnnotationData;
       entry.seeded = false;
       return entry.object;

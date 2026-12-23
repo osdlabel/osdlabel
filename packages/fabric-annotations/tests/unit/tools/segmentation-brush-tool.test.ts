@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { FabricImage, FabricObject, Rect } from 'fabric';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId } from '@osdlabel/annotation-context';
@@ -531,6 +531,223 @@ describe('SegmentationBrushTool: cancelling', () => {
     move(cancelled.tool, 70, 50);
     cancelled.tool.cancel();
     expect(cancelled.objects.filter((o) => o.type === 'image')).toHaveLength(0);
+  });
+});
+
+describe('SegmentationBrushTool: deactivated mid-stroke (#239)', () => {
+  // What a tool, context, cell or grid change does to the brush: the host
+  // deactivates it with the button still down. The stroke is finished pixels,
+  // so it is committed as its release would have committed it.
+  it('commits a stroke that creates a mask, and takes its preview down', () => {
+    const h = harness();
+    down(h.tool, 50, 50);
+    move(h.tool, 70, 50);
+    h.tool.deactivate();
+
+    expect(h.commits).toHaveLength(1);
+    const commit = h.commits[0]!;
+    expect(commit.annotationId).toBeNull();
+    expect(commit.imageId).toBe(imageId);
+    expect(commit.contextId).toBe(contextId);
+    const released = harness();
+    down(released.tool, 50, 50);
+    move(released.tool, 70, 50);
+    up(released.tool, 70, 50);
+    expect(snapshotPixelCount(commit.snapshot)).toBe(
+      snapshotPixelCount(released.commits[0]!.snapshot),
+    );
+    // Neither the preview nor the ring is left behind.
+    expect(h.objects).toHaveLength(0);
+
+    // The release that follows reaches a tool with nothing left to commit.
+    up(h.tool, 70, 50);
+    expect(h.commits).toHaveLength(1);
+  });
+
+  it('commits a refining stroke into its mask', () => {
+    const snapshot = paintedSnapshot();
+    const h = harness({ target: { annotationId: createAnnotationId('mask-1'), snapshot } });
+    down(h.tool, 110, 80);
+    move(h.tool, 130, 80);
+    h.tool.deactivate();
+
+    expect(h.commits).toHaveLength(1);
+    expect(h.commits[0]!.annotationId).toBe('mask-1');
+    expect(snapshotPixelCount(h.commits[0]!.snapshot)).toBeGreaterThan(
+      snapshotPixelCount(snapshot),
+    );
+  });
+
+  it('commits nothing when no stroke is open, or the open one changed no cell', () => {
+    const idle = harness();
+    down(idle.tool, 50, 50);
+    up(idle.tool, 50, 50);
+    idle.tool.deactivate();
+    expect(idle.commits).toHaveLength(1);
+
+    const unchanged = harness({
+      target: { annotationId: createAnnotationId('mask-1'), snapshot: paintedSnapshot() },
+    });
+    down(unchanged.tool, 100, 80);
+    unchanged.tool.deactivate();
+    expect(unchanged.commits).toHaveLength(0);
+  });
+
+  it('commits nothing after a cancelled press or Escape, which discard the stroke', () => {
+    for (const discard of [
+      (h: Harness) => h.tool.onPointerCancel({} as PointerEvent, 1),
+      (h: Harness) => h.tool.onKeyDown({ key: 'Escape' } as KeyboardEvent),
+    ]) {
+      const h = harness();
+      down(h.tool, 50, 50);
+      move(h.tool, 70, 50);
+      discard(h);
+      h.tool.deactivate();
+      expect(h.commits).toHaveLength(0);
+    }
+  });
+
+  it('is torn down even when the host fails to store the stroke', () => {
+    const h = harness({
+      onCommit: () => {
+        throw new Error('store refused');
+      },
+    });
+    down(h.tool, 50, 50);
+    expect(() => h.tool.deactivate()).toThrow('store refused');
+    expect(h.objects).toHaveLength(0);
+    // Deactivated: a press does nothing.
+    down(h.tool, 90, 90);
+    up(h.tool, 90, 90);
+    expect(h.commits).toHaveLength(1);
+  });
+
+  it('is torn down even when the host throws on being told of a refused stroke', () => {
+    // The stroke #243 Q1 refuses at its end: coarsened, its target is empty.
+    const buffer = new BoundedDenseMaskBuffer({ imageWidth: 100, imageHeight: 100 });
+    buffer.set(10, 10, 1);
+    buffer.set(60, 60, 1);
+    const existing = committedObject('sparse');
+    const h = harness({
+      imageSize: { width: 100, height: 100 },
+      maxCells: 2_700,
+      radius: 1.5,
+      maxDownsample: 4,
+      target: { annotationId: createAnnotationId('sparse'), snapshot: buffer.raster() },
+      existingObjects: [existing],
+      viewport: { zoom: 1 / 8, width: 800, height: 800 },
+    });
+    const { config } = h.tool as unknown as {
+      config: { onCapacityExceeded: (error: BrushCapacityError) => void };
+    };
+    config.onCapacityExceeded = () => {
+      throw new Error('host callback failed');
+    };
+    down(h.tool, -1, 50);
+    expect(() => h.tool.deactivate()).toThrow('host callback failed');
+    expect(h.objects).toEqual([existing]);
+    expect(existing.visible).toBe(true);
+  });
+});
+
+describe('SegmentationBrushTool: annotations replaced mid-stroke (#239)', () => {
+  const setUnchanged = (h: Harness, value: boolean) => {
+    (
+      h.tool as unknown as { config: { isTargetUnchanged: () => boolean } }
+    ).config.isTargetUnchanged = () => value;
+  };
+  const target = () => ({
+    annotationId: createAnnotationId('mask-1'),
+    snapshot: paintedSnapshot(),
+  });
+
+  it('keeps a stroke whose target came through, and hides the object rebuilt for it', () => {
+    const before = committedObject('mask-1');
+    const h = harness({ target: target(), existingObjects: [before] });
+    setUnchanged(h, true);
+    down(h.tool, 110, 80);
+    h.tool.onAnnotationsReplace()();
+    // The rebuild that follows a load.
+    const after = committedObject('mask-1');
+    h.objects.splice(h.objects.indexOf(before), 1, after);
+    h.render();
+    expect(after.visible).toBe(false);
+    up(h.tool, 110, 80);
+    expect(h.commits).toHaveLength(1);
+    expect(after.visible).toBe(true);
+  });
+
+  it('takes a lost release for the release, under the same rule', () => {
+    const noticed: ((h: Harness) => void)[] = [
+      // The next move has no button down.
+      (h) => h.tool.onPointerMove({ buttons: 0 } as PointerEvent, { x: 120, y: 80 }),
+      // The next press.
+      (h) => down(h.tool, 200, 200),
+    ];
+    for (const notice of noticed) {
+      const kept = harness({ target: target() });
+      setUnchanged(kept, true);
+      down(kept.tool, 110, 80);
+      kept.tool.onAnnotationsReplace()();
+      notice(kept);
+      expect(kept.commits).toHaveLength(1);
+      expect(kept.commits[0]!.annotationId).toBe('mask-1');
+
+      const dropped = harness({ target: target() });
+      setUnchanged(dropped, false);
+      down(dropped.tool, 110, 80);
+      dropped.tool.onAnnotationsReplace()();
+      notice(dropped);
+      expect(dropped.commits).toHaveLength(0);
+    }
+  });
+
+  it('refuses a new mask at the release when the load filled the limit', () => {
+    const options = { canAdd: true };
+    const h = harness();
+    vi.spyOn(h.callbacks, 'canAddAnnotation').mockImplementation(() => options.canAdd);
+    down(h.tool, 50, 50);
+    h.tool.onAnnotationsReplace()();
+    options.canAdd = false;
+    up(h.tool, 50, 50);
+    expect(h.commits).toHaveLength(0);
+    expect(h.capacityErrors).toHaveLength(0);
+    // A refining stroke adds nothing, so the limit does not apply.
+    const refining = harness({ target: target(), canAdd: false });
+    setUnchanged(refining, true);
+    down(refining.tool, 110, 80);
+    refining.tool.onAnnotationsReplace()();
+    up(refining.tool, 110, 80);
+    expect(refining.commits).toHaveLength(1);
+  });
+
+  it('discards it when the target did not, or the host cannot say', () => {
+    for (const unchanged of [false, undefined]) {
+      const h = harness({ target: target() });
+      if (unchanged !== undefined) setUnchanged(h, unchanged);
+      down(h.tool, 110, 80);
+      h.tool.onAnnotationsReplace()();
+      up(h.tool, 110, 80);
+      expect(h.commits).toHaveLength(0);
+    }
+  });
+
+  it('discards on being deactivated from the replacement on, but not the next stroke', () => {
+    const during = harness();
+    down(during.tool, 50, 50);
+    const settle = during.tool.onAnnotationsReplace();
+    // The replacement itself can switch the brush off.
+    during.tool.deactivate();
+    settle();
+    expect(during.commits).toHaveLength(0);
+
+    const next = harness();
+    down(next.tool, 50, 50);
+    next.tool.onAnnotationsReplace()();
+    up(next.tool, 50, 50);
+    down(next.tool, 90, 50);
+    next.tool.deactivate();
+    expect(next.commits).toHaveLength(2);
   });
 });
 
@@ -1293,6 +1510,161 @@ describe('the cursor ring', () => {
     radius = 30;
     h.render();
     expect(cursorOf(h)).toMatchObject({ radius: 30, left: 100, top: 100, visible: true });
+  });
+});
+
+describe('the cursor ring when the pointer leaves the canvas (#239)', () => {
+  const cursorOf = (h: Harness) => h.objects.find((o) => o.type === 'circle');
+  /** Fires Fabric's `mouse:out` at the tool's listener. */
+  const out = (h: Harness, type: string, pointerId?: number) => {
+    const listener = h.canvas.on.mock.calls.find(([event]) => event === 'mouse:out')?.[1] as
+      | ((opt: { e: Partial<PointerEvent> }) => void)
+      | undefined;
+    expect(listener).toBeDefined();
+    listener!({ e: { type, ...(pointerId !== undefined ? { pointerId } : {}) } });
+  };
+
+  it('is hidden, and shown again by the next move', () => {
+    const h = harness();
+    move(h.tool, 50, 50);
+    expect(cursorOf(h)?.visible).toBe(true);
+    out(h, 'pointerout');
+    expect(cursorOf(h)?.visible).toBe(false);
+
+    // Nothing brings it back while the pointer is away: a zoom, a resize key.
+    h.setZoom(2);
+    h.render();
+    h.tool.onKeyDown({ key: ']' } as KeyboardEvent);
+    expect(cursorOf(h)?.visible).toBe(false);
+
+    move(h.tool, 60, 50);
+    expect(cursorOf(h)?.visible).toBe(true);
+  });
+
+  it('takes down the outline of cells shown in its place on a coarse mask', () => {
+    const h = harness({ peekTarget: () => ({ downsample: 4 }) });
+    move(h.tool, 50, 50);
+    expect(h.objects.some((o) => o.type === 'path')).toBe(true);
+    out(h, 'pointerout');
+    expect(h.objects.some((o) => o.type === 'path')).toBe(false);
+  });
+
+  it('stays when the pointer only leaves an object on the canvas', () => {
+    const h = harness();
+    move(h.tool, 50, 50);
+    out(h, 'pointermove');
+    expect(cursorOf(h)?.visible).toBe(true);
+  });
+
+  it('leaves the stroke going, and stays when another pointer leaves', () => {
+    const h = harness();
+    h.tool.onPointerDown({ altKey: false, pointerId: 1 } as PointerEvent, { x: 50, y: 50 });
+    out(h, 'pointerout', 2);
+    expect(cursorOf(h)?.visible).toBe(true);
+    out(h, 'pointerout', 1);
+    expect(cursorOf(h)?.visible).toBe(false);
+    h.tool.onPointerUp({ pointerId: 1 } as PointerEvent, { x: 50, y: 50 });
+    expect(h.commits).toHaveLength(1);
+  });
+
+  describe('and the radius changes meanwhile, as on the slider', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    /** A ring at (50, 50) whose pointer has left, and a radius to change. */
+    function away() {
+      const h = harness();
+      let radius = 5;
+      (h.tool as unknown as { config: { getBrushRadius: () => number } }).config.getBrushRadius =
+        () => radius;
+      move(h.tool, 50, 50);
+      out(h, 'pointerout');
+      return {
+        h,
+        /** What the slider does: a new radius, and the host asks for a render. */
+        resize: (next: number) => {
+          radius = next;
+          h.render();
+        },
+        shown: () => cursorOf(h)?.visible,
+      };
+    }
+
+    it('shows it where the pointer left, until shortly after the last change', () => {
+      const { h, resize, shown } = away();
+      h.render();
+      expect(shown()).toBe(false);
+
+      resize(20);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 20, left: 50, top: 50 });
+      vi.advanceTimersByTime(700);
+      resize(30);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 30 });
+      vi.advanceTimersByTime(700);
+      expect(shown()).toBe(true);
+      vi.advanceTimersByTime(200);
+      expect(shown()).toBe(false);
+
+      // A render alone does not bring it back; another change does.
+      h.render();
+      expect(shown()).toBe(false);
+      resize(40);
+      expect(shown()).toBe(true);
+    });
+
+    it('follows the pointer once it is back, with no timer to hide it', () => {
+      const { h, resize } = away();
+      resize(20);
+      move(h.tool, 90, 60);
+      vi.advanceTimersByTime(5_000);
+      expect(cursorOf(h)).toMatchObject({ visible: true, radius: 20, left: 90, top: 60 });
+    });
+
+    it('is not shown before the pointer was ever on the image, nor after a finger lifted', () => {
+      const h = harness();
+      out(h, 'pointerout');
+      h.render();
+      expect(cursorOf(h)?.visible).toBe(false);
+
+      const { h: touch, resize, shown } = away();
+      move(touch.tool, 50, 50);
+      touch.tool.onPointerUp({ pointerType: 'touch' } as PointerEvent, { x: 50, y: 50 });
+      out(touch, 'pointerout');
+      resize(20);
+      expect(shown()).toBe(false);
+    });
+
+    it('is not shown after a cancelled press', () => {
+      const { h, resize, shown } = away();
+      down(h.tool, 50, 50);
+      h.tool.onPointerCancel({} as PointerEvent, 1);
+      out(h, 'pointerout');
+      resize(20);
+      expect(shown()).toBe(false);
+
+      const showing = away();
+      showing.resize(20);
+      showing.h.tool.onPointerCancel({} as PointerEvent, 1);
+      expect(showing.shown()).toBe(false);
+      showing.resize(30);
+      expect(showing.shown()).toBe(false);
+    });
+
+    it('leaves no timer behind when the tool is deactivated', () => {
+      const { h, resize } = away();
+      resize(20);
+      expect(vi.getTimerCount()).toBe(1);
+      h.tool.deactivate();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(h.objects).toHaveLength(0);
+    });
+  });
+
+  it('stops listening when the tool is deactivated', () => {
+    const h = harness();
+    const listener = h.canvas.on.mock.calls.find(([event]) => event === 'mouse:out')?.[1];
+    h.tool.deactivate();
+    expect(h.canvas.off).toHaveBeenCalledWith('mouse:out', listener);
   });
 });
 

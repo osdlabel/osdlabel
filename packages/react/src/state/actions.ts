@@ -40,10 +40,16 @@ export function createActions(
    * `gridAssignments`, a reset cannot find the active cell's image and returns
    * it to the default; without `gridAssignments`, `gridColumns` and `gridRows`,
    * a resize passes no initial transforms for the cells it restores; without
-   * `brushRadius`, the brush resize shortcuts step from `DEFAULT_BRUSH_RADIUS`.
+   * `brushRadius`, the brush resize shortcuts step from `DEFAULT_BRUSH_RADIUS`;
+   * without `selectedAnnotationId`, a load leaves the selection as it is.
    */
   getUIState: () => Pick<UIState, 'activeCellIndex'> &
-    Partial<Pick<UIState, 'gridAssignments' | 'gridColumns' | 'gridRows' | 'brushRadius'>>,
+    Partial<
+      Pick<
+        UIState,
+        'gridAssignments' | 'gridColumns' | 'gridRows' | 'brushRadius' | 'selectedAnnotationId'
+      >
+    >,
   getAnnotationState: () => AnnotationState<OsdFields>,
   /**
    * The host's `getInitialCellTransform`, read on every call so a later prop
@@ -51,6 +57,8 @@ export function createActions(
    */
   getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined = () =>
     undefined,
+  /** Runs the write that replaces every annotation (`loadAnnotations`). */
+  replaceAnnotations: (write: () => void) => void = (write) => write(),
 ) {
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, getContextState())) return;
@@ -183,7 +191,16 @@ export function createActions(
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
-    dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
+    replaceAnnotations(() => {
+      dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
+      // A selection naming nothing loaded would come alive again if a later
+      // load brought its id back. After the load, not before: at a context's
+      // limit the brush is enabled only by the selection.
+      const selected = getUIState().selectedAnnotationId ?? null;
+      if (selected !== null && !Object.values(byImage).some((m) => Object.hasOwn(m, selected))) {
+        setSelectedAnnotation(null);
+      }
+    });
   }
 
   function rotateActiveImageCW(): void {
