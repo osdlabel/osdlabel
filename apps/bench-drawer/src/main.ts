@@ -5,6 +5,7 @@ import { getFabricOptions } from '@osdlabel/fabric-annotations';
 import { FabricOverlay } from '@osdlabel/fabric-osd';
 import { DEFAULT_VIEWER_OPTIONS, openImage } from '@osdlabel/osd-helper';
 import { createImageId } from '@osdlabel/viewer-api';
+import { fieldLayout } from './annotation-field.js';
 import { chooseZooms, coldZoomStops, fillStops, poseAt, zoomBetween } from './trajectory.js';
 import type { Gesture, Pose, Scene } from './trajectory.js';
 
@@ -18,6 +19,10 @@ export interface RunConfig {
   readonly drawer: 'canvas' | 'webgl';
   readonly cells: number;
   readonly overlay: boolean;
+  /** Annotations per cell, or null for the standard six; see `addAnnotations`. */
+  readonly annotations: number | null;
+  /** Fabric's per-object cache: forced on or off, or as the library sets it. */
+  readonly objectCaching: 'library' | 'on' | 'off';
   readonly dzi: string;
   readonly crossOrigin: boolean;
   readonly durationMs: number;
@@ -37,6 +42,8 @@ interface Samples {
   readonly overlay: number[];
   /** Tiles handed to the drawer, summed over the cells. */
   readonly tiles: number[];
+  /** Fabric object caches redrawn, summed over the cells. */
+  readonly cacheRedraws: number[];
   /** `draw()` calls: one per cell per frame, less the first frame, which repeats a pose. */
   draws: number;
   /** Tiles that finished loading during the stretch. Near 0 when warm. */
@@ -77,7 +84,15 @@ interface Cell {
 }
 
 /** Accumulated since the last frame callback; see `record`. */
-const pending = { draw: 0, overlay: 0, tiles: 0, draws: 0, tilesLoaded: 0, uploadMs: 0 };
+const pending = {
+  draw: 0,
+  overlay: 0,
+  tiles: 0,
+  draws: 0,
+  tilesLoaded: 0,
+  uploadMs: 0,
+  cacheRedraws: 0,
+};
 /** The first tile that failed to load; it invalidates the run. */
 let failure: string | null = null;
 
@@ -93,6 +108,7 @@ function resetPending(): void {
   pending.draws = 0;
   pending.tilesLoaded = 0;
   pending.uploadMs = 0;
+  pending.cacheRedraws = 0;
 }
 
 const nextFrame = (): Promise<number> => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -141,12 +157,46 @@ function instrument(viewer: OpenSeadragon.Viewer, drawer: DrawerInternals): void
   });
 }
 
-/** Six annotations: three sized for the overview zoom, three for the deep zoom. */
-function addAnnotations(
-  overlay: FabricOverlay,
+/** Counts each time an object is drawn into its own cache instead of the canvas. */
+function countCacheRedraws(objects: readonly FabricObject[]): void {
+  for (const obj of objects) {
+    obj.on('before:render', ({ ctx }) => {
+      if (ctx === obj._cacheContext) pending.cacheRedraws++;
+    });
+  }
+}
+
+/** `count` rectangles, 20-point polygons and points, spread over the pans' area. */
+function annotationField(
+  count: number,
   image: OpenSeadragon.TiledImage,
   scene: Scene,
-): void {
+): FabricObject[] {
+  const size = image.getContentSize();
+  return fieldLayout(count, scene, size.x).map((shape, i) => {
+    const options = getFabricOptions(
+      {
+        strokeColor: '#ff0000',
+        strokeWidth: 2,
+        fillColor: '#ff0000',
+        fillOpacity: 0.15,
+        opacity: 1,
+      },
+      `bench-${i}`,
+    );
+    switch (shape.kind) {
+      case 'rectangle':
+        return new Rect({ ...options, ...shape.at, width: shape.size, height: shape.size * 0.7 });
+      case 'polygon':
+        return new Polygon([...shape.points], options);
+      case 'point':
+        return new Circle({ ...options, ...shape.at, radius: 5 });
+    }
+  });
+}
+
+/** Six annotations: three sized for the overview zoom, three for the deep zoom. */
+function standardAnnotations(image: OpenSeadragon.TiledImage, scene: Scene): FabricObject[] {
   const size = image.getContentSize();
   const center = { x: scene.centerX * size.x, y: scene.centerY * size.x };
   const objects: FabricObject[] = [];
@@ -179,6 +229,23 @@ function addAnnotations(
         : new Line([center.x - u, center.y - u, center.x + u, center.y - u], options(2)),
     );
   }
+  return objects;
+}
+
+function addAnnotations(
+  overlay: FabricOverlay,
+  image: OpenSeadragon.TiledImage,
+  scene: Scene,
+  config: RunConfig,
+): void {
+  const objects =
+    config.annotations === null
+      ? standardAnnotations(image, scene)
+      : annotationField(config.annotations, image, scene);
+  if (config.objectCaching !== 'library') {
+    for (const obj of objects) obj.objectCaching = config.objectCaching === 'on';
+  }
+  countCacheRedraws(objects);
   overlay.canvas.add(...objects);
   overlay.setMode('navigation');
   overlay.sync();
@@ -252,6 +319,7 @@ async function record(
     draw: [],
     overlay: [],
     tiles: [],
+    cacheRedraws: [],
     draws: 0,
     tilesLoaded: 0,
     uploadMs: 0,
@@ -270,6 +338,7 @@ async function record(
     samples.draw.push(pending.draw);
     samples.overlay.push(pending.overlay);
     samples.tiles.push(pending.tiles);
+    samples.cacheRedraws.push(pending.cacheRedraws);
     samples.draws += pending.draws;
     samples.tilesLoaded += pending.tilesLoaded;
     samples.uploadMs += pending.uploadMs;
@@ -326,7 +395,7 @@ async function run(config: RunConfig): Promise<object> {
         sync();
         pending.overlay += performance.now() - start;
       };
-      addAnnotations(overlay, image, scene);
+      addAnnotations(overlay, image, scene, config);
     }
   }
   await settle(cells);
@@ -351,6 +420,7 @@ async function run(config: RunConfig): Promise<object> {
     draw: zoomIn.flatMap((s) => s.draw),
     overlay: zoomIn.flatMap((s) => s.overlay),
     tiles: zoomIn.flatMap((s) => s.tiles),
+    cacheRedraws: zoomIn.flatMap((s) => s.cacheRedraws),
     draws: zoomIn.reduce((a, s) => a + s.draws, 0),
     tilesLoaded: zoomIn.reduce((a, s) => a + s.tilesLoaded, 0),
     uploadMs: zoomIn.reduce((a, s) => a + s.uploadMs, 0),

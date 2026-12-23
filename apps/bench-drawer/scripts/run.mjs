@@ -24,6 +24,7 @@ const REPO_ROOT = path.resolve(APP_DIR, '..', '..');
 const DEFAULT_DZI = dziPath(DEFAULT_SLIDE.name);
 const GESTURES = ['pan-fast', 'pan-slow', 'zoom', 'pan-deep', 'pan-magnified'];
 const DRAWERS = ['canvas', 'webgl'];
+const CACHING = ['library', 'on', 'off'];
 
 const HELP = `Usage: pnpm --filter @osdlabel/bench-drawer bench [options]
 
@@ -35,6 +36,9 @@ const HELP = `Usage: pnpm --filter @osdlabel/bench-drawer bench [options]
   --center <x>,<y>          Centre of the gestures, as fractions of the image (0.5,0.5)
   --cells <list>            Grid sizes (1,4,9)
   --overlay on|off|both     Annotation overlay (both)
+  --drawers <list>          ${DRAWERS.join(',')}
+  --annotations <list>      Annotations per cell: rectangles, polygons and points (a fixed set of 6)
+  --object-caching <list>   Fabric's per-object cache: ${CACHING.join(',')} (library, what osdlabel sets)
   --gestures <list>         ${GESTURES.join(',')}
   --reps <n>                Repetitions; an even number balances the drawer order (4)
   --duration <ms>           Length of each timed gesture (2000)
@@ -58,6 +62,13 @@ const positiveInt = (name, raw) => {
   if (!Number.isInteger(n)) throw new Error(`--${name} expects a whole number: ${raw}`);
   return n;
 };
+const count = (name, raw) => {
+  const n = Number(raw);
+  if (raw === '' || !Number.isInteger(n) || n < 0) {
+    throw new Error(`--${name} expects whole numbers from 0: ${raw}`);
+  }
+  return n;
+};
 const oneOf = (name, raw, allowed) => {
   if (!allowed.includes(raw)) throw new Error(`--${name} expects one of ${allowed}: ${raw}`);
   return raw;
@@ -77,6 +88,9 @@ export function parseOptions(argv) {
       center: { type: 'string', default: '0.5,0.5' },
       cells: { type: 'string', default: '1,4,9' },
       overlay: { type: 'string', default: 'both' },
+      drawers: { type: 'string', default: DRAWERS.join(',') },
+      annotations: { type: 'string' },
+      'object-caching': { type: 'string', default: 'library' },
       gestures: { type: 'string', default: GESTURES.join(',') },
       reps: { type: 'string', default: '4' },
       duration: { type: 'string', default: '2000' },
@@ -107,6 +121,12 @@ export function parseOptions(argv) {
     overlays: { on: [true], off: [false], both: [true, false] }[
       oneOf('overlay', v.overlay, ['on', 'off', 'both'])
     ],
+    drawers: list(v.drawers).map((d) => oneOf('drawers', d, DRAWERS)),
+    annotations:
+      v.annotations === undefined
+        ? [null]
+        : list(v.annotations).map((n) => count('annotations', n)),
+    objectCaching: list(v['object-caching']).map((c) => oneOf('object-caching', c, CACHING)),
     gestures: list(v.gestures).map((g) => oneOf('gestures', g, GESTURES)),
     reps: positiveInt('reps', v.reps),
     durationMs: positiveInt('duration', v.duration),
@@ -128,16 +148,34 @@ export function parseOptions(argv) {
  * to back. Within each configuration the drawer that goes first alternates from
  * one repetition to the next, so with an even number of repetitions each goes
  * first equally often. With an odd number one drawer goes first once more, and
- * which one depends on the configuration, overlay on or off included.
+ * which one depends on the configuration, overlay on or off included. The object
+ * caching settings run next to each other, in alternating order too.
  */
-export function buildPlan({ cells, overlays, reps }) {
+export function buildPlan({
+  cells,
+  overlays,
+  reps,
+  drawers = DRAWERS,
+  annotations = [null],
+  objectCaching = ['library'],
+}) {
   const plan = [];
   for (let rep = 0; rep < reps; rep++) {
     let pair = 0;
     for (const n of cells) {
       for (const overlay of overlays) {
-        const order = (rep + pair++) % 2 === 0 ? DRAWERS : [...DRAWERS].reverse();
-        for (const drawer of order) plan.push({ rep, cells: n, overlay, drawer });
+        // Without an overlay there is nothing to vary.
+        for (const count of overlay ? annotations : [null]) {
+          const caching = overlay ? objectCaching : ['library'];
+          // Numbered before the reversal, so a configuration keeps its number.
+          const numbered = caching.map((c) => [c, pair++]);
+          for (const [c, index] of rep % 2 === 0 ? numbered : numbered.reverse()) {
+            const order = (rep + index) % 2 === 0 ? drawers : [...drawers].reverse();
+            for (const drawer of order) {
+              plan.push({ rep, cells: n, overlay, annotations: count, objectCaching: c, drawer });
+            }
+          }
+        }
       }
     }
   }
@@ -351,6 +389,9 @@ async function main() {
         window: options.window,
         center: options.center,
         cells: options.cells,
+        drawers: options.drawers,
+        annotations: options.annotations,
+        objectCaching: options.objectCaching,
         gestures: options.gestures,
         reps: options.reps,
         durationMs: options.durationMs,
@@ -369,7 +410,17 @@ async function main() {
 
     const start = Date.now();
     for (const [i, config] of plan.entries()) {
-      const label = `rep ${config.rep + 1}, ${config.cells} cells, overlay ${config.overlay ? 'on' : 'off'}, ${config.drawer}`;
+      const variant = [
+        ...(config.annotations === null ? [] : [`${config.annotations}-annotations`]),
+        ...(config.objectCaching === 'library' ? [] : [`caching-${config.objectCaching}`]),
+      ];
+      const label = [
+        `rep ${config.rep + 1}`,
+        `${config.cells} cells`,
+        `overlay ${config.overlay ? 'on' : 'off'}`,
+        ...variant,
+        config.drawer,
+      ].join(', ');
       const interrupt = () => {
         const cause =
           interruptedAt === null ? 'the browser closed or crashed' : 'stopped by Ctrl-C';
@@ -394,7 +445,12 @@ async function main() {
             center: options.center,
           });
           if (config.rep === 0) {
-            const shot = `${config.cells}-${config.overlay ? 'overlay' : 'plain'}-${config.drawer}.png`;
+            const shot = `${[
+              config.cells,
+              config.overlay ? 'overlay' : 'plain',
+              ...variant,
+              config.drawer,
+            ].join('-')}.png`;
             await page.screenshot({ path: path.join(options.out, shot) });
           }
           return r;
@@ -430,6 +486,7 @@ async function main() {
             draw: round(p.draw),
             overlay: round(p.overlay),
             tiles: p.tiles,
+            cacheRedraws: p.cacheRedraws,
           })),
         });
       } catch (e) {
