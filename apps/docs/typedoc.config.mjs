@@ -39,7 +39,9 @@ export default {
   ],
   entryPointStrategy: 'packages',
   tsconfig: '../../packages/annotation/tsconfig.json',
-  readme: 'none',
+  // The reference's index page. It must be a real file: with `none`,
+  // starlight-typedoc deletes every package's overview page (#237).
+  readme: './src/api-reference-intro.md',
   plugin: [fileURLToPath(new URL('./scripts/typedoc-plugin-reexports.mjs', import.meta.url))],
   packageOptions: {
     excludePrivate: true,

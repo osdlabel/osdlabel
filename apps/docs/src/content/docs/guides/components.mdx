@@ -37,7 +37,7 @@ import { AnnotatorProvider } from '@osdlabel/solid';
 </AnnotatorProvider>;
 ```
 
-Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/guides/basic-controls/#fullscreen).
+Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
 
 Both `Annotator` and `AnnotatorProvider` accept two decoration-related props: `decorationProviders` (a `readonly DecorationProvider<OsdFields>[]` composed in array order) and `defaultPixelSpacing` (a fallback `PixelSpacing` used when an `ImageSource` does not specify its own). See the [Decorations](/osdlabel/guides/decorations/) and [Measurements](/osdlabel/guides/measurements/) guides for usage.
 
@@ -73,7 +73,7 @@ import { Toolbar } from '@osdlabel/solid';
 
 ### Filmstrip
 
-A thumbnail sidebar for assigning images to grid cells. Clicking a thumbnail assigns that image to the active cell — or clears the cell, if it is the image that cell is already showing. See [Viewer grid](/guides/viewer-grid/) for the border states that tell the two apart.
+A thumbnail sidebar for assigning images to grid cells. Clicking a thumbnail assigns that image to the active cell — or clears the cell, if it is the image that cell is already showing. See [Viewer grid](/osdlabel/guides/viewer-grid/) for the border states that tell the two apart.
 
 ```tsx
 import { Filmstrip } from '@osdlabel/solid';
