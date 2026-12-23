@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@osdlabel/fabric-osd": "workspace:*",
+    "@osdlabel/osd-helper": "workspace:*",
     "fabric": "catalog:",
     "openseadragon": "catalog:"
   },

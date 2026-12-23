@@ -76,6 +76,7 @@ vi.mock('@osdlabel/osd-helper', async () => ({
   // The real tile-source comparison: ViewerCell calls it on every source change.
   ...(await vi.importActual<typeof import('@osdlabel/osd-helper')>('@osdlabel/osd-helper')),
   DEFAULT_VIEWER_OPTIONS: {},
+  prepareViewer: vi.fn(),
   openImage: vi.fn(),
 }));
 

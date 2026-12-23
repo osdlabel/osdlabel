@@ -8,6 +8,7 @@ import OpenSeadragon from 'openseadragon';
 // Create viewer attached to a DOM element
 const viewer = OpenSeadragon({
   element: containerDiv, // DOM element (not id string)
+  drawer: 'canvas', // OSD's own default tries WebGL first
   prefixUrl: '', // disable default button images
   showNavigationControl: false, // disable default zoom buttons
   animationTime: 0.3, // pan/zoom animation duration (seconds)
@@ -22,7 +23,7 @@ const viewer = OpenSeadragon({
 `@osdlabel/osd-helper` exports these as `DEFAULT_VIEWER_OPTIONS`; the viewer
 cells spread it and add their own `element`.
 
-Two of those options are load-bearing:
+Three of those options are load-bearing:
 
 - **`minZoomImageRatio`, never `minZoomLevel`.** `minZoomLevel` is an absolute
   zoom (`1` = image width fills the viewport width), but home zoom — the
@@ -32,6 +33,9 @@ Two of those options are load-bearing:
   mouse-up) snap the view in and then refuse to zoom back out to fit.
   `minZoomImageRatio` is relative to home zoom, so fitting always stays
   reachable.
+- **`drawer: 'canvas'`.** The WebGL drawer holds a WebGL context per viewer,
+  and a browser keeps only so many per page (16 in Chrome), so a 4x4 grid left
+  cells blank. It is also slower on integrated graphics.
 - **`clickToZoom: false`.** OSD zooms in by `zoomPerClick` (2x) on a plain
   click by default, so clicking a cell to activate it would move the view.
 

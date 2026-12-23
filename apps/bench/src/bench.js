@@ -10,6 +10,9 @@
  */
 import OpenSeadragon from 'openseadragon';
 import { FabricOverlay, DecorationLayer } from '@osdlabel/fabric-osd';
+// From this checkout for both builds of a comparison, whatever BENCH_ROOT is:
+// the base may predate an option, and its worktree does not build this package.
+import { DEFAULT_VIEWER_OPTIONS } from '@osdlabel/osd-helper';
 
 const IMAGE_W = 1280;
 const IMAGE_H = 800;
@@ -161,14 +164,8 @@ function trackDecorationElements(hostEl) {
 
 // ── viewer / overlay / layer ─────────────────────────────────────────────
 const viewer = OpenSeadragon({
+  ...DEFAULT_VIEWER_OPTIONS,
   element: document.getElementById('viewer'),
-  prefixUrl: '',
-  showNavigationControl: false,
-  animationTime: 0.3,
-  minZoomImageRatio: 0.5,
-  maxZoomLevel: 40,
-  visibilityRatio: 0.5,
-  constrainDuringPan: true,
   immediateRender: true,
 });
 
