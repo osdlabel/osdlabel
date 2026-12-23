@@ -8,3 +8,11 @@ export type {
   ActiveToolKeyHandlerRef,
   FullscreenTargetRef,
 } from './annotator-context.js';
+
+export { createAnnotatorStore } from './annotator-store.js';
+export type {
+  AnnotatorActions,
+  AnnotatorStore,
+  CreateAnnotatorStoreOptions,
+} from './annotator-store.js';
+export type { AnnotatorProviderWithStoreProps } from './annotator-context.js';

@@ -9,7 +9,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { castDraft, produce } from 'immer';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type {
   CellTransform,
@@ -36,18 +35,16 @@ import {
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
   resolveInitialCellTransform,
-  createInitialAnnotationState,
-  createInitialUIState,
-  createInitialContextState,
   majorityCoarsen,
   warnAnnotationRenderError,
 } from 'osdlabel';
-import { createActions } from './actions.js';
+import type { createActions } from './actions.js';
+import { selectActiveImageId, type AnnotatorStoreReader } from './annotator-store.js';
 import {
   createAnnotatorStore,
-  selectActiveImageId,
-  type AnnotatorStoreReader,
-} from './annotator-store.js';
+  getAnnotatorStoreInternals,
+  type AnnotatorStore,
+} from './host-store.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 
 export interface ActiveToolKeyHandlerRef {
@@ -141,6 +138,8 @@ const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
 
 export interface AnnotatorProviderProps {
   readonly children: ReactNode;
+  /** A host-owned store goes through {@link AnnotatorProviderWithStoreProps}. */
+  readonly store?: undefined;
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
@@ -241,22 +240,22 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-/** The initial annotation state, holding `initialAnnotations` if any were given. */
-function seedAnnotationState(
-  initialAnnotations: AnnotatorProviderProps['initialAnnotations'],
-): AnnotationState<OsdFields> {
-  const initial = createInitialAnnotationState();
-  if (!initialAnnotations) return initial;
-  return produce(initial, (draft) => {
-    for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
-      draft.byImage[imageId as ImageId] = castDraft({ ...annMap });
-    }
-    draft.changeCounter += 1;
-  });
+/** The props of a provider given a store the host created. */
+export interface AnnotatorProviderWithStoreProps extends Omit<
+  AnnotatorProviderProps,
+  'store' | 'initialAnnotations' | 'getInitialCellTransform'
+> {
+  /** From `createAnnotatorStore()`. Read once, at mount; to swap it, change `key`. */
+  readonly store: AnnotatorStore;
+  /** Belongs to the store: pass it to `createAnnotatorStore()`. */
+  readonly initialAnnotations?: undefined;
+  /** Belongs to the store: pass it to `createAnnotatorStore()`. */
+  readonly getInitialCellTransform?: undefined;
 }
 
 export function AnnotatorProvider({
   children,
+  store: storeProp,
   initialAnnotations,
   onAnnotationsChange,
   onConstraintChange,
@@ -273,7 +272,7 @@ export function AnnotatorProvider({
   renderDomDecoration,
   onAnnotationRenderError,
   getInitialCellTransform,
-}: AnnotatorProviderProps) {
+}: AnnotatorProviderProps | AnnotatorProviderWithStoreProps) {
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
   // (#217). `useReducer` would defer each reducer to the next render, leaving
@@ -281,40 +280,54 @@ export function AnnotatorProvider({
   //
   // `reader` is what the context hands out: the same store without its
   // dispatchers, so every write still goes through `actions`.
-  const [{ store, reader }] = useState(() => {
-    const created = createAnnotatorStore({
-      annotationState: seedAnnotationState(initialAnnotations),
-      uiState: createInitialUIState(),
-      contextState: createInitialContextState(),
-    });
-    const readOnly: AnnotatorStoreReader = {
-      getSnapshot: created.getSnapshot,
-      subscribe: created.subscribe,
-      getConstraintStatus: created.getConstraintStatus,
-    };
-    return { store: created, reader: readOnly };
+  //
+  // Mirrored into a ref on every render, so a private store's `actions` read
+  // the latest prop without being rebuilt when an inline function changes.
+  const getInitialCellTransformRef = useRef(getInitialCellTransform);
+  getInitialCellTransformRef.current = getInitialCellTransform;
+  const [{ given, reader, internals }] = useState(() => {
+    const owned: AnnotatorStore =
+      storeProp ??
+      createAnnotatorStore({
+        initialAnnotations,
+        getInitialCellTransform: (imageId) => getInitialCellTransformRef.current?.(imageId),
+      });
+    return { given: storeProp, reader: owned, internals: getAnnotatorStoreInternals(owned) };
   });
+  const store = internals.state;
+  const { actions } = reader;
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const { annotationState, uiState, contextState } = snapshot;
 
-  // Mirrored into a ref on every render, so the stable `actions` read the
-  // latest prop without being rebuilt when an inline function changes identity.
-  const getInitialCellTransformRef = useRef(getInitialCellTransform);
-  getInitialCellTransformRef.current = getInitialCellTransform;
-
-  const actions = useMemo(
-    () =>
-      createActions(
-        store.dispatchAnnotation,
-        store.dispatchUI,
-        store.dispatchContext,
-        () => store.getSnapshot().contextState,
-        () => store.getSnapshot().uiState,
-        () => store.getSnapshot().annotationState,
-        (imageId) => getInitialCellTransformRef.current?.(imageId),
-      ),
-    [store],
-  );
+  const ignoredProps =
+    given !== undefined && (initialAnnotations ?? getInitialCellTransform) !== undefined;
+  useEffect(() => {
+    if (ignoredProps) {
+      console.warn(
+        'AnnotatorProvider: `initialAnnotations` and `getInitialCellTransform` are ignored with `store`; pass them to createAnnotatorStore().',
+      );
+    }
+  }, [ignoredProps]);
+  const storeChanged = storeProp !== given;
+  useEffect(() => {
+    if (storeChanged) {
+      console.warn('AnnotatorProvider: a changed `store` is ignored; change `key` to swap stores.');
+    }
+  }, [storeChanged]);
+  useEffect(() => {
+    if (!given) return;
+    internals.mounts += 1;
+    if (internals.mounts > 1) {
+      setTimeout(() => {
+        if (internals.mounts > 1) {
+          console.warn('AnnotatorProvider: one store is mounted in two providers at once.');
+        }
+      });
+    }
+    return () => {
+      internals.mounts -= 1;
+    };
+  }, [given, internals]);
 
   const activeImageId = selectActiveImageId(uiState);
   // Derived from the rendered snapshot, so it always matches the state handed
@@ -394,23 +407,21 @@ export function AnnotatorProvider({
     [maxCells, maskStyle, maxCanvasPixels],
   );
 
-  // Fire onAnnotationsChange when annotations change (skip initial render)
-  const isFirstAnnotationRender = useRef(true);
+  // Fire onAnnotationsChange when annotations change. Compared with the last
+  // value seen rather than skipping the first run: StrictMode and <Activity>
+  // run a mounted component's effects again with nothing changed.
+  const seenCounter = useRef(annotationState.changeCounter);
   useEffect(() => {
-    if (isFirstAnnotationRender.current) {
-      isFirstAnnotationRender.current = false;
-      return;
-    }
+    if (seenCounter.current === annotationState.changeCounter) return;
+    seenCounter.current = annotationState.changeCounter;
     onAnnotationsChange?.(getAllAnnotationsFlat(annotationState));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fire onConstraintChange when constraint status changes (skip initial render)
-  const isFirstConstraintRender = useRef(true);
+  // Fire onConstraintChange when constraint status changes, likewise.
+  const seenStatus = useRef(constraintStatus);
   useEffect(() => {
-    if (isFirstConstraintRender.current) {
-      isFirstConstraintRender.current = false;
-      return;
-    }
+    if (seenStatus.current === constraintStatus) return;
+    seenStatus.current = constraintStatus;
     onConstraintChange?.(constraintStatus);
   }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -445,7 +456,7 @@ export function AnnotatorProvider({
   // (and every consumer) alone, while a real change re-renders the consumers
   // even when the host's children are the same elements.
   const resolvedInitial = resolveInitialCellTransform(
-    activeImageId !== undefined ? getInitialCellTransform?.(activeImageId) : undefined,
+    activeImageId !== undefined ? internals.getInitialCellTransform(activeImageId) : undefined,
   );
   const activeInitialCellTransform = useMemo<CellTransform>(
     () => resolvedInitial,

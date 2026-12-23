@@ -1,6 +1,7 @@
-import { createEffect, onCleanup, Show, type Component, type JSX } from 'solid-js';
+import { batch, createEffect, onCleanup, Show, untrack, type Component, type JSX } from 'solid-js';
 import { AnnotatorProvider } from '../state/annotator-context.js';
 import type { AnnotatorProviderProps } from '../state/annotator-context.js';
+import type { AnnotatorStore } from '../state/annotator-store.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import Toolbar from './Toolbar.js';
 import StatusBar from './StatusBar.js';
@@ -58,6 +59,16 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   readonly noContextLabel?: string | undefined;
   /** Other children of the provider. */
   readonly providerChildren?: JSX.Element | undefined;
+}
+
+/** The props of an `<Annotator>` given a store the host created. */
+export interface AnnotatorWithStoreProps extends Omit<
+  AnnotatorProps,
+  'store' | 'initialAnnotations' | 'getInitialCellTransform'
+> {
+  readonly store: AnnotatorStore;
+  readonly initialAnnotations?: undefined;
+  readonly getInitialCellTransform?: undefined;
 }
 
 const AnnotatorInner: Component<Omit<AnnotatorProps, keyof AnnotatorProviderProps>> = (props) => {
@@ -160,9 +171,11 @@ const AnnotatorInner: Component<Omit<AnnotatorProps, keyof AnnotatorProviderProp
   );
 };
 
-const Annotator: Component<AnnotatorProps> = (props) => {
+const Annotator: Component<AnnotatorProps | AnnotatorWithStoreProps> = (props) => {
   return (
     <AnnotatorProvider
+      // The union is checked at this component's own boundary.
+      store={props.store as undefined}
       initialAnnotations={props.initialAnnotations}
       onAnnotationsChange={props.onAnnotationsChange}
       onConstraintChange={props.onConstraintChange}
@@ -207,14 +220,25 @@ const AnnotatorSetup: Component<{
   readonly contexts: readonly AnnotationContext[];
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;
 }> = (props) => {
-  const { actions } = useAnnotator();
-  actions.setContexts([...props.contexts]);
-  if (props.contexts.length > 0) {
-    actions.setActiveContext(props.contexts[0]!.id);
-  }
+  const { actions, contextState } = useAnnotator();
+  untrack(() => {
+    const contexts = props.contexts;
+    // A host-owned store may already have an active context; keep it while the
+    // new list still has it.
+    const keep = contexts.some((c) => c.id === contextState.activeContextId);
+    batch(() => {
+      actions.setContexts([...contexts]);
+      if (!keep) actions.setActiveContext(contexts[0]?.id ?? null);
+    });
+  });
 
+  // Until the host names some, the store's displayed contexts are left alone.
+  let applied = false;
   createEffect(() => {
-    actions.setDisplayedContexts(props.displayedContextIds ? [...props.displayedContextIds] : []);
+    const ids = props.displayedContextIds;
+    if (ids === undefined && !applied) return;
+    applied = true;
+    actions.setDisplayedContexts(ids ? [...ids] : []);
   });
 
   return null;

@@ -7,3 +7,11 @@ export type {
   ActiveToolKeyHandlerRef,
   FullscreenTargetRef,
 } from './annotator-context.js';
+
+export { createAnnotatorStore } from './host-store.js';
+export type {
+  AnnotatorActions,
+  AnnotatorStore,
+  CreateAnnotatorStoreOptions,
+} from './host-store.js';
+export type { AnnotatorProviderWithStoreProps } from './annotator-context.js';

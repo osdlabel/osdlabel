@@ -3,11 +3,13 @@ import {
   useContext,
   createEffect,
   createMemo,
+  createRenderEffect,
   on,
+  onCleanup,
+  untrack,
   type JSX,
   type Accessor,
 } from 'solid-js';
-import { produce } from 'solid-js/store';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type { CellTransform, ImageId, PixelSpacing } from '@osdlabel/viewer-api';
 import type { AnnotationState, KeyboardShortcutMap, UIState } from '@osdlabel/viewer-api';
@@ -30,10 +32,13 @@ import {
   resolveInitialCellTransform,
   warnAnnotationRenderError,
 } from 'osdlabel';
-import { createAnnotationStore } from './annotation-store.js';
-import { createUIStore } from './ui-store.js';
-import { createContextStore, createConstraintStatus } from './context-store.js';
-import { createActions } from './actions.js';
+import { createConstraintStatus } from './context-store.js';
+import type { createActions } from './actions.js';
+import {
+  createAnnotatorStore,
+  getAnnotatorStoreInternals,
+  type AnnotatorStore,
+} from './annotator-store.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { shallowEqual } from './shallow-equal.js';
 
@@ -125,6 +130,8 @@ const AnnotatorContext = createContext<AnnotatorContextValue>();
 
 export interface AnnotatorProviderProps {
   readonly children: JSX.Element;
+  /** A host-owned store goes through {@link AnnotatorProviderWithStoreProps}. */
+  readonly store?: undefined;
   /** Pre-existing annotations to load on mount */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /** Called when annotation state changes (after initial mount) */
@@ -229,20 +236,67 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-export function AnnotatorProvider(props: AnnotatorProviderProps) {
-  const { state: annotationState, setState: setAnnotationState } = createAnnotationStore();
-  const { state: uiState, setState: setUIState } = createUIStore();
-  const { state: contextState, setState: setContextState } = createContextStore();
+/** The props of a provider given a store the host created. */
+export interface AnnotatorProviderWithStoreProps extends Omit<
+  AnnotatorProviderProps,
+  'store' | 'initialAnnotations' | 'getInitialCellTransform'
+> {
+  /** From `createAnnotatorStore()`. Read once, at mount; to swap it, remount. */
+  readonly store: AnnotatorStore;
+  /** Belongs to the store: pass it to `createAnnotatorStore()`. */
+  readonly initialAnnotations?: undefined;
+  /** Belongs to the store: pass it to `createAnnotatorStore()`. */
+  readonly getInitialCellTransform?: undefined;
+}
 
-  const actions = createActions(
-    setAnnotationState,
-    setUIState,
-    setContextState,
-    contextState,
-    uiState,
-    annotationState,
-    (imageId) => props.getInitialCellTransform?.(imageId),
-  );
+export function AnnotatorProvider(props: AnnotatorProviderProps | AnnotatorProviderWithStoreProps) {
+  // Set before the children are cleaned up, whichever way the tree goes away: a
+  // component's own onCleanup is too late in some of them (see the second
+  // marker, before the return).
+  let unmounting = false;
+  const markUnmounting = () =>
+    onCleanup(() => {
+      unmounting = true;
+    });
+  createRenderEffect(markUnmounting);
+
+  // Read once: `store={createAnnotatorStore()}` in JSX compiles to a getter
+  // that makes a new store on every read.
+  const given = untrack(() => props.store);
+  const store: AnnotatorStore =
+    given ??
+    createAnnotatorStore({
+      initialAnnotations: untrack(() => props.initialAnnotations),
+      getInitialCellTransform: (imageId) => props.getInitialCellTransform?.(imageId),
+    });
+  const internals = getAnnotatorStoreInternals(store);
+  const { annotationState, uiState, contextState, actions } = store;
+
+  let warnedChanged = false;
+  createEffect(() => {
+    if (props.store === given || warnedChanged) return;
+    warnedChanged = true;
+    console.warn('AnnotatorProvider: a changed `store` is ignored; remount to swap stores.');
+  });
+  if (given) {
+    if (untrack(() => props.initialAnnotations ?? props.getInitialCellTransform) !== undefined) {
+      console.warn(
+        'AnnotatorProvider: `initialAnnotations` and `getInitialCellTransform` are ignored with `store`; pass them to createAnnotatorStore().',
+      );
+    }
+    createEffect(() => {
+      internals.mounts += 1;
+      onCleanup(() => (internals.mounts -= 1));
+      if (internals.mounts < 2) return;
+      // A tree being replaced may still be cleaning up; look again once it has.
+      setTimeout(() => {
+        if (internals.mounts > 1) {
+          console.warn('AnnotatorProvider: one store is mounted in two providers at once.');
+        }
+      });
+    });
+  }
+
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
   const constraintStatus = createConstraintStatus(
     contextState,
@@ -312,7 +366,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   const activeInitialCellTransform = (): CellTransform => {
     const imageId = activeImageId();
     const next = resolveInitialCellTransform(
-      imageId !== undefined ? props.getInitialCellTransform?.(imageId) : undefined,
+      imageId !== undefined ? internals.getInitialCellTransform(imageId) : undefined,
     );
     if (lastInitialCellTransform && isSameCellTransform(lastInitialCellTransform, next)) {
       return lastInitialCellTransform;
@@ -321,24 +375,12 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     return next;
   };
 
-  // Load initial annotations if provided
-  if (props.initialAnnotations) {
-    setAnnotationState(
-      produce((state) => {
-        for (const [imageId, annMap] of Object.entries(props.initialAnnotations!)) {
-          state.byImage[imageId as ImageId] = { ...annMap };
-        }
-        state.changeCounter += 1;
-      }),
-    );
-  }
-
   // Fire onAnnotationsChange when annotations change (defer: skip initial mount)
   createEffect(
     on(
       () => annotationState.changeCounter,
       () => {
-        if (props.onAnnotationsChange) {
+        if (!unmounting && props.onAnnotationsChange) {
           const allAnnotations = getAllAnnotationsFlat(annotationState);
           props.onAnnotationsChange(allAnnotations);
         }
@@ -352,7 +394,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     on(
       constraintStatus,
       (status) => {
-        if (props.onConstraintChange) {
+        if (!unmounting && props.onConstraintChange) {
           props.onConstraintChange(status);
         }
       },
@@ -394,7 +436,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     },
   };
 
-  return (
+  const view = (
     <AnnotatorContext.Provider value={value}>
       <KeyboardHandler
         shortcuts={mergedShortcuts}
@@ -404,6 +446,10 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       {props.children}
     </AnnotatorContext.Provider>
   );
+  // Owned computations are cleaned last to first, except when a transition
+  // lands: one of the two markers always comes before the children.
+  createRenderEffect(markUnmounting);
+  return view;
 }
 
 export function useAnnotator() {

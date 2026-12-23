@@ -1,5 +1,11 @@
+import { useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Annotator, createImageId, createAnnotationContextId } from '@osdlabel/react';
+import {
+  Annotator,
+  createAnnotatorStore,
+  createImageId,
+  createAnnotationContextId,
+} from '@osdlabel/react';
 import type { AnnotationContext, CellTransform, ImageId, ImageSource } from '@osdlabel/react';
 
 /**
@@ -51,8 +57,27 @@ const getInitialCellTransform =
     ? (imageId: ImageId): Partial<CellTransform> | undefined => STORED_TRANSFORMS[imageId]
     : undefined;
 
+/** `?hostStore=on` (#229): the host owns the store, and a button unmounts the annotator. */
+const hostStore = params.get('hostStore') === 'on' ? createAnnotatorStore() : undefined;
+if (hostStore) Object.assign(window, { __hostStore: hostStore });
+const HostOwned = ({ store }: { store: NonNullable<typeof hostStore> }) => {
+  const [mounted, setMounted] = useState(true);
+  const status = useSyncExternalStore(store.subscribe, store.getConstraintStatus);
+  return (
+    <div style={{ width: `${width}px`, height: '90%' }}>
+      <button data-testid="host-toggle" onClick={() => setMounted((m) => !m)}>
+        toggle
+      </button>
+      <output data-testid="host-count">{status.rectangle.currentCount}</output>
+      {mounted && <Annotator images={IMAGES} contexts={CONTEXTS} store={store} testMode />}
+    </div>
+  );
+};
+
 const root = document.getElementById('app');
-if (root) {
+if (root && hostStore) {
+  createRoot(root).render(<HostOwned store={hostStore} />);
+} else if (root) {
   createRoot(root).render(
     <div data-testid="annotator-host" style={{ width: `${width}px`, height: '100%' }}>
       <Annotator

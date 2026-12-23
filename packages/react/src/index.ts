@@ -30,3 +30,12 @@ export { useConstraints } from './hooks/useConstraints.js';
 export { useFullscreen } from './hooks/useFullscreen.js';
 export type { UseFullscreenResult } from './hooks/useFullscreen.js';
 export { useKeyboard } from './hooks/useKeyboard.js';
+
+export { createAnnotatorStore } from './state/host-store.js';
+export type {
+  AnnotatorActions,
+  AnnotatorStore,
+  CreateAnnotatorStoreOptions,
+} from './state/host-store.js';
+export type { AnnotatorProviderWithStoreProps } from './state/annotator-context.js';
+export type { AnnotatorWithStoreProps } from './components/Annotator.js';

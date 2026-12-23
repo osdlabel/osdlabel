@@ -240,10 +240,15 @@ export function createActions(
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
+    // Copied, because a Solid store writes into the objects it is given: without
+    // it, a later add lands in the host's object, and in any other store loaded
+    // from the same one.
+    const payload: typeof byImage = {};
+    for (const [imageId, annotations] of Object.entries(byImage)) {
+      payload[imageId as ImageId] = { ...annotations };
+    }
     setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),
-      ),
+      produce((draft) => applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload })),
     );
   }
 
