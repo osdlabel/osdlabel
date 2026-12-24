@@ -66,7 +66,7 @@ const METRICS = [
 /**
  * Collapse repetitions: the median over reps of each metric, and the total of
  * each over-limit count. One row per (cells, overlay,
- * annotations, object caching, gesture, cold, drawer).
+ * annotations, polygon points, object caching, gesture, cold, drawer).
  */
 export function aggregate(runs) {
   const groups = new Map();
@@ -76,6 +76,7 @@ export function aggregate(runs) {
         run.cells,
         run.overlay,
         run.annotations,
+        run.polygonPoints,
         run.objectCaching,
         phase.gesture,
         phase.cold,
@@ -85,6 +86,7 @@ export function aggregate(runs) {
         cells: run.cells,
         overlay: run.overlay,
         annotations: run.annotations,
+        polygonPoints: run.polygonPoints,
         objectCaching: run.objectCaching,
         gesture: phase.gesture,
         cold: phase.cold,
@@ -106,7 +108,10 @@ export function aggregate(runs) {
 }
 
 const sameField = (a, b) =>
-  a.cells === b.cells && a.overlay === b.overlay && a.annotations === b.annotations;
+  a.cells === b.cells &&
+  a.overlay === b.overlay &&
+  a.annotations === b.annotations &&
+  a.polygonPoints === b.polygonPoints;
 
 /**
  * `over` divided by `under` for one metric, paired within each rep: the

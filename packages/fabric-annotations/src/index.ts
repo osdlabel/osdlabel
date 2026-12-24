@@ -2,6 +2,8 @@ export * from './fabric-module.js';
 export * from './fabric-utils.js';
 export { buildFabricObjectFromGeometry } from './build-fabric-object.js';
 export { applyShapeControls } from './shape-controls.js';
+export { vectorObjectCaching } from './vector-object-caching.js';
+export type { VectorPaint } from './vector-object-caching.js';
 export { migrateLegacyRectangle } from './legacy-rectangle.js';
 export {
   isGroupSelection,

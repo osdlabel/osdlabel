@@ -38,6 +38,7 @@ const HELP = `Usage: pnpm --filter @osdlabel/bench-drawer bench [options]
   --overlay on|off|both     Annotation overlay (both)
   --drawers <list>          ${DRAWERS.join(',')}
   --annotations <list>      Annotations per cell: rectangles, polygons and points (a fixed set of 6)
+  --polygon-points <list>   Points in each polygon of --annotations (20)
   --object-caching <list>   Fabric's per-object cache: ${CACHING.join(',')} (library, what osdlabel sets)
   --gestures <list>         ${GESTURES.join(',')}
   --reps <n>                Repetitions; an even number balances the drawer order (4)
@@ -69,6 +70,18 @@ const count = (name, raw) => {
   }
   return n;
 };
+/** Numbers to sweep over: a repeated one would run, and be reported, as one configuration. */
+const sweep = (name, raw, parse) => {
+  if (raw === undefined) return [null];
+  const values = raw.split(',').map((part) => parse(name, part.trim()));
+  if (new Set(values).size < values.length) throw new Error(`--${name} repeats a value: ${raw}`);
+  return values;
+};
+const polygonSize = (name, raw) => {
+  const n = count(name, raw);
+  if (n < 3) throw new Error(`--${name} expects at least 3 points: ${raw}`);
+  return n;
+};
 const oneOf = (name, raw, allowed) => {
   if (!allowed.includes(raw)) throw new Error(`--${name} expects one of ${allowed}: ${raw}`);
   return raw;
@@ -90,6 +103,7 @@ export function parseOptions(argv) {
       overlay: { type: 'string', default: 'both' },
       drawers: { type: 'string', default: DRAWERS.join(',') },
       annotations: { type: 'string' },
+      'polygon-points': { type: 'string' },
       'object-caching': { type: 'string', default: 'library' },
       gestures: { type: 'string', default: GESTURES.join(',') },
       reps: { type: 'string', default: '4' },
@@ -106,6 +120,9 @@ export function parseOptions(argv) {
   });
   const window = /^(\d+)x(\d+)$/.exec(v.window);
   if (!window) throw new Error(`--window expects <width>x<height>: ${v.window}`);
+  if (v['polygon-points'] !== undefined && v.annotations === undefined) {
+    throw new Error('--polygon-points needs --annotations: the standard six are fixed');
+  }
   const center = v.center.split(',').map(Number);
   if (center.length !== 2 || !center.every((c) => c > 0 && c < 1)) {
     throw new Error(`--center expects two fractions between 0 and 1: ${v.center}`);
@@ -122,10 +139,8 @@ export function parseOptions(argv) {
       oneOf('overlay', v.overlay, ['on', 'off', 'both'])
     ],
     drawers: list(v.drawers).map((d) => oneOf('drawers', d, DRAWERS)),
-    annotations:
-      v.annotations === undefined
-        ? [null]
-        : list(v.annotations).map((n) => count('annotations', n)),
+    annotations: sweep('annotations', v.annotations, count),
+    polygonPoints: sweep('polygon-points', v['polygon-points'], polygonSize),
     objectCaching: list(v['object-caching']).map((c) => oneOf('object-caching', c, CACHING)),
     gestures: list(v.gestures).map((g) => oneOf('gestures', g, GESTURES)),
     reps: positiveInt('reps', v.reps),
@@ -157,6 +172,7 @@ export function buildPlan({
   reps,
   drawers = DRAWERS,
   annotations = [null],
+  polygonPoints = [null],
   objectCaching = ['library'],
 }) {
   const plan = [];
@@ -164,15 +180,27 @@ export function buildPlan({
     let pair = 0;
     for (const n of cells) {
       for (const overlay of overlays) {
-        // Without an overlay there is nothing to vary.
-        for (const count of overlay ? annotations : [null]) {
+        // Without an overlay there is nothing to vary, and without at least
+        // two annotations there is no polygon.
+        const fields = (overlay ? annotations : [null]).flatMap((n) =>
+          (n ?? 0) < 2 ? [[n, null]] : polygonPoints.map((points) => [n, points]),
+        );
+        for (const [amount, points] of fields) {
           const caching = overlay ? objectCaching : ['library'];
           // Numbered before the reversal, so a configuration keeps its number.
           const numbered = caching.map((c) => [c, pair++]);
           for (const [c, index] of rep % 2 === 0 ? numbered : numbered.reverse()) {
             const order = (rep + index) % 2 === 0 ? drawers : [...drawers].reverse();
             for (const drawer of order) {
-              plan.push({ rep, cells: n, overlay, annotations: count, objectCaching: c, drawer });
+              plan.push({
+                rep,
+                cells: n,
+                overlay,
+                annotations: amount,
+                polygonPoints: points,
+                objectCaching: c,
+                drawer,
+              });
             }
           }
         }
@@ -391,6 +419,7 @@ async function main() {
         cells: options.cells,
         drawers: options.drawers,
         annotations: options.annotations,
+        polygonPoints: options.polygonPoints,
         objectCaching: options.objectCaching,
         gestures: options.gestures,
         reps: options.reps,
@@ -412,6 +441,7 @@ async function main() {
     for (const [i, config] of plan.entries()) {
       const variant = [
         ...(config.annotations === null ? [] : [`${config.annotations}-annotations`]),
+        ...(config.polygonPoints === null ? [] : [`${config.polygonPoints}-points`]),
         ...(config.objectCaching === 'library' ? [] : [`caching-${config.objectCaching}`]),
       ];
       const label = [

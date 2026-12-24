@@ -181,11 +181,20 @@ each, spread over the area `pan-fast` sweeps. `--annotations 0` leaves the overl
 empty, which is the cost of the overlay's canvas alone. `--object-caching on,off`
 forces Fabric's per-object cache on or off and adds a table comparing the two;
 the default, `library`, is what osdlabel itself sets. `--drawers canvas` leaves the
-WebGL half out:
+WebGL half out. `--polygon-points 20,500,2000` also sweeps the number of points
+in each polygon, keeping its place and size: uncached, a detailed outline costs
+more to draw, so this finds where caching starts to win. A repeated value in either
+list is refused. Runs with these options gain the "sync p95" and "Cache redraws"
+columns; other runs keep the usual tables.
 
 ```bash
 pnpm --filter @osdlabel/bench-drawer bench --uncapped --drawers canvas \
   --cells 1 --annotations 0,10,100,500,2000 --object-caching on,off
+```
+
+```bash
+pnpm --filter @osdlabel/bench-drawer bench --uncapped --drawers canvas --overlay on \
+  --cells 1 --annotations 300 --polygon-points 20,500,2000 --object-caching on,off
 ```
 
 **Another image** needs no code either:

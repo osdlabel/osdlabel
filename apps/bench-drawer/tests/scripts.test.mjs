@@ -126,6 +126,12 @@ describe('plan', () => {
 });
 
 describe('annotation variants', () => {
+  const scene = {
+    centerX: 0.5,
+    centerY: 0.4,
+    cellAspect: 0.6,
+    zooms: { home: 1, pan: 4, deep: 16, magnified: 32 },
+  };
   const options = parseOptions(
     '--drawers canvas --annotations 0,500 --object-caching on,off'.split(' '),
   );
@@ -151,19 +157,42 @@ describe('annotation variants', () => {
   it.each([
     ['--annotations', '-1'],
     ['--annotations', ''],
+    ['--annotations', '500,500'],
+    ['--annotations', '500,5e2'],
+    ['--polygon-points', '20'],
     ['--object-caching', 'maybe'],
     ['--drawers', 'html'],
   ])('rejects %s %s', (flag, value) => {
     expect(() => parseOptions([`${flag}=${value}`])).toThrow();
   });
 
+  it.each(['2', '20,20', 'many'])('rejects --polygon-points %s', (value) => {
+    expect(() => parseOptions(['--annotations=10', `--polygon-points=${value}`])).toThrow();
+  });
+
+  it('varies the polygons only where there are any', () => {
+    const swept = parseOptions(
+      '--annotations 0,500 --polygon-points 20,2000 --overlay on --drawers canvas'.split(' '),
+    );
+    const plan = buildPlan({ ...swept, cells: [1], reps: 1 });
+    expect(plan.map((c) => [c.annotations, c.polygonPoints])).toEqual([
+      [0, null],
+      [500, 20],
+      [500, 2000],
+    ]);
+  });
+
+  it('resamples the same polygons when given more points', () => {
+    const polygon = (points) => fieldLayout(2, scene, 10_000, points)[1].points;
+    const [coarse, fine] = [polygon(20), polygon(2000)];
+    expect(fine).toHaveLength(2000);
+    for (const [i, p] of coarse.entries()) {
+      expect(fine[i * 100].x).toBeCloseTo(p.x);
+      expect(fine[i * 100].y).toBeCloseTo(p.y);
+    }
+  });
+
   it('lays out the same field every time, a third of each kind', () => {
-    const scene = {
-      centerX: 0.5,
-      centerY: 0.4,
-      cellAspect: 0.6,
-      zooms: { home: 1, pan: 4, deep: 16, magnified: 32 },
-    };
     const field = fieldLayout(9, scene, 10_000);
     expect(field).toEqual(fieldLayout(9, scene, 10_000));
     for (const kind of ['rectangle', 'polygon', 'point']) {
@@ -335,6 +364,14 @@ describe('summary', () => {
     expect(text).toContain('| 1 | on | zoom | webgl | 5.00 |');
     expect(text).toContain('uncapped (idle frame 0.06 ms)');
     expect(text).not.toMatch(/WARNING|INTERRUPTED/);
+  });
+
+  it('adds the annotation columns only to a run that varies the annotations', () => {
+    expect(renderSummary(results())).not.toMatch(/sync p95|Cache redraws/);
+    const runs = [{ ...run('canvas', 0, 8), annotations: 500, polygonPoints: 2000 }];
+    const text = renderSummary({ ...results(), runs });
+    expect(text).toMatch(/overlay sync \| sync p95 \| Cache redraws/);
+    expect(text).toContain('| 1 | on, 500 annotations, 2000-point polygons | zoom |');
   });
 
   it('puts the software warning right under the title', () => {

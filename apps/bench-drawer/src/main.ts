@@ -5,7 +5,7 @@ import { getFabricOptions } from '@osdlabel/fabric-annotations';
 import { FabricOverlay } from '@osdlabel/fabric-osd';
 import { DEFAULT_VIEWER_OPTIONS, openImage } from '@osdlabel/osd-helper';
 import { createImageId } from '@osdlabel/viewer-api';
-import { fieldLayout } from './annotation-field.js';
+import { fieldLayout, POLYGON_POINTS } from './annotation-field.js';
 import { chooseZooms, coldZoomStops, fillStops, poseAt, zoomBetween } from './trajectory.js';
 import type { Gesture, Pose, Scene } from './trajectory.js';
 
@@ -21,6 +21,8 @@ export interface RunConfig {
   readonly overlay: boolean;
   /** Annotations per cell, or null for the standard six; see `addAnnotations`. */
   readonly annotations: number | null;
+  /** Points in each of those polygons, or null for the usual 20. */
+  readonly polygonPoints: number | null;
   /** Fabric's per-object cache: forced on or off, or as the library sets it. */
   readonly objectCaching: 'library' | 'on' | 'off';
   readonly dzi: string;
@@ -166,14 +168,15 @@ function countCacheRedraws(objects: readonly FabricObject[]): void {
   }
 }
 
-/** `count` rectangles, 20-point polygons and points, spread over the pans' area. */
+/** `count` rectangles, polygons and points, spread over the pans' area. */
 function annotationField(
   count: number,
+  polygonPoints: number,
   image: OpenSeadragon.TiledImage,
   scene: Scene,
 ): FabricObject[] {
   const size = image.getContentSize();
-  return fieldLayout(count, scene, size.x).map((shape, i) => {
+  return fieldLayout(count, scene, size.x, polygonPoints).map((shape, i) => {
     const options = getFabricOptions(
       {
         strokeColor: '#ff0000',
@@ -241,7 +244,7 @@ function addAnnotations(
   const objects =
     config.annotations === null
       ? standardAnnotations(image, scene)
-      : annotationField(config.annotations, image, scene);
+      : annotationField(config.annotations, config.polygonPoints ?? POLYGON_POINTS, image, scene);
   if (config.objectCaching !== 'library') {
     for (const obj of objects) obj.objectCaching = config.objectCaching === 'on';
   }

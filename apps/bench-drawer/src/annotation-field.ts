@@ -15,7 +15,7 @@ export type FieldShape =
   | { readonly kind: 'polygon'; readonly points: readonly XY[] }
   | { readonly kind: 'point'; readonly at: { readonly left: number; readonly top: number } };
 
-const POLYGON_POINTS = 20;
+export const POLYGON_POINTS = 20;
 /** The field's size, in cells at the pan zoom: what the fast pan sweeps over. */
 const FIELD_WIDTH = 2.5;
 const FIELD_HEIGHT = 1.8;
@@ -32,14 +32,18 @@ function random(seed: number): () => number {
 }
 
 /**
- * `count` shapes in equal parts rectangles, 20-point polygons and points,
+ * `count` shapes in equal parts rectangles, polygons and points,
  * spread evenly over the area the fast pan sweeps. Rectangles and polygons are
  * 2% to 6% of the cell's width across at the pan zoom, whatever the count.
+ *
+ * `polygonPoints` only resamples the polygons' outlines, as tracing them more
+ * finely would: the shapes stay where and as large as they were.
  */
 export function fieldLayout(
   count: number,
   scene: Scene,
   imageWidth: number,
+  polygonPoints = POLYGON_POINTS,
 ): readonly FieldShape[] {
   const next = random(1);
   const cell = imageWidth / scene.zooms.pan;
@@ -50,9 +54,14 @@ export function fieldLayout(
     const size = (0.02 + 0.04 * next()) * cell;
     if (i % 3 === 0) return { kind: 'rectangle', at: { left, top }, size };
     if (i % 3 === 2) return { kind: 'point', at: { left, top } };
-    const points = Array.from({ length: POLYGON_POINTS }, (_, k) => {
-      const angle = (k / POLYGON_POINTS) * 2 * Math.PI;
-      const radius = (size / 2) * (0.7 + 0.3 * next());
+    const radii = Array.from({ length: POLYGON_POINTS }, () => (size / 2) * (0.7 + 0.3 * next()));
+    const points = Array.from({ length: polygonPoints }, (_, k) => {
+      const angle = (k / polygonPoints) * 2 * Math.PI;
+      const along = (k / polygonPoints) * POLYGON_POINTS;
+      const from = Math.floor(along);
+      const a = radii[from]!;
+      const b = radii[(from + 1) % POLYGON_POINTS]!;
+      const radius = a + (b - a) * (along - from);
       return { x: left + radius * Math.cos(angle), y: top + radius * Math.sin(angle) };
     });
     return { kind: 'polygon', points };

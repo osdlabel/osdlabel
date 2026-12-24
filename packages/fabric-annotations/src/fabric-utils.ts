@@ -94,7 +94,7 @@ export interface CreateFabricObjectOptions {
  * Create a Fabric object from an Annotation's rawAnnotationData.
  * Sets selectable/evented to true for committed annotations, and gives it the
  * handles its geometry type gets ({@link applyShapeControls}; a point gets
- * none), and the library's object-caching setting, neither of
+ * none), and its object caching ({@link vectorObjectCaching}), neither of
  * which Fabric serializes.
  *
  * The saved data is revived as saved: a rectangle or circle saved skewed or

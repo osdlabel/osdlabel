@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { Rect, Shadow } from 'fabric';
+import { Gradient, Rect, Shadow } from 'fabric';
 import type { FabricObject } from 'fabric';
 import { createAnnotationId, DEFAULT_ANNOTATION_STYLE } from '@osdlabel/annotation';
 import type { Annotation, AnnotationStyle, VectorGeometry } from '@osdlabel/annotation';
@@ -92,6 +92,51 @@ describe('vector object caching', () => {
     expect(vectorObjectCaching({ ...paint, opacity: 1, shadow: new Shadow('2px 2px #000') })).toBe(
       true,
     );
+  });
+
+  it('stays on for a translucent shape with a background and one other paint', async () => {
+    const paint = { opacity: 0.5, fill: null, stroke: '#f00', strokeWidth: 2 };
+    expect(vectorObjectCaching({ ...paint, backgroundColor: '#0f0' })).toBe(true);
+    expect(
+      vectorObjectCaching({ ...paint, fill: '#00f', stroke: null, backgroundColor: '#0f0' }),
+    ).toBe(true);
+    expect(vectorObjectCaching({ ...paint, opacity: 1, backgroundColor: '#0f0' })).toBe(false);
+    expect(vectorObjectCaching({ ...paint, stroke: null, backgroundColor: '#0f0' })).toBe(false);
+    expect(vectorObjectCaching({ ...paint, backgroundColor: 'rgba(0,255,0,0)' })).toBe(false);
+
+    const saved = new Rect({ width: 40, height: 20, ...paint, backgroundColor: '#0f0' });
+    expect((await revive(saved, geometries[0]!)).objectCaching).toBe(true);
+  });
+
+  it('stays on for a blend mode other than source-over, even when opaque', async () => {
+    const paint = { opacity: 1, fill: '#00f', stroke: '#f00', strokeWidth: 2 };
+    expect(vectorObjectCaching({ ...paint, globalCompositeOperation: 'multiply' })).toBe(true);
+    expect(vectorObjectCaching({ ...paint, globalCompositeOperation: 'source-over' })).toBe(false);
+
+    const saved = new Rect({ width: 40, height: 20, ...paint, globalCompositeOperation: 'xor' });
+    expect((await revive(saved, geometries[0]!)).objectCaching).toBe(true);
+  });
+
+  it('counts a gradient as a fill', () => {
+    const fill = new Gradient({
+      type: 'linear',
+      coords: { x1: 0, y1: 0, x2: 40, y2: 0 },
+      colorStops: [
+        { offset: 0, color: '#f00' },
+        { offset: 1, color: '#00f' },
+      ],
+    });
+    expect(vectorObjectCaching({ opacity: 0.5, fill, stroke: '#f00', strokeWidth: 2 })).toBe(true);
+  });
+
+  it('is off for a translucent open path, which has no fill', () => {
+    const polyline = geometries.find((g) => g.type === 'polyline')!;
+    expect(build(polyline, { opacity: 0.5 }).objectCaching).toBe(false);
+  });
+
+  it('is decided for options built by hand without it', () => {
+    const { objectCaching: _omitted, ...options } = getFabricOptions(DEFAULT_ANNOTATION_STYLE, id);
+    expect(buildFabricObjectFromGeometry(geometries[0]!, options).objectCaching).toBe(false);
   });
 
   it('does not reach the saved data', () => {

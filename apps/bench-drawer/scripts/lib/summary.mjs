@@ -18,11 +18,18 @@ export function renderSummary({ meta, runs, errors }) {
   const warm = rows.filter((r) => !r.cold);
   const cold = rows.filter((r) => r.cold);
   const onOff = (b) => (b ? 'on' : 'off');
+  const polygons = (r) =>
+    typeof r.polygonPoints === 'number' ? [`${r.polygonPoints}-point polygons`] : [];
+  // Only a run that varies the annotations gets the columns about them.
+  const varied = runs.some(
+    (r) => typeof r.annotations === 'number' || ['on', 'off'].includes(r.objectCaching),
+  );
   /** The overlay column: off, or on with whatever was asked of its annotations. */
   const overlayLabel = (r) =>
     [
       onOff(r.overlay),
       ...(typeof r.annotations === 'number' ? [`${r.annotations} annotations`] : []),
+      ...polygons(r),
       ...(r.objectCaching === 'on' || r.objectCaching === 'off'
         ? [`caching ${r.objectCaching}`]
         : []),
@@ -44,8 +51,7 @@ export function renderSummary({ meta, runs, errors }) {
         'draw() median',
         'draw() p95',
         'overlay sync',
-        'sync p95',
-        'Cache redraws',
+        ...(varied ? ['sync p95', 'Cache redraws'] : []),
         'Tiles/frame',
         'Tiles loaded',
         'Upload total',
@@ -64,8 +70,7 @@ export function renderSummary({ meta, runs, errors }) {
         num(r.drawMedian, 3),
         num(r.drawP95, 3),
         num(r.overlayMedian, 3),
-        num(r.overlayP95, 3),
-        num(r.cacheRedrawsMean, 1),
+        ...(varied ? [num(r.overlayP95, 3), num(r.cacheRedrawsMean, 1)] : []),
         num(r.tilesMean, 1),
         num(r.tilesLoaded, 0),
         num(r.uploadMs, 1),
@@ -153,7 +158,7 @@ ${table(
   ['Cells', 'Annotations', 'Gesture', 'Drawer', 'Frame median', 'Frame p95', 'overlay sync'],
   cachingPairs.map((r) => [
     r.cells,
-    r.annotations ?? 6,
+    [r.annotations ?? 6, ...polygons(r)].join(', '),
     r.gesture,
     r.drawer,
     ...['frameMedian', 'frameP95', 'overlayMedian'].map((metric) =>
