@@ -3,6 +3,7 @@ import { DEFAULT_POINT_RADIUS, type VectorGeometry } from '@osdlabel/annotation'
 import type { FabricShapeOptions } from './fabric-utils.js';
 import { rectangleCenter } from './rectangle-anchor.js';
 import { applyShapeControls } from './shape-controls.js';
+import { openPathOptions, vectorObjectCaching } from './vector-object-caching.js';
 
 /**
  * Construct a Fabric object from image-space {@link VectorGeometry}. This is the
@@ -31,11 +32,13 @@ export function buildFabricObjectFromGeometry(
   options: FabricShapeOptions,
   pointRadius: number = DEFAULT_POINT_RADIUS,
 ): FabricObject {
+  // Decided here too: options built by hand may lack it.
+  const base = { ...options, objectCaching: vectorObjectCaching(options) };
   switch (geometry.type) {
     case 'rectangle': {
       const center = rectangleCenter(geometry.origin, geometry.width, geometry.height);
       const rect = new Rect({
-        ...options,
+        ...base,
         left: center.x,
         top: center.y,
         width: geometry.width,
@@ -51,7 +54,7 @@ export function buildFabricObjectFromGeometry(
     }
     case 'circle': {
       const circle = new Circle({
-        ...options,
+        ...base,
         left: geometry.center.x,
         top: geometry.center.y,
         radius: geometry.radius,
@@ -65,7 +68,7 @@ export function buildFabricObjectFromGeometry(
     }
     case 'line':
       return new Line([geometry.start.x, geometry.start.y, geometry.end.x, geometry.end.y], {
-        ...options,
+        ...base,
         originX: 'left',
         originY: 'top',
         selectable: true,
@@ -73,7 +76,7 @@ export function buildFabricObjectFromGeometry(
       });
     case 'point':
       return new Circle({
-        ...options,
+        ...base,
         left: geometry.position.x,
         top: geometry.position.y,
         radius: pointRadius,
@@ -86,12 +89,12 @@ export function buildFabricObjectFromGeometry(
     case 'polyline':
       return new Polyline(
         geometry.points.map((p) => ({ x: p.x, y: p.y })),
-        { ...options, fill: 'transparent', selectable: true, evented: true },
+        { ...openPathOptions(base), selectable: true, evented: true },
       );
     case 'polygon':
       return new Polygon(
         geometry.points.map((p) => ({ x: p.x, y: p.y })),
-        { ...options, selectable: true, evented: true },
+        { ...base, selectable: true, evented: true },
       );
     default: {
       // Unreachable for a `VectorGeometry`, which is the point: the parameter
