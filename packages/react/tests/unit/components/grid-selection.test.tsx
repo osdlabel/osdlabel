@@ -261,20 +261,90 @@ describe('the selection when the grid changes', () => {
   it.each<[string, (typeof context)[]]>([
     ['read-only', [context, otherContext]],
     ['hidden', []],
-  ])('is cleared when its image comes back with it %s', async (_name, displayed) => {
-    await mountGrid(1, [image1]);
-    selectByClick(0);
-    run((a) => a.assignImageToCell(0, image2));
+  ])(
+    'is kept, marked nowhere and out of reach of Delete, when it comes back %s',
+    async (_name, displayed) => {
+      await mountGrid(1, [image1]);
+      selectByClick(0);
+      run((a) => a.assignImageToCell(0, image2));
+      run((a) => {
+        a.setDisplayedContexts(displayed);
+        a.setActiveContext(otherContext);
+      });
+      await settled();
+      expect(selected()).toBe(a1);
+      run((a) => a.assignImageToCell(0, image1));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBeUndefined();
+      press('Delete');
+      expect(stored(image1)).toHaveLength(1);
+      expect(selected()).toBe(a1);
+
+      // Its own context active again, it can be edited, and shows it.
+      run((a) => a.setActiveContext(context));
+      await settled();
+      expect(onCanvas(0)).toBe(a1);
+    },
+  );
+
+  it('is kept when a host selects an annotation of another context as it shows its image', async () => {
+    // A list of findings: go to the image, raise the labels of the one chosen.
+    await mountGrid(1, [image2]);
     run((a) => {
-      a.setDisplayedContexts(displayed);
       a.setActiveContext(otherContext);
+      a.setDisplayedContexts([context, otherContext]);
+    });
+    run((a) => {
+      a.assignImageToCell(0, image1);
+      a.setSelectedAnnotation(a1);
     });
     await settled();
     expect(selected()).toBe(a1);
+    expect(onCanvas(0)).toBeUndefined();
+  });
+
+  it('is on the canvas again when the select tool is, without a change of the grid', async () => {
+    await mountGrid(1, [image1]);
+    selectByClick(0);
+    run((a) => a.setActiveTool('rectangle'));
+    await settled();
+    expect(selected()).toBe(a1);
+    expect(onCanvas(0)).toBeUndefined();
+    run((a) => a.setActiveTool('select'));
+    await settled();
+    expect(selected()).toBe(a1);
+    expect(onCanvas(0)).toBe(a1);
+  });
+
+  it('is on the canvas again when the select tool is chosen after the image is back', async () => {
+    await mountGrid(1, [image1]);
+    selectByClick(0);
+    run((a) => a.setActiveTool('rectangle'));
+    run((a) => a.assignImageToCell(0, image2));
+    await settled();
     run((a) => a.assignImageToCell(0, image1));
     await settled();
-    expect(selected()).toBeNull();
     expect(onCanvas(0)).toBeUndefined();
+    run((a) => a.setActiveTool('select'));
+    await settled();
+    expect(selected()).toBe(a1);
+    expect(onCanvas(0)).toBe(a1);
+  });
+
+  it('survives the select tool being chosen by the write that rebuilds the canvas', async () => {
+    // As when an annotation drawn at the limit turns its tool off.
+    await mountGrid(1, [image1]);
+    selectByClick(0);
+    run((a) => a.setActiveTool('rectangle'));
+    await settled();
+    run((a) => {
+      a.addAnnotation(rect(a2));
+      a.setActiveTool('select');
+    });
+    await settled();
+    expect(selected()).toBe(a1);
+    expect(onCanvas(0)).toBe(a1);
   });
 
   it('follows a selection the host makes before the objects are back', async () => {

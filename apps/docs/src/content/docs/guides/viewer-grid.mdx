@@ -81,7 +81,8 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid.
 
 - While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
-- Once the active cell shows its image again with the select tool on, it is selected on the canvas again. If it cannot be, because its context is no longer the active one, the selection is cleared.
+- Once the active cell shows its image again with the select tool on, it is selected on the canvas again; so it is when you go back to the select tool from another one.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
 
 ## Filmstrip
 

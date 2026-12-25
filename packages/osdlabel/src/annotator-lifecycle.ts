@@ -116,32 +116,24 @@ export function describeSelection(
 }
 
 /**
- * Makes a cell's canvas and the selection in the state name the same annotation
- * once the cell has built the objects of an image it was given, or of the one
- * it shows when it becomes the active cell. The selection outlives both, but
- * the Fabric object that was selected does not.
+ * Marks the selected annotation on a canvas again. The selection in the state
+ * outlives the Fabric object that was selected, which a rebuild replaces, and
+ * the select tool, which lets go of its object when another tool is chosen. So
+ * a cell calls this once it has built its objects, and the tool hook when the
+ * select tool is activated.
  *
- * The annotation is selected on the canvas again; or, if it cannot be (it has
- * come back read-only, or not at all), the selection is cleared, as it is when
- * that happens to a selected annotation in place. Does nothing unless the
- * select tool is active on this canvas, as only that marks a selection there.
- *
- * @param isOnImage Whether the selected annotation is on the cell's image.
+ * Does nothing if the select tool is not active on this canvas, if something is
+ * selected there already, or if the annotation is not on it or is read-only. The
+ * selection in the state is left alone in every case: a host may select an
+ * annotation outside the active context, to raise its labels.
  */
-export function restoreSelection(
-  canvas: Canvas,
-  selectedId: AnnotationId | null,
-  isOnImage: boolean,
-  clear: () => void,
-): void {
-  if (!canvas.selection || selectedId === null || !isOnImage || canvas.getActiveObject()) return;
+export function restoreSelection(canvas: Canvas, selectedId: AnnotationId | null): void {
+  // Only the select tool turns the canvas's `selection` on.
+  if (!canvas.selection || selectedId === null || canvas.getActiveObject()) return;
   const object = canvas.getObjects().find((o) => o.id === selectedId);
-  if (object?.selectable) {
-    canvas.setActiveObject(object);
-    canvas.requestRenderAll();
-  } else {
-    clear();
-  }
+  if (!object?.selectable) return;
+  canvas.setActiveObject(object);
+  canvas.requestRenderAll();
 }
 
 function attempt(run: () => void, onError: (error: unknown) => void): void {

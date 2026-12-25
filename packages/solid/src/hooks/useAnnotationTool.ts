@@ -18,7 +18,7 @@ import {
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
-import { retireTool } from 'osdlabel/annotator-lifecycle';
+import { restoreSelection, retireTool } from 'osdlabel/annotator-lifecycle';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -266,6 +266,13 @@ export function useAnnotationTool(
     // immune only because it reads through refs; this is the structural
     // equivalent.
     untrack(() => tool.activate(ov, imgId, callbacks, shortcuts));
+    // With the select tool back, the annotation selected in the state is marked
+    // on the canvas again. After the rebuild the same change may cause, which
+    // clears the canvas: its removing a selected object would read as the user
+    // deselecting. The cell then restores the selection once it has rebuilt.
+    if (type === 'select') {
+      queueMicrotask(() => restoreSelection(ov.canvas, uiState.selectedAnnotationId));
+    }
 
     const keyHandler = (e: KeyboardEvent) => tool!.onKeyDown(e);
     activeToolKeyHandlerRef.handler = keyHandler;

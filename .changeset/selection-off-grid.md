@@ -8,7 +8,7 @@ The selection behaves the same in both bindings when the grid changes. `selected
 
 **Behaviour changes:**
 
-- **Delete and Backspace leave the selected annotation alone while no cell shows its image.** Nor do they delete it, as they did in React, once the image is back with nothing marking it as selected: when the active cell shows it again with the select tool on, it is selected on the canvas again.
-- If it cannot be selected again, because its context is no longer the active one, the selection is cleared at that point.
+- **Delete and Backspace leave the selected annotation alone while no cell shows its image.**
+- **The select tool marks the selected annotation on the canvas again** when the active cell shows its image again, and when you go back to the tool from another one. Before, nothing marked it, though Delete still deleted it. An annotation that is read-only stays selected in `selectedAnnotationId` without a mark, and Delete leaves it alone.
 
 For a host that calls `mapKeyEventToActions` itself: it reads an optional `isSelectedAnnotationShown`. Without it, the delete keys do not check whether the image is shown, as before.
