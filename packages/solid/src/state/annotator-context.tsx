@@ -29,6 +29,7 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  applyAnnotationAction,
   isSameCellTransform,
   resolveInitialCellTransform,
   warnAnnotationRenderError,
@@ -130,7 +131,7 @@ const AnnotatorContext = createContext<AnnotatorContextValue>();
 
 export interface AnnotatorProviderProps {
   readonly children: JSX.Element;
-  /** Pre-existing annotations to load on mount */
+  /** Pre-existing annotations to load on mount. A copy is kept; the object stays yours. */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * Called when annotation state changes (after initial mount).
@@ -368,15 +369,15 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     return next;
   };
 
-  // Load initial annotations if provided
+  // Load initial annotations if provided: a copy, as loadAnnotations makes
   if (props.initialAnnotations) {
     setAnnotationState(
-      produce((state) => {
-        for (const [imageId, annMap] of Object.entries(props.initialAnnotations!)) {
-          state.byImage[imageId as ImageId] = { ...annMap };
-        }
-        state.changeCounter += 1;
-      }),
+      produce((draft) =>
+        applyAnnotationAction(draft, {
+          type: 'LOAD_ANNOTATIONS',
+          payload: props.initialAnnotations!,
+        }),
+      ),
     );
   }
 

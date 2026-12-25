@@ -15,6 +15,7 @@ import type {
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage } from '@osdlabel/annotation-context';
 import type { OsdAnnotation, OsdFields } from './types.js';
+import { copyHostValue } from './copy-host-value.js';
 
 // ---------------------------------------------------------------------------
 // Action type discriminated unions
@@ -197,6 +198,9 @@ export function validateAddAnnotation(
 // ---------------------------------------------------------------------------
 // Pure reducer functions — mutate draft in place
 // Compatible with both solid-js/store produce() and immer produce()
+//
+// An object in a payload may be the host's own, so it is copied in, never made
+// part of the state: see copyHostValue.
 // ---------------------------------------------------------------------------
 
 export function applyAnnotationAction(
@@ -205,7 +209,7 @@ export function applyAnnotationAction(
 ): void {
   switch (action.type) {
     case 'ADD_ANNOTATION': {
-      const annotation = action.payload;
+      const annotation = copyHostValue(action.payload);
       const imageAnns = draft.byImage[annotation.imageId] ?? {};
       const now = new Date().toISOString();
       imageAnns[annotation.id] = {
@@ -223,7 +227,7 @@ export function applyAnnotationAction(
       if (imageAnns && imageAnns[id]) {
         imageAnns[id] = {
           ...imageAnns[id],
-          ...patch,
+          ...copyHostValue(patch),
           updatedAt: new Date().toISOString(),
         };
         draft.changeCounter += 1;
@@ -239,7 +243,7 @@ export function applyAnnotationAction(
       for (const { id, patch } of updates) {
         const current = imageAnns[id];
         if (!current) continue;
-        imageAnns[id] = { ...current, ...patch, updatedAt: now };
+        imageAnns[id] = { ...current, ...copyHostValue(patch), updatedAt: now };
         changed = true;
       }
       if (changed) draft.changeCounter += 1;
@@ -255,7 +259,7 @@ export function applyAnnotationAction(
       break;
     }
     case 'LOAD_ANNOTATIONS': {
-      draft.byImage = action.payload;
+      draft.byImage = copyHostValue(action.payload);
       draft.changeCounter += 1;
       break;
     }
@@ -639,13 +643,13 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
 export function applyContextAction(draft: ContextState, action: ContextAction): void {
   switch (action.type) {
     case 'SET_CONTEXTS':
-      draft.contexts = action.payload;
+      draft.contexts = copyHostValue(action.payload);
       break;
     case 'SET_ACTIVE_CONTEXT':
       draft.activeContextId = action.payload;
       break;
     case 'SET_DISPLAYED_CONTEXTS':
-      draft.displayedContextIds = action.payload;
+      draft.displayedContextIds = [...action.payload];
       break;
   }
 }
