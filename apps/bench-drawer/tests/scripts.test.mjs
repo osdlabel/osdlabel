@@ -124,6 +124,11 @@ describe('options', () => {
     }
   });
 
+  it('culls as osdlabel does unless told not to', () => {
+    expect(parseOptions([]).culling).toBe(true);
+    expect(parseOptions(['--culling', 'off']).culling).toBe(false);
+  });
+
   it('gives a page load time for every timed pass, however long', () => {
     // The cold pan, then two gestures at up to three passes each.
     const timed = 7 * 600_000;
@@ -138,6 +143,7 @@ describe('options', () => {
     ['--center', '2,0.5'],
     ['--gestures', 'spin'],
     ['--unknown', 'x'],
+    ['--culling', 'library'],
   ])('rejects %s %s', (flag, value) => {
     expect(() => parseOptions([flag, value])).toThrow();
   });
@@ -267,6 +273,13 @@ describe('summary', () => {
     expect(lines[2]).toMatch(/^\*\*INTERRUPTED: the browser closed .* 4 of 8 runs/);
     const empty = renderSummary({ ...results({ interrupted }), runs: [] });
     expect(empty).toContain('0 of 8 runs');
+  });
+
+  it('says when annotations out of view were drawn too', () => {
+    const { meta } = results();
+    const text = renderSummary(results({ options: { ...meta.options, culling: false } }));
+    expect(text).toContain('0 failed runs\n- Annotations out of view are drawn too');
+    expect(renderSummary(results())).not.toContain('out of view');
   });
 });
 

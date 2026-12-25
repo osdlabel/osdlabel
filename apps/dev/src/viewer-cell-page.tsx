@@ -7,6 +7,7 @@ import {
   HARNESS_IMAGE,
   exposeHarness,
   harnessAnnotations,
+  harnessShapes,
   reportsRenderErrorsToHarness,
   type ViewerCellHarness,
 } from './viewer-cell-harness.js';
@@ -39,6 +40,11 @@ function Harness() {
   const harness: ViewerCellHarness = {
     load: (count, broken = 0, malformed = 0) =>
       actions.loadAnnotations(harnessAnnotations(count, broken, malformed)),
+    loadShapes: () => {
+      const shapes = harnessShapes();
+      actions.loadAnnotations(shapes);
+      return Object.values(shapes).flatMap((forImage) => Object.values(forImage)).length;
+    },
     renderErrors,
     overlay: undefined,
     unmount: () => setMounted(false),

@@ -137,6 +137,15 @@ the like-for-like comparison.
 - Each cell adds its own query to the tile URLs, so the browser cannot share tiles
   between cells. That makes a grid behave like different slides.
 
+## What skipping off-screen annotations saves
+
+osdlabel does not draw annotations that are out of view. `--culling off` draws
+them all, which is how it was before, so the same run with and without the flag
+shows what that saves. Compare the "overlay sync" and frame columns, and run the two
+back to back, more than once: unlike the two drawers, they are not interleaved.
+`pan-deep` is the gesture with most annotations out of view, `pan-slow` one with
+most of them in view.
+
 ## GPU selection and flags
 
 | Option         | What it does                                                                                                                                                                       |

@@ -102,7 +102,7 @@ ${warnings.map((w) => `${w}\n\n`).join('')}- Browser: ${meta.browser.version}, $
 - 2D canvas: \`${meta.browser.features?.['2d_canvas'] ?? 'unknown'}\`; GPU compositing: \`${meta.browser.features?.gpu_compositing ?? 'unknown'}\`
 - Window ${meta.options.window.join('x')} CSS px at device pixel ratio ${meta.browser.devicePixelRatio}
 - Image: ${meta.image.name}, ${meta.image.size?.join('x') ?? 'unknown size'}
-- ${meta.options.reps} repetitions of ${meta.options.durationMs} ms per gesture; ${errors.length} failed runs
+- ${meta.options.reps} repetitions of ${meta.options.durationMs} ms per gesture; ${errors.length} failed runs${meta.options.culling === false ? '\n- Annotations out of view are drawn too (`--culling off`)' : ''}
 
 Times are in ms. Each value is the median over repetitions of that repetition's
 statistic. \`>16.7\` and \`>33\` are totals over all repetitions, with 1 ms of

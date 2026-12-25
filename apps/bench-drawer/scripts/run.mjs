@@ -39,6 +39,7 @@ const HELP = `Usage: pnpm --filter @osdlabel/bench-drawer bench [options]
   --reps <n>                Repetitions; an even number balances the drawer order (4)
   --duration <ms>           Length of each timed gesture (2000)
   --tile-cache <n>          OSD maxImageCacheCount per viewer (2000; OSD's default is 200)
+  --culling on|off          Skip annotations that are out of view, as osdlabel does (on)
   --out <dir>               Results folder (results/<time>)
   --probe                   Only report the GPU and the frame interval, then exit
 
@@ -81,6 +82,7 @@ export function parseOptions(argv) {
       reps: { type: 'string', default: '4' },
       duration: { type: 'string', default: '2000' },
       'tile-cache': { type: 'string', default: '2000' },
+      culling: { type: 'string', default: 'on' },
       out: { type: 'string' },
       probe: { type: 'boolean', default: false },
       chrome: { type: 'string' },
@@ -111,6 +113,7 @@ export function parseOptions(argv) {
     reps: positiveInt('reps', v.reps),
     durationMs: positiveInt('duration', v.duration),
     tileCache: positiveInt('tile-cache', v['tile-cache']),
+    culling: oneOf('culling', v.culling, ['on', 'off']) === 'on',
     out: v.out
       ? resolveUserPath(v.out)
       : path.join(APP_DIR, 'results', new Date().toISOString().replace(/[:.]/g, '-')),
@@ -355,6 +358,7 @@ async function main() {
         reps: options.reps,
         durationMs: options.durationMs,
         tileCache: options.tileCache,
+        ...(options.culling ? {} : { culling: false }),
       },
     };
     const runs = [];
@@ -391,6 +395,7 @@ async function main() {
             durationMs: options.durationMs,
             gestures: options.gestures,
             tileCache: options.tileCache,
+            culling: options.culling,
             center: options.center,
           });
           if (config.rep === 0) {

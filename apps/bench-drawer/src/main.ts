@@ -23,6 +23,8 @@ export interface RunConfig {
   readonly durationMs: number;
   readonly gestures: readonly Gesture[];
   readonly tileCache: number;
+  /** Whether the overlay skips annotations that are out of view, as it does by itself. */
+  readonly culling: boolean;
   /** Pan and zoom centre, as fractions of the image's width and height. */
   readonly center: readonly [number, number];
 }
@@ -184,6 +186,14 @@ function addAnnotations(
   overlay.sync();
 }
 
+/** Put Fabric's own object loop back, which `FabricOverlay` replaces on the instance. */
+function disableCulling({ canvas }: FabricOverlay): void {
+  if (!Object.hasOwn(canvas, '_renderObjects')) {
+    throw new Error('--culling off: the overlay no longer culls in _renderObjects');
+  }
+  delete (canvas as Partial<Pick<typeof canvas, '_renderObjects'>>)._renderObjects;
+}
+
 function openCell(element: HTMLElement, index: number, config: RunConfig): Promise<Cell> {
   const viewer = OpenSeadragon({
     ...DEFAULT_VIEWER_OPTIONS,
@@ -320,6 +330,7 @@ async function run(config: RunConfig): Promise<object> {
   if (config.overlay) {
     for (const { viewer, image } of cells) {
       const overlay = new FabricOverlay(viewer);
+      if (!config.culling) disableCulling(overlay);
       const sync = overlay.sync.bind(overlay);
       overlay.sync = (): void => {
         const start = performance.now();

@@ -3981,9 +3981,15 @@ This is the Euclidean length of the vector `(a, b)`, which equals `scale` regard
 
 ## skipOffscreen: false
 
-Fabric's default `skipOffscreen: true` skips rendering objects whose bounding boxes don't intersect the visible canvas area. However, Fabric's offscreen culling doesn't account for rotation in the `viewportTransform`. An object that's visible on the rotated canvas may have a bounding box (computed in unrotated space) that falls outside the canvas rectangle, causing it to be incorrectly culled.
+Fabric's default `skipOffscreen: true` skips objects that are out of view, but its test is not safe on this canvas:
 
-Setting `skipOffscreen: false` disables this optimization, ensuring all objects render regardless of the viewport transform.
+- It compares each object with a box made from two opposite corners of the viewport. That box is right when the image is turned by a multiple of 90°, flipped or not. At any other angle it is too small, and objects in view disappear.
+- It reads the corners an object had at its last `setCoords()`. The drawing previews and the brush's ring change without calling it, so a shape being drawn would vanish once the point it was started from is out of view.
+- It allows for half a stroke around an object, but the tip of a sharp polygon corner reaches up to `strokeMiterLimit` (4) times as far.
+
+So Fabric's switch stays off, and the overlay skips objects itself. On each render it reads the angle from the `viewportTransform`. At a quarter turn (within a slope of 1e-4, which allows for rounding) it leaves out every annotation whose current box, with its stroke, its corners and 2 screen pixels to spare, is outside the canvas. At any other angle, such as one your code sets on the OSD viewer itself, it draws everything.
+
+Only annotation objects, those with an `id`, are ever skipped. Objects you add to the canvas yourself are always drawn (do not give them an `id`), and so are the active object, the members of a multi-selection, and annotations with a `shadow` or a `backgroundColor`. If you change the `points` of an annotation's Fabric object yourself, call its `setDimensions()`, as Fabric requires: the overlay reads its size.
 
 ## Event routing
 

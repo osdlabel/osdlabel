@@ -7,6 +7,7 @@ import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import { initFabricModule } from '@osdlabel/fabric-annotations';
 import { composeImageFilterCss } from './image-filters.js';
 import type { ImageFilters } from './image-filters.js';
+import { enableOffscreenCulling } from './offscreen-culling.js';
 import { mirrorScreenX } from './mirror-screen-x.js';
 import { computeScrollZoom } from './scroll-zoom.js';
 import { observeDevicePixelRatio, syncFabricDevicePixelRatio } from './device-pixel-ratio.js';
@@ -458,9 +459,10 @@ export class FabricOverlay {
     this._fabricCanvas = new FabricCanvas(this._canvasEl, {
       selection: false,
       renderOnAddRemove: false,
-      // skipOffscreen must be false: when the viewportTransform includes rotation
-      // (90°/270°), Fabric's offscreen culling incorrectly hides objects that are
-      // actually visible on the rotated canvas.
+      // Fabric's own culling stays off: it hides visible objects at a free
+      // rotation, and at any angle ones whose `setCoords()` was not called or
+      // whose mitred corners alone are in view. `enableOffscreenCulling`,
+      // below, skips off-screen annotations where that is exact.
       skipOffscreen: false,
       enablePointerEvents: true,
     });
@@ -474,6 +476,7 @@ export class FabricOverlay {
       const vpt = this._fabricCanvas.viewportTransform;
       return Math.sqrt(vpt[0] * vpt[0] + vpt[1] * vpt[1]);
     };
+    enableOffscreenCulling(this._fabricCanvas);
 
     // Fabric captured window.devicePixelRatio when its config module was
     // evaluated, which may predate the page landing on this display.
