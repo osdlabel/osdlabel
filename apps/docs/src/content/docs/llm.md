@@ -695,7 +695,7 @@ Press `v` (or click the select tool) to enter selection mode:
   - a **point** has none: drag it to move it.
 - **Drag rotation control** (circle above the annotation) to rotate
 - **Escape** deselects the current annotation
-- **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context
+- **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context and a cell shows its image
 
 To edit several annotations together, drag a box from empty canvas over them, or **Shift+click** to add or remove one at a time. A multi-selection can be moved, rotated with its rotation control, and resized from its corners only. It always keeps its proportions, even with Shift held: stretching it would skew a rotated rectangle or turn a circle into an ellipse, which their geometry cannot record. Resizing it moves the point annotations in it apart or together, but each one's dot keeps its size: a point is a position, and its dot is always drawn at its style's radius. The edit saves every annotation in the selection as one change, and the selection stays selected. Only the select tool selects by drag-box, so dragging a drawing tool across existing annotations selects none of them.
 
@@ -912,6 +912,14 @@ The index is also normalised to a whole, finite cell: `setActiveCell(1.5)` selec
 Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does nothing rather than selecting cell 0, because silently moving the selection somewhere the user did not press is worse than ignoring the key.
 
 **Shrinking the grid moves the active cell and does not move it back.** If cell 3 is active on a 2x2 and the grid shrinks to 1x1, the active cell becomes 0 — and growing back to 2x2 leaves it at 0. This is worth knowing because the _assignments_ of pruned cells behave the opposite way: they are kept, so a shrink/expand round trip restores the images those cells were showing while the selection stays where the shrink put it. Reaching for `-` then `=` therefore costs the user their cell selection but not their layout.
+
+## The selection
+
+There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as an update your code makes. Pressing on empty canvas or `Escape` ends it, and so does deleting the annotation.
+
+- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
+- Once the active cell shows its image again with the select tool on, it is selected on the canvas again; so it is when you go back to the select tool from another one.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
 
 ## Filmstrip
 
@@ -2737,7 +2745,7 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 
 ### Which annotation Delete deletes
 
-`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which does not check the context.
+`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then, and when no grid cell shows its image. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which checks neither.
 
 ### Brush size and the grid-row keys
 
