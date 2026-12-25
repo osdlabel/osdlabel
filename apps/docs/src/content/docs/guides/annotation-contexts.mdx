@@ -183,6 +183,12 @@ actions.setContexts(contexts);
 actions.setActiveContext(contexts[0].id);
 ```
 
+### Changing contexts later
+
+`<Annotator>` reads `contexts` once, when it mounts, and does not follow a new value of the prop. It does follow `displayedContextIds`. To change the contexts, call `actions.setContexts` with the new ones, from a component given as `providerChildren` for instance. The annotator keeps a copy of what you pass, so changing your own object afterwards has no effect until you pass it again. Passing contexts equal to the current ones changes nothing.
+
+In Solid, contexts that are in a store of yours are followed instead of copied: `setStore('contexts', 0, 'tools', 0, 'maxCount', 1)` changes the limit in the annotator at once, whether you passed them to `<Annotator>` or to `setContexts`, and an effect that passed them does not run again. What is followed is what you passed. After `actions.setContexts(store.contexts)` that includes a context added to the array; `<Annotator>` makes an array of its own, so it follows each context but not the list.
+
 ## Switching contexts
 
 You can switch contexts programmatically using actions:

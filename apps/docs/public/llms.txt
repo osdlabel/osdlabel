@@ -1216,6 +1216,12 @@ actions.setContexts(contexts);
 actions.setActiveContext(contexts[0].id);
 ```
 
+### Changing contexts later
+
+`<Annotator>` reads `contexts` once, when it mounts, and does not follow a new value of the prop. It does follow `displayedContextIds`. To change the contexts, call `actions.setContexts` with the new ones, from a component given as `providerChildren` for instance. The annotator keeps a copy of what you pass, so changing your own object afterwards has no effect until you pass it again. Passing contexts equal to the current ones changes nothing.
+
+In Solid, contexts that are in a store of yours are followed instead of copied: `setStore('contexts', 0, 'tools', 0, 'maxCount', 1)` changes the limit in the annotator at once, whether you passed them to `<Annotator>` or to `setContexts`, and an effect that passed them does not run again. What is followed is what you passed. After `actions.setContexts(store.contexts)` that includes a context added to the array; `<Annotator>` makes an array of its own, so it follows each context but not the list.
+
 ## Switching contexts
 
 You can switch contexts programmatically using actions:
@@ -1537,7 +1543,7 @@ If any annotation fails step 1 or step 3 it throws `SerializationError`, whose m
 
 ### What you load stays yours
 
-`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations` and `setContexts`. The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
+`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`. The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
 
 ```tsx
 const { byImage } = deserialize(await fetchDocument());
@@ -1554,6 +1560,28 @@ actions.loadAnnotations({
   [imageId]: { ...annotationState.byImage[imageId], [changed.id]: changed },
 });
 ```
+
+Plain objects, arrays, `Map`s and `Set`s are copied. Anything else, such as a class instance, is kept as it is, and so is an object from another realm (an iframe, say), which is not recognised as plain data.
+
+#### If your document is in a Solid store
+
+It is copied all the same, so a later write into your store does not reach the annotator, and `createEffect(() => actions.loadAnnotations(store.doc))` does not run again for a write inside `store.doc`. Make the change with an action, which keeps everything the user has drawn since:
+
+```tsx
+// not: setStore('doc', imageId, id, 'label', 'Reviewed')
+actions.updateAnnotation(id, imageId, { label: 'Reviewed' });
+```
+
+To add an annotation or replace one whole, use the merge shown above. If instead your store is to replace what the annotator holds on every change, read all of it in the effect, so that the effect depends on all of it:
+
+```tsx
+createEffect(() => {
+  JSON.stringify(store.doc); // reads every field
+  actions.loadAnnotations(store.doc);
+});
+```
+
+That drops any edit your store does not have, so write those to it from `onAnnotationsChange` first. It also takes a second or more for thousands of annotations. Contexts in a Solid store need none of this: see [Changing contexts later](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
 
 ### Keeping your own fields
 
