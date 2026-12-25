@@ -1,5 +1,63 @@
 # osdlabel
 
+## 0.26.0
+
+### Minor Changes
+
+- fcd6adb: Annotations can be saved as a versioned document, and a host's own annotation fields can be kept on load. A host that does neither need change nothing: `serialize` returns the same bare array, `deserialize` has the same signature and reads that array as before and always will, and the one visible difference is the wording of one error (below).
+  - `serializeDocument(state, options?)` returns `{ format: 'osdlabel-annotations', version: 1, annotations }`, where `annotations` is what `serialize` returns for the same arguments. `deserialize` reads this or a bare array, under the same checks and mask limits. It refuses another `format`, a `version` newer than it reads, or a malformed envelope with a `SerializationError` that says which, before it looks at any annotation, and ignores envelope fields it does not know, which are therefore lost when the document is loaded and saved again. **osdlabel 0.25.0 and older cannot read this document**, so upgrade every reader before you write one.
+  - `deserializeWithExtensions(doc, { extensionSchema })` is `deserialize` for annotations with fields of the host's own: it validates and keeps those at the top level of an annotation, and adds them to the result's type. It takes any synchronous Standard Schema (Valibot, Zod, ArkType), and refuses to run without one. `deserialize` drops a field osdlabel does not know, without an error, as before.
+  - Different for existing hosts: an object that is neither an array nor a versioned document (`{}`, a `Map`, a `Date`) is refused by `deserialize` with a `SerializationError` as before, but the message now says what is wrong with its `format`, where it said `Invalid type: Expected Array but received Object` (or `Map`, `Date`).
+  - New exports: `serializeDocument`, `deserializeWithExtensions`, `AnnotationDocumentSchema` (whether a release can read a versioned document, without loading it), `ANNOTATION_DOCUMENT_FORMAT`, `ANNOTATION_DOCUMENT_VERSION` and the types `AnnotationDocument`, `DeserializeExtensionOptions`, `ExtensionSchema` and `ExtensionSchemaIssue`, from `osdlabel` and both bindings; the schema and the two constants from `@osdlabel/validation` too.
+
+### Patch Changes
+
+- d104ab2: Segmentation brush follow-ups (#163).
+  - The brush's cursor ring resizes as soon as the radius changes by any route, the toolbar's slider and `actions.setBrushRadius` included. It used to follow only the resize keys and the next pointer move. The ring is redrawn as the canvas renders, so a host that drives `SegmentationBrushTool` without the framework hooks calls `canvas.requestRenderAll()` after changing the radius.
+  - Changing `brushOptions.maxCells` no longer rebuilds the active tool unless it is the brush. It used to drop a polyline or any other drawing in progress. The brush is still rebuilt, because the cap sizes its buffer.
+  - Internal cleanups with no change in behaviour: the renderer and the brush's live preview read a mask's tint through one function, `FabricOverlay.setMode` sweeps the canvas in one place, and an unexported error class is gone. An import over `maxTotalMaskCells` fails with the same `SerializationError` and message as before.
+
+- a2f4edc: A brush stroke is no longer lost when the brush is taken away mid-stroke (#239). Changing the tool, switching to a context without the brush, making another cell active, giving the cell another image, clearing or removing the cell, or changing the key bindings or `brushOptions.maxCells` with the button still down now commits what has been painted so far, into the image and context the stroke began in. Before, the stroke was discarded without notice. `Escape` and a press the platform cancels (`pointercancel`) still discard it.
+
+  `SegmentationBrushTool.deactivate()` commits the stroke in progress, so a host driving the tool itself gets `onCommit` from inside that call; call `cancel()` first to discard the stroke instead. The other drawing tools still drop a half-drawn shape.
+
+  Unmounting the whole annotator mid-stroke still drops the stroke, and `onAnnotationsChange` is not called for it. A brush callback such as `onCoarsen` can still run in two rare cases: React before 19.2, when the annotator is removed while a `<Suspense>` around it shows its fallback, and Solid, when it is removed in one transition while another that removes its cell is pending.
+
+  `actions.loadAnnotations` mid-stroke keeps the stroke for the user's release to commit when it creates a mask, or when the mask it refines comes back unchanged (same id, image and context, same stored payload), so an autosave echoing back costs nothing. Otherwise it drops the stroke, and it drops a new mask when the load filled its context's `maxCount`; before, releasing could write a refined mask over the one just loaded. After a load, only the release commits the stroke: a change of image, tool, context, cell or grid drops it, so it is not carried into a newly loaded document. One case is not caught: releasing after another document was loaded that shows the same image id, for a new mask, or for a refined one if that document holds an identical mask under the same id.
+
+  `actions.loadAnnotations` also clears `selectedAnnotationId` when it names an annotation that is not among those loaded. It used to stay, and came alive again if a later load brought the id back.
+
+  New API, for a host that drives the brush without the bindings, which do both:
+  - `AnnotationTool.onAnnotationsReplace()`, optional: call it before replacing every annotation, and call the function it returns right after, or a stroke open during the load may be committed into the annotations loaded.
+  - `SegmentationBrushToolConfig.isTargetUnchanged`, optional: return whether the mask the open stroke refines is still what `getTarget` returned at the press. Without it, a refining stroke is discarded by a load. `buildSegmentationBrushConfig` supplies it.
+
+  **Switching documents.** Because a change of image now commits the open stroke, load the new document's annotations (or `{}`) before reassigning a cell's image, or mount one annotator per document by `key`. A host that reassigns first is told of the old document's stroke when it may already consider the new one current. Capture the document's id at mount rather than reading a moving value in `onAnnotationsChange`.
+
+  An error a host callback such as `brushOptions.onCoarsen` throws while an interrupted stroke is committed is reported as uncaught (`reportError`), as one thrown on the pointer's release is, and does not stop the change that interrupted the stroke.
+
+- 9795646: Panning and zooming an image with many annotations is faster. Rectangles, circles, lines, points, polylines and polygons are now drawn straight onto the overlay instead of through Fabric's per-object cache, which was redrawn for every object on every frame of a zoom and on some frames of a pan. With 500 shapes in one cell, the median frame fell from 64 to 20 ms while panning and from 95 to 16 ms while zooming; dragging a selection of 200 rectangles fell from 76 to 13 ms. These were measured with software rendering, so only the comparison is meaningful.
+
+  Known cost: very detailed outlines, such as traced ones, can pan more slowly. In the same measurements the crossover was between 500 and 2,000 points per shape, and 200 polygons of 2,000 points took 84 ms per frame instead of 70, or 135 instead of 68 when twice as large. Zooming them was still faster.
+
+  Shapes look the same except at their edges, which are sharper: a shape is no longer blurred when it is large on screen, the tips of a polygon's sharp corners are no longer cut off, and while a handle scales a shape its stroke keeps its true width instead of being stretched. A shape that would look different without the cache keeps it: one with an `opacity` below 1 and two or more of a fill, a stroke and a background, with a shadow, or with a `globalCompositeOperation` other than `source-over`. Saved annotations are unchanged.
+
+  New export: `vectorObjectCaching` (and its parameter type `VectorPaint`) makes that decision. A host that revives objects itself, with `deserializeFabricObject` for example, should apply it: `obj.set({ objectCaching: vectorObjectCaching(obj) })`.
+
+- Updated dependencies [d104ab2]
+- Updated dependencies [a2f4edc]
+- Updated dependencies [a2f4edc]
+- Updated dependencies [9795646]
+- Updated dependencies [fcd6adb]
+  - @osdlabel/fabric-annotations@0.26.0
+  - @osdlabel/fabric-osd@0.26.0
+  - @osdlabel/validation@0.26.0
+  - @osdlabel/annotation@0.26.0
+  - @osdlabel/annotation-context@0.26.0
+  - @osdlabel/decoration@0.26.0
+  - @osdlabel/geometry@0.26.0
+  - @osdlabel/mask@0.26.0
+  - @osdlabel/viewer-api@0.26.0
+
 ## 0.25.0
 
 ### Minor Changes

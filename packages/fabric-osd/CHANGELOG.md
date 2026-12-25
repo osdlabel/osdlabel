@@ -1,5 +1,24 @@
 # @osdlabel/fabric-osd
 
+## 0.26.0
+
+### Patch Changes
+
+- d104ab2: Segmentation brush follow-ups (#163).
+  - The brush's cursor ring resizes as soon as the radius changes by any route, the toolbar's slider and `actions.setBrushRadius` included. It used to follow only the resize keys and the next pointer move. The ring is redrawn as the canvas renders, so a host that drives `SegmentationBrushTool` without the framework hooks calls `canvas.requestRenderAll()` after changing the radius.
+  - Changing `brushOptions.maxCells` no longer rebuilds the active tool unless it is the brush. It used to drop a polyline or any other drawing in progress. The brush is still rebuilt, because the cap sizes its buffer.
+  - Internal cleanups with no change in behaviour: the renderer and the brush's live preview read a mask's tint through one function, `FabricOverlay.setMode` sweeps the canvas in one place, and an unexported error class is gone. An import over `maxTotalMaskCells` fails with the same `SerializationError` and message as before.
+
+- a2f4edc: The brush's cursor ring is hidden while the pointer is off the image, instead of staying where the pointer left it, and returns with the pointer (#239). Changing the radius while the pointer is away, as with the toolbar's slider, shows the ring where the pointer left, and hides it again 0.8 seconds after the last change. In paint mode `FabricOverlay` now forwards the pointer leaving the viewer to Fabric as a `pointerout`, so Fabric's `mouse:out` fires on the canvas in that mode.
+- Updated dependencies [d104ab2]
+- Updated dependencies [a2f4edc]
+- Updated dependencies [a2f4edc]
+- Updated dependencies [9795646]
+  - @osdlabel/fabric-annotations@0.26.0
+  - @osdlabel/annotation@0.26.0
+  - @osdlabel/decoration@0.26.0
+  - @osdlabel/viewer-api@0.26.0
+
 ## 0.25.0
 
 ### Minor Changes
