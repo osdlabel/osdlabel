@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fieldLayout } from '../src/annotation-field.js';
 import { GESTURES } from '../src/trajectory.js';
 import {
   deletesSource,
@@ -19,7 +20,14 @@ import {
   softwareParts,
 } from '../scripts/lib/gpu.mjs';
 import { DEFAULT_SLIDE, saysCC0 } from '../scripts/lib/slide.mjs';
-import { aggregate, median, pairedRatio, quantile, summarizePhase } from '../scripts/lib/stats.mjs';
+import {
+  aggregate,
+  cachingRatio,
+  median,
+  pairedRatio,
+  quantile,
+  summarizePhase,
+} from '../scripts/lib/stats.mjs';
 import { renderSummary } from '../scripts/lib/summary.mjs';
 import { buildPlan, parseOptions, runTimeoutMs } from '../scripts/run.mjs';
 
@@ -30,6 +38,7 @@ const phase = (intervals) => ({
   draw: intervals.map(() => 1),
   overlay: intervals.map(() => 0),
   tiles: intervals.map(() => 40),
+  cacheRedraws: intervals.map(() => 6),
   draws: intervals.length,
   tilesLoaded: 0,
   uploadMs: 0,
@@ -75,6 +84,18 @@ describe('stats', () => {
     expect(pairedRatio(runs.slice(0, 1), cell)).toBeNull();
     expect(aggregate(runs)).toHaveLength(2);
   });
+
+  it('keeps the caching settings apart, and pairs them within each rep', () => {
+    const runs = [
+      { ...run('canvas', 0, 10), annotations: 500, objectCaching: 'on' },
+      { ...run('canvas', 0, 5), annotations: 500, objectCaching: 'off' },
+      { ...run('canvas', 0, 1), annotations: 10, objectCaching: 'off' },
+    ];
+    expect(aggregate(runs)).toHaveLength(3);
+    const cell = { ...runs[0], gesture: 'zoom', cold: false, metric: 'frameMedian' };
+    expect(cachingRatio(runs, cell)).toMatchObject({ mean: 0.5, reps: 1 });
+    expect(cachingRatio(runs, { ...cell, annotations: 10 })).toBeNull();
+  });
 });
 
 describe('plan', () => {
@@ -101,6 +122,83 @@ describe('plan', () => {
     }
     expect(canvasFirst.size).toBe(6);
     expect([...canvasFirst.values()]).toEqual(Array(6).fill(options.reps / 2));
+  });
+});
+
+describe('annotation variants', () => {
+  const scene = {
+    centerX: 0.5,
+    centerY: 0.4,
+    cellAspect: 0.6,
+    zooms: { home: 1, pan: 4, deep: 16, magnified: 32 },
+  };
+  const options = parseOptions(
+    '--drawers canvas --annotations 0,500 --object-caching on,off'.split(' '),
+  );
+
+  it('varies them only with the overlay on, each caching setting first equally often', () => {
+    const plan = buildPlan({ ...options, cells: [1], reps: 2 });
+    expect(plan.filter((c) => !c.overlay)).toHaveLength(2);
+    expect(plan.filter((c) => c.overlay)).toHaveLength(8);
+    const firsts = plan.filter((c) => c.annotations === 500).filter((_, i) => i % 2 === 0);
+    expect(firsts.map((c) => c.objectCaching)).toEqual(['on', 'off']);
+  });
+
+  it('alternates the drawers within each caching setting', () => {
+    const plan = buildPlan({ ...options, drawers: ['canvas', 'webgl'], cells: [1], reps: 2 });
+    for (const caching of ['on', 'off']) {
+      const mine = plan.filter((c) => c.annotations === 500 && c.objectCaching === caching);
+      expect(mine).toHaveLength(4);
+      expect(mine[0].drawer).toBe(mine[3].drawer);
+      expect(mine[1].drawer).toBe(mine[2].drawer);
+    }
+  });
+
+  it.each([
+    ['--annotations', '-1'],
+    ['--annotations', ''],
+    ['--annotations', '500,500'],
+    ['--annotations', '500,5e2'],
+    ['--polygon-points', '20'],
+    ['--object-caching', 'maybe'],
+    ['--drawers', 'html'],
+  ])('rejects %s %s', (flag, value) => {
+    expect(() => parseOptions([`${flag}=${value}`])).toThrow();
+  });
+
+  it.each(['2', '20,20', 'many'])('rejects --polygon-points %s', (value) => {
+    expect(() => parseOptions(['--annotations=10', `--polygon-points=${value}`])).toThrow();
+  });
+
+  it('varies the polygons only where there are any', () => {
+    const swept = parseOptions(
+      '--annotations 0,500 --polygon-points 20,2000 --overlay on --drawers canvas'.split(' '),
+    );
+    const plan = buildPlan({ ...swept, cells: [1], reps: 1 });
+    expect(plan.map((c) => [c.annotations, c.polygonPoints])).toEqual([
+      [0, null],
+      [500, 20],
+      [500, 2000],
+    ]);
+  });
+
+  it('resamples the same polygons when given more points', () => {
+    const polygon = (points) => fieldLayout(2, scene, 10_000, points)[1].points;
+    const [coarse, fine] = [polygon(20), polygon(2000)];
+    expect(fine).toHaveLength(2000);
+    for (const [i, p] of coarse.entries()) {
+      expect(fine[i * 100].x).toBeCloseTo(p.x);
+      expect(fine[i * 100].y).toBeCloseTo(p.y);
+    }
+  });
+
+  it('lays out the same field every time, a third of each kind', () => {
+    const field = fieldLayout(9, scene, 10_000);
+    expect(field).toEqual(fieldLayout(9, scene, 10_000));
+    for (const kind of ['rectangle', 'polygon', 'point']) {
+      expect(field.filter((s) => s.kind === kind)).toHaveLength(3);
+    }
+    expect(field.find((s) => s.kind === 'polygon').points).toHaveLength(20);
   });
 });
 
@@ -248,12 +346,32 @@ describe('summary', () => {
     errors: [],
   });
 
+  it('compares caching off with on only when both ran', () => {
+    const runs = ['on', 'off'].map((objectCaching, i) => ({
+      ...run('canvas', 0, 10 / (i + 1)),
+      annotations: 500,
+      objectCaching,
+    }));
+    const text = renderSummary({ ...results(), runs });
+    expect(text).toContain('| 1 | 500 | zoom | canvas | 0.50 (0.50–0.50) |');
+    expect(text).toContain('| 1 | on, 500 annotations, caching off | zoom | canvas | 5.00 |');
+    expect(renderSummary({ ...results(), runs: runs.slice(0, 1) })).not.toContain('relative to on');
+  });
+
   it('reports the geometric mean of the ratios and the median over reps', () => {
     const text = renderSummary(results());
     expect(text).toContain('| 1 | on | zoom | 0.50 (0.25–1.00) |');
     expect(text).toContain('| 1 | on | zoom | webgl | 5.00 |');
     expect(text).toContain('uncapped (idle frame 0.06 ms)');
     expect(text).not.toMatch(/WARNING|INTERRUPTED/);
+  });
+
+  it('adds the annotation columns only to a run that varies the annotations', () => {
+    expect(renderSummary(results())).not.toMatch(/sync p95|Cache redraws/);
+    const runs = [{ ...run('canvas', 0, 8), annotations: 500, polygonPoints: 2000 }];
+    const text = renderSummary({ ...results(), runs });
+    expect(text).toMatch(/overlay sync \| sync p95 \| Cache redraws/);
+    expect(text).toContain('| 1 | on, 500 annotations, 2000-point polygons | zoom |');
   });
 
   it('puts the software warning right under the title', () => {

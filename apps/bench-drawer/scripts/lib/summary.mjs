@@ -1,4 +1,4 @@
-import { aggregate, median, pairedRatio } from './stats.mjs';
+import { aggregate, cachingRatio, median, pairedRatio } from './stats.mjs';
 
 const num = (x, digits = 2) => (x === null || x === undefined ? '–' : x.toFixed(digits));
 
@@ -18,6 +18,22 @@ export function renderSummary({ meta, runs, errors }) {
   const warm = rows.filter((r) => !r.cold);
   const cold = rows.filter((r) => r.cold);
   const onOff = (b) => (b ? 'on' : 'off');
+  const polygons = (r) =>
+    typeof r.polygonPoints === 'number' ? [`${r.polygonPoints}-point polygons`] : [];
+  // Only a run that varies the annotations gets the columns about them.
+  const varied = runs.some(
+    (r) => typeof r.annotations === 'number' || ['on', 'off'].includes(r.objectCaching),
+  );
+  /** The overlay column: off, or on with whatever was asked of its annotations. */
+  const overlayLabel = (r) =>
+    [
+      onOff(r.overlay),
+      ...(typeof r.annotations === 'number' ? [`${r.annotations} annotations`] : []),
+      ...polygons(r),
+      ...(r.objectCaching === 'on' || r.objectCaching === 'off'
+        ? [`caching ${r.objectCaching}`]
+        : []),
+    ].join(', ');
 
   const frameTable = (list) =>
     table(
@@ -35,13 +51,14 @@ export function renderSummary({ meta, runs, errors }) {
         'draw() median',
         'draw() p95',
         'overlay sync',
+        ...(varied ? ['sync p95', 'Cache redraws'] : []),
         'Tiles/frame',
         'Tiles loaded',
         'Upload total',
       ],
       list.map((r) => [
         r.cells,
-        onOff(r.overlay),
+        overlayLabel(r),
         r.gesture,
         r.drawer,
         num(r.frameMedian),
@@ -53,6 +70,7 @@ export function renderSummary({ meta, runs, errors }) {
         num(r.drawMedian, 3),
         num(r.drawP95, 3),
         num(r.overlayMedian, 3),
+        ...(varied ? [num(r.overlayP95, 3), num(r.cacheRedrawsMean, 1)] : []),
         num(r.tilesMean, 1),
         num(r.tilesLoaded, 0),
         num(r.uploadMs, 1),
@@ -61,14 +79,17 @@ export function renderSummary({ meta, runs, errors }) {
 
   const seen = new Set();
   const pairs = warm.filter((r) => {
-    const key = `${r.cells}/${r.overlay}/${r.gesture}`;
+    const key = `${r.cells}/${overlayLabel(r)}/${r.gesture}`;
     return seen.has(key) ? false : seen.add(key);
   });
+  const cachingPairs = warm.filter(
+    (r) => r.objectCaching === 'on' && cachingRatio(runs, { ...r, metric: 'frameMedian' }),
+  );
 
   const settles = new Map();
   for (const run of runs) {
     run.settles.forEach((s, stop) => {
-      const key = `${run.cells}|${run.overlay}|${stop}`;
+      const key = `${run.cells}|${overlayLabel(run)}|${stop}`;
       const entry = settles.get(key) ?? {
         run,
         stop,
@@ -119,14 +140,35 @@ ${table(
   ['Cells', 'Overlay', 'Gesture', 'Frame median', 'Frame p95', 'draw() median'],
   pairs.map((r) => [
     r.cells,
-    onOff(r.overlay),
+    overlayLabel(r),
     r.gesture,
     ...['frameMedian', 'frameP95', 'drawMedian'].map((metric) =>
       ratio(pairedRatio(runs, { ...r, metric })),
     ),
   ]),
 )}
+${
+  cachingPairs.length
+    ? `
+## Fabric object caching off relative to on, tiles cached
 
+Off divided by on, paired within each repetition: mean (range). Below 1 means off is faster.
+
+${table(
+  ['Cells', 'Annotations', 'Gesture', 'Drawer', 'Frame median', 'Frame p95', 'overlay sync'],
+  cachingPairs.map((r) => [
+    r.cells,
+    [r.annotations ?? 6, ...polygons(r)].join(', '),
+    r.gesture,
+    r.drawer,
+    ...['frameMedian', 'frameP95', 'overlayMedian'].map((metric) =>
+      ratio(cachingRatio(runs, { ...r, metric })),
+    ),
+  ]),
+)}
+`
+    : ''
+}
 ## Tiles cached
 
 "Tiles loaded" should be 0: anything else means the pass was not fully cached.
@@ -145,7 +187,7 @@ ${table(
   ['Cells', 'Overlay', 'Stop', 'Screen px per image px', 'Canvas', 'WebGL'],
   [...settles.values()].map((s) => [
     s.run.cells,
-    onOff(s.run.overlay),
+    overlayLabel(s.run),
     s.stop + 1,
     num(s.imageZoom, 3),
     num(median(s.canvas), 0),

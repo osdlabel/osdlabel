@@ -84,7 +84,8 @@ keep up look the same. `draw()` alone misleads, for the reason given below.
 
 Every page load runs one configuration in a fresh browser context: OSD viewers
 with osdlabel's `DEFAULT_VIEWER_OPTIONS`, opened with `openImage`. With the
-overlay on, each viewer also has a `FabricOverlay` holding six annotations. The
+overlay on, each viewer also has a `FabricOverlay` holding six annotations, or
+as many as `--annotations` says. The
 two drawers of a pair run back to back. Within each configuration, which goes first
 alternates from one repetition to the next.
 
@@ -107,6 +108,7 @@ the same time, however many frames they manage.
 | Frame time      | The difference between consecutive `requestAnimationFrame` timestamps. `>16.7` and `>33` allow 1 ms of jitter.                                         |
 | `draw()`        | Wraps `viewer.drawer.draw()`, summed over the cells of a frame. Main-thread time only.                                                                 |
 | Overlay sync    | Wraps `FabricOverlay.sync()`, summed over the cells.                                                                                                   |
+| Cache redraws   | How many annotations Fabric redrew into their own cache canvas, per frame, summed over the cells. 0 with object caching off.                           |
 | Tiles per frame | The tiles in OSD's `tiled-image-drawn` event, summed over the cells.                                                                                   |
 | Upload total    | Wraps the WebGL drawer's texture upload (`_tileReadyHandler`). The canvas drawer's uploads happen inside Chrome and cannot be seen, so it is always 0. |
 | End of zoom     | From the last step of a zoom until every cell's `getFullyLoaded()` is true, to the nearest frame. First visit to each level, tiles served locally.     |
@@ -172,6 +174,28 @@ gesture in each. There is no `--scenario` flag: the options below choose what ru
 **A cell count** needs no code: `--cells 2,16`. The grid is as square as it can
 be. Chrome keeps 16 WebGL contexts per page, so from 17 cells the WebGL runs
 fail, usually with "tiles still loading".
+
+**More annotations** need no code: `--annotations 10,100,500,2000` replaces the
+standard six with that many rectangles, 20-point polygons and points, a third
+each, spread over the area `pan-fast` sweeps. `--annotations 0` leaves the overlay
+empty, which is the cost of the overlay's canvas alone. `--object-caching on,off`
+forces Fabric's per-object cache on or off and adds a table comparing the two;
+the default, `library`, is what osdlabel itself sets. `--drawers canvas` leaves the
+WebGL half out. `--polygon-points 20,500,2000` also sweeps the number of points
+in each polygon, keeping its place and size: uncached, a detailed outline costs
+more to draw, so this finds where caching starts to win. A repeated value in either
+list is refused. Runs with these options gain the "sync p95" and "Cache redraws"
+columns; other runs keep the usual tables.
+
+```bash
+pnpm --filter @osdlabel/bench-drawer bench --uncapped --drawers canvas \
+  --cells 1 --annotations 0,10,100,500,2000 --object-caching on,off
+```
+
+```bash
+pnpm --filter @osdlabel/bench-drawer bench --uncapped --drawers canvas --overlay on \
+  --cells 1 --annotations 300 --polygon-points 20,500,2000 --object-caching on,off
+```
 
 **Another image** needs no code either:
 

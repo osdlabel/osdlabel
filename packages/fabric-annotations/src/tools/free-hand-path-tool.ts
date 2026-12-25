@@ -9,6 +9,7 @@ import {
 } from '@osdlabel/annotation';
 import type { ImageId, KeyboardShortcutMap } from '@osdlabel/viewer-api';
 import { getFabricOptions } from '../fabric-utils.js';
+import { openPathOptions } from '../vector-object-caching.js';
 import { getPreviewOptions } from '../preview-style.js';
 import { MIN_SHAPE_SCREEN_PX } from './shape-tool.js';
 import type { ToolOverlay } from '../types.js';
@@ -189,8 +190,7 @@ export class FreeHandPathTool extends BaseTool {
       });
     } else {
       finalObj = new Polyline(pts, {
-        ...options,
-        fill: 'transparent',
+        ...openPathOptions(options),
         selectable: true,
         evented: true,
       });

@@ -1774,7 +1774,7 @@ const geometry = getGeometryFromFabricObject(obj, 'polygon'); // image-space geo
 const fabricObject = buildFabricObjectFromGeometry(geometry, getFabricOptions(style, id));
 ```
 
-These read/produce the same five Fabric classes (`Rect` / `Circle` / `Line` / `Polyline` / `Polygon`). `buildFabricObjectFromGeometry` and `createFabricObjectFromRawData` also give a rectangle or circle the handles the library gives them (side handles that only scale on a rectangle, uniform corners only on a circle), which Fabric does not save; if you revive an annotation's object some other way, such as `deserializeFabricObject`, and put it on a canvas, call `applyShapeControls(obj, geometry.type)` first. The annotation `id` is registered automatically when an `Annotator` mounts; if you build and serialize Fabric objects entirely outside any viewer, call `initFabricModule()` once first so the `id` survives `toObject()`. (`createAnnotationFromGeometry` guarantees this for you regardless.)
+These read/produce the same five Fabric classes (`Rect` / `Circle` / `Line` / `Polyline` / `Polygon`). `buildFabricObjectFromGeometry` and `createFabricObjectFromRawData` also give a rectangle or circle the handles the library gives them (side handles that only scale on a rectangle, uniform corners only on a circle), which Fabric does not save; if you revive an annotation's object some other way, such as `deserializeFabricObject`, and put it on a canvas, call `applyShapeControls(obj, geometry.type)` first, and set its caching the way the library does with `obj.set({ objectCaching: vectorObjectCaching(obj) })`, without which it pans and zooms more slowly ([Object caching](/osdlabel/guides/osd-fabric-integration/#object-caching)). If you later change that object's paint with `set()`, set the caching again. The annotation `id` is registered automatically when an `Annotator` mounts; if you build and serialize Fabric objects entirely outside any viewer, call `initFabricModule()` once first so the `id` survives `toObject()`. (`createAnnotationFromGeometry` guarantees this for you regardless.)
 
 ## Validation
 
@@ -4024,6 +4024,49 @@ this._fabricCanvas.getZoom = () => {
 ```
 
 This is the Euclidean length of the vector `(a, b)`, which equals `scale` regardless of rotation angle. It equals `|cos²(θ)·scale² + sin²(θ)·scale²| = scale`.
+
+The library's own shapes are no longer cached (see [Object caching](#object-caching)), but the override is still needed: some translucent shapes and any objects a host adds are, and the drawing previews, the vertex markers and the brush's ring size themselves by `canvas.getZoom()`.
+
+## Object caching
+
+Fabric draws every object into a canvas of its own by default (`objectCaching: true`) and copies that canvas to the screen. The library turns this off for the shapes it draws: rectangles, circles, lines, points, polylines and polygons are painted straight onto the overlay's canvas on every frame.
+
+The cache does not suit an overlay that moves with the image. A copy is only valid for one exact zoom, so while zooming Fabric redraws every object's cache on every frame, including objects outside the view. Panning redraws them all on some frames too: `computeViewportTransform` derives the scale from OSD's screen coordinates, so it changes in its last bits as the image moves, and Fabric compares it exactly. On the other frames each object still costs a copy of a canvas at least 256 pixels a side, which for an ordinary shape is more work than drawing it.
+
+Median frame times, in ms:
+
+| Case                                               | Cached | Uncached |
+| -------------------------------------------------- | ------ | -------- |
+| Pan an image with 500 shapes                       | 64     | 20       |
+| Zoom an image with 500 shapes                      | 95     | 16       |
+| Pan 100 polygons of 20 points, no cache redrawn    | 37     | 9        |
+| Drag a selection of 200 rectangles                 | 76     | 13       |
+| Pan 200 polygons of 2,000 points, no cache redrawn | 70     | 84       |
+| Pan the same, each polygon about twice as large    | 68     | 135      |
+| Zoom 200 polygons of 2,000 points                  | 169    | 86       |
+
+The first two rows include drawing the image; the others are the overlay alone. All come from Chrome rendering in software, so only the comparison is meaningful, and a GPU may move it. `apps/bench-drawer` repeats it on real hardware with `--annotations`, `--polygon-points` and `--object-caching on,off`.
+
+**Very detailed outlines are the known cost.** Drawing a shape takes longer the more points it has, and copying it does not. A pan that redraws no cache becomes slower uncached somewhere between 500 and 2,000 points per shape, sooner for larger shapes. Zooming was faster uncached in every case measured. If you import traced outlines, simplify them to the detail you need.
+
+Shapes also stay sharp where a cached one would be blurred: Fabric caps a cache at 2 megapixels. While a handle scales a shape, its stroke is drawn at its true width; the cached copy used to be stretched, stroke included, until the handle was released. The sharp corners of a polygon, which a cache can cut off, are drawn whole.
+
+The cache stays on where a shape would look different without it:
+
+- an `opacity` below 1 over two or more of a fill, a stroke and a `backgroundColor`, which would otherwise show through one another;
+- a shadow;
+- a `globalCompositeOperation` other than `source-over`.
+
+Use a translucent `fillOpacity` with `opacity: 1` rather than a translucent `opacity` where you can; it is also the cheaper of the two.
+
+**Code that creates a vector annotation object must take its `objectCaching` from `vectorObjectCaching`**, exported by `@osdlabel/fabric-annotations` and the packages that re-export it. `getFabricOptions`, `buildFabricObjectFromGeometry` and `createFabricObjectFromRawData` already do. Decide it from the paint the object ends up with: clearing a fill afterwards changes the answer. The setting is decided once, so if you change the paint of a live object with `set()`, apply it again:
+
+```ts
+object.set({ opacity: 0.5 });
+object.set({ objectCaching: vectorObjectCaching(object) });
+```
+
+Fabric does not serialize the setting, so saved annotations are not affected.
 
 ## skipOffscreen: false
 
