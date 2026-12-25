@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AnnotationId } from '@osdlabel/annotation';
+import type { ImageId } from '@osdlabel/viewer-api';
+import type { OsdAnnotation } from '../../src/types.js';
 import type { AnnotationTool } from '@osdlabel/fabric-annotations';
-import { createAnnotatorLifecycle, retireTool } from '../../src/annotator-lifecycle.js';
+import {
+  createAnnotatorLifecycle,
+  isSelectionShown,
+  retireTool,
+} from '../../src/annotator-lifecycle.js';
 
 function fakeTool(deactivate: () => void = () => {}) {
   const calls: string[] = [];
@@ -107,5 +114,38 @@ describe('replaceAnnotations', () => {
     expect(other).toHaveBeenCalledTimes(1);
     expect(reported.mock.calls).toEqual([[first], [second]]);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('isSelectionShown', () => {
+  const id = 'a1' as AnnotationId;
+  const [one, two] = ['img-1', 'img-2'] as [ImageId, ImageId];
+  const annotations = {
+    byImage: { [one]: { [id]: {} as OsdAnnotation }, [two]: {} },
+    changeCounter: 0,
+  };
+  const ui = (gridAssignments: Record<number, ImageId>, gridColumns = 1) => ({
+    selectedAnnotationId: id,
+    gridAssignments,
+    gridColumns,
+    gridRows: 1,
+  });
+
+  it('is true only while a cell inside the grid shows the image it is on', () => {
+    expect(isSelectionShown(ui({ 0: one }), annotations)).toBe(true);
+    expect(isSelectionShown(ui({ 0: two }), annotations)).toBe(false);
+    expect(isSelectionShown(ui({ 0: two, 1: one }, 2), annotations)).toBe(true);
+    // Kept for a later expand, but outside the grid as it is.
+    expect(isSelectionShown(ui({ 0: two, 1: one }), annotations)).toBe(false);
+    expect(isSelectionShown(ui({}), annotations)).toBe(false);
+  });
+
+  it('is false with nothing selected, an unknown selection or a partial state', () => {
+    const shown = ui({ 0: one });
+    expect(isSelectionShown({ ...shown, selectedAnnotationId: null }, annotations)).toBe(false);
+    expect(
+      isSelectionShown({ ...shown, selectedAnnotationId: 'gone' as AnnotationId }, annotations),
+    ).toBe(false);
+    expect(isSelectionShown({ selectedAnnotationId: id }, annotations)).toBe(false);
   });
 });

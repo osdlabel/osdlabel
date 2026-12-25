@@ -10,6 +10,7 @@ import {
   createAnnotationTool,
   createDragVectorControl,
   enableObjectModifiedCommits,
+  getCellAssignmentState,
   getScenePointFromEvent,
   getToneValue,
   processToolAddAnnotation,
@@ -158,6 +159,11 @@ export function useAnnotationTool(
       return;
     }
 
+    // Whether a grid cell shows this tool's image. A host with a layout of its
+    // own may assign no cells, so what matters below is the change.
+    const isImageShown = () => untrack(() => getCellAssignmentState(uiState, imgId)) !== 'none';
+    const wasImageShown = isImageShown();
+
     // Read here, not destructured at setup: the provider's getters are memos,
     // so a changed binding or marker style rebuilds the tool (#219).
     const tool: AnnotationTool | null = createAnnotationTool(type, {
@@ -196,7 +202,10 @@ export function useAnnotationTool(
                 updateAnnotation: (id, imageIdArg, patch) =>
                   actions.updateAnnotation(id, imageIdArg, patch),
                 deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-                setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+                // A stroke committed because its image left the grid is not
+                // selected: nothing would show it.
+                setSelectedAnnotation: (id) =>
+                  actions.setSelectedAnnotation(wasImageShown && !isImageShown() ? null : id),
                 adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
                 // Called through, not read here: reading the getter inside this
                 // effect would track it, so a host deriving `brushOptions` from a
@@ -237,7 +246,13 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      // Once the cell shows another image, the rebuild may clear the canvas
+      // before this tool is retired: that is not the user deselecting. Whether
+      // the selection goes is for the change of the grid to say (`changeGrid`).
+      setSelectedAnnotation: (id) => {
+        if (id === null && untrack(imageId) !== imgId) return;
+        actions.setSelectedAnnotation(id);
+      },
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = annotationState.byImage[imageIdArg];
         return imageAnns?.[id];

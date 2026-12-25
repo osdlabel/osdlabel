@@ -1,4 +1,7 @@
 import type { AnnotationTool } from '@osdlabel/fabric-annotations';
+import type { AnnotationState, UIState } from '@osdlabel/viewer-api';
+import { getGridCellCount } from './cell-assignment.js';
+import type { OsdFields } from './types.js';
 
 /**
  * What an annotator provider tells the tools running under it about itself,
@@ -74,6 +77,31 @@ export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle):
   // Apart, so that a failure to discard still deactivates.
   attempt(() => tool.cancel(), logWhileUnmounting);
   attempt(() => tool.deactivate(), logWhileUnmounting);
+}
+
+/**
+ * Whether a cell of the current grid shows the image the selected annotation
+ * is on. The bindings compare it before and after a change of the grid, and
+ * drop a selection that is shown no longer: nothing on screen marks it, yet
+ * Delete would remove it once its image is back. Compared, not just checked
+ * afterwards, so that a host may select first and show the image next.
+ */
+export function isSelectionShown(
+  ui: Partial<
+    Pick<UIState, 'selectedAnnotationId' | 'gridAssignments' | 'gridColumns' | 'gridRows'>
+  >,
+  annotationState: AnnotationState<OsdFields>,
+): boolean {
+  const { selectedAnnotationId: id, gridAssignments, gridColumns, gridRows } = ui;
+  if (id == null || !gridAssignments || gridColumns === undefined || gridRows === undefined) {
+    return false;
+  }
+  const cellCount = getGridCellCount({ gridColumns, gridRows });
+  for (let cell = 0; cell < cellCount; cell += 1) {
+    const imageId = gridAssignments[cell];
+    if (imageId !== undefined && annotationState.byImage[imageId]?.[id]) return true;
+  }
+  return false;
 }
 
 function attempt(run: () => void, onError: (error: unknown) => void): void {
