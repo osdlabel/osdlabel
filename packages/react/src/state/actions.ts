@@ -30,6 +30,10 @@ import {
 } from 'osdlabel/core';
 import { processConvertCircleToRectangle } from 'osdlabel/tool-factory';
 
+/**
+ * @deprecated Use `actions` of the store `createAnnotatorStore` makes, or
+ *   `useAnnotator().actions`.
+ */
 export function createActions(
   dispatchAnnotation: Dispatch<AnnotationAction>,
   dispatchUI: Dispatch<UIAction>,

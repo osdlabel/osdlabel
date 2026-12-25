@@ -4,17 +4,24 @@ export * from 'osdlabel';
 // State
 export { annotationReducer, uiReducer, contextReducer } from './state/reducer.js';
 export { createActions } from './state/actions.js';
+export { createAnnotatorStore } from './state/annotator-store.js';
+export type {
+  AnnotatorActions,
+  AnnotatorStore,
+  CreateAnnotatorStoreOptions,
+} from './state/annotator-store.js';
 export { AnnotatorProvider, useAnnotator } from './state/annotator-context.js';
-export type { AnnotatorStoreReader, AnnotatorSnapshot } from './state/annotator-store.js';
+export type { AnnotatorStoreReader, AnnotatorSnapshot } from './state/state-store.js';
 export type {
   AnnotatorProviderProps,
+  AnnotatorProviderWithStoreProps,
   ActiveToolKeyHandlerRef,
   FullscreenTargetRef,
 } from './state/annotator-context.js';
 
 // Components
 export { default as Annotator } from './components/Annotator.js';
-export type { AnnotatorProps } from './components/Annotator.js';
+export type { AnnotatorProps, AnnotatorWithStoreProps } from './components/Annotator.js';
 export { default as ViewerCell } from './components/ViewerCell.js';
 export { default as Toolbar } from './components/Toolbar.js';
 export { default as StatusBar } from './components/StatusBar.js';

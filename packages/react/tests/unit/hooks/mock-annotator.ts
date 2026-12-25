@@ -9,10 +9,7 @@ import {
   createInitialUIState,
   type ConstraintStatus,
 } from 'osdlabel';
-import type {
-  AnnotatorSnapshot,
-  AnnotatorStoreReader,
-} from '../../../src/state/annotator-store.js';
+import type { AnnotatorSnapshot, AnnotatorStoreReader } from '../../../src/state/state-store.js';
 import type { AnnotatorValue } from '../render-annotator.js';
 
 export type MockAnnotator = AnnotatorValue;

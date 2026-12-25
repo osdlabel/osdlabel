@@ -10,7 +10,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { castDraft, produce } from 'immer';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type {
   CellTransform,
@@ -35,9 +34,6 @@ import type {
 import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   resolveInitialCellTransform,
-  createInitialAnnotationState,
-  createInitialUIState,
-  createInitialContextState,
   majorityCoarsen,
   warnAnnotationRenderError,
 } from 'osdlabel/core';
@@ -45,13 +41,15 @@ import {
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
 } from '@osdlabel/fabric-annotations';
-import { createActions } from './actions.js';
 import {
   createAnnotatorStore,
-  selectActiveImageId,
-  type AnnotatorStoreReader,
+  getAnnotatorStoreInternals,
+  type AnnotatorActions,
+  type AnnotatorStore,
+  type AnnotatorStoreInternals,
 } from './annotator-store.js';
-import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
+import { selectActiveImageId, type AnnotatorStoreReader } from './state-store.js';
+import type { AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 
@@ -106,7 +104,7 @@ interface AnnotatorContextValue {
   uiState: UIState;
   contextState: ContextState;
   constraintStatus: ConstraintStatus;
-  actions: ReturnType<typeof createActions>;
+  actions: AnnotatorActions;
   /**
    * The store behind the state above. `annotationState`, `uiState`,
    * `contextState` and `constraintStatus` are what the tree last rendered;
@@ -144,6 +142,10 @@ interface AnnotatorContextValue {
 
 const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
 
+/**
+ * The props of an `<AnnotatorProvider>` that keeps its state to itself. For one
+ * given a store the host created, see {@link AnnotatorProviderWithStoreProps}.
+ */
 export interface AnnotatorProviderProps {
   readonly children: ReactNode;
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
@@ -272,22 +274,75 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-/** The initial annotation state, holding `initialAnnotations` if any were given. */
-function seedAnnotationState(
-  initialAnnotations: AnnotatorProviderProps['initialAnnotations'],
-): AnnotationState<OsdFields> {
-  const initial = createInitialAnnotationState();
-  if (!initialAnnotations) return initial;
-  return produce(initial, (draft) => {
-    for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
-      draft.byImage[imageId as ImageId] = castDraft({ ...annMap });
+/** The props of an `<AnnotatorProvider>` given a store the host created. */
+export interface AnnotatorProviderWithStoreProps extends Omit<
+  AnnotatorProviderProps,
+  'initialAnnotations' | 'getInitialCellTransform'
+> {
+  /**
+   * The state to show and edit, from {@link createAnnotatorStore}. Read once,
+   * at mount: a different store later is ignored, with a warning, so give the
+   * component a new `key` to switch. Mount one annotator on a store at a time.
+   */
+  readonly store: AnnotatorStore;
+  /** Belongs to the store: pass it to {@link createAnnotatorStore}. */
+  readonly initialAnnotations?: undefined;
+  /** Belongs to the store: pass it to {@link createAnnotatorStore}. */
+  readonly getInitialCellTransform?: undefined;
+}
+
+/**
+ * Warns, once each, about uses of a host's store that TypeScript cannot catch
+ * or that a plain JavaScript host can get past it.
+ */
+function useStoreWarnings(
+  internals: AnnotatorStoreInternals,
+  {
+    ignoredProps,
+    storeChanged,
+  }: { readonly ignoredProps: boolean; readonly storeChanged: boolean },
+): void {
+  // Refs, since StrictMode and a revealed `<Activity>` run effects again.
+  const warnedIgnored = useRef(false);
+  useEffect(() => {
+    if (!ignoredProps || warnedIgnored.current) return;
+    warnedIgnored.current = true;
+    console.warn(
+      'osdlabel: the annotator ignores `initialAnnotations` and `getInitialCellTransform` ' +
+        'when it is given a `store`. Pass them to createAnnotatorStore() instead.',
+    );
+  }, [ignoredProps]);
+  const warnedChanged = useRef(false);
+  useEffect(() => {
+    if (!storeChanged || warnedChanged.current) return;
+    warnedChanged.current = true;
+    console.warn(
+      'osdlabel: the annotator ignores a `store` that changes after mounting. Create the store ' +
+        'once, outside render, and change the `key` to switch to another.',
+    );
+  }, [storeChanged]);
+  useEffect(() => {
+    internals.mounts += 1;
+    if (internals.mounts > 1) {
+      // Later, in case the other is on its way out.
+      setTimeout(() => {
+        if (internals.mounts > 1) {
+          console.warn(
+            'osdlabel: one store is mounted in two annotators at once. They share one selection, ' +
+              'grid and tool, and each handles every keyboard shortcut. Give each its own store.',
+          );
+        }
+      });
     }
-    draft.changeCounter += 1;
-  });
+    return () => {
+      internals.mounts -= 1;
+    };
+  }, [internals]);
 }
 
 export function AnnotatorProvider({
   children,
+  store: storeProp,
   initialAnnotations,
   onAnnotationsChange,
   onConstraintChange,
@@ -304,34 +359,40 @@ export function AnnotatorProvider({
   renderDomDecoration,
   onAnnotationRenderError,
   getInitialCellTransform,
-}: AnnotatorProviderProps) {
+}: (AnnotatorProviderProps & { readonly store?: undefined }) | AnnotatorProviderWithStoreProps) {
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
   // (#217). `useReducer` would defer each reducer to the next render, leaving
   // a second action in the same handler reading the pre-batch state.
   //
-  // `reader` is what the context hands out: the same store without its
-  // dispatchers, so every write still goes through `actions`.
-  const [{ store, reader }] = useState(() => {
-    const created = createAnnotatorStore({
-      annotationState: seedAnnotationState(initialAnnotations),
-      uiState: createInitialUIState(),
-      contextState: createInitialContextState(),
-    });
-    const readOnly: AnnotatorStoreReader = {
-      getSnapshot: created.getSnapshot,
-      subscribe: created.subscribe,
-      getConstraintStatus: created.getConstraintStatus,
-    };
-    return { store: created, reader: readOnly };
+  // Without a `store` prop, the store is the provider's own. Mirrored into a ref
+  // on every render, so its `actions` read the latest `getInitialCellTransform`
+  // without being rebuilt when an inline function changes identity.
+  const getInitialCellTransformRef = useRef(getInitialCellTransform);
+  getInitialCellTransformRef.current = getInitialCellTransform;
+  const [{ given, owned, internals }] = useState(() => {
+    const given = storeProp ?? undefined;
+    const owned: AnnotatorStore =
+      given ??
+      createAnnotatorStore({
+        initialAnnotations,
+        getInitialCellTransform: (imageId) => getInitialCellTransformRef.current?.(imageId),
+      });
+    return { given, owned, internals: getAnnotatorStoreInternals(owned) };
   });
+  // What the context hands out: read-only by type, so components write through
+  // `actions`.
+  const reader: AnnotatorStoreReader = owned;
+  const { actions } = owned;
+  const store = internals.state;
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const { annotationState, uiState, contextState } = snapshot;
 
-  // Mirrored into a ref on every render, so the stable `actions` read the
-  // latest prop without being rebuilt when an inline function changes identity.
-  const getInitialCellTransformRef = useRef(getInitialCellTransform);
-  getInitialCellTransformRef.current = getInitialCellTransform;
+  useStoreWarnings(internals, {
+    ignoredProps:
+      given !== undefined && (initialAnnotations ?? getInitialCellTransform) !== undefined,
+    storeChanged: (storeProp ?? undefined) !== given,
+  });
 
   // Marked before any tool under the provider is cleaned up when it unmounts.
   // An insertion effect because React cleans those up as it removes the tree,
@@ -341,30 +402,19 @@ export function AnnotatorProvider({
   //
   // Before React 19.2 one removal skips them: that of a provider whose
   // `<Suspense>` boundary is showing its fallback. An open stroke is then
-  // committed to the dying store, and a brush callback such as `onCoarsen` can
-  // run. `onAnnotationsChange` does not.
-  const [lifecycle] = useState(createAnnotatorLifecycle);
+  // committed to the store, which matters if the host owns it, and a brush
+  // callback such as `onCoarsen` can run. `onAnnotationsChange` does not.
+  //
+  // `unmounting` is the provider's own; the rest belongs to the store.
+  const [lifecycle] = useState(
+    (): AnnotatorLifecycle => ({ ...internals.replacement, unmounting: false }),
+  );
   useInsertionEffect(() => {
     lifecycle.unmounting = false;
     return () => {
       lifecycle.unmounting = true;
     };
   }, [lifecycle]);
-
-  const actions = useMemo(
-    () =>
-      createActions(
-        store.dispatchAnnotation,
-        store.dispatchUI,
-        store.dispatchContext,
-        () => store.getSnapshot().contextState,
-        () => store.getSnapshot().uiState,
-        () => store.getSnapshot().annotationState,
-        (imageId) => getInitialCellTransformRef.current?.(imageId),
-        (write) => lifecycle.replaceAnnotations(write),
-      ),
-    [store, lifecycle],
-  );
 
   const activeImageId = selectActiveImageId(uiState);
   // Derived from the rendered snapshot, so it always matches the state handed
@@ -519,7 +569,7 @@ export function AnnotatorProvider({
   // (and every consumer) alone, while a real change re-renders the consumers
   // even when the host's children are the same elements.
   const resolvedInitial = resolveInitialCellTransform(
-    activeImageId !== undefined ? getInitialCellTransform?.(activeImageId) : undefined,
+    activeImageId !== undefined ? internals.getInitialCellTransform(activeImageId) : undefined,
   );
   const activeInitialCellTransform = useMemo<CellTransform>(
     () => resolvedInitial,
