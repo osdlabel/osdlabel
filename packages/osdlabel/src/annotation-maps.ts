@@ -52,7 +52,7 @@ export function editImage(
 
 /**
  * Makes `payload` the annotations of the state, as a copy, replacing only what
- * differs: an image whose annotations are all ones `base` already holds, in the
+ * differs: an image whose annotations all equal the ones `base` holds, in the
  * same order, keeps its map, so the cells showing it have nothing to redraw.
  *
  * @param base The state before the write, without the framework's proxies.
@@ -68,10 +68,10 @@ export function replaceAnnotations(
   for (const imageId of Object.keys(source) as ImageId[]) {
     const incoming = toRaw(source[imageId]!) as ImageAnnotations;
     const annotations = createIdMap<ImageAnnotations>();
-    for (const id of Object.keys(incoming) as AnnotationId[]) {
-      annotations[id] = copyAnnotation(incoming[id]!, toRaw);
-    }
     const held = base && ownEntry(base.byImage, imageId);
+    for (const id of Object.keys(incoming) as AnnotationId[]) {
+      annotations[id] = copyAnnotation(incoming[id]!, toRaw, held && ownEntry(held, id));
+    }
     next[imageId] = held && hasSameEntries(held, annotations) ? held : annotations;
   }
 

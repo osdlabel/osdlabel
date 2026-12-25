@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copyAnnotation, copyHostValue } from '../../src/copy-host-value.js';
+import { copyAnnotation, copyHostValue, isSameHostValue } from '../../src/copy-host-value.js';
 
 describe('copyHostValue', () => {
   it('copies objects and arrays at every depth, and changes nothing in them', () => {
@@ -74,5 +74,47 @@ describe('copyHostValue', () => {
     value['held'] = hold(value);
     expect(() => copyHostValue(value)).toThrow(/reference to itself/);
     expect(() => copyAnnotation(value)).toThrow(/reference to itself/);
+  });
+});
+
+describe('isSameHostValue', () => {
+  const value = () => ({
+    a: [1, { b: 'text' }],
+    map: new Map([['k', { x: 1 }]]),
+    set: new Set([1, 2]),
+    none: undefined,
+  });
+
+  it('compares by value, at every depth, whatever the order of the keys', () => {
+    expect(isSameHostValue(value(), value())).toBe(true);
+    expect(isSameHostValue({ a: 1, b: 2 }, { b: 2, a: 1 })).toBe(true);
+    expect(isSameHostValue(Object.assign(Object.create(null), { a: 1 }), { a: 1 })).toBe(true);
+    expect(isSameHostValue(NaN, NaN)).toBe(true);
+  });
+
+  it.each<[string, (v: ReturnType<typeof value>) => void]>([
+    ['a nested value', (v) => void ((v.a[1] as { b: string }).b = 'other')],
+    ['a longer array', (v) => void v.a.push(2)],
+    ['a missing key', (v) => void delete (v as Partial<typeof v>).none],
+    ['a value in a Map', (v) => void v.map.set('k', { x: 2 })],
+    ['the order of a Set', (v) => void (v.set = new Set([2, 1]))],
+    ['another kind of object', (v) => void Object.assign(v, { a: { 0: 1, 1: { b: 'text' } } })],
+  ])('tells apart %s', (_name, change) => {
+    const other = value();
+    change(other);
+    expect(isSameHostValue(value(), other)).toBe(false);
+    expect(isSameHostValue(other, value())).toBe(false);
+  });
+
+  it('takes a Date or a class instance as equal only to itself', () => {
+    const date = new Date(0);
+    expect(isSameHostValue({ date }, { date })).toBe(true);
+    expect(isSameHostValue({ date }, { date: new Date(0) })).toBe(false);
+  });
+
+  it('ends for a value that holds itself', () => {
+    const cyclic: Record<string, unknown> = {};
+    cyclic['self'] = cyclic;
+    expect(isSameHostValue({ self: { self: {} } }, cyclic)).toBe(false);
   });
 });

@@ -1,8 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { useEffect } from 'react';
 import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationFromGeometry, deserialize, serialize, type OsdAnnotation } from 'osdlabel';
+import { useAnnotator } from '../../../src/state/annotator-context.js';
 import { renderAnnotator, type AnnotatorHarness, type ProviderProps } from '../render-annotator.js';
 import { unmountAll } from '../mount.js';
 import { imageId } from '../fixtures.js';
@@ -35,6 +37,9 @@ const makeDoc = (): Record<string, Record<string, OsdAnnotation>> => ({
 const makeContexts = (): AnnotationContext[] => [
   { id: contextId, label: 'One', tools: [{ type: 'polyline', maxCount: 5 }] },
 ];
+
+/** What a host keeps, and gives the annotator more than once. */
+const hostValues = () => ({ contexts: makeContexts(), displayed: [contextId], doc: makeDoc() });
 
 type Actions = AnnotatorHarness['current']['actions'];
 
@@ -194,6 +199,116 @@ describe('objects a host passes in', () => {
       expect(globals()).toEqual(before);
       // The page still works: this failed once a load had written to a global.
       expect(() => deserialize(saved)).not.toThrow();
+    });
+  });
+
+  // On `main` a store kept the very object it was given, so giving it again was
+  // no change. Hosts rely on that in effects that run again on a change.
+  describe('given again', () => {
+    /** What a write changes: by identity, and in the change counter. */
+    const watch = (h: Harness) => {
+      const parts = () => ({
+        contexts: h.contexts(),
+        displayed: h.displayed(),
+        image: h.state().byImage[imageId],
+        annotation: h.annotations()[a1],
+        payload: h.annotations()[a1]?.rawAnnotationData,
+        counter: h.state().changeCounter,
+      });
+      const before = parts();
+      return () => {
+        const after = parts();
+        return (Object.keys(after) as (keyof typeof after)[]).filter(
+          (key) => after[key] !== before[key],
+        );
+      };
+    };
+    const polygonData = () =>
+      JSON.parse(JSON.stringify(polygon('a1'))) as ReturnType<typeof polygon>;
+    const same = <T,>(value: T) => [value, JSON.parse(JSON.stringify(value)) as T] as const;
+
+    it('contexts and displayed contexts change nothing, as the same or an equal array', () => {
+      const h = mountProvider();
+      const [contexts, equal] = same(makeContexts());
+      const [displayed, equalDisplayed] = same([contextId]);
+      h.actions.setContexts(contexts);
+      h.actions.setDisplayedContexts(displayed);
+      const changed = watch(h);
+      h.actions.setContexts(contexts);
+      h.actions.setContexts(equal);
+      h.actions.setContexts(h.contexts());
+      h.actions.setDisplayedContexts(displayed);
+      h.actions.setDisplayedContexts(equalDisplayed);
+      h.actions.setDisplayedContexts(h.displayed());
+      expect(changed()).toEqual([]);
+
+      // Still a change: another value, at any depth, or another order.
+      h.actions.setContexts([{ ...contexts[0]!, tools: [{ type: 'polyline', maxCount: 6 }] }]);
+      expect(h.contexts()[0]!.tools[0]!.maxCount).toBe(6);
+      const two = [contexts[0]!, { ...contexts[0]!, id: createAnnotationContextId('ctx-2') }];
+      h.actions.setContexts(two);
+      h.actions.setContexts([...two].reverse());
+      expect(h.contexts().map((c) => c.id)).toEqual(['ctx-2', contextId]);
+      // The host changed its array in place and gives it again.
+      contexts.push(two[1]!);
+      h.actions.setContexts(contexts);
+      expect(h.contexts()).toHaveLength(2);
+    });
+
+    it('a document counts as a load, and replaces nothing', () => {
+      const h = mountProvider();
+      const [doc, equal] = same(makeDoc());
+      h.actions.loadAnnotations(doc);
+      let changed = watch(h);
+      h.actions.loadAnnotations(doc);
+      expect(changed()).toEqual(['counter']);
+      changed = watch(h);
+      h.actions.loadAnnotations(equal);
+      expect(changed()).toEqual(['counter']);
+
+      // The user's edit is undone by loading the document again.
+      h.actions.updateAnnotation(a1, imageId, { label: 'edited' });
+      h.actions.loadAnnotations(doc);
+      expect(h.annotations()).toEqual(makeDoc()[imageId]);
+    });
+
+    it('an annotation or a patch is written again, with the payload it had', () => {
+      const h = mountProvider();
+      const annotation = polygonData();
+      h.actions.addAnnotation(annotation);
+      let changed = watch(h);
+      h.actions.addAnnotation(annotation);
+      expect(changed()).not.toContain('payload');
+      expect(changed()).toContain('counter');
+
+      const { geometry, rawAnnotationData } = annotation;
+      changed = watch(h);
+      h.actions.updateAnnotation(a1, imageId, { geometry, rawAnnotationData });
+      expect(changed()).not.toContain('payload');
+      expect(changed()).toContain('counter');
+    });
+
+    it.each<[string, (a: Actions, set: ReturnType<typeof hostValues>) => void, boolean]>([
+      ['setContexts', (a, { contexts }) => a.setContexts(contexts), true],
+      [
+        'setContexts, without a dependency list',
+        (a, { contexts }) => a.setContexts(contexts),
+        false,
+      ],
+      ['setDisplayedContexts', (a, { displayed }) => a.setDisplayedContexts(displayed), true],
+    ])('settles in an effect that depends on the annotator: %s', (_name, set, listed) => {
+      // `exhaustive-deps` asks for `annotator` here, and it is a new object
+      // after every change of the state.
+      const values = hostValues();
+      let renders = 0;
+      function Host() {
+        const annotator = useAnnotator();
+        renders += 1;
+        useEffect(() => set(annotator.actions, values), listed ? [annotator, values] : undefined);
+        return null;
+      }
+      renderAnnotator({}, <Host />);
+      expect(renders).toBe(2);
     });
   });
 

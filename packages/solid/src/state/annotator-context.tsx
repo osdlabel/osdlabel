@@ -29,7 +29,6 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
-  applyAnnotationAction,
   isSameCellTransform,
   resolveInitialCellTransform,
   warnAnnotationRenderError,
@@ -38,6 +37,7 @@ import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
+import { writeAnnotations } from 'osdlabel/annotation-writes';
 import { annotationOptions } from './store-raw.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
@@ -153,9 +153,9 @@ export interface AnnotatorProviderProps {
    * enabled or disabled, or its count or limit changes.
    *
    * The first call always comes, even if no tool is enabled yet, as with no
-   * image in the active cell. It is made in a microtask, so its status includes
-   * what children set up as they mount, or in a microtask they queue then. An
-   * annotator removed before that is not reported.
+   * image in the active cell. It is made in a microtask after mounting, so its
+   * status includes what children set up in their bodies, in `onMount`, or in a
+   * microtask they queue then. An annotator removed before that makes no call.
    *
    * A write that leaves the status as it was, such as moving an annotation, is
    * not reported; use `onAnnotationsChange` for that.
@@ -379,7 +379,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   if (props.initialAnnotations) {
     setAnnotationState(
       produce((draft) =>
-        applyAnnotationAction(
+        writeAnnotations(
           draft,
           { type: 'LOAD_ANNOTATIONS', payload: props.initialAnnotations! },
           annotationOptions(annotationState),

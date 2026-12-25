@@ -252,7 +252,7 @@ actions.loadAnnotations(byImage);
 save(serialize(annotationState)); // not `byImage`: it has none of the edits
 ```
 
-Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again.
+Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again. Loading a document equal to the current annotations redraws nothing.
 
 ```tsx
 actions.loadAnnotations({

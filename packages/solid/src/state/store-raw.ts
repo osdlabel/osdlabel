@@ -1,6 +1,7 @@
 import { $RAW, unwrap } from 'solid-js/store';
 import type { AnnotationState } from '@osdlabel/viewer-api';
-import type { ApplyAnnotationOptions, OsdFields } from 'osdlabel';
+import type { OsdFields } from 'osdlabel';
+import type { AnnotationWriteOptions } from 'osdlabel/annotation-writes';
 
 /**
  * The object behind a store proxy, or the object itself. Not `unwrap`, which
@@ -10,7 +11,11 @@ function toRaw(value: object): object {
   return (value as { readonly [$RAW]?: object })[$RAW] ?? value;
 }
 
-/** What the shared annotation reducer needs to know about Solid's store. */
-export function annotationOptions(state: AnnotationState<OsdFields>): ApplyAnnotationOptions {
+/**
+ * What the shared annotation reducer needs to know about Solid's store.
+ *
+ * @internal
+ */
+export function annotationOptions(state: AnnotationState<OsdFields>): AnnotationWriteOptions {
   return { base: unwrap(state), toRaw };
 }

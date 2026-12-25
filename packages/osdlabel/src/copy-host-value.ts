@@ -70,16 +70,29 @@ function copyContents(source: object, copyItem: (item: unknown) => unknown): unk
  * A host that merges by loading the current state back with one annotation
  * changed then replaces that one alone. Nothing downstream sees the others
  * change, and no mask is decoded again: that is keyed on its payload's identity.
+ *
+ * @param held The annotation the state has under this id. It is returned if
+ *   `value` equals it, and else lends the fields that are equal, so a host that
+ *   passes the same object twice changes nothing the second time either.
  */
-export function copyAnnotation<T extends object>(value: T, toRaw: ToRaw = asIs): T {
+export function copyAnnotation<T extends object>(
+  value: T,
+  toRaw: ToRaw = asIs,
+  held?: object | undefined,
+): T {
   const source = toRaw(value);
   if (stored.has(source)) return source as T;
   const copies = new Map<object, unknown>([[source, UNFINISHED]]);
   const result = shallowCopy(source);
+  const heldFields = held as Readonly<Record<string, unknown>> | undefined;
   for (const key of Object.keys(result)) {
     const field = result[key];
     if (typeof field !== 'object' || field === null) continue;
     const raw = toRaw(field);
+    if (heldFields && Object.hasOwn(heldFields, key) && isSame(heldFields[key], raw, toRaw)) {
+      result[key] = heldFields[key];
+      continue;
+    }
     if (stored.has(raw)) {
       result[key] = raw;
       continue;
@@ -88,7 +101,58 @@ export function copyAnnotation<T extends object>(value: T, toRaw: ToRaw = asIs):
     if (copied !== raw) stored.add(copied);
     result[key] = copied;
   }
+  if (heldFields && hasSameFields(heldFields, result)) return held as T;
   return markStored(result) as T;
+}
+
+/**
+ * Whether what a host passes equals what the state holds, by value: primitives
+ * by `Object.is`, arrays, `Map`s and `Set`s item by item in order, plain objects
+ * by their own keys in any order, and anything else, such as a `Date`, only if it
+ * is the same object. It stops at the first difference, and is as deep as `held` at most,
+ * so an object of the host's that holds itself is no danger.
+ */
+export function isSameHostValue(held: unknown, value: unknown): boolean {
+  return isSame(held, value, asIs);
+}
+
+function isSame(held: unknown, value: unknown, toRaw: ToRaw): boolean {
+  if (Object.is(held, value)) return true;
+  if (typeof held !== 'object' || typeof value !== 'object' || !held || !value) return false;
+  const source = toRaw(value);
+  if (source === held) return true;
+  if (Array.isArray(held) || Array.isArray(source)) {
+    return (
+      Array.isArray(held) &&
+      Array.isArray(source) &&
+      held.length === source.length &&
+      held.every((item, index) => isSame(item, source[index], toRaw))
+    );
+  }
+  if (held instanceof Map || held instanceof Set) {
+    const isSameKind = held instanceof Map ? source instanceof Map : source instanceof Set;
+    return isSameKind && isSame([...held], [...(source as Iterable<unknown>)], toRaw);
+  }
+  if (!isPlainObject(held) || !isPlainObject(source)) return false;
+  const left = held as Record<string, unknown>;
+  const right = source as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every((key) => Object.hasOwn(right, key) && isSame(left[key], right[key], toRaw))
+  );
+}
+
+/** Whether two objects have the same own keys, each holding the same thing. */
+function hasSameFields(
+  a: Readonly<Record<string, unknown>>,
+  b: Readonly<Record<string, unknown>>,
+): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]))
+  );
 }
 
 /** Records an annotation a reducer built, so that a host can pass it back. */

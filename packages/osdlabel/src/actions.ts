@@ -15,8 +15,8 @@ import type {
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage } from '@osdlabel/annotation-context';
 import type { OsdAnnotation, OsdFields } from './types.js';
-import { editImage, ownEntry, replaceAnnotations } from './annotation-maps.js';
-import { copyAnnotation, copyHostValue, markStored } from './copy-host-value.js';
+import { writeAnnotations } from './annotation-writes.js';
+import { copyHostValue, isSameHostValue } from './copy-host-value.js';
 
 // ---------------------------------------------------------------------------
 // Action type discriminated unions
@@ -204,95 +204,11 @@ export function validateAddAnnotation(
 // part of the state: see copyHostValue and copyAnnotation.
 // ---------------------------------------------------------------------------
 
-/** What a framework tells {@link applyAnnotationAction} about its proxies. */
-export interface ApplyAnnotationOptions {
-  /**
-   * The state before the action, without proxies. Given it, `LOAD_ANNOTATIONS`
-   * keeps the images it leaves as they were, by identity.
-   */
-  readonly base?: AnnotationState<OsdFields> | undefined;
-  /**
-   * Returns the object behind a proxy, and any other object as it is. For a
-   * framework whose state the host reads through proxies, so that an annotation
-   * the host passes back is recognised.
-   */
-  readonly toRaw?: ((value: object) => object) | undefined;
-}
-
 export function applyAnnotationAction(
   draft: AnnotationState<OsdFields>,
   action: AnnotationAction,
-  { base, toRaw = (value) => value }: ApplyAnnotationOptions = {},
 ): void {
-  switch (action.type) {
-    case 'ADD_ANNOTATION': {
-      const annotation = copyAnnotation(action.payload, toRaw);
-      const now = new Date().toISOString();
-      editImage(draft, annotation.imageId, [annotation.id], (imageAnns) => {
-        imageAnns[annotation.id] = markStored({ ...annotation, createdAt: now, updatedAt: now });
-      });
-      draft.changeCounter += 1;
-      break;
-    }
-    case 'UPDATE_ANNOTATION': {
-      const { id, imageId, patch } = action.payload;
-      if (updateImage(draft, imageId, [{ id, patch }], toRaw)) draft.changeCounter += 1;
-      break;
-    }
-    case 'UPDATE_ANNOTATIONS': {
-      const { imageId, updates } = action.payload;
-      if (updateImage(draft, imageId, updates, toRaw)) draft.changeCounter += 1;
-      break;
-    }
-    case 'DELETE_ANNOTATION': {
-      const { id, imageId } = action.payload;
-      if (ownEntry(draft.byImage, imageId)) {
-        editImage(draft, imageId, [id], (imageAnns) => {
-          delete imageAnns[id];
-        });
-        draft.changeCounter += 1;
-      }
-      break;
-    }
-    case 'LOAD_ANNOTATIONS': {
-      replaceAnnotations(draft, action.payload, base, toRaw);
-      draft.changeCounter += 1;
-      break;
-    }
-  }
-}
-
-/** Applies the updates whose annotation the image holds. Returns whether there was one. */
-function updateImage(
-  draft: AnnotationState<OsdFields>,
-  imageId: ImageId,
-  updates: readonly AnnotationUpdate[],
-  toRaw: (value: object) => object,
-): boolean {
-  const held = ownEntry(draft.byImage, imageId);
-  // Copied before anything is written, since a copy can throw.
-  const known = held
-    ? updates
-        .filter(({ id }) => Object.hasOwn(held, id))
-        .map(({ id, patch }) => ({ id, patch: copyAnnotation(patch, toRaw) }))
-    : [];
-  if (known.length === 0) return false;
-  const now = new Date().toISOString();
-  editImage(
-    draft,
-    imageId,
-    known.map(({ id }) => id),
-    (imageAnns) => {
-      for (const { id, patch } of known) {
-        imageAnns[id] = markStored({
-          ...imageAnns[id]!,
-          ...patch,
-          updatedAt: now,
-        });
-      }
-    },
-  );
-  return true;
+  writeAnnotations(draft, action);
 }
 
 /**
@@ -672,12 +588,16 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
 export function applyContextAction(draft: ContextState, action: ContextAction): void {
   switch (action.type) {
     case 'SET_CONTEXTS':
+      // Equal ones are no change, so that a host may set its contexts from an
+      // effect that runs again when they change.
+      if (isSameHostValue(draft.contexts, action.payload)) break;
       draft.contexts = copyHostValue(action.payload);
       break;
     case 'SET_ACTIVE_CONTEXT':
       draft.activeContextId = action.payload;
       break;
     case 'SET_DISPLAYED_CONTEXTS':
+      if (isSameHostValue(draft.displayedContextIds, action.payload)) break;
       draft.displayedContextIds = [...action.payload];
       break;
   }

@@ -22,7 +22,6 @@ import type {
   OsdFields,
 } from 'osdlabel';
 import {
-  applyAnnotationAction,
   applyUIAction,
   applyContextAction,
   validateAddAnnotation,
@@ -31,6 +30,7 @@ import {
   nextBrushRadius,
   getGridCellCount,
 } from 'osdlabel';
+import { writeAnnotations } from 'osdlabel/annotation-writes';
 import { annotationOptions } from './store-raw.js';
 
 export function createActions(
@@ -52,16 +52,14 @@ export function createActions(
   // The reducers copy what the host passes in. Untracked: an action called from
   // a host's `createEffect` must not subscribe it to every field of the host's
   // own store.
-  function writeAnnotations(action: AnnotationAction): void {
+  function dispatchAnnotation(action: AnnotationAction): void {
     untrack(() =>
       setAnnotationState(
-        produce((draft) =>
-          applyAnnotationAction(draft, action, annotationOptions(annotationState)),
-        ),
+        produce((draft) => writeAnnotations(draft, action, annotationOptions(annotationState))),
       ),
     );
   }
-  function writeContexts(action: ContextAction): void {
+  function dispatchContext(action: ContextAction): void {
     untrack(() => setContextState(produce((draft) => applyContextAction(draft, action))));
   }
 
@@ -76,11 +74,11 @@ export function createActions(
 
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, contextState)) return;
-    writeAnnotations({ type: 'ADD_ANNOTATION', payload: annotation });
+    dispatchAnnotation({ type: 'ADD_ANNOTATION', payload: annotation });
   }
 
   function updateAnnotation(id: AnnotationId, imageId: ImageId, patch: AnnotationPatch): void {
-    writeAnnotations({
+    dispatchAnnotation({
       type: 'UPDATE_ANNOTATION',
       payload: { id, imageId, patch },
     });
@@ -93,7 +91,7 @@ export function createActions(
    * committed this way.
    */
   function updateAnnotations(imageId: ImageId, updates: readonly AnnotationUpdate[]): void {
-    writeAnnotations({
+    dispatchAnnotation({
       type: 'UPDATE_ANNOTATIONS',
       payload: { imageId, updates },
     });
@@ -115,7 +113,7 @@ export function createActions(
   }
 
   function deleteAnnotation(id: AnnotationId, imageId: ImageId): void {
-    writeAnnotations({ type: 'DELETE_ANNOTATION', payload: { id, imageId } });
+    dispatchAnnotation({ type: 'DELETE_ANNOTATION', payload: { id, imageId } });
   }
 
   function setActiveTool(tool: ToolType | 'select' | null): void {
@@ -228,20 +226,20 @@ export function createActions(
   }
 
   function setContexts(contexts: AnnotationContext[]): void {
-    writeContexts({ type: 'SET_CONTEXTS', payload: contexts });
+    dispatchContext({ type: 'SET_CONTEXTS', payload: contexts });
   }
 
   function setActiveContext(contextId: AnnotationContextId | null): void {
-    writeContexts({ type: 'SET_ACTIVE_CONTEXT', payload: contextId });
+    dispatchContext({ type: 'SET_ACTIVE_CONTEXT', payload: contextId });
   }
 
   function setDisplayedContexts(contextIds: AnnotationContextId[]): void {
-    writeContexts({ type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds });
+    dispatchContext({ type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds });
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
     replaceAnnotations(() => {
-      writeAnnotations({ type: 'LOAD_ANNOTATIONS', payload: byImage });
+      dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
       // A selection naming nothing loaded would come alive again if a later
       // load brought its id back. After the load, not before: at a context's
       // limit the brush is enabled only by the selection.
