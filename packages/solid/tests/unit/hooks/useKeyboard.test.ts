@@ -4,7 +4,7 @@ import { useKeyboard, DEFAULT_KEYBOARD_SHORTCUTS } from '../../../src/hooks/useK
 import { createAnnotationId } from '@osdlabel/annotation';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
-import type { ConstraintStatus } from 'osdlabel';
+import { createAnnotationFromGeometry, type ConstraintStatus } from 'osdlabel';
 import { createMockAnnotator } from './mock-annotator.js';
 
 const makeContext = (id: string): AnnotationContext => ({
@@ -426,6 +426,30 @@ describe('useKeyboard', () => {
 
       expect(mockActions.deleteAnnotation).toHaveBeenCalledWith('ann-2', 'img-2');
       expect(mockActions.setSelectedAnnotation).toHaveBeenCalledWith(null);
+    });
+
+    it('should leave an annotation outside the active context alone (#271)', () => {
+      const annotation = createAnnotationFromGeometry(
+        { type: 'point', position: { x: 1, y: 1 } },
+        {
+          id: createAnnotationId('ann-1'),
+          imageId: createImageId('img-1'),
+          contextId: createAnnotationContextId('ctx-b'),
+          toolType: 'point',
+        },
+      );
+      mockState.annotationState.byImage = { [annotation.imageId]: { [annotation.id]: annotation } };
+      mockUiState.selectedAnnotationId = annotation.id;
+
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);
+      expect(mockActions.deleteAnnotation).not.toHaveBeenCalled();
+      expect(mockActions.setSelectedAnnotation).not.toHaveBeenCalled();
+
+      mockState.contextState.activeContextId = annotation.contextId;
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
+      expect(mockActions.deleteAnnotation).toHaveBeenCalledWith('ann-1', 'img-1');
+      mockState.annotationState.byImage = {};
     });
 
     it('should do nothing if no annotation is selected', () => {

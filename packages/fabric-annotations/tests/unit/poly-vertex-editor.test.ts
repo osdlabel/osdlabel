@@ -226,6 +226,75 @@ describe('PolyVertexEditor', () => {
     expect(editor.isEditing()).toBe(false);
   });
 
+  // The host changes the active context, and the rebuild takes the shape off
+  // the canvas and brings it back read-only, or not at all (#271).
+  describe('when the edited shape is taken off the canvas', () => {
+    const edit = (poly: Polygon) => {
+      fire('mouse:down', downEvent(poly, 100, 100));
+      vi.advanceTimersByTime(500);
+      poly.__corner = 'p1';
+      fire('mouse:down', downEvent(poly, 10, 0));
+      delete poly.__corner;
+      fire('mouse:up', {});
+      expect(editor.isEditing()).toBe(true);
+    };
+    const key = (name: string) => editor.onKeyDown({ key: name } as KeyboardEvent);
+
+    it('ends edit mode when it comes back read-only, and leaves Delete to others', () => {
+      const poly = makePolygon('poly-1');
+      edit(poly);
+      const replacement = makePolygon('poly-1');
+      replacement._readOnly = true;
+      const controls = Object.keys(replacement.controls);
+      canvas.setActiveObject.mockClear();
+
+      fire('object:removed', { target: poly });
+      fire('object:added', { target: replacement });
+
+      expect(editor.isEditing()).toBe(false);
+      expect(canvas.setActiveObject).not.toHaveBeenCalled();
+      expect(Object.keys(replacement.controls)).toEqual(controls);
+      expect(key('Delete')).toBe(false);
+      expect(canvas.fire).not.toHaveBeenCalled();
+      expect(replacement.points).toHaveLength(4);
+    });
+
+    it('goes on editing when it comes back editable', () => {
+      const poly = makePolygon('poly-1');
+      edit(poly);
+      const replacement = makePolygon('poly-1');
+      fire('object:removed', { target: poly });
+      fire('object:added', { target: replacement });
+
+      expect(editor.isEditing()).toBe(true);
+      expect(canvas.setActiveObject).toHaveBeenLastCalledWith(replacement);
+      expect(key('Delete')).toBe(true);
+      expect(replacement.points).toHaveLength(3);
+    });
+
+    for (const name of ['Delete', 'Backspace']) {
+      it(`consumes ${name} without an edit while nothing has replaced it`, () => {
+        const poly = makePolygon('poly-1');
+        edit(poly);
+        fire('object:removed', { target: poly });
+
+        expect(key(name)).toBe(true);
+        expect(poly.points).toHaveLength(4);
+        expect(canvas.fire).not.toHaveBeenCalled();
+      });
+    }
+
+    it('does not start editing a shape removed during its long press', () => {
+      const poly = makePolygon('poly-1');
+      fire('mouse:down', downEvent(poly, 100, 100));
+      fire('object:removed', { target: poly });
+      vi.advanceTimersByTime(500);
+
+      expect(editor.isEditing()).toBe(false);
+      expect(canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+  });
+
   it('builds one fewer insert handle for an open polyline', () => {
     const line = new Polyline(
       [

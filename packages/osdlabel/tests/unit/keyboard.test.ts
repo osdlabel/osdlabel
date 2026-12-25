@@ -215,6 +215,33 @@ describe('mapKeyEventToActions — annotation context cycling', () => {
   });
 });
 
+describe('Delete of an annotation outside the active context', () => {
+  const state = (over: Partial<KeyboardMappingState>): KeyboardMappingState => ({
+    ...STATE,
+    activeImageId: 'img-1' as ImageId,
+    selectedAnnotationId: 'ann-1' as AnnotationId,
+    activeContextId: 'ctx-a' as AnnotationContextId,
+    ...over,
+  });
+  const press = (key: string, over: Partial<KeyboardMappingState>) =>
+    mapKeyEventToActions(key, false, DEFAULT_KEYBOARD_SHORTCUTS, state(over), ALL_ENABLED);
+
+  it.each(['Delete', 'Backspace'])('%s leaves a read-only annotation alone (#271)', (key) => {
+    expect(press(key, { selectedAnnotationContextId: 'ctx-b' as AnnotationContextId })).toEqual([]);
+    expect(
+      press(key, {
+        selectedAnnotationContextId: 'ctx-a' as AnnotationContextId,
+        activeContextId: null,
+      }),
+    ).toEqual([]);
+  });
+
+  it.each(['Delete', 'Backspace'])('%s deletes one of the active context', (key) => {
+    const actions = press(key, { selectedAnnotationContextId: 'ctx-a' as AnnotationContextId });
+    expect(actions.map((a) => a.type)).toEqual(['DELETE_ANNOTATION', 'SET_SELECTED_ANNOTATION']);
+  });
+});
+
 describe('Delete over a cell with no image', () => {
   const imgId = (s: string): ImageId => s as ImageId;
   const annId = (s: string): AnnotationId => s as AnnotationId;

@@ -448,6 +448,12 @@ export function AnnotatorProvider({
     onConstraintChange?.(constraintStatus);
   }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const getAnnotationContextId = useCallback(
+    (id: AnnotationId, imageId: ImageId) =>
+      store.getSnapshot().annotationState.byImage[imageId]?.[id]?.contextId,
+    [store],
+  );
+
   // Keyboard handler
   useKeyboard(
     mergedShortcuts,
@@ -458,6 +464,7 @@ export function AnnotatorProvider({
     activeImageId,
     constraintStatus,
     shouldSkipKeyboardShortcutPredicate,
+    getAnnotationContextId,
   );
 
   const stableDecorationProviders = useMemo(() => decorationProviders ?? [], [decorationProviders]);
