@@ -1,0 +1,4482 @@
+[
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.1924687913272172,
+          "total": 0.2850000411272049
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3988.829999998212,
+        "meanRafMs": 16.620083333334573,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2083332675198712,
+          "total": 0.28999998420476913
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3996.0899999961257,
+        "meanRafMs": 16.650166666693984,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.8125000012417634,
+          "total": 0.19500000029802322
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 10.00000536441803,
+          "mean": 8.24999992425243,
+          "total": 1.9799999818205833
+        },
+        "windowMs": 3996.2149999961257,
+        "meanRafMs": 16.65081250000124,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 0,
+    "startedAt": "2026-12-25T06:40:28.512Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 60.00000238418579,
+          "p95": 79.99999821186066,
+          "mean": 62.05020935340905,
+          "total": 14.830000035464764
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.77499999851,
+        "meanRafMs": 16.640666666689018,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 14.083333499729633,
+          "total": 3.380000039935112
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.890000000596,
+        "meanRafMs": 16.64929166669026,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 16.333333713312946,
+          "total": 3.9200000911951065
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 125,
+          "p95": 145.00000327825546,
+          "mean": 127.85416639720401,
+          "total": 30.68499993532896
+        },
+        "windowMs": 3996.009999997914,
+        "meanRafMs": 16.64929166669026,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 2,
+    "startedAt": "2026-12-25T06:40:54.724Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 279.9999937415123,
+          "p95": 304.9999997019768,
+          "mean": 279.14225955388537,
+          "total": 66.7150000333786
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.314999997616,
+        "meanRafMs": 16.634583333320915,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 130.00000268220901,
+          "mean": 105.43750002980232,
+          "total": 25.305000007152557
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.890000000596,
+        "meanRafMs": 16.644708333350717,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 89.99999612569809,
+          "p95": 100.00000149011612,
+          "mean": 90.7500001291434,
+          "total": 21.780000030994415
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 539.9999991059303,
+          "p95": 554.9999997019768,
+          "mean": 539.3125000409782,
+          "total": 129.43500000983477
+        },
+        "windowMs": 3996.045000001788,
+        "meanRafMs": 16.647937500011174,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 4,
+    "startedAt": "2026-12-25T06:41:20.923Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1199.9999955296516,
+          "p95": 1304.9999997019768,
+          "mean": 1203.6401675273685,
+          "total": 287.67000003904104
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.7700000032783,
+        "meanRafMs": 16.615666666657976,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 425.00000447034836,
+          "p95": 450.00000298023224,
+          "mean": 427.2916668715576,
+          "total": 102.55000004917383
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.2999999970198,
+        "meanRafMs": 16.63252083333209,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 359.99999940395355,
+          "p95": 414.9999991059303,
+          "mean": 367.62499998634064,
+          "total": 88.22999999672174
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2244.999997317791,
+          "p95": 2380.000002682209,
+          "mean": 2259.416666533798,
+          "total": 542.2599999681115
+        },
+        "windowMs": 3995.594999998808,
+        "meanRafMs": 16.6387916666766,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 6,
+    "startedAt": "2026-12-25T06:41:47.123Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 464.9999961256981,
+          "p95": 489.99999463558197,
+          "mean": 465.73221758319744,
+          "total": 111.31000000238419
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3986.945000000298,
+        "meanRafMs": 16.612208333363135,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 179.99999970197678,
+          "p95": 199.99999552965164,
+          "mean": 182.8125000620882,
+          "total": 43.87500001490116
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.5499999970198,
+        "meanRafMs": 16.642979166687777,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 155.0000011920929,
+          "p95": 179.99999970197678,
+          "mean": 157.89583328490457,
+          "total": 37.894999988377094
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 715.0000035762787,
+          "p95": 765.0000005960464,
+          "mean": 719.9374997988343,
+          "total": 172.78499995172024
+        },
+        "windowMs": 3995.8050000071526,
+        "meanRafMs": 16.646187500003727,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 8,
+    "startedAt": "2026-12-25T06:42:13.325Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 285.0000038743019,
+          "p95": 314.9999976158142,
+          "mean": 288.8912137083429,
+          "total": 69.04500007629395
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3990.969999998808,
+        "meanRafMs": 16.62897916669026,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 109.99999940395355,
+          "mean": 99.08333367978534,
+          "total": 23.78000008314848
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.945000000298,
+        "meanRafMs": 16.64481249998013,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 90.00000357627869,
+          "mean": 84.79166692122817,
+          "total": 20.35000006109476
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 545.0000017881393,
+          "p95": 569.9999928474426,
+          "mean": 547.5416665275892,
+          "total": 131.4099999666214
+        },
+        "windowMs": 3996.0499999970198,
+        "meanRafMs": 16.647812499975164,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 10,
+    "startedAt": "2026-12-25T06:42:39.521Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 290.0000065565109,
+          "p95": 330.00000566244125,
+          "mean": 296.08786608010655,
+          "total": 70.76499999314547
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.0599999949336,
+        "meanRafMs": 16.629312500016145,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 115.00000208616257,
+          "mean": 103.64583351959784,
+          "total": 24.875000044703484
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.0100000053644,
+        "meanRafMs": 16.645187499995032,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 89.99999612569809,
+          "p95": 100.00000149011612,
+          "mean": 89.08333328242104,
+          "total": 21.379999987781048
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 565.0000050663948,
+          "p95": 600.0000014901161,
+          "mean": 570.4583335357408,
+          "total": 136.91000004857779
+        },
+        "windowMs": 3996.030000001192,
+        "meanRafMs": 16.647687500001243,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 12,
+    "startedAt": "2026-12-25T06:43:05.720Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1210.0000008940697,
+          "p95": 1454.9999982118607,
+          "mean": 1234.8744769163711,
+          "total": 295.1349999830127
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.7150000035763,
+        "meanRafMs": 16.615374999990067,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 440.0000050663948,
+          "p95": 465.0000035762787,
+          "mean": 442.89583349600434,
+          "total": 106.29500003904104
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.060000002384,
+        "meanRafMs": 16.6315208333234,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 365.00000208616257,
+          "p95": 410.0000038743019,
+          "mean": 373.395833466202,
+          "total": 89.61500003188848
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2289.9999991059303,
+          "p95": 2399.999998509884,
+          "mean": 2302.854166490336,
+          "total": 552.6849999576807
+        },
+        "windowMs": 3995.6200000047684,
+        "meanRafMs": 16.638666666671632,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 0,
+    "seq": 14,
+    "startedAt": "2026-12-25T06:43:31.918Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2133893358158767,
+          "total": 0.2900000512599945
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.189999997616,
+        "meanRafMs": 16.63824999999876,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.895833441366752,
+          "total": 0.21500002592802048
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3996.119999997318,
+        "meanRafMs": 16.650291666667908,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.6666666207214197,
+          "total": 0.15999998897314072
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 15.000000596046448,
+          "mean": 8.166666701436043,
+          "total": 1.9600000083446503
+        },
+        "windowMs": 3996.210000000894,
+        "meanRafMs": 16.65081250000124,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 17,
+    "startedAt": "2026-12-25T06:45:17.213Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 64.99999761581421,
+          "p95": 79.99999821186066,
+          "mean": 64.47698743273524,
+          "total": 15.409999996423721
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.9649999961257,
+        "meanRafMs": 16.63731249999255,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 13.562499980131784,
+          "total": 3.2549999952316284
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.9249999970198,
+        "meanRafMs": 16.649416666664184,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.708333098640045,
+          "total": 3.7699999436736107
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 125,
+          "p95": 145.00000327825546,
+          "mean": 127.74999998509884,
+          "total": 30.65999999642372
+        },
+        "windowMs": 3996.1299999952316,
+        "meanRafMs": 16.649916666684053,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 19,
+    "startedAt": "2026-12-25T06:45:43.412Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 290.0000065565109,
+          "p95": 325.00000298023224,
+          "mean": 294.37238470530406,
+          "total": 70.35499994456768
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.4749999940395,
+        "meanRafMs": 16.63108333333706,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 94.9999988079071,
+          "p95": 110.00000685453415,
+          "mean": 97.87500003973642,
+          "total": 23.490000009536743
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.030000001192,
+        "meanRafMs": 16.645270833342025,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 84.99999344348907,
+          "p95": 94.9999988079071,
+          "mean": 84.16666664804022,
+          "total": 20.19999999552965
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 539.9999991059303,
+          "p95": 570.0000002980232,
+          "mean": 543.5000001142423,
+          "total": 130.44000002741814
+        },
+        "windowMs": 3996.030000001192,
+        "meanRafMs": 16.647583333340783,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 21,
+    "startedAt": "2026-12-25T06:46:09.612Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1239.999994635582,
+          "p95": 1339.999996125698,
+          "mean": 1244.811715285399,
+          "total": 297.50999995321035
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 4001.005000002682,
+        "meanRafMs": 16.670812499988823,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 434.9999949336052,
+          "p95": 465.0000035762787,
+          "mean": 433.6458331594865,
+          "total": 104.07499995827675
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.2000000029802,
+        "meanRafMs": 16.632125000003725,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 414.9999991059303,
+          "mean": 375.08333334699273,
+          "total": 90.02000000327826
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2304.999999701977,
+          "p95": 2445.000000298023,
+          "mean": 2322.4583336152136,
+          "total": 557.3900000676513
+        },
+        "windowMs": 3995.5350000038743,
+        "meanRafMs": 16.63831250000124,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 23,
+    "startedAt": "2026-12-25T06:46:35.815Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 450.00000298023224,
+          "p95": 469.9999988079071,
+          "mean": 452.5313805710821,
+          "total": 108.15499995648861
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3989.7149999961257,
+        "meanRafMs": 16.623750000012418,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 175.00000447034836,
+          "p95": 189.9999976158142,
+          "mean": 177.93749996150535,
+          "total": 42.70499999076128
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.755000002682,
+        "meanRafMs": 16.64389583331843,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 159.9999964237213,
+          "p95": 175.00000447034836,
+          "mean": 162.4166663736105,
+          "total": 38.97999992966652
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 695.0000002980232,
+          "p95": 750,
+          "mean": 704.0416667237878,
+          "total": 168.97000001370907
+        },
+        "windowMs": 3996.02499999851,
+        "meanRafMs": 16.64706250000745,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 25,
+    "startedAt": "2026-12-25T06:47:02.027Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 294.99999433755875,
+          "p95": 325.00000298023224,
+          "mean": 296.1924687402019,
+          "total": 70.79000002890825
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.0899999961257,
+        "meanRafMs": 16.629458333334576,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 105.00000417232513,
+          "p95": 119.99999731779099,
+          "mean": 106.8541665871938,
+          "total": 25.644999980926514
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.1200000047684,
+        "meanRafMs": 16.645687499983858,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 89.99999612569809,
+          "p95": 100.00000149011612,
+          "mean": 89.3333331681788,
+          "total": 21.43999996036291
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 545.0000017881393,
+          "p95": 574.9999955296516,
+          "mean": 546.333333166937,
+          "total": 131.1199999600649
+        },
+        "windowMs": 3996.060000002384,
+        "meanRafMs": 16.647937500011174,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 27,
+    "startedAt": "2026-12-25T06:47:28.226Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 284.9999964237213,
+          "p95": 314.9999976158142,
+          "mean": 286.35983262600763,
+          "total": 68.43999999761581
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.390000000596,
+        "meanRafMs": 16.6307083333532,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 125,
+          "mean": 103.9166669982175,
+          "total": 24.9400000795722
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.0899999961257,
+        "meanRafMs": 16.64556249997889,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 94.9999988079071,
+          "mean": 86.56249965230624,
+          "total": 20.774999916553497
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 544.9999943375587,
+          "p95": 579.9999982118607,
+          "mean": 548.0833332364757,
+          "total": 131.5399999767542
+        },
+        "windowMs": 3996.155000001192,
+        "meanRafMs": 16.648333333339544,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 29,
+    "startedAt": "2026-12-25T06:47:54.425Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1210.0000008940697,
+          "p95": 1369.999997317791,
+          "mean": 1224.9163178781587,
+          "total": 292.7549999728799
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 4000.9099999964237,
+        "meanRafMs": 16.670375000002483,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 429.9999997019768,
+          "p95": 450.00000298023224,
+          "mean": 431.5000001961986,
+          "total": 103.56000004708767
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.310000002384,
+        "meanRafMs": 16.632604166679084,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 414.9999991059303,
+          "mean": 375.27083323026693,
+          "total": 90.06499997526407
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2270.0000032782555,
+          "p95": 2384.9999979138374,
+          "mean": 2279.1041667573154,
+          "total": 546.9850000217557
+        },
+        "windowMs": 3995.60000000149,
+        "meanRafMs": 16.638687500016143,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 1,
+    "seq": 31,
+    "startedAt": "2026-12-25T06:48:20.627Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2343095997387397,
+          "total": 0.29499999433755875
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3988.664999999106,
+        "meanRafMs": 16.61935416664928,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2291666741172473,
+          "total": 0.29500000178813934
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.939999997616,
+        "meanRafMs": 16.64954166666915,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.624999962747097,
+          "total": 0.14999999105930328
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 20.000003278255463,
+          "mean": 9.124999959021807,
+          "total": 2.1899999901652336
+        },
+        "windowMs": 3996.280000001192,
+        "meanRafMs": 16.651062500011175,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 32,
+    "startedAt": "2026-12-25T06:49:39.690Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 64.99999761581421,
+          "p95": 80.00000566244125,
+          "mean": 65.54393351826208,
+          "total": 15.66500011086464
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.280000001192,
+        "meanRafMs": 16.63860416666915,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.999999859680734,
+          "total": 3.8399999663233757
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.890000000596,
+        "meanRafMs": 16.649291666659217,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 25.000005960464478,
+          "mean": 18.083333410322666,
+          "total": 4.34000001847744
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 129.99999523162842,
+          "p95": 155.0000011920929,
+          "mean": 131.416666538765,
+          "total": 31.539999969303608
+        },
+        "windowMs": 3996.054999999702,
+        "meanRafMs": 16.649687499987582,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 34,
+    "startedAt": "2026-12-25T06:50:05.885Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 289.9999991059303,
+          "p95": 320.0000002980232,
+          "mean": 290.857740588268,
+          "total": 69.51500000059605
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.240000002086,
+        "meanRafMs": 16.6342708333085,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 115.00000208616257,
+          "mean": 102.0833331781129,
+          "total": 24.499999962747097
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.9749999940395,
+        "meanRafMs": 16.645083333334576,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 109.99999940395355,
+          "mean": 87.62500037749608,
+          "total": 21.03000009059906
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 544.9999943375587,
+          "p95": 579.9999982118607,
+          "mean": 546.9583333159487,
+          "total": 131.26999999582767
+        },
+        "windowMs": 3996.085000000894,
+        "meanRafMs": 16.648104166674116,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 36,
+    "startedAt": "2026-12-25T06:50:32.084Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1210.0000008940697,
+          "p95": 1365.0000020861626,
+          "mean": 1223.32635970794,
+          "total": 292.3749999701977
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.494999997318,
+        "meanRafMs": 16.614500000017383,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 424.99999701976776,
+          "p95": 450.00000298023224,
+          "mean": 426.47916665300727,
+          "total": 102.35499999672174
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.390000000596,
+        "meanRafMs": 16.632979166662942,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 420.00000178813934,
+          "mean": 375.68750030671555,
+          "total": 90.16500007361174
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2255.000002682209,
+          "p95": 2375,
+          "mean": 2267.645833517114,
+          "total": 544.2350000441074
+        },
+        "windowMs": 3995.5899999961257,
+        "meanRafMs": 16.63874999998758,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 38,
+    "startedAt": "2026-12-25T06:50:58.284Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 454.99999821186066,
+          "p95": 500,
+          "mean": 458.87029311272886,
+          "total": 109.6700000539422
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3986.875,
+        "meanRafMs": 16.611916666664182,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 184.9999949336052,
+          "p95": 200.00000298023224,
+          "mean": 185.58333339169621,
+          "total": 44.54000001400709
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.7150000035763,
+        "meanRafMs": 16.643687499997515,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 155.0000011920929,
+          "p95": 174.99999701976776,
+          "mean": 160.04166655863324,
+          "total": 38.40999997407198
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 710.0000008940697,
+          "p95": 745.0000047683716,
+          "mean": 711.374999769032,
+          "total": 170.72999994456768
+        },
+        "windowMs": 3996.0100000053644,
+        "meanRafMs": 16.64700000000497,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 40,
+    "startedAt": "2026-12-25T06:51:24.503Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 295.00000178813934,
+          "p95": 320.0000002980232,
+          "mean": 294.5188283920288,
+          "total": 70.38999998569489
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.2849999964237,
+        "meanRafMs": 16.630270833335818,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 114.99999463558197,
+          "mean": 103.04166662196317,
+          "total": 24.729999989271164
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.1450000032783,
+        "meanRafMs": 16.645854166677843,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 100.00000149011612,
+          "mean": 87.85416667039196,
+          "total": 21.08500000089407
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 554.9999997019768,
+          "p95": 575.0000029802322,
+          "mean": 555.208333209157,
+          "total": 133.24999997019768
+        },
+        "windowMs": 3995.9649999961257,
+        "meanRafMs": 16.647416666646798,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 42,
+    "startedAt": "2026-12-25T06:51:50.699Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 289.9999991059303,
+          "p95": 314.9999976158142,
+          "mean": 292.8451883867695,
+          "total": 69.9900000244379
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.2900000065565,
+        "meanRafMs": 16.630312500024836,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 104.99999672174454,
+          "p95": 115.00000208616257,
+          "mean": 103.81250012045105,
+          "total": 24.915000028908253
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.954999998212,
+        "meanRafMs": 16.645041666645557,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 90.00000357627869,
+          "p95": 134.99999791383743,
+          "mean": 97.87500016391277,
+          "total": 23.490000039339066
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 570.0000002980232,
+          "p95": 689.9999976158142,
+          "mean": 588.541666418314,
+          "total": 141.24999994039536
+        },
+        "windowMs": 3996.125,
+        "meanRafMs": 16.647916666666667,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 44,
+    "startedAt": "2026-12-25T06:52:16.897Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1209.999993443489,
+          "p95": 1369.999997317791,
+          "mean": 1223.8493724784591,
+          "total": 292.50000002235174
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.679999999702,
+        "meanRafMs": 16.615229166671632,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 445.0000002980232,
+          "p95": 475.0000014901161,
+          "mean": 445.5208333209157,
+          "total": 106.92499999701977
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.2299999967217,
+        "meanRafMs": 16.632208333350718,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 375,
+          "p95": 420.00000178813934,
+          "mean": 381.58333332588273,
+          "total": 91.57999999821186
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2274.999998509884,
+          "p95": 2405.000001192093,
+          "mean": 2292.562500076989,
+          "total": 550.2150000184774
+        },
+        "windowMs": 3995.414999999106,
+        "meanRafMs": 16.638041666677843,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 2,
+    "seq": 46,
+    "startedAt": "2026-12-25T06:52:43.097Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2970712955526726,
+          "total": 0.3100000396370888
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.640000000596,
+        "meanRafMs": 16.635958333313464,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.1250000757475693,
+          "total": 0.27000001817941666
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3996.1200000047684,
+        "meanRafMs": 16.650312499981375,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.7500000608464082,
+          "total": 0.18000001460313797
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 5.000002682209015,
+          "p95": 15.000000596046448,
+          "mean": 8.229166300346455,
+          "total": 1.974999912083149
+        },
+        "windowMs": 3996.179999999702,
+        "meanRafMs": 16.650687499996273,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 49,
+    "startedAt": "2026-12-25T06:54:28.341Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 60.00000238418579,
+          "p95": 75.00000298023224,
+          "mean": 62.573221968058256,
+          "total": 14.955000050365925
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.25,
+        "meanRafMs": 16.638500000008694,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 19.999995827674866,
+          "mean": 13.437499788900217,
+          "total": 3.224999949336052
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.780000001192,
+        "meanRafMs": 16.648854166672876,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.479167116185028,
+          "total": 3.715000107884407
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 125,
+          "p95": 145.00000327825546,
+          "mean": 125.68750036880374,
+          "total": 30.165000088512897
+        },
+        "windowMs": 3996.234999999404,
+        "meanRafMs": 16.65045833333085,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 51,
+    "startedAt": "2026-12-25T06:54:54.540Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 289.9999991059303,
+          "p95": 325.00000298023224,
+          "mean": 296.58995824378906,
+          "total": 70.88500002026558
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.405000001192,
+        "meanRafMs": 16.63077083332464,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 115.00000208616257,
+          "mean": 102.31250002980232,
+          "total": 24.555000007152557
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.115000002086,
+        "meanRafMs": 16.64560416666791,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 99.99999403953552,
+          "mean": 86.70833371579647,
+          "total": 20.810000091791153
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 549.9999970197678,
+          "p95": 574.9999955296516,
+          "mean": 550.0208339033027,
+          "total": 132.00500013679266
+        },
+        "windowMs": 3995.984999999404,
+        "meanRafMs": 16.64764583331222,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 53,
+    "startedAt": "2026-12-25T06:55:20.740Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1219.999998807907,
+          "p95": 1350.0000014901161,
+          "mean": 1230.0627617220002,
+          "total": 293.985000051558
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 4000.939999997616,
+        "meanRafMs": 16.67052083335196,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 425.00000447034836,
+          "p95": 455.00000566244125,
+          "mean": 429.0208335655431,
+          "total": 102.96500005573034
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.280000001192,
+        "meanRafMs": 16.632500000018627,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 419.99999433755875,
+          "mean": 374.2499998770654,
+          "total": 89.8199999704957
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2275.0000059604645,
+          "p95": 2395.0000032782555,
+          "mean": 2295.2500002148254,
+          "total": 550.860000051558
+        },
+        "windowMs": 3995.469999998808,
+        "meanRafMs": 16.638270833343267,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 55,
+    "startedAt": "2026-12-25T06:55:46.943Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 460.0000008940697,
+          "p95": 480.00000417232513,
+          "mean": 461.2761503358266,
+          "total": 110.24499993026257
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3989.8649999946356,
+        "meanRafMs": 16.624375000006207,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 185.0000023841858,
+          "p95": 200.00000298023224,
+          "mean": 187.22916711121798,
+          "total": 44.935000106692314
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.7849999964237,
+        "meanRafMs": 16.643979166665424,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 159.9999964237213,
+          "p95": 195.00000029802322,
+          "mean": 161.77083359410366,
+          "total": 38.82500006258488
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 710.0000008940697,
+          "p95": 804.9999997019768,
+          "mean": 723.1041667051613,
+          "total": 173.54500000923872
+        },
+        "windowMs": 3995.865000002086,
+        "meanRafMs": 16.646458333327125,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 57,
+    "startedAt": "2026-12-25T06:56:13.155Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 285.0000038743019,
+          "p95": 310.0000023841858,
+          "mean": 289.2468622164746,
+          "total": 69.13000006973743
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3990.97500000149,
+        "meanRafMs": 16.628979166659217,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 109.99999940395355,
+          "mean": 99.29166678339243,
+          "total": 23.830000028014183
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.134999997914,
+        "meanRafMs": 16.64574999998634,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 94.9999988079071,
+          "mean": 85.52083323399226,
+          "total": 20.524999976158142
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 535.0000038743019,
+          "p95": 560.0000023841858,
+          "mean": 539.0208334041139,
+          "total": 129.36500001698732
+        },
+        "windowMs": 3995.939999997616,
+        "meanRafMs": 16.647395833333334,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 59,
+    "startedAt": "2026-12-25T06:56:39.354Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 289.9999991059303,
+          "p95": 325.00000298023224,
+          "mean": 292.9079495214518,
+          "total": 70.00499993562698
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3990.9100000038743,
+        "meanRafMs": 16.628729166649283,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 104.99999672174454,
+          "p95": 115.00000208616257,
+          "mean": 104.47916652386387,
+          "total": 25.07499996572733
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.3250000029802,
+        "meanRafMs": 16.646583333332092,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 94.9999988079071,
+          "mean": 87.47916696593165,
+          "total": 20.995000071823597
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 554.9999997019768,
+          "p95": 584.9999934434891,
+          "mean": 558.4375000558794,
+          "total": 134.02500001341105
+        },
+        "windowMs": 3995.990000002086,
+        "meanRafMs": 16.6475208333383,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 61,
+    "startedAt": "2026-12-25T06:57:05.553Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1219.999998807907,
+          "p95": 1375,
+          "mean": 1239.6861927653954,
+          "total": 296.2850000709295
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 4001.070000000298,
+        "meanRafMs": 16.671020833340783,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 414.9999991059303,
+          "p95": 435.0000023841858,
+          "mean": 412.93749983112014,
+          "total": 99.10499995946884
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.070000000298,
+        "meanRafMs": 16.63170833333085,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 414.9999991059303,
+          "mean": 374.66666695351404,
+          "total": 89.92000006884336
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2304.999999701977,
+          "p95": 2440.000005066395,
+          "mean": 2319.2708333333335,
+          "total": 556.625
+        },
+        "windowMs": 3995.515000000596,
+        "meanRafMs": 16.638291666656734,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 3,
+    "seq": 63,
+    "startedAt": "2026-12-25T06:57:31.755Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.0041839844512142,
+          "total": 0.23999997228384018
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3988.625,
+        "meanRafMs": 16.61922916667536,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.041666604578495,
+          "total": 0.2499999850988388
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.969999998808,
+        "meanRafMs": 16.64966666667412,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.9166666927436988,
+          "total": 0.2200000062584877
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 19.999995827674866,
+          "mean": 10.083333123475313,
+          "total": 2.419999949634075
+        },
+        "windowMs": 3996.185000002384,
+        "meanRafMs": 16.65062499999379,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 64,
+    "startedAt": "2026-12-25T06:58:50.835Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 64.99999761581421,
+          "p95": 85.00000089406967,
+          "mean": 65.18828435547681,
+          "total": 15.579999960958958
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.3099999949336,
+        "meanRafMs": 16.638729166674118,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.833333103607096,
+          "total": 3.7999999448657036
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.8399999961257,
+        "meanRafMs": 16.649062500024836,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 17.437499823669594,
+          "total": 4.184999957680702
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 129.99999523162842,
+          "p95": 149.99999850988388,
+          "mean": 129.50000017881393,
+          "total": 31.080000042915344
+        },
+        "windowMs": 3996.234999999404,
+        "meanRafMs": 16.650395833328368,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 66,
+    "startedAt": "2026-12-25T06:59:17.029Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 294.99999433755875,
+          "p95": 325.00000298023224,
+          "mean": 299.5815898708719,
+          "total": 71.59999997913837
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.005000002682,
+        "meanRafMs": 16.63329166667536,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 94.9999988079071,
+          "p95": 119.99999731779099,
+          "mean": 96.4375001999239,
+          "total": 23.14500004798174
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.52499999851,
+        "meanRafMs": 16.643250000011175,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 94.9999988079071,
+          "mean": 86.12499997640649,
+          "total": 20.66999999433756
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 545.0000017881393,
+          "p95": 570.0000002980232,
+          "mean": 547.3750002371768,
+          "total": 131.37000005692244
+        },
+        "windowMs": 3996.0900000035763,
+        "meanRafMs": 16.648041666671634,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 68,
+    "startedAt": "2026-12-25T06:59:43.229Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1200.0000029802322,
+          "p95": 1294.9999943375587,
+          "mean": 1209.1213390854612,
+          "total": 288.9800000414252
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.9250000044703,
+        "meanRafMs": 16.6162708333383,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 420.00000178813934,
+          "p95": 460.0000008940697,
+          "mean": 425.18750028684735,
+          "total": 102.04500006884336
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.039999999106,
+        "meanRafMs": 16.63158333332588,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 380.000002682209,
+          "p95": 429.9999997019768,
+          "mean": 386.666666654249,
+          "total": 92.79999999701977
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2310.000002384186,
+          "p95": 2424.9999970197678,
+          "mean": 2326.0833336040378,
+          "total": 558.2600000649691
+        },
+        "windowMs": 3995.719999998808,
+        "meanRafMs": 16.639020833342027,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 70,
+    "startedAt": "2026-12-25T07:00:09.429Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 480.00000417232513,
+          "p95": 524.9999985098839,
+          "mean": 483.57740596373213,
+          "total": 115.57500002533197
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3986.380000002682,
+        "meanRafMs": 16.60985416667536,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 179.99999970197678,
+          "p95": 195.00000029802322,
+          "mean": 179.83333334947628,
+          "total": 43.1600000038743
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.6849999949336,
+        "meanRafMs": 16.643520833334573,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 160.0000038743019,
+          "p95": 179.99999970197678,
+          "mean": 165.41666652386385,
+          "total": 39.69999996572733
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 734.9999994039536,
+          "p95": 785.0000038743019,
+          "mean": 738.6041665760179,
+          "total": 177.2649999782443
+        },
+        "windowMs": 3996.0250000059605,
+        "meanRafMs": 16.64700000000497,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 72,
+    "startedAt": "2026-12-25T07:00:35.648Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 299.99999701976776,
+          "p95": 325.00000298023224,
+          "mean": 299.47698770956015,
+          "total": 71.57500006258488
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3990.8949999958277,
+        "meanRafMs": 16.628687499991308,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 105.00000417232513,
+          "p95": 115.00000208616257,
+          "mean": 107.04166690508525,
+          "total": 25.69000005722046
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.079999998212,
+        "meanRafMs": 16.645458333318434,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 90.00000357627869,
+          "p95": 100.00000149011612,
+          "mean": 90.9791670118769,
+          "total": 21.835000082850456
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 559.9999949336052,
+          "p95": 590.0000035762787,
+          "mean": 559.9374998671312,
+          "total": 134.38499996811152
+        },
+        "windowMs": 3996.0900000035763,
+        "meanRafMs": 16.64785416666418,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 74,
+    "startedAt": "2026-12-25T07:01:01.843Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 284.9999964237213,
+          "p95": 320.0000002980232,
+          "mean": 288.8702924468528,
+          "total": 69.0399998947978
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.3250000029802,
+        "meanRafMs": 16.630458333343267,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 115.00000208616257,
+          "mean": 101.45833346371849,
+          "total": 24.35000003129244
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.8250000029802,
+        "meanRafMs": 16.644416666651765,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 89.99999612569809,
+          "p95": 100.00000149011612,
+          "mean": 88.62500007574756,
+          "total": 21.270000018179417
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 549.9999970197678,
+          "p95": 575.0000029802322,
+          "mean": 553.7916665896773,
+          "total": 132.90999998152256
+        },
+        "windowMs": 3996.130000002682,
+        "meanRafMs": 16.64808333332961,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 76,
+    "startedAt": "2026-12-25T07:01:28.042Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1195.0000002980232,
+          "p95": 1325.0000029802322,
+          "mean": 1211.5481168218735,
+          "total": 289.5599999204278
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.710000000894,
+        "meanRafMs": 16.61541666664804,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 440.0000050663948,
+          "p95": 464.9999961256981,
+          "mean": 440.8541667275131,
+          "total": 105.80500001460314
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.2150000035763,
+        "meanRafMs": 16.632125000003725,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 375,
+          "p95": 420.00000178813934,
+          "mean": 382.3750002620121,
+          "total": 91.7700000628829
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2284.9999964237213,
+          "p95": 2400.0000059604645,
+          "mean": 2300.104166660458,
+          "total": 552.0249999985099
+        },
+        "windowMs": 3995.609999999404,
+        "meanRafMs": 16.6387916666766,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 4,
+    "seq": 78,
+    "startedAt": "2026-12-25T07:01:54.241Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.1087866133725794,
+          "total": 0.26500000059604645
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.939999997616,
+        "meanRafMs": 16.63720833333209,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.0624999801317851,
+          "total": 0.2549999952316284
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3996.1599999964237,
+        "meanRafMs": 16.650499999988824,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.770833467443784,
+          "total": 0.18500003218650818
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 15.000000596046448,
+          "mean": 8.479166682809591,
+          "total": 2.035000003874302
+        },
+        "windowMs": 3996.1449999958277,
+        "meanRafMs": 16.650562499991306,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 81,
+    "startedAt": "2026-12-25T07:03:39.503Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 60.00000238418579,
+          "p95": 75.00000298023224,
+          "mean": 61.694560720581386,
+          "total": 14.745000012218952
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.265000000596,
+        "meanRafMs": 16.638541666666665,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 13.312500001241764,
+          "total": 3.1950000002980232
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.7999999970198,
+        "meanRafMs": 16.64891666667536,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.749999849746624,
+          "total": 3.77999996393919
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 125,
+          "p95": 144.99999582767487,
+          "mean": 126.64583322281639,
+          "total": 30.394999973475933
+        },
+        "windowMs": 3996.134999997914,
+        "meanRafMs": 16.65,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 83,
+    "startedAt": "2026-12-25T07:04:05.702Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 289.9999991059303,
+          "p95": 320.0000002980232,
+          "mean": 293.2426778903566,
+          "total": 70.08500001579523
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.5200000032783,
+        "meanRafMs": 16.631291666657976,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 115.00000208616257,
+          "mean": 100.60416668032607,
+          "total": 24.145000003278255
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.02499999851,
+        "meanRafMs": 16.6453125,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 95.0000062584877,
+          "mean": 85.93750012417635,
+          "total": 20.625000029802322
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 549.9999970197678,
+          "p95": 580.0000056624413,
+          "mean": 551.0833332315087,
+          "total": 132.2599999755621
+        },
+        "windowMs": 3995.9650000035763,
+        "meanRafMs": 16.647437500022352,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 85,
+    "startedAt": "2026-12-25T07:04:31.901Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1210.0000008940697,
+          "p95": 1330.0000056624413,
+          "mean": 1222.0502089257022,
+          "total": 292.0699999332428
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 4000.984999999404,
+        "meanRafMs": 16.670708333328367,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 445.0000002980232,
+          "p95": 469.9999988079071,
+          "mean": 444.7916669150194,
+          "total": 106.75000005960464
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.179999999702,
+        "meanRafMs": 16.631999999998758,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 369.999997317791,
+          "p95": 420.00000178813934,
+          "mean": 376.33333311726653,
+          "total": 90.31999994814396
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2265.0000005960464,
+          "p95": 2425.0000044703484,
+          "mean": 2281.187499842296,
+          "total": 547.484999962151
+        },
+        "windowMs": 3995.844999998808,
+        "meanRafMs": 16.639500000017385,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 87,
+    "startedAt": "2026-12-25T07:04:58.104Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 439.9999976158142,
+          "p95": 460.0000008940697,
+          "mean": 440.16736384216216,
+          "total": 105.19999995827675
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3989.7000000029802,
+        "meanRafMs": 16.623666666665425,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 179.99999970197678,
+          "p95": 195.00000029802322,
+          "mean": 181.10416627799472,
+          "total": 43.46499990671873
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.3549999967217,
+        "meanRafMs": 16.642250000002484,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 159.9999964237213,
+          "p95": 179.99999970197678,
+          "mean": 162.27083317935467,
+          "total": 38.94499996304512
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 690.0000050663948,
+          "p95": 719.9999988079071,
+          "mean": 694.5833333457509,
+          "total": 166.70000000298023
+        },
+        "windowMs": 3996.10000000149,
+        "meanRafMs": 16.647458333335816,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 89,
+    "startedAt": "2026-12-25T07:05:24.316Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 295.00000178813934,
+          "p95": 320.0000002980232,
+          "mean": 298.87029241817265,
+          "total": 71.42999988794327
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.1749999970198,
+        "meanRafMs": 16.629812500004967,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 110.00000685453415,
+          "mean": 99.83333377167583,
+          "total": 23.960000105202198
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.079999998212,
+        "meanRafMs": 16.64560416666791,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 94.9999988079071,
+          "mean": 86.68750018502274,
+          "total": 20.80500004440546
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 549.9999970197678,
+          "p95": 575.0000029802322,
+          "mean": 551.1250000757476,
+          "total": 132.27000001817942
+        },
+        "windowMs": 3995.920000001788,
+        "meanRafMs": 16.64731249998634,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 91,
+    "startedAt": "2026-12-25T07:05:50.515Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 285.0000038743019,
+          "p95": 309.9999949336052,
+          "mean": 288.5355649196453,
+          "total": 68.96000001579523
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.2799999937415,
+        "meanRafMs": 16.630270833335818,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 100.00000149011612,
+          "p95": 110.00000685453415,
+          "mean": 101.66666690881053,
+          "total": 24.40000005811453
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.045000001788,
+        "meanRafMs": 16.64541666666046,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 90.00000357627869,
+          "mean": 85.60416676724951,
+          "total": 20.54500002413988
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 550.0000044703484,
+          "p95": 585.0000008940697,
+          "mean": 554.3958333631357,
+          "total": 133.05500000715256
+        },
+        "windowMs": 3996.0900000035763,
+        "meanRafMs": 16.648020833327124,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 93,
+    "startedAt": "2026-12-25T07:06:16.714Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1225.0000014901161,
+          "p95": 1390.0000005960464,
+          "mean": 1238.723849402312,
+          "total": 296.05500000715256
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3984.6049999967217,
+        "meanRafMs": 16.602458333348235,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 439.9999976158142,
+          "p95": 465.0000035762787,
+          "mean": 439.83333321909106,
+          "total": 105.55999997258186
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.125,
+        "meanRafMs": 16.63172916667536,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 375,
+          "p95": 424.99999701976776,
+          "mean": 381.5624998882413,
+          "total": 91.57499997317791
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2289.9999991059303,
+          "p95": 2440.000005066395,
+          "mean": 2305.625000161429,
+          "total": 553.350000038743
+        },
+        "windowMs": 3995.7050000056624,
+        "meanRafMs": 16.639020833342027,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 5,
+    "seq": 95,
+    "startedAt": "2026-12-25T07:06:42.916Z"
+  },
+  {
+    "scenario": "S0",
+    "hudMode": "cell",
+    "spec": {
+      "text": 0,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.2970710461608534,
+          "total": 0.309999980032444
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3988.384999997914,
+        "meanRafMs": 16.618208333353202,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 1.4374999019006887,
+          "total": 0.3449999764561653
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3996.070000000298,
+        "meanRafMs": 16.65010416666046,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 0,
+          "p95": 5.000002682209015,
+          "mean": 0.5833333358168602,
+          "total": 0.14000000059604645
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 9.999997913837433,
+          "p95": 19.999995827674866,
+          "mean": 8.687500034769375,
+          "total": 2.0850000083446503
+        },
+        "windowMs": 3996.244999997318,
+        "meanRafMs": 16.650937500006208,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 96,
+    "startedAt": "2026-12-25T07:08:01.963Z"
+  },
+  {
+    "scenario": "S1",
+    "hudMode": "cell",
+    "spec": {
+      "text": 10,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 60.00000238418579,
+          "p95": 75.00000298023224,
+          "mean": 63.054393711948,
+          "total": 15.070000097155571
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3993.295000001788,
+        "meanRafMs": 16.638687500016143,
+        "transformWrites": 2390,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 19.999995827674866,
+          "mean": 13.187500213583311,
+          "total": 3.1650000512599945
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.7699999958277,
+        "meanRafMs": 16.648791666639347,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 15.000000596046448,
+          "p95": 20.000003278255463,
+          "mean": 15.333333207915226,
+          "total": 3.6799999698996544
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 125,
+          "p95": 150.00000596046448,
+          "mean": 127.79166658098498,
+          "total": 30.669999979436398
+        },
+        "windowMs": 3996.039999999106,
+        "meanRafMs": 16.649520833355684,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 98,
+    "startedAt": "2026-12-25T07:08:28.158Z"
+  },
+  {
+    "scenario": "S2",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 275.0000059604645,
+          "p95": 300.00000447034836,
+          "mean": 278.68200810509245,
+          "total": 66.6049999371171
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.494999997318,
+        "meanRafMs": 16.635312500006208,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 90.00000357627869,
+          "p95": 119.99999731779099,
+          "mean": 96.27083313340943,
+          "total": 23.10499995201826
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.0900000035763,
+        "meanRafMs": 16.645624999981372,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 90.00000357627869,
+          "mean": 83.87499994908771,
+          "total": 20.129999987781048
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 534.9999964237213,
+          "p95": 554.9999997019768,
+          "mean": 534.770833266278,
+          "total": 128.34499998390675
+        },
+        "windowMs": 3996.164999999106,
+        "meanRafMs": 16.64841666665549,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 100,
+    "startedAt": "2026-12-25T07:08:54.357Z"
+  },
+  {
+    "scenario": "S3",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1170.0000017881393,
+          "p95": 1274.9999985098839,
+          "mean": 1184.6443515068318,
+          "total": 283.1300000101328
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.719999998808,
+        "meanRafMs": 16.615395833334574,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 435.0000023841858,
+          "p95": 454.99999821186066,
+          "mean": 435.0624999652306,
+          "total": 104.41499999165535
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.390000000596,
+        "meanRafMs": 16.632937500004967,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 360.00000685453415,
+          "p95": 414.9999991059303,
+          "mean": 369.3750000869234,
+          "total": 88.65000002086163
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2240.0000020861626,
+          "p95": 2370.0000047683716,
+          "mean": 2258.041666727513,
+          "total": 541.9300000146031
+        },
+        "windowMs": 3995.609999999404,
+        "meanRafMs": 16.639020833342027,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 102,
+    "startedAt": "2026-12-25T07:09:20.556Z"
+  },
+  {
+    "scenario": "S4",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 100,
+      "hud": 0
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 459.9999934434891,
+          "p95": 480.00000417232513,
+          "mean": 457.80334712072397,
+          "total": 109.41499996185303
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3986.5199999958277,
+        "meanRafMs": 16.610437500011177,
+        "transformWrites": 47800,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 200.00000298023224,
+          "p95": 219.9999988079071,
+          "mean": 200.20833353822428,
+          "total": 48.05000004917383
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3994.6449999958277,
+        "meanRafMs": 16.643229166666668,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 164.99999910593033,
+          "p95": 179.99999970197678,
+          "mean": 164.8541665946444,
+          "total": 39.56499998271465
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 705.0000056624413,
+          "p95": 750,
+          "mean": 710.7291668343048,
+          "total": 170.57500004023314
+        },
+        "windowMs": 3996.045000001788,
+        "meanRafMs": 16.647020833349476,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 104,
+    "startedAt": "2026-12-25T07:09:46.759Z"
+  },
+  {
+    "scenario": "S5",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 280.0000011920929,
+          "p95": 310.0000023841858,
+          "mean": 284.07949789049235,
+          "total": 67.89499999582767
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.314999997616,
+        "meanRafMs": 16.630375000027318,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 90.00000357627869,
+          "p95": 104.99999672174454,
+          "mean": 91.14583327124517,
+          "total": 21.87499998509884
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.030000001192,
+        "meanRafMs": 16.645375000002485,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 89.99999612569809,
+          "p95": 100.00000149011612,
+          "mean": 88.70833317438762,
+          "total": 21.289999961853027
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 539.9999991059303,
+          "p95": 570.0000002980232,
+          "mean": 543.4375001428028,
+          "total": 130.42500003427267
+        },
+        "windowMs": 3996.0349999964237,
+        "meanRafMs": 16.647770833348236,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 106,
+    "startedAt": "2026-12-25T07:10:12.955Z"
+  },
+  {
+    "scenario": "S6",
+    "hudMode": "cell",
+    "spec": {
+      "text": 100,
+      "dom": 0,
+      "hud": 4
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 280.0000011920929,
+          "p95": 300.00000447034836,
+          "mean": 280.06276195268754,
+          "total": 66.93500010669231
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3991.460000000894,
+        "meanRafMs": 16.630999999990067,
+        "transformWrites": 23900,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 99.99999403953552,
+          "p95": 109.99999940395355,
+          "mean": 99.33333275839686,
+          "total": 23.839999862015247
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3995.085000000894,
+        "meanRafMs": 16.645500000007452,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 85.00000089406967,
+          "p95": 95.0000062584877,
+          "mean": 85.04166655863325,
+          "total": 20.40999997407198
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 539.9999991059303,
+          "p95": 564.9999976158142,
+          "mean": 542.3333331011236,
+          "total": 130.15999994426966
+        },
+        "windowMs": 3995.884999997914,
+        "meanRafMs": 16.64720833332588,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 108,
+    "startedAt": "2026-12-25T07:10:39.153Z"
+  },
+  {
+    "scenario": "S7",
+    "hudMode": "cell",
+    "spec": {
+      "text": 500,
+      "dom": 0,
+      "hud": 1
+    },
+    "phases": {
+      "pan": {
+        "phase": "pan",
+        "reposition": {
+          "n": 239,
+          "median": 1185.0000023841858,
+          "p95": 1350.0000014901161,
+          "mean": 1199.1841005917374,
+          "total": 286.6050000414252
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3987.9800000041723,
+        "meanRafMs": 16.616479166659214,
+        "transformWrites": 119500,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "static": {
+        "phase": "static",
+        "reposition": {
+          "n": 240,
+          "median": 409.9999964237213,
+          "p95": 429.9999997019768,
+          "mean": 409.4583331607282,
+          "total": 98.26999995857477
+        },
+        "setDecorations": {
+          "n": 0,
+          "median": 0,
+          "p95": 0,
+          "mean": 0,
+          "total": 0
+        },
+        "windowMs": 3992.375,
+        "meanRafMs": 16.633020833320916,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      },
+      "live": {
+        "phase": "live",
+        "reposition": {
+          "n": 240,
+          "median": 375,
+          "p95": 419.99999433755875,
+          "mean": 378.7708328105509,
+          "total": 90.90499987453222
+        },
+        "setDecorations": {
+          "n": 240,
+          "median": 2274.999998509884,
+          "p95": 2380.000002682209,
+          "mean": 2285.2708334724107,
+          "total": 548.4650000333786
+        },
+        "windowMs": 3995.5100000053644,
+        "meanRafMs": 16.63835416669026,
+        "transformWrites": 0,
+        "transformHookOk": true,
+        "frames": 240
+      }
+    },
+    "rep": 6,
+    "seq": 110,
+    "startedAt": "2026-12-25T07:11:05.352Z"
+  }
+]

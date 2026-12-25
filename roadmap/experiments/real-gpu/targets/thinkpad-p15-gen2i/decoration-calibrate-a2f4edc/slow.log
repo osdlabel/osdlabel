@@ -1,0 +1,189 @@
+$ node scripts/compare.mjs --base a2f4edc --reps 7 --out /home/USER/development/osdlabel-gpu-bench/runs/20261225-083918-decoration-calibrate/slow
+warning: base and head are the same commit (a2f4edcb); labelling head 'a2f4edcb-head'
+creating worktree /home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb @ a2f4edcb78d66f942febdaaa555ecf0edeac0d1a
+installing base build in /home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb …
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/USER/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 644, reused 644, downloaded 0, added 644, done
+Packages: +644 (100% reused)
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+✓ Lockfile passes supply-chain policies
+✓ 1 dependency was built: sharp@0.33.5
+✓ 2 dependency builds came from the side-effects cache: canvas@3.2.1 and esbuild@0.28.2
+· Lockfile is up to date, resolution step is skipped
+
+Done in 373ms using pnpm v12.26.0
+building base build (@osdlabel/fabric-osd and its dependencies) …
+
+   • Packages in scope: @osdlabel/annotation, @osdlabel/annotation-context, @osdlabel/decoration, @osdlabel/fabric-annotations, @osdlabel/fabric-osd, @osdlabel/geometry, @osdlabel/mask, @osdlabel/viewer-api
+   • Running build in 8 packages
+   • Remote caching disabled, using shared worktree cache
+
+@osdlabel/annotation:build: cache hit, replaying logs bf16daf4e020d742
+@osdlabel/annotation:build: $ tsc -p tsconfig.build.json
+@osdlabel/viewer-api:build: cache hit, replaying logs 0f2f2090a9a612f8
+@osdlabel/viewer-api:build: $ tsc -p tsconfig.build.json
+@osdlabel/geometry:build: cache hit, replaying logs 892aa1cbdf55193e
+@osdlabel/geometry:build: $ tsc -p tsconfig.build.json
+@osdlabel/mask:build: cache hit, replaying logs dcf224143b1d6f46
+@osdlabel/mask:build: $ tsc -p tsconfig.build.json
+@osdlabel/annotation-context:build: cache hit, replaying logs 77c5e218dc66d738
+@osdlabel/annotation-context:build: $ tsc -p tsconfig.build.json
+@osdlabel/decoration:build: cache hit, replaying logs a8099c431d7de17e
+@osdlabel/decoration:build: $ tsc -p tsconfig.build.json
+@osdlabel/fabric-annotations:build: cache hit, replaying logs e828f2295e3bdec3
+@osdlabel/fabric-annotations:build: $ tsc -p tsconfig.build.json
+@osdlabel/fabric-osd:build: cache hit, replaying logs afdff20cfe8ea6ce
+@osdlabel/fabric-osd:build: $ tsc -p tsconfig.build.json
+
+ Tasks:    8 successful, 8 total
+Cached:    8 cached, 8 total
+  Time:    37ms >>> FULL TURBO
+
+[a2f4edcb] ready  root=/home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb  hook=true  crossOriginIsolated=true  timerRes=5.00µs  hud=cell
+[a2f4edcb-head] ready  root=/home/USER/development/osdlabel-gpu-bench/wt/bench-slow  hook=true  crossOriginIsolated=true  timerRes=5.00µs  hud=cell
+warm-up done
+rep 0 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 0 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 0 S1 a2f4edcb: pan=60.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 0 S1 a2f4edcb-head: pan=70.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 0 S2 a2f4edcb: pan=290.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 0 S2 a2f4edcb-head: pan=325.0µs/23900w static=115.0µs/0w live=100.0µs/0w (13.1s)
+rep 0 S3 a2f4edcb: pan=1185.0µs/119500w static=430.0µs/0w live=370.0µs/0w (13.1s)
+rep 0 S3 a2f4edcb-head: pan=1395.0µs/119500w static=495.0µs/0w live=430.0µs/0w (13.1s)
+rep 0 S4 a2f4edcb: pan=460.0µs/47800w static=180.0µs/0w live=160.0µs/0w (13.1s)
+rep 0 S4 a2f4edcb-head: pan=515.0µs/47800w static=225.0µs/0w live=185.0µs/0w (13.1s)
+rep 0 S5 a2f4edcb: pan=290.0µs/23900w static=95.0µs/0w live=90.0µs/0w (13.1s)
+rep 0 S5 a2f4edcb-head: pan=330.0µs/23900w static=125.0µs/0w live=100.0µs/0w (13.1s)
+rep 0 S6 a2f4edcb: pan=280.0µs/23900w static=95.0µs/0w live=85.0µs/0w (13.1s)
+rep 0 S6 a2f4edcb-head: pan=330.0µs/23900w static=105.0µs/0w live=100.0µs/0w (13.1s)
+rep 0 S7 a2f4edcb: pan=1220.0µs/119500w static=430.0µs/0w live=365.0µs/0w (13.1s)
+rep 0 S7 a2f4edcb-head: pan=1390.0µs/119500w static=510.0µs/0w live=430.0µs/0w (13.1s)
+rep 1 S0 a2f4edcb-head: pan=5.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 1 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 1 S1 a2f4edcb-head: pan=75.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 1 S1 a2f4edcb: pan=60.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 1 S2 a2f4edcb-head: pan=340.0µs/23900w static=125.0µs/0w live=105.0µs/0w (13.1s)
+rep 1 S2 a2f4edcb: pan=290.0µs/23900w static=95.0µs/0w live=80.0µs/0w (13.1s)
+rep 1 S3 a2f4edcb-head: pan=1370.0µs/119500w static=485.0µs/0w live=430.0µs/0w (13.1s)
+rep 1 S3 a2f4edcb: pan=1220.0µs/119500w static=445.0µs/0w live=375.0µs/0w (13.1s)
+rep 1 S4 a2f4edcb-head: pan=535.0µs/47800w static=220.0µs/0w live=180.0µs/0w (13.1s)
+rep 1 S4 a2f4edcb: pan=435.0µs/47800w static=185.0µs/0w live=155.0µs/0w (13.1s)
+rep 1 S5 a2f4edcb-head: pan=320.0µs/23900w static=115.0µs/0w live=105.0µs/0w (13.1s)
+rep 1 S5 a2f4edcb: pan=280.0µs/23900w static=95.0µs/0w live=85.0µs/0w (13.1s)
+rep 1 S6 a2f4edcb-head: pan=330.0µs/23900w static=110.0µs/0w live=100.0µs/0w (13.1s)
+rep 1 S6 a2f4edcb: pan=295.0µs/23900w static=105.0µs/0w live=85.0µs/0w (13.1s)
+rep 1 S7 a2f4edcb-head: pan=1355.0µs/119500w static=490.0µs/0w live=440.0µs/0w (13.1s)
+rep 1 S7 a2f4edcb: pan=1235.0µs/119500w static=415.0µs/0w live=375.0µs/0w (13.1s)
+rep 2 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 2 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 2 S1 a2f4edcb: pan=60.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 2 S1 a2f4edcb-head: pan=70.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 2 S2 a2f4edcb: pan=275.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 2 S2 a2f4edcb-head: pan=340.0µs/23900w static=110.0µs/0w live=100.0µs/0w (13.1s)
+rep 2 S3 a2f4edcb: pan=1185.0µs/119500w static=435.0µs/0w live=365.0µs/0w (13.1s)
+rep 2 S3 a2f4edcb-head: pan=1410.0µs/119500w static=490.0µs/0w live=435.0µs/0w (13.1s)
+rep 2 S4 a2f4edcb: pan=445.0µs/47800w static=200.0µs/0w live=165.0µs/0w (13.1s)
+rep 2 S4 a2f4edcb-head: pan=525.0µs/47800w static=215.0µs/0w live=185.0µs/0w (13.1s)
+rep 2 S5 a2f4edcb: pan=290.0µs/23900w static=105.0µs/0w live=90.0µs/0w (13.1s)
+rep 2 S5 a2f4edcb-head: pan=340.0µs/23900w static=115.0µs/0w live=105.0µs/0w (13.1s)
+rep 2 S6 a2f4edcb: pan=280.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 2 S6 a2f4edcb-head: pan=325.0µs/23900w static=120.0µs/0w live=100.0µs/0w (13.1s)
+rep 2 S7 a2f4edcb: pan=1225.0µs/119500w static=425.0µs/0w live=370.0µs/0w (13.1s)
+rep 2 S7 a2f4edcb-head: pan=1450.0µs/119500w static=510.0µs/0w live=430.0µs/0w (13.1s)
+rep 3 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 3 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 3 S1 a2f4edcb-head: pan=75.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 3 S1 a2f4edcb: pan=65.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 3 S2 a2f4edcb-head: pan=330.0µs/23900w static=115.0µs/0w live=100.0µs/0w (13.1s)
+rep 3 S2 a2f4edcb: pan=295.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 3 S3 a2f4edcb-head: pan=1390.0µs/119500w static=505.0µs/0w live=430.0µs/0w (13.1s)
+rep 3 S3 a2f4edcb: pan=1215.0µs/119500w static=435.0µs/0w live=370.0µs/0w (13.1s)
+rep 3 S4 a2f4edcb-head: pan=530.0µs/47800w static=215.0µs/0w live=185.0µs/0w (13.1s)
+rep 3 S4 a2f4edcb: pan=455.0µs/47800w static=185.0µs/0w live=155.0µs/0w (13.1s)
+rep 3 S5 a2f4edcb-head: pan=335.0µs/23900w static=115.0µs/0w live=100.0µs/0w (13.1s)
+rep 3 S5 a2f4edcb: pan=295.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 3 S6 a2f4edcb-head: pan=330.0µs/23900w static=120.0µs/0w live=100.0µs/0w (13.1s)
+rep 3 S6 a2f4edcb: pan=290.0µs/23900w static=105.0µs/0w live=85.0µs/0w (13.1s)
+rep 3 S7 a2f4edcb-head: pan=1450.0µs/119500w static=480.0µs/0w live=435.0µs/0w (13.1s)
+rep 3 S7 a2f4edcb: pan=1220.0µs/119500w static=410.0µs/0w live=370.0µs/0w (13.1s)
+rep 4 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 4 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 4 S1 a2f4edcb: pan=65.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 4 S1 a2f4edcb-head: pan=75.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 4 S2 a2f4edcb: pan=285.0µs/23900w static=105.0µs/0w live=85.0µs/0w (13.1s)
+rep 4 S2 a2f4edcb-head: pan=340.0µs/23900w static=115.0µs/0w live=100.0µs/0w (13.1s)
+rep 4 S3 a2f4edcb: pan=1205.0µs/119500w static=415.0µs/0w live=370.0µs/0w (13.1s)
+rep 4 S3 a2f4edcb-head: pan=1435.0µs/119500w static=470.0µs/0w live=430.0µs/0w (13.1s)
+rep 4 S4 a2f4edcb: pan=450.0µs/47800w static=185.0µs/0w live=160.0µs/0w (13.1s)
+rep 4 S4 a2f4edcb-head: pan=520.0µs/47800w static=220.0µs/0w live=185.0µs/0w (13.1s)
+rep 4 S5 a2f4edcb: pan=285.0µs/23900w static=105.0µs/0w live=90.0µs/0w (13.1s)
+rep 4 S5 a2f4edcb-head: pan=345.0µs/23900w static=110.0µs/0w live=100.0µs/0w (13.1s)
+rep 4 S6 a2f4edcb: pan=290.0µs/23900w static=105.0µs/0w live=90.0µs/0w (13.1s)
+rep 4 S6 a2f4edcb-head: pan=335.0µs/23900w static=110.0µs/0w live=100.0µs/0w (13.1s)
+rep 4 S7 a2f4edcb: pan=1190.0µs/119500w static=425.0µs/0w live=370.0µs/0w (13.1s)
+rep 4 S7 a2f4edcb-head: pan=1475.0µs/119500w static=475.0µs/0w live=435.0µs/0w (13.1s)
+rep 5 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 5 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 5 S1 a2f4edcb-head: pan=75.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 5 S1 a2f4edcb: pan=65.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 5 S2 a2f4edcb-head: pan=335.0µs/23900w static=105.0µs/0w live=100.0µs/0w (13.1s)
+rep 5 S2 a2f4edcb: pan=290.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 5 S3 a2f4edcb-head: pan=1385.0µs/119500w static=505.0µs/0w live=440.0µs/0w (13.1s)
+rep 5 S3 a2f4edcb: pan=1200.0µs/119500w static=445.0µs/0w live=365.0µs/0w (13.1s)
+rep 5 S4 a2f4edcb-head: pan=530.0µs/47800w static=220.0µs/0w live=190.0µs/0w (13.1s)
+rep 5 S4 a2f4edcb: pan=445.0µs/47800w static=180.0µs/0w live=155.0µs/0w (13.1s)
+rep 5 S5 a2f4edcb-head: pan=335.0µs/23900w static=125.0µs/0w live=100.0µs/0w (13.1s)
+rep 5 S5 a2f4edcb: pan=295.0µs/23900w static=100.0µs/0w live=85.0µs/0w (13.1s)
+rep 5 S6 a2f4edcb-head: pan=350.0µs/23900w static=120.0µs/0w live=105.0µs/0w (13.1s)
+rep 5 S6 a2f4edcb: pan=285.0µs/23900w static=100.0µs/0w live=90.0µs/0w (13.1s)
+rep 5 S7 a2f4edcb-head: pan=1360.0µs/119500w static=515.0µs/0w live=435.0µs/0w (13.1s)
+rep 5 S7 a2f4edcb: pan=1200.0µs/119500w static=445.0µs/0w live=370.0µs/0w (13.1s)
+rep 6 S0 a2f4edcb: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 6 S0 a2f4edcb-head: pan=0.0µs/0w static=0.0µs/0w live=0.0µs/0w (13.1s)
+rep 6 S1 a2f4edcb: pan=65.0µs/2390w static=15.0µs/0w live=15.0µs/0w (13.1s)
+rep 6 S1 a2f4edcb-head: pan=75.0µs/2390w static=20.0µs/0w live=20.0µs/0w (13.1s)
+rep 6 S2 a2f4edcb: pan=290.0µs/23900w static=90.0µs/0w live=90.0µs/0w (13.1s)
+rep 6 S2 a2f4edcb-head: pan=330.0µs/23900w static=110.0µs/0w live=100.0µs/0w (13.1s)
+rep 6 S3 a2f4edcb: pan=1220.0µs/119500w static=425.0µs/0w live=375.0µs/0w (13.1s)
+rep 6 S3 a2f4edcb-head: pan=1425.0µs/119500w static=485.0µs/0w live=430.0µs/0w (13.1s)
+rep 6 S4 a2f4edcb: pan=450.0µs/47800w static=180.0µs/0w live=155.0µs/0w (13.1s)
+rep 6 S4 a2f4edcb-head: pan=545.0µs/47800w static=215.0µs/0w live=180.0µs/0w (13.1s)
+rep 6 S5 a2f4edcb: pan=285.0µs/23900w static=105.0µs/0w live=90.0µs/0w (13.1s)
+rep 6 S5 a2f4edcb-head: pan=320.0µs/23900w static=115.0µs/0w live=105.0µs/0w (13.1s)
+rep 6 S6 a2f4edcb: pan=290.0µs/23900w static=100.0µs/0w live=90.0µs/0w (13.1s)
+rep 6 S6 a2f4edcb-head: pan=335.0µs/23900w static=125.0µs/0w live=100.0µs/0w (13.1s)
+rep 6 S7 a2f4edcb: pan=1215.0µs/119500w static=420.0µs/0w live=375.0µs/0w (13.1s)
+rep 6 S7 a2f4edcb-head: pan=1405.0µs/119500w static=485.0µs/0w live=435.0µs/0w (13.1s)
+written to /home/USER/development/osdlabel-gpu-bench/runs/20261225-083918-decoration-calibrate/slow
+
+summary:      /home/USER/development/osdlabel-gpu-bench/runs/20261225-083918-decoration-calibrate/slow/summary.md
+comparison:   /home/USER/development/osdlabel-gpu-bench/runs/20261225-083918-decoration-calibrate/slow/comparison.json
+verdicts:     /home/USER/development/osdlabel-gpu-bench/runs/20261225-083918-decoration-calibrate/slow/verdicts.json
+base a2f4edcb (/home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb) vs head a2f4edcb-head (/home/USER/development/osdlabel-gpu-bench/wt/bench-slow)
+
+20 regression row(s) beyond their noise band:
+  S1 pan reposition: 63.7µs -> 75.0µs (+16.7%, from means; band ±5.0%)
+  S2 pan reposition: 290.0µs -> 335.0µs (+16.0%; band ±5.7%)
+  S2 static reposition: 100.0µs -> 115.0µs (+13.7%; band ±12.8%)
+  S2 live reposition: 88.2µs -> 101.5µs (+16.8%, from means; band ±5.0%)
+  S3 pan reposition: 1205.0µs -> 1395.0µs (+16.4%; band ±5.0%)
+  S3 static reposition: 435.0µs -> 490.0µs (+13.6%; band ±9.7%)
+  S3 live reposition: 370.0µs -> 430.0µs (+16.2%; band ±5.0%)
+  S4 pan reposition: 450.0µs -> 530.0µs (+17.9%; band ±5.0%)
+  S4 static reposition: 185.0µs -> 220.0µs (+19.1%; band ±9.7%)
+  S4 live reposition: 155.0µs -> 185.0µs (+17.5%; band ±5.0%)
+  S4 live setDecorations: 705.0µs -> 745.0µs (+5.4%; band ±5.0%)
+  S5 pan reposition: 290.0µs -> 335.0µs (+14.5%; band ±5.0%)
+  S5 static reposition: 100.0µs -> 115.0µs (+15.1%; band ±13.6%)
+  S5 live reposition: 88.6µs -> 103.4µs (+18.6%, from means; band ±5.0%)
+  S6 pan reposition: 290.0µs -> 330.0µs (+14.8%; band ±5.3%)
+  S6 static reposition: 100.0µs -> 120.0µs (+14.7%; band ±11.6%)
+  S6 live reposition: 88.5µs -> 102.8µs (+15.8%, from means; band ±5.0%)
+  S7 pan reposition: 1220.0µs -> 1405.0µs (+15.1%; band ±5.8%)
+  S7 static reposition: 425.0µs -> 490.0µs (+17.1%; band ±9.7%)
+  S7 live reposition: 370.0µs -> 435.0µs (+17.2%; band ±5.0%)
+removing worktree /home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb

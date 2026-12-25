@@ -1,0 +1,58 @@
+{
+  "S0": {
+    "pan": "not resolvable (< 5 timer quanta)",
+    "static": "not resolvable (< 5 timer quanta)",
+    "live": "not resolvable (< 5 timer quanta)",
+    "live:setDecorations": "not resolvable (< 5 timer quanta)",
+    "overall": "not resolvable"
+  },
+  "S1": {
+    "pan": "regression (+16.7%) *",
+    "static": "not resolvable (< 5 timer quanta)",
+    "live": "not resolvable (< 5 timer quanta)",
+    "live:setDecorations": "neutral (+2.9%)",
+    "overall": "regression"
+  },
+  "S2": {
+    "pan": "regression (+16.0%)",
+    "static": "regression (+13.7%)",
+    "live": "regression (+16.8%) *",
+    "live:setDecorations": "neutral (+3.5%)",
+    "overall": "regression"
+  },
+  "S3": {
+    "pan": "regression (+16.4%)",
+    "static": "regression (+13.6%)",
+    "live": "regression (+16.2%)",
+    "live:setDecorations": "neutral (+2.9%)",
+    "overall": "regression"
+  },
+  "S4": {
+    "pan": "regression (+17.9%)",
+    "static": "regression (+19.1%)",
+    "live": "regression (+17.5%)",
+    "live:setDecorations": "regression (+5.4%)",
+    "overall": "regression"
+  },
+  "S5": {
+    "pan": "regression (+14.5%)",
+    "static": "regression (+15.1%)",
+    "live": "regression (+18.6%) *",
+    "live:setDecorations": "neutral (+3.2%)",
+    "overall": "regression"
+  },
+  "S6": {
+    "pan": "regression (+14.8%)",
+    "static": "regression (+14.7%)",
+    "live": "regression (+15.8%) *",
+    "live:setDecorations": "neutral (+3.0%)",
+    "overall": "regression"
+  },
+  "S7": {
+    "pan": "regression (+15.1%)",
+    "static": "regression (+17.1%)",
+    "live": "regression (+17.2%)",
+    "live:setDecorations": "neutral (+3.0%)",
+    "overall": "regression"
+  }
+}

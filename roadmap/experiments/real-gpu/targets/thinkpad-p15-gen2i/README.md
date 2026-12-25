@@ -42,3 +42,22 @@ With the cache on, frames are uneven: many short ones and some very long. The me
 - The Intel runs were hot: median 94-96 C, peak 100 C. On and off alternate within each repetition, so this affects absolute times more than ratios.
 - Some tiles still loaded in timed passes, mostly in the 4K run (755 in total). That adds noise there.
 - Frame times come from an uncapped browser. On a 60 Hz display anything under 16.7 ms looks the same.
+
+# Decoration bench calibration, December 25, 2026
+
+`apps/bench` on main at a2f4edc (canvas drawer), headless Playwright Chromium, R=7. **The gate's k=3 still holds: keep it.**
+
+| k   | False positives, identical code, R=7 | R=6 subsets | R=5 subsets | +15% `_reposition` cells caught |
+| --- | ------------------------------------ | ----------- | ----------- | ------------------------------- |
+| 2   | 0                                    | 0%          | 0%          | 19 of 19                        |
+| 2.5 | 0                                    | 0%          | 0%          | 19 of 19                        |
+| 3   | 0                                    | 0%          | 0%          | 19 of 19                        |
+| 3.5 | 0                                    | 0%          | 0%          | 17 of 19                        |
+| 4   | 0                                    | 0%          | 0%          | 16 of 19                        |
+
+- At k=3, cell bands on identical code are 5.0-16.9%, and no change exceeds 2.4%.
+- `setDecorations` is mostly not flagged in the slowed run. That is expected: only the `_reposition` part of it was slowed, so it moved 3-5%.
+- The tightest catches are the static phase of S2 (13.7% against a band of 12.8%) and S5 (15.1% against 13.6%).
+- One run of each kind, on one machine.
+
+To repeat: build a second checkout with `decoration-calibrate-a2f4edc/slowdown-15pct.patch` applied (never commit it). In each, run `bench:compare --base a2f4edc --reps 7 --out <folder>`, then `bench:calibrate --aa <folder> --slow <folder>`. Each compare took 32 minutes.

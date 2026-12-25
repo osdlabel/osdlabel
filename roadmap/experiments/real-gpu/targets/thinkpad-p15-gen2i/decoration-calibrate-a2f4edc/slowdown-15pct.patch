@@ -1,0 +1,20 @@
+diff --git a/packages/fabric-osd/src/decoration/decoration-layer.ts b/packages/fabric-osd/src/decoration/decoration-layer.ts
+index 0a88519b..0648d261 100644
+--- a/packages/fabric-osd/src/decoration/decoration-layer.ts
++++ b/packages/fabric-osd/src/decoration/decoration-layer.ts
+@@ -285,7 +285,15 @@ export class DecorationLayer {
+     return { width: this._hostEl.clientWidth, height: this._hostEl.clientHeight };
+   }
+ 
++  // CALIBRATION ONLY: a busy-wait costing 15% of each call. Never commit.
+   private _reposition(): void {
++    const start = performance.now();
++    this._repositionInner();
++    const end = start + (performance.now() - start) * 1.15;
++    while (performance.now() < end);
++  }
++
++  private _repositionInner(): void {
+     if (this._destroyed) return;
+     // Resolve the host box once, before any transform write in this pass, and
+     // only when a cell-space anchor needs it. Prefer the observer-cached size;

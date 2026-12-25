@@ -131,10 +131,10 @@ A page load that failed is left out, together with its partner.
 4. Add a row below.
 5. `git add -f` the folder: the repository ignores `*.log`.
 
-| Target                                 | GPUs                                         | Runs                                                | Where                                                                        |
-| -------------------------------------- | -------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ThinkPad P15 Gen 2i, December 22, 2026 | NVIDIA RTX A2000 Laptop, Intel UHD (TGL GT1) | All                                                 | `results/`, `ct/results/`, `drawer/results/`: from before `targets/` existed |
-| ThinkPad P15 Gen 2i, December 25, 2026 | Same, hybrid mode                            | Drawer bench, Fabric object cache on and off (#274) | [targets/thinkpad-p15-gen2i/](targets/thinkpad-p15-gen2i/README.md)          |
+| Target                                 | GPUs                                         | Runs                                                         | Where                                                                        |
+| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| ThinkPad P15 Gen 2i, December 22, 2026 | NVIDIA RTX A2000 Laptop, Intel UHD (TGL GT1) | All                                                          | `results/`, `ct/results/`, `drawer/results/`: from before `targets/` existed |
+| ThinkPad P15 Gen 2i, December 25, 2026 | Same, hybrid mode                            | Object cache on and off (#274); decoration bench calibration | [targets/thinkpad-p15-gen2i/](targets/thinkpad-p15-gen2i/README.md)          |
 
 Compare ratios between machines (WebGL against canvas, workers against one thread) before absolute times. Compare absolute times only at the same window size, pixel ratio and display refresh rate.
 

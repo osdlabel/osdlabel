@@ -1,0 +1,58 @@
+{
+  "S0": {
+    "pan": "not resolvable (< 5 timer quanta)",
+    "static": "not resolvable (< 5 timer quanta)",
+    "live": "not resolvable (< 5 timer quanta)",
+    "live:setDecorations": "not resolvable (< 5 timer quanta)",
+    "overall": "not resolvable"
+  },
+  "S1": {
+    "pan": "neutral (+0.6%) *",
+    "static": "not resolvable (< 5 timer quanta)",
+    "live": "not resolvable (< 5 timer quanta)",
+    "live:setDecorations": "neutral (-1.9%)",
+    "overall": "neutral"
+  },
+  "S2": {
+    "pan": "neutral (+0.9%)",
+    "static": "neutral (-0.1%)",
+    "live": "neutral (+1.6%) *",
+    "live:setDecorations": "neutral (-1.4%)",
+    "overall": "neutral"
+  },
+  "S3": {
+    "pan": "neutral (+0.8%)",
+    "static": "neutral (-1.7%)",
+    "live": "neutral (+1.0%)",
+    "live:setDecorations": "neutral (+0.7%)",
+    "overall": "neutral"
+  },
+  "S4": {
+    "pan": "neutral (+0.2%)",
+    "static": "neutral (+0.7%)",
+    "live": "neutral (-1.6%)",
+    "live:setDecorations": "neutral (-0.9%)",
+    "overall": "neutral"
+  },
+  "S5": {
+    "pan": "neutral (-2.1%)",
+    "static": "neutral (+1.2%)",
+    "live": "neutral (+0.1%) *",
+    "live:setDecorations": "neutral (-0.2%)",
+    "overall": "neutral"
+  },
+  "S6": {
+    "pan": "neutral (+0.4%)",
+    "static": "neutral (-2.4%)",
+    "live": "neutral (-0.8%) *",
+    "live:setDecorations": "neutral (+0.0%)",
+    "overall": "neutral"
+  },
+  "S7": {
+    "pan": "neutral (+1.6%)",
+    "static": "neutral (+0.9%)",
+    "live": "neutral (-0.0%)",
+    "live:setDecorations": "neutral (+0.6%)",
+    "overall": "neutral"
+  }
+}

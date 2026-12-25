@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-25T07:43:42.328Z",
+  "cpus": 16,
+  "cpuModel": "11th Gen Intel(R) Core(TM) i9-11950H @ 2.60GHz",
+  "totalMemGB": 33.3,
+  "chromium": "/home/USER/.cache/ms-playwright/chromium-1223/chrome-linux64/chrome",
+  "headless": true,
+  "reps": 7,
+  "frames": 240,
+  "scenarios": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
+  "phases": [
+    "pan",
+    "static",
+    "live"
+  ],
+  "traced": false,
+  "labels": [
+    "a2f4edcb",
+    "a2f4edcb-head"
+  ],
+  "baseLabel": "a2f4edcb",
+  "headLabel": "a2f4edcb-head",
+  "hudMode": {
+    "a2f4edcb": "cell",
+    "a2f4edcb-head": "cell"
+  },
+  "cellAnchorSupport": {
+    "a2f4edcb": true,
+    "a2f4edcb-head": true
+  },
+  "hostSizeCached": {
+    "a2f4edcb": true,
+    "a2f4edcb-head": true
+  },
+  "transformHookOk": {
+    "a2f4edcb": true,
+    "a2f4edcb-head": true
+  },
+  "degraded": {
+    "a2f4edcb": null,
+    "a2f4edcb-head": null
+  },
+  "crossOriginIsolated": {
+    "a2f4edcb": true,
+    "a2f4edcb-head": true
+  },
+  "timerResolutionUs": {
+    "a2f4edcb": 4.999995231628418,
+    "a2f4edcb-head": 4.999995231628418
+  },
+  "builds": {
+    "a2f4edcb": "/home/USER/development/osdlabel-gpu-bench/wt/bench-slow/apps/bench/.worktrees/a2f4edcb",
+    "a2f4edcb-head": "/home/USER/development/osdlabel-gpu-bench/wt/bench-slow"
+  },
+  "commits": {
+    "a2f4edcb": "a2f4edcb",
+    "a2f4edcb-head": "a2f4edcb"
+  }
+}
