@@ -157,44 +157,94 @@ describe('onConstraintChange', () => {
     [', under <StrictMode>', strict],
   ];
 
-  it.each(wraps)('is not called for the contexts <Annotator> is mounted with%s', (_name, wrap) => {
-    const { calls, onConstraintChange } = recorder();
-    mount(
-      wrap(
-        <Annotator
-          images={[{ id: imageId, tileSource: 'x.png' }]}
-          contexts={contexts}
-          onConstraintChange={onConstraintChange}
-          providerChildren={<Child onMount={(a) => a.assignImageToCell(0, imageId)} />}
-        />,
-      ),
-    );
-    expect(calls).toEqual([]);
+  const ENABLED = { enabled: true, currentCount: 0, maxCount: 2 };
 
-    run((a) => a.addAnnotation(rect('a1')));
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.rectangle).toEqual({ enabled: true, currentCount: 1, maxCount: 2 });
-  });
+  /** An `<Annotator>` with `contexts`, and a child that calls `onMount` in its mount effect. */
+  const annotator = (
+    onConstraintChange: (status: ConstraintStatus) => void,
+    onMount?: (a: AnnotatorActions) => void,
+  ) => (
+    <Annotator
+      images={[{ id: imageId, tileSource: 'x.png' }]}
+      contexts={contexts}
+      onConstraintChange={onConstraintChange}
+      providerChildren={<Child onMount={onMount} />}
+    />
+  );
 
   it.each(wraps)(
-    'is not called for what a child sets up as it mounts, and then once per change%s',
+    'is called once at mount for the contexts <Annotator> is given, with an image shown%s',
     (_name, wrap) => {
       const { calls, onConstraintChange } = recorder();
-      mount(wrap(tree({ onConstraintChange, onMount: setUp })));
+      mount(wrap(annotator(onConstraintChange, (a) => a.assignImageToCell(0, imageId))));
+      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+
+      run((a) => a.addAnnotation(rect('a1')));
+      expect(calls).toHaveLength(2);
+      expect(calls[1]!.rectangle).toEqual({ ...ENABLED, currentCount: 1 });
+    },
+  );
+
+  it.each(wraps)(
+    'is called with the image, not before, when <Annotator> mounts without one%s',
+    (_name, wrap) => {
+      // No tool can be used without an image, which is the status it starts with.
+      const { calls, onConstraintChange } = recorder();
+      mount(wrap(annotator(onConstraintChange)));
       expect(calls).toEqual([]);
+      run((a) => a.assignImageToCell(0, imageId));
+      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+    },
+  );
+
+  it.each(wraps)('is not called when nothing sets a context%s', (_name, wrap) => {
+    const { calls, onConstraintChange } = recorder();
+    mount(wrap(tree({ onConstraintChange })));
+    expect(calls).toEqual([]);
+  });
+
+  // The two timings must not differ: a host cannot be expected to know which
+  // side of the provider's own effect its setup lands on.
+  const later = (a: AnnotatorActions) => queueMicrotask(() => act(() => setUp(a)));
+  it.each<[string, (a: AnnotatorActions) => void, (node: ReactNode) => ReactNode]>([
+    ['as it mounts', setUp, plain],
+    ['as it mounts, under <StrictMode>', setUp, strict],
+    ['a microtask later', later, plain],
+    ['a microtask later, under <StrictMode>', later, strict],
+  ])(
+    'is called once for what a child sets up %s, then once per change',
+    async (_name, child, wrap) => {
+      const { calls, onConstraintChange } = recorder();
+      mount(wrap(tree({ onConstraintChange, onMount: child })));
+      await Promise.resolve();
+      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
 
       run((a) => a.addAnnotation(rect('a1')));
       run((a) => a.addAnnotation(rect('a2')));
-      expect(calls.map((s) => s.rectangle)).toEqual([
+      expect(calls.slice(1).map((s) => s.rectangle)).toEqual([
         { enabled: true, currentCount: 1, maxCount: 2 },
         { enabled: false, currentCount: 2, maxCount: 2 },
       ]);
     },
   );
 
+  it('is called for what a child mounted later sets up', () => {
+    const { calls, onConstraintChange } = recorder();
+    const at = (shown: boolean) => (
+      <AnnotatorProvider onConstraintChange={onConstraintChange}>
+        {shown && <Child onMount={setUp} />}
+      </AnnotatorProvider>
+    );
+    const m = mount(at(false));
+    expect(calls).toEqual([]);
+    m.rerender(at(true));
+    expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+  });
+
   it('is not called by a write that leaves the status as it was', () => {
     const { calls, onConstraintChange } = recorder();
     mount(tree({ initialAnnotations: one, onConstraintChange, onMount: setUp }));
+    calls.length = 0;
     run((a) => a.updateAnnotation(createAnnotationId('a1'), imageId, { label: 'moved' }));
     run((a) => a.setDisplayedContexts([contextId]));
     run((a) => a.setContexts([...contexts]));
@@ -206,14 +256,17 @@ describe('onConstraintChange', () => {
     expect(calls[0]!.rectangle.enabled).toBe(false);
   });
 
-  it('is not called when an <Activity> reveals it again with nothing changed', () => {
+  it('is called once across an <Activity> that hides and reveals it', () => {
     const { calls, onConstraintChange } = recorder();
     const at = (mode: 'visible' | 'hidden') => (
       <Activity mode={mode}>{tree({ onConstraintChange, onMount: setUp })}</Activity>
     );
-    const m = mount(at('visible'));
+    // Hidden from the start: nothing has been set up, so nothing is reported.
+    const m = mount(at('hidden'));
+    expect(calls).toEqual([]);
+    m.rerender(at('visible'));
     m.rerender(at('hidden'));
     m.rerender(at('visible'));
-    expect(calls).toEqual([]);
+    expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
   });
 });

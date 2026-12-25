@@ -161,11 +161,15 @@ export interface AnnotatorProviderProps {
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   /**
    * Called when the constraint status changes: a tool becomes enabled or
-   * disabled, or its count or limit changes. Not called at mount, neither for
-   * the initial status nor for what is set up while mounting (`<Annotator>`'s
-   * `contexts`, or a child's own setup as it mounts), nor by a write that
-   * leaves the status as it was. Read `useAnnotator().constraintStatus` for the
-   * status to start from.
+   * disabled, or its count or limit changes. A write that leaves the status as
+   * it was, such as moving an annotation, is not reported; use
+   * `onAnnotationsChange` for that.
+   *
+   * Mounting counts as one change. What is set up while the annotator mounts
+   * (`<Annotator>`'s `contexts`, or a child calling actions in a mount effect) is
+   * reported together, once, if it leaves a status other than the one an
+   * annotator starts with, where every tool is disabled. With no image in the
+   * active cell yet, every tool still is, so the first call comes with the image.
    */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
@@ -446,18 +450,19 @@ export function AnnotatorProvider({
     onAnnotationsChange?.(getAllAnnotationsFlat(latest));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fire onConstraintChange when the constraint status changes. The baseline is
-  // the store's status once the tree has mounted: children's mount effects,
-  // such as `<Annotator>` setting its contexts, have run by then. Compared by
-  // value, since the status is a new object after every annotation or context
-  // write, and effects run again under StrictMode and a revealed `<Activity>`.
-  const reportedConstraintStatusRef = useRef<string | undefined>(undefined);
+  // Fire onConstraintChange when the constraint status changes, starting from
+  // the provider's own first status. Read from the store: children's mount
+  // effects, such as `<Annotator>` setting its contexts, have run by the time
+  // this first does, so what they set up is one report. Compared by value,
+  // since the status is a new object after every annotation or context write,
+  // and effects run again under StrictMode and a revealed `<Activity>`.
+  const [initialConstraintStatus] = useState(() => JSON.stringify(constraintStatus));
+  const reportedConstraintStatusRef = useRef(initialConstraintStatus);
   useEffect(() => {
     const status = store.getConstraintStatus();
-    const reported = reportedConstraintStatusRef.current;
     const next = JSON.stringify(status);
+    if (next === reportedConstraintStatusRef.current) return;
     reportedConstraintStatusRef.current = next;
-    if (reported === undefined || reported === next) return;
     onConstraintChange?.(status);
   }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 

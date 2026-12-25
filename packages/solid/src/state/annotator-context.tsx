@@ -149,11 +149,15 @@ export interface AnnotatorProviderProps {
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   /**
    * Called when the constraint status changes: a tool becomes enabled or
-   * disabled, or its count or limit changes. Not called at mount, neither for
-   * the initial status nor for what is set up while mounting (`<Annotator>`'s
-   * `contexts`, or a child's own setup as it mounts), nor by a write that
-   * leaves the status as it was. Read `useAnnotator().constraintStatus()` for the
-   * status to start from.
+   * disabled, or its count or limit changes. A write that leaves the status as
+   * it was, such as moving an annotation, is not reported; use
+   * `onAnnotationsChange` for that.
+   *
+   * Mounting counts as one change. What is set up while the annotator mounts
+   * (`<Annotator>`'s `contexts`, or a child calling actions in its body or in `onMount`) is
+   * reported together, once, if it leaves a status other than the one an
+   * annotator starts with, where every tool is disabled. With no image in the
+   * active cell yet, every tool still is, so the first call comes with the image.
    */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
@@ -300,6 +304,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     () => uiState.selectedAnnotationId,
   );
 
+  // Before the children run, which may set contexts at once.
+  let reportedConstraintStatus = JSON.stringify(untrack(constraintStatus));
+
   const activeToolKeyHandlerRef: ActiveToolKeyHandlerRef = { handler: null };
   const fullscreenTargetRef: FullscreenTargetRef = { element: null };
   // Follow later changes to `keyboardShortcuts`, `vertexEdit*` and
@@ -445,17 +452,14 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   );
 
   // Fire onConstraintChange when the constraint status changes. Created after
-  // the children, so its first run, which only takes the baseline, comes after
-  // their `onMount`s: what they set up while mounting is not a change, as in
-  // React. Compared by value, since the memo gives a new object after every
-  // annotation or context write.
-  let reportedConstraintStatus: string | undefined;
+  // the children, so that it first runs after their `onMount`s: what they set
+  // up while mounting is one report, as in React. Compared by value, since the
+  // memo gives a new object after every annotation or context write.
   createEffect(
     on(constraintStatus, (status) => {
-      const reported = reportedConstraintStatus;
       const next = JSON.stringify(status);
+      if (next === reportedConstraintStatus) return;
       reportedConstraintStatus = next;
-      if (reported === undefined || reported === next) return;
       props.onConstraintChange?.(status);
     }),
   );

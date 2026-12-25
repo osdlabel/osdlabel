@@ -1,9 +1,11 @@
 ---
-'@osdlabel/solid': patch
-'@osdlabel/react': patch
+'@osdlabel/solid': minor
+'@osdlabel/react': minor
 ---
 
-`onConstraintChange` is now called only when the constraint status changes, in both bindings. **A host that relied on a call at mount no longer gets one**: read `useAnnotator().constraintStatus` for the status to start from.
+`onConstraintChange` is called at the same times in both bindings. Two **behaviour changes**:
 
-- React called it once at mount for `<Annotator>`'s own `contexts` (twice or more under `<StrictMode>`); Solid did not. Neither now calls it for what is set up while the annotator mounts, including contexts a child sets in a mount effect or `onMount`, which both used to report.
-- It was also called after every edit that touched the annotations or contexts, such as moving a shape, with the same status as before. It is now called only when a tool becomes enabled or disabled, or its count or limit changes.
+- **Solid now calls it once after mounting**, as React does, when what was set up while mounting (`<Annotator>`'s `contexts` with an image shown, or a child's own setup) leaves a status other than the one an annotator starts with. It used to report only later changes, or a child's setup in `onMount`.
+- **Neither binding calls it when the status is the same by value.** Both used to call it after every write to the annotations or contexts, such as moving a shape, and React at mount even with every tool still disabled. If you used it as a signal that anything changed, use `onAnnotationsChange`.
+
+React's repeated calls at mount under `<StrictMode>` are gone.
