@@ -39,6 +39,8 @@ import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
+import { writeAnnotations } from 'osdlabel/state-writes';
+import { writeOptions } from './store-raw.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
@@ -132,7 +134,7 @@ const AnnotatorContext = createContext<AnnotatorContextValue>();
 
 export interface AnnotatorProviderProps {
   readonly children: JSX.Element;
-  /** Pre-existing annotations to load on mount */
+  /** Pre-existing annotations to load on mount. A copy is kept; the object stays yours. */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * Called when annotation state changes (after initial mount).
@@ -375,15 +377,16 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     return next;
   };
 
-  // Load initial annotations if provided
+  // Load initial annotations if provided: a copy, as loadAnnotations makes
   if (props.initialAnnotations) {
     setAnnotationState(
-      produce((state) => {
-        for (const [imageId, annMap] of Object.entries(props.initialAnnotations!)) {
-          state.byImage[imageId as ImageId] = { ...annMap };
-        }
-        state.changeCounter += 1;
-      }),
+      produce((draft) =>
+        writeAnnotations(
+          draft,
+          { type: 'LOAD_ANNOTATIONS', payload: props.initialAnnotations! },
+          writeOptions(annotationState),
+        ),
+      ),
     );
   }
 
