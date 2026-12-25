@@ -1,6 +1,9 @@
-import { createEffect, onCleanup, Show, type Component, type JSX } from 'solid-js';
+import { batch, createEffect, onCleanup, Show, untrack, type Component, type JSX } from 'solid-js';
 import { AnnotatorProvider } from '../state/annotator-context.js';
-import type { AnnotatorProviderProps } from '../state/annotator-context.js';
+import type {
+  AnnotatorProviderProps,
+  AnnotatorProviderWithStoreProps,
+} from '../state/annotator-context.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import Toolbar from './Toolbar.js';
 import StatusBar from './StatusBar.js';
@@ -12,6 +15,10 @@ import { ViewControls } from './ViewControls.js';
 import type { ImageSource } from '@osdlabel/viewer-api';
 import type { AnnotationContext, AnnotationContextId } from '@osdlabel/annotation-context';
 
+/**
+ * The props of an `<Annotator>` that keeps its state to itself. For one given a
+ * store the host created, see {@link AnnotatorWithStoreProps}.
+ */
 export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'> {
   /** Available images for annotation */
   readonly images: readonly ImageSource[];
@@ -59,6 +66,15 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   /** Other children of the provider. */
   readonly providerChildren?: JSX.Element | undefined;
 }
+
+/** The props of an `<Annotator>` given a store the host created. */
+export interface AnnotatorWithStoreProps
+  extends
+    Omit<AnnotatorProps, 'initialAnnotations' | 'getInitialCellTransform'>,
+    Pick<
+      AnnotatorProviderWithStoreProps,
+      'store' | 'initialAnnotations' | 'getInitialCellTransform'
+    > {}
 
 const AnnotatorInner: Component<Omit<AnnotatorProps, keyof AnnotatorProviderProps>> = (props) => {
   const { uiState, fullscreenTargetRef, activeImageId } = useAnnotator();
@@ -160,9 +176,14 @@ const AnnotatorInner: Component<Omit<AnnotatorProps, keyof AnnotatorProviderProp
   );
 };
 
-const Annotator: Component<AnnotatorProps> = (props) => {
+const Annotator: Component<
+  (AnnotatorProps & { readonly store?: undefined }) | AnnotatorWithStoreProps
+> = (props) => {
   return (
     <AnnotatorProvider
+      // The union was checked at this component's own boundary; read prop by
+      // prop, it is lost which member they came from.
+      store={props.store as undefined}
       initialAnnotations={props.initialAnnotations}
       onAnnotationsChange={props.onAnnotationsChange}
       onConstraintChange={props.onConstraintChange}
@@ -207,14 +228,25 @@ const AnnotatorSetup: Component<{
   readonly contexts: readonly AnnotationContext[];
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;
 }> = (props) => {
-  const { actions } = useAnnotator();
-  actions.setContexts([...props.contexts]);
-  if (props.contexts.length > 0) {
-    actions.setActiveContext(props.contexts[0]!.id);
-  }
+  const { actions, contextState } = useAnnotator();
+  // A store the host owns may already have an active context: it stays while
+  // the new list has one with its id.
+  untrack(() => {
+    const contexts = props.contexts;
+    const keepsActive = contexts.some((c) => c.id === contextState.activeContextId);
+    batch(() => {
+      actions.setContexts([...contexts]);
+      if (!keepsActive) actions.setActiveContext(contexts[0]?.id ?? null);
+    });
+  });
 
+  // Until the host passes some, the store's stay.
+  let passed = false;
   createEffect(() => {
-    actions.setDisplayedContexts(props.displayedContextIds ? [...props.displayedContextIds] : []);
+    const ids = props.displayedContextIds;
+    if (ids === undefined && !passed) return;
+    passed = true;
+    actions.setDisplayedContexts(ids ? [...ids] : []);
   });
 
   return null;

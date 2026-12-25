@@ -237,7 +237,11 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      // Not when the select tool lets go of its object because the annotator
+      // unmounts: the user deselected nothing, and the store may live on (#229).
+      setSelectedAnnotation: (id) => {
+        if (!lifecycle.unmounting) actions.setSelectedAnnotation(id);
+      },
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = annotationState.byImage[imageIdArg];
         return imageAnns?.[id];

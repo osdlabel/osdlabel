@@ -1,5 +1,5 @@
 export { default as Annotator } from './Annotator.js';
-export type { AnnotatorProps } from './Annotator.js';
+export type { AnnotatorProps, AnnotatorWithStoreProps } from './Annotator.js';
 export { default as Filmstrip } from './Filmstrip.js';
 export { default as GridControls } from './GridControls.js';
 export { default as GridView } from './GridView.js';

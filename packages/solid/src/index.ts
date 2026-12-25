@@ -7,12 +7,19 @@ export {
   createUIStore,
   createContextStore,
   createActions,
+  createAnnotatorStore,
   AnnotatorProvider,
   useAnnotator,
   createConstraintStatus,
 } from './state/index.js';
 export type {
+  AnnotatorActions,
+  AnnotatorStore,
+  CreateAnnotatorStoreOptions,
+} from './state/annotator-store.js';
+export type {
   AnnotatorProviderProps,
+  AnnotatorProviderWithStoreProps,
   ActiveToolKeyHandlerRef,
   FullscreenTargetRef,
 } from './state/annotator-context.js';
@@ -28,7 +35,7 @@ export { default as GridControls } from './components/GridControls.js';
 export { ViewControls } from './components/ViewControls.js';
 export { default as FpsCounter } from './components/FpsCounter.js';
 export { default as Annotator } from './components/Annotator.js';
-export type { AnnotatorProps } from './components/Annotator.js';
+export type { AnnotatorProps, AnnotatorWithStoreProps } from './components/Annotator.js';
 
 // Hooks
 export { useConstraints } from './hooks/useConstraints.js';

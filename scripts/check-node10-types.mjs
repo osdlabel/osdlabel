@@ -14,7 +14,11 @@ export function checkNode10Types(ts, packageDir) {
   const dist = join(packageDir, 'dist');
   const hostFile = join(packageDir, 'node10-host.ts'); // Never written to disk.
   const hostSource = `
-    import { Annotator, DEFAULT_KEYBOARD_SHORTCUTS } from './dist/index.js';
+    import {
+      Annotator, createAnnotatorStore, DEFAULT_KEYBOARD_SHORTCUTS,
+      type AnnotatorProps, type AnnotatorStore, type AnnotatorWithStoreProps,
+    } from './dist/index.js';
+    import { createAnnotatorStore as fromState } from './dist/state/index.js';
     import { SerializationError } from 'osdlabel';
     import { SerializationError as CoreError, type OsdAnnotation } from 'osdlabel/core';
     export const key: string = DEFAULT_KEYBOARD_SHORTCUTS.circleTool;
@@ -23,6 +27,15 @@ export function checkNode10Types(ts, packageDir) {
     // @ts-expect-error
     export const notANumber: number = {} as OsdAnnotation['rawAnnotationData']['format'];
     export { Annotator };
+    export const store: AnnotatorStore = createAnnotatorStore();
+    export const same: AnnotatorStore = fromState();
+    export interface HostProps extends AnnotatorProps { readonly caseId: string }
+    export interface StoreHostProps extends AnnotatorWithStoreProps { readonly caseId: string }
+    declare const props: Pick<AnnotatorProps, 'images' | 'contexts'>;
+    Annotator({ ...props });
+    Annotator({ ...props, store });
+    // @ts-expect-error The annotations belong to the store.
+    Annotator({ ...props, store, initialAnnotations: {} });
   `;
   const options = {
     module: ts.ModuleKind.ESNext,
