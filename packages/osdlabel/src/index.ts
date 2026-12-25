@@ -151,6 +151,7 @@ export {
   MaskCanvasTooLargeError,
   MaskDisplayMipEmptyError,
   applyShapeControls,
+  vectorObjectCaching,
   migrateLegacyRectangle,
   PolyVertexEditor,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
@@ -181,6 +182,7 @@ export type {
   VertexEditConfig,
   VertexMarkerOptions,
   PreviewOptions,
+  VectorPaint,
 } from '@osdlabel/fabric-annotations';
 
 // Fabric-OSD overlay (re-exported from @osdlabel/fabric-osd)

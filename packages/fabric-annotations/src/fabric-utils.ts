@@ -15,6 +15,7 @@ import type { FabricFields, FabricRawAnnotationData } from './types.js';
 import { buildMaskFabricObject } from './mask-fabric-object.js';
 import { rectangleOrigin } from './rectangle-anchor.js';
 import { applyShapeControls } from './shape-controls.js';
+import { vectorObjectCaching } from './vector-object-caching.js';
 
 export function getFabricOptions(style: AnnotationStyle, id: string) {
   const fill = new Color(style.fillColor);
@@ -22,12 +23,20 @@ export function getFabricOptions(style: AnnotationStyle, id: string) {
     fill.setAlpha(style.fillOpacity);
   }
 
-  return {
+  const paint = {
     fill: fill.toRgba(),
     stroke: style.strokeColor,
     strokeWidth: style.strokeWidth,
-    strokeDashArray: style.strokeDashArray ? [...style.strokeDashArray] : null,
     opacity: style.opacity,
+  };
+  // Optional in the type, so options a host builds by hand still fit
+  // `FabricShapeOptions` without it.
+  const caching: { objectCaching?: boolean } = { objectCaching: vectorObjectCaching(paint) };
+
+  return {
+    ...paint,
+    ...caching,
+    strokeDashArray: style.strokeDashArray ? [...style.strokeDashArray] : null,
     id,
     strokeUniform: true,
   };
@@ -85,7 +94,8 @@ export interface CreateFabricObjectOptions {
  * Create a Fabric object from an Annotation's rawAnnotationData.
  * Sets selectable/evented to true for committed annotations, and gives it the
  * handles its geometry type gets ({@link applyShapeControls}; a point gets
- * none), which Fabric does not serialize.
+ * none), and its object caching ({@link vectorObjectCaching}), neither of
+ * which Fabric serializes.
  *
  * The saved data is revived as saved: a rectangle or circle saved skewed or
  * stretched, as handles could leave one before they were constrained, still
@@ -116,6 +126,7 @@ export async function createFabricObjectFromRawData(
   obj.set({
     selectable: true,
     evented: true,
+    objectCaching: vectorObjectCaching(obj),
     ...(annotation.geometry.type === 'point' ? { hasControls: false } : {}),
   });
   applyShapeControls(obj, annotation.geometry.type);

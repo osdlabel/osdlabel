@@ -33,6 +33,8 @@ npm install @osdlabel/fabric-annotations fabric
   rectangle)
 - `applyShapeControls` — the handles a rectangle or circle gets, so that editing
   it cannot make a shape its geometry does not describe
+- `vectorObjectCaching` — whether a vector object should use Fabric's object
+  cache; apply it to objects you revive yourself
 - Multi-selections: `isGroupSelection`, `configureGroupSelection`,
   `dissolveGroupSelection` and `reselectWhenAdded` — the Fabric half of saving
   an edit of several annotations at once

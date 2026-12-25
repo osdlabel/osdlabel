@@ -38,6 +38,8 @@ export function summarizePhase(phase) {
     drawMedian: median(phase.draw),
     drawP95: quantile(phase.draw, 0.95),
     overlayMedian: median(phase.overlay),
+    overlayP95: quantile(phase.overlay, 0.95),
+    cacheRedrawsMean: mean(phase.cacheRedraws),
     tilesMean: mean(phase.tiles),
     drawsPerFrame: phase.draws / phase.intervals.length,
     tilesLoaded: phase.tilesLoaded,
@@ -53,6 +55,8 @@ const METRICS = [
   'drawMedian',
   'drawP95',
   'overlayMedian',
+  'overlayP95',
+  'cacheRedrawsMean',
   'tilesMean',
   'drawsPerFrame',
   'tilesLoaded',
@@ -61,16 +65,29 @@ const METRICS = [
 
 /**
  * Collapse repetitions: the median over reps of each metric, and the total of
- * each over-limit count. One row per (cells, overlay, gesture, cold, drawer).
+ * each over-limit count. One row per (cells, overlay,
+ * annotations, polygon points, object caching, gesture, cold, drawer).
  */
 export function aggregate(runs) {
   const groups = new Map();
   for (const run of runs) {
     for (const phase of run.phases) {
-      const key = JSON.stringify([run.cells, run.overlay, phase.gesture, phase.cold, run.drawer]);
+      const key = JSON.stringify([
+        run.cells,
+        run.overlay,
+        run.annotations,
+        run.polygonPoints,
+        run.objectCaching,
+        phase.gesture,
+        phase.cold,
+        run.drawer,
+      ]);
       const group = groups.get(key) ?? {
         cells: run.cells,
         overlay: run.overlay,
+        annotations: run.annotations,
+        polygonPoints: run.polygonPoints,
+        objectCaching: run.objectCaching,
         gesture: phase.gesture,
         cold: phase.cold,
         drawer: run.drawer,
@@ -90,18 +107,23 @@ export function aggregate(runs) {
   }));
 }
 
+const sameField = (a, b) =>
+  a.cells === b.cells &&
+  a.overlay === b.overlay &&
+  a.annotations === b.annotations &&
+  a.polygonPoints === b.polygonPoints;
+
 /**
- * WebGL divided by canvas for one metric, paired within each rep: the
- * geometric mean and the range over reps. Below 1 means WebGL is faster.
+ * `over` divided by `under` for one metric, paired within each rep: the
+ * geometric mean and the range over reps. Below 1 means `over` is faster.
  */
-export function pairedRatio(runs, { cells, overlay, gesture, cold, metric }) {
+function ratioOf(runs, { gesture, cold, metric }, under, over) {
   const value = (run) =>
     run?.phases.find((p) => p.gesture === gesture && p.cold === cold)?.[metric];
-  const mine = runs.filter((r) => r.cells === cells && r.overlay === overlay);
   const ratios = [];
-  for (const canvas of mine.filter((r) => r.drawer === 'canvas')) {
-    const webgl = mine.find((r) => r.drawer === 'webgl' && r.rep === canvas.rep);
-    const [a, b] = [value(canvas), value(webgl)];
+  for (const base of runs.filter(under)) {
+    const other = runs.find((r) => over(r) && r.rep === base.rep);
+    const [a, b] = [value(base), value(other)];
     if (a > 0 && b > 0) ratios.push(b / a);
   }
   if (ratios.length === 0) return null;
@@ -111,4 +133,26 @@ export function pairedRatio(runs, { cells, overlay, gesture, cold, metric }) {
     max: Math.max(...ratios),
     reps: ratios.length,
   };
+}
+
+/** WebGL divided by canvas. Below 1 means WebGL is faster. */
+export function pairedRatio(runs, cell) {
+  const mine = runs.filter((r) => sameField(r, cell) && r.objectCaching === cell.objectCaching);
+  return ratioOf(
+    mine,
+    cell,
+    (r) => r.drawer === 'canvas',
+    (r) => r.drawer === 'webgl',
+  );
+}
+
+/** Fabric object caching off divided by on. Below 1 means off is faster. */
+export function cachingRatio(runs, cell) {
+  const mine = runs.filter((r) => sameField(r, cell) && r.drawer === cell.drawer);
+  return ratioOf(
+    mine,
+    cell,
+    (r) => r.objectCaching === 'on',
+    (r) => r.objectCaching === 'off',
+  );
 }
