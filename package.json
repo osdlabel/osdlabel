@@ -16,7 +16,7 @@
     "docs:preview": "turbo --filter @osdlabel/docs preview",
     "format": "prettier --write .",
     "lint": "turbo lint lint:root",
-    "lint:root": "eslint eslint.config.js scripts/",
+    "lint:root": "eslint eslint.config.js eslint.core.config.js scripts/ && eslint --config eslint.core.config.js packages/",
     "test": "turbo test",
     "test:all": "turbo run test test:e2e",
     "test:e2e": "turbo test:e2e",

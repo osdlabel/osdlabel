@@ -4,10 +4,10 @@ import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-contex
 import {
   mapKeyEventToActions,
   shouldSkipKeyboardShortcut,
-  shouldSuppressEscapeKey,
   DEFAULT_KEYBOARD_SHORTCUTS,
   MAX_GRID_SIZE,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import { shouldSuppressEscapeKey } from 'osdlabel/fullscreen';
 import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
 import type { ActiveToolKeyHandlerRef } from '../state/annotator-context.js';
 import type { createActions } from '../state/actions.js';

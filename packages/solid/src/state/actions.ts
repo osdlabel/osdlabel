@@ -20,10 +20,10 @@ import {
   applyContextAction,
   validateAddAnnotation,
   computeConstraintStatus,
-  processConvertCircleToRectangle,
   nextBrushRadius,
   getGridCellCount,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import { processConvertCircleToRectangle } from 'osdlabel/tool-factory';
 
 export function createActions(
   setAnnotationState: SetStoreFunction<AnnotationState<OsdFields>>,
