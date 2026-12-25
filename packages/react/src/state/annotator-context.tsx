@@ -160,6 +160,20 @@ export interface AnnotatorProviderProps {
    * `actions.loadAnnotations` before reassigning images.
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
+  /**
+   * Called once after the annotator has mounted, with the constraint status at
+   * that point, and from then on each time the status changes: a tool becomes
+   * enabled or disabled, or its count or limit changes.
+   *
+   * The first call always comes, even if no tool is enabled yet, as with no
+   * image in the active cell. It is made in an effect of the mounting itself, so
+   * a synchronous render that flushes effects (`flushSync`, `act`) includes it,
+   * and its status has what children set up in their mount effects. What they set
+   * up later, a microtask after mounting for one, is a change of its own.
+   *
+   * A write that leaves the status as it was, such as moving an annotation, is
+   * not reported; use `onAnnotationsChange` for that.
+   */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
   /**
@@ -430,25 +444,48 @@ export function AnnotatorProvider({
     [maxCells, maskStyle, maxCanvasPixels],
   );
 
-  // Fire onAnnotationsChange when annotations change (skip initial render)
-  const isFirstAnnotationRender = useRef(true);
+  // Fire onAnnotationsChange when annotations change. Compared with the last
+  // counter reported (at first, the one mounted with), not skipped by a
+  // first-render flag: StrictMode and a revealed `<Activity>` run effects again
+  // with nothing changed. Read from the store, not from this render: a child's
+  // mount effect may already have written, and the rendered state would then be
+  // reported after a newer one.
+  const reportedChangeCounterRef = useRef(annotationState.changeCounter);
   useEffect(() => {
-    if (isFirstAnnotationRender.current) {
-      isFirstAnnotationRender.current = false;
-      return;
-    }
-    onAnnotationsChange?.(getAllAnnotationsFlat(annotationState));
+    const latest = store.getSnapshot().annotationState;
+    if (latest.changeCounter === reportedChangeCounterRef.current) return;
+    reportedChangeCounterRef.current = latest.changeCounter;
+    onAnnotationsChange?.(getAllAnnotationsFlat(latest));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fire onConstraintChange when constraint status changes (skip initial render)
-  const isFirstConstraintRender = useRef(true);
+  // Fire onConstraintChange once after mounting, then when the status changes.
+  //
+  // The first call belongs to the render that `mounted` causes, by which time
+  // children's mount effects have run, so what they set up is part of it. Not
+  // in the first effect run, which StrictMode rehearses.
+  //
+  // Read from the store, whose status may be newer than the rendered one, and
+  // compared by value: the status is a new object after every annotation or
+  // context write, and effects run again when an `<Activity>` is revealed.
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    if (isFirstConstraintRender.current) {
-      isFirstConstraintRender.current = false;
-      return;
-    }
-    onConstraintChange?.(constraintStatus);
-  }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
+    setMounted(true);
+  }, []);
+  const reportedConstraintStatusRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!mounted) return;
+    const status = store.getConstraintStatus();
+    const next = JSON.stringify(status);
+    if (next === reportedConstraintStatusRef.current) return;
+    reportedConstraintStatusRef.current = next;
+    onConstraintChange?.(status);
+  }, [mounted, constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const getAnnotationContextId = useCallback(
+    (id: AnnotationId, imageId: ImageId) =>
+      store.getSnapshot().annotationState.byImage[imageId]?.[id]?.contextId,
+    [store],
+  );
 
   // Keyboard handler
   useKeyboard(
@@ -460,6 +497,7 @@ export function AnnotatorProvider({
     activeImageId,
     constraintStatus,
     shouldSkipKeyboardShortcutPredicate,
+    getAnnotationContextId,
   );
 
   const stableDecorationProviders = useMemo(() => decorationProviders ?? [], [decorationProviders]);

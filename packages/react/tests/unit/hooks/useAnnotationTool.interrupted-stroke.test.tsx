@@ -3,7 +3,11 @@ import { act, Activity, Component, startTransition, StrictMode, type ReactNode }
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { AnnotationId } from '@osdlabel/annotation';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
-import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
+import {
+  createAnnotationContextId,
+  type AnnotationContext,
+  type ConstraintStatus,
+} from '@osdlabel/annotation-context';
 import type { OsdAnnotation } from 'osdlabel';
 import { AnnotatorProvider, useAnnotator } from '../../../src/state/annotator-context.js';
 import { useAnnotationTool } from '../../../src/hooks/useAnnotationTool.js';
@@ -52,6 +56,7 @@ function createMockOverlay() {
     off: (event: string, cb: Listener) => listeners.get(event)?.delete(cb),
     requestRenderAll: vi.fn(),
     discardActiveObject: vi.fn(),
+    getActiveObject: () => undefined,
     bringObjectToFront: vi.fn(),
     getZoom: () => 1,
     getActiveObjects: () => [],
@@ -471,23 +476,31 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
       ['the root unmounted under StrictMode', strict, (h) => h.unmountRoot()],
     ];
 
-    it.each(waysOut)('drops the stroke and calls no host: %s', (_name, wrap, leave) => {
+    it.each(waysOut)('drops the stroke and calls no host: %s', (name, wrap, leave) => {
       const callback = vi.fn();
+      const onConstraintChange = vi.fn();
       const h = mountInHost(
         {
           onAnnotationsChange: callback,
-          onConstraintChange: callback,
+          onConstraintChange,
           brushOptions: { ...COARSENS, onCoarsen: callback, onCapacityExceeded: callback },
         },
         wrap,
       );
       h.mo.beginStroke();
       callback.mockClear();
+      onConstraintChange.mockClear();
       const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
       leave(h);
 
       expect(h.stored()).toEqual({});
       expect(callback).not.toHaveBeenCalled();
+      // A fresh annotator reports its own mount: no context, so no tool. The old
+      // one's context has the brush and the rectangle tool.
+      const statuses = onConstraintChange.mock.calls.map(([status]) => status as ConstraintStatus);
+      expect(statuses.map((s) => s.rectangle.enabled)).toEqual(
+        name.startsWith('replaced') ? [false] : [],
+      );
       // The frameworks log the error beside it; the tool must log none.
       expect(logged).not.toHaveBeenCalledWith(
         expect.stringContaining('a tool failed to deactivate'),

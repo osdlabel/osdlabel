@@ -359,10 +359,11 @@ describe('Constraint Enforcement', () => {
   });
 
   describe('onConstraintChange', () => {
-    it('reports each change, but not the initial status', () => {
+    it('reports the status after mounting, then each change', () => {
       const onConstraintChange = vi.fn();
       const h = renderAnnotator({ onConstraintChange });
-      expect(onConstraintChange).not.toHaveBeenCalled();
+      expect(onConstraintChange).toHaveBeenCalledTimes(1);
+      onConstraintChange.mockClear();
 
       h.run((a) => {
         a.assignImageToCell(0, imageId);
