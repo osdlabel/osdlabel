@@ -32,6 +32,7 @@ import {
   getGridCellCount,
 } from 'osdlabel';
 import { isSelectionShown } from 'osdlabel/annotator-lifecycle';
+import { annotationOptions } from './store-raw.js';
 
 export function createActions(
   setAnnotationState: SetStoreFunction<AnnotationState<OsdFields>>,
@@ -53,7 +54,13 @@ export function createActions(
   // a host's `createEffect` must not subscribe it to every field of the host's
   // own store.
   function writeAnnotations(action: AnnotationAction): void {
-    untrack(() => setAnnotationState(produce((draft) => applyAnnotationAction(draft, action))));
+    untrack(() =>
+      setAnnotationState(
+        produce((draft) =>
+          applyAnnotationAction(draft, action, annotationOptions(annotationState)),
+        ),
+      ),
+    );
   }
   function writeContexts(action: ContextAction): void {
     untrack(() => setContextState(produce((draft) => applyContextAction(draft, action))));

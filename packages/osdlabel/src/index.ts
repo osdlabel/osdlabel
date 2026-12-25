@@ -350,6 +350,7 @@ export type {
   AnnotationAction,
   AnnotationPatch,
   AnnotationUpdate,
+  ApplyAnnotationOptions,
   UIAction,
   ContextAction,
 } from './actions.js';

@@ -38,6 +38,7 @@ import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
+import { annotationOptions } from './store-raw.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
@@ -373,10 +374,11 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   if (props.initialAnnotations) {
     setAnnotationState(
       produce((draft) =>
-        applyAnnotationAction(draft, {
-          type: 'LOAD_ANNOTATIONS',
-          payload: props.initialAnnotations!,
-        }),
+        applyAnnotationAction(
+          draft,
+          { type: 'LOAD_ANNOTATIONS', payload: props.initialAnnotations! },
+          annotationOptions(annotationState),
+        ),
       ),
     );
   }

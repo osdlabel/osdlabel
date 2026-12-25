@@ -15,7 +15,8 @@ import type {
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage } from '@osdlabel/annotation-context';
 import type { OsdAnnotation, OsdFields } from './types.js';
-import { copyHostValue } from './copy-host-value.js';
+import { editImage, ownEntry, replaceAnnotations } from './annotation-maps.js';
+import { copyAnnotation, copyHostValue, markStored } from './copy-host-value.js';
 
 // ---------------------------------------------------------------------------
 // Action type discriminated unions
@@ -200,70 +201,98 @@ export function validateAddAnnotation(
 // Compatible with both solid-js/store produce() and immer produce()
 //
 // An object in a payload may be the host's own, so it is copied in, never made
-// part of the state: see copyHostValue.
+// part of the state: see copyHostValue and copyAnnotation.
 // ---------------------------------------------------------------------------
+
+/** What a framework tells {@link applyAnnotationAction} about its proxies. */
+export interface ApplyAnnotationOptions {
+  /**
+   * The state before the action, without proxies. Given it, `LOAD_ANNOTATIONS`
+   * keeps the images it leaves as they were, by identity.
+   */
+  readonly base?: AnnotationState<OsdFields> | undefined;
+  /**
+   * Returns the object behind a proxy, and any other object as it is. For a
+   * framework whose state the host reads through proxies, so that an annotation
+   * the host passes back is recognised.
+   */
+  readonly toRaw?: ((value: object) => object) | undefined;
+}
 
 export function applyAnnotationAction(
   draft: AnnotationState<OsdFields>,
   action: AnnotationAction,
+  { base, toRaw = (value) => value }: ApplyAnnotationOptions = {},
 ): void {
   switch (action.type) {
     case 'ADD_ANNOTATION': {
-      const annotation = copyHostValue(action.payload);
-      const imageAnns = draft.byImage[annotation.imageId] ?? {};
+      const annotation = copyAnnotation(action.payload, toRaw);
       const now = new Date().toISOString();
-      imageAnns[annotation.id] = {
-        ...annotation,
-        createdAt: now,
-        updatedAt: now,
-      };
-      draft.byImage[annotation.imageId] = imageAnns;
+      editImage(draft, annotation.imageId, [annotation.id], (imageAnns) => {
+        imageAnns[annotation.id] = markStored({ ...annotation, createdAt: now, updatedAt: now });
+      });
       draft.changeCounter += 1;
       break;
     }
     case 'UPDATE_ANNOTATION': {
       const { id, imageId, patch } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (imageAnns && imageAnns[id]) {
-        imageAnns[id] = {
-          ...imageAnns[id],
-          ...copyHostValue(patch),
-          updatedAt: new Date().toISOString(),
-        };
-        draft.changeCounter += 1;
-      }
+      if (updateImage(draft, imageId, [{ id, patch }], toRaw)) draft.changeCounter += 1;
       break;
     }
     case 'UPDATE_ANNOTATIONS': {
       const { imageId, updates } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (!imageAnns) break;
-      const now = new Date().toISOString();
-      let changed = false;
-      for (const { id, patch } of updates) {
-        const current = imageAnns[id];
-        if (!current) continue;
-        imageAnns[id] = { ...current, ...copyHostValue(patch), updatedAt: now };
-        changed = true;
-      }
-      if (changed) draft.changeCounter += 1;
+      if (updateImage(draft, imageId, updates, toRaw)) draft.changeCounter += 1;
       break;
     }
     case 'DELETE_ANNOTATION': {
       const { id, imageId } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (imageAnns) {
-        delete imageAnns[id];
+      if (ownEntry(draft.byImage, imageId)) {
+        editImage(draft, imageId, [id], (imageAnns) => {
+          delete imageAnns[id];
+        });
         draft.changeCounter += 1;
       }
       break;
     }
     case 'LOAD_ANNOTATIONS': {
-      draft.byImage = copyHostValue(action.payload);
+      replaceAnnotations(draft, action.payload, base, toRaw);
       draft.changeCounter += 1;
       break;
     }
   }
+}
+
+/** Applies the updates whose annotation the image holds. Returns whether there was one. */
+function updateImage(
+  draft: AnnotationState<OsdFields>,
+  imageId: ImageId,
+  updates: readonly AnnotationUpdate[],
+  toRaw: (value: object) => object,
+): boolean {
+  const held = ownEntry(draft.byImage, imageId);
+  // Copied before anything is written, since a copy can throw.
+  const known = held
+    ? updates
+        .filter(({ id }) => Object.hasOwn(held, id))
+        .map(({ id, patch }) => ({ id, patch: copyAnnotation(patch, toRaw) }))
+    : [];
+  if (known.length === 0) return false;
+  const now = new Date().toISOString();
+  editImage(
+    draft,
+    imageId,
+    known.map(({ id }) => id),
+    (imageAnns) => {
+      for (const { id, patch } of known) {
+        imageAnns[id] = markStored({
+          ...imageAnns[id]!,
+          ...patch,
+          updatedAt: now,
+        });
+      }
+    },
+  );
+  return true;
 }
 
 /**

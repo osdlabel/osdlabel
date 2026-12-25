@@ -1,13 +1,17 @@
 ---
-'osdlabel': patch
-'@osdlabel/solid': patch
-'@osdlabel/react': patch
+'osdlabel': minor
+'@osdlabel/solid': minor
+'@osdlabel/react': minor
 ---
 
-The annotator keeps a copy of what a host passes in, and leaves the host's own object alone. This covers `loadAnnotations`, `initialAnnotations`, `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts` (and `<Annotator>`'s `contexts`).
+**Behaviour change:** the annotator keeps a copy of what a host passes in, and leaves the host's own object alone. This covers `loadAnnotations`, `initialAnnotations`, `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts` (and `<Annotator>`'s `contexts`).
 
-- In Solid, the annotator used the object given to `loadAnnotations` as its state, so later edits changed the host's document, and two annotators loaded from one document shared their edits.
+**If you save the object you loaded, change that: save from `onAnnotationsChange` or from the annotator's state (`serialize(annotationState)`).** In Solid, the annotator used the object given to `loadAnnotations` as its own state, so the user's edits appeared in it, and a host could save that same object. It no longer changes, so saving it now writes the document as it was loaded, without the edits and without an error.
+
+- In Solid, two annotators loaded from one object shared their edits. They no longer do.
 - In React, those objects were deeply frozen, so the host's own next change to one threw. They are no longer frozen.
-- In both, changing the object after passing it in no longer has any effect; pass it again to apply a change. Loading the same object again redraws the annotations.
+- In both, changing an object after passing it in has no effect; pass it again to apply the change.
+- An annotation that came from the annotator (its state, or `onAnnotationsChange`) is recognised when it is passed back and is not copied. Loading the current annotations with one of them replaced redraws only the image that one is on, and decodes no unchanged mask again. Loading your own object a second time does redraw its images and decode their masks again, as it is copied again.
+- An object that holds a reference to itself is refused with an error, and nothing is written.
 
-A mask's payload is one string and is not copied, so large masks cost nothing here. `Date`s and class instances in a host's own annotation fields are passed on as they are.
+An annotation or image whose id is the name of something every object inherits, such as `constructor`, `toString` or `__proto__`, is now stored, updated and deleted like any other. To that end `annotationState.byImage` and the maps in it have no prototype, as those `deserialize` returns have none: use `Object.hasOwn(map, id)`, not `map.hasOwnProperty(id)`. `applyAnnotationAction` takes an optional third argument, `ApplyAnnotationOptions`, for a host that runs the reducer on a store of its own.

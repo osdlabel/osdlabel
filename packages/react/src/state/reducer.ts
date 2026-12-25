@@ -9,7 +9,7 @@ export function annotationReducer(
   state: AnnotationState<OsdFields>,
   action: AnnotationAction,
 ): AnnotationState<OsdFields> {
-  return produce(state, (draft) => applyAnnotationAction(draft, action));
+  return produce(state, (draft) => applyAnnotationAction(draft, action, { base: state }));
 }
 
 export function uiReducer(state: UIState, action: UIAction): UIState {
