@@ -1,10 +1,4 @@
-import type { Canvas } from 'fabric';
-import type { AnnotationId } from '@osdlabel/annotation';
 import type { AnnotationTool } from '@osdlabel/fabric-annotations';
-import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
-import { getCellAssignmentState } from './cell-assignment.js';
-import type { KeyboardMappingState } from './keyboard.js';
-import type { OsdFields } from './types.js';
 
 /**
  * What an annotator provider tells the tools running under it about itself,
@@ -80,60 +74,6 @@ export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle):
   // Apart, so that a failure to discard still deactivates.
   attempt(() => tool.cancel(), logWhileUnmounting);
   attempt(() => tool.deactivate(), logWhileUnmounting);
-}
-
-/**
- * What the keyboard mapper needs to know about the selected annotation, so that
- * Delete leaves alone one the user cannot edit (another context's) or cannot
- * see (no cell shows its image). Nothing for one that is not in the state.
- */
-export function describeSelection(
-  ui: UIState,
-  annotationState: AnnotationState<OsdFields>,
-): Pick<KeyboardMappingState, 'selectedAnnotationContextId' | 'isSelectedAnnotationShown'> {
-  const id = ui.selectedAnnotationId;
-  if (id === null) return {};
-  const { byImage } = annotationState;
-  const holds = (imageId: ImageId | undefined) =>
-    imageId !== undefined &&
-    Object.hasOwn(byImage, imageId) &&
-    Object.hasOwn(byImage[imageId]!, id);
-  const activeImageId = ui.gridAssignments[ui.activeCellIndex];
-  // The one Delete would remove.
-  if (activeImageId !== undefined && holds(activeImageId)) {
-    return {
-      selectedAnnotationContextId: byImage[activeImageId]![id]!.contextId,
-      isSelectedAnnotationShown: true,
-    };
-  }
-  const imageIds = (Object.keys(byImage) as ImageId[]).filter(holds);
-  if (imageIds.length === 0) return {};
-  return {
-    isSelectedAnnotationShown: imageIds.some(
-      (imageId) => getCellAssignmentState(ui, imageId) !== 'none',
-    ),
-  };
-}
-
-/**
- * Marks the selected annotation on a canvas again. The selection in the state
- * outlives the Fabric object that was selected, which a rebuild replaces, and
- * the select tool, which lets go of its object when another tool is chosen. So
- * a cell calls this once it has built its objects, and the tool hook when the
- * select tool is activated.
- *
- * Does nothing if the select tool is not active on this canvas, if something is
- * selected there already, or if the annotation is not on it or is read-only. The
- * selection in the state is left alone in every case: a host may select an
- * annotation outside the active context, to raise its labels.
- */
-export function restoreSelection(canvas: Canvas, selectedId: AnnotationId | null): void {
-  // Only the select tool turns the canvas's `selection` on.
-  if (!canvas.selection || selectedId === null || canvas.getActiveObject()) return;
-  const object = canvas.getObjects().find((o) => o.id === selectedId);
-  if (!object?.selectable) return;
-  canvas.setActiveObject(object);
-  canvas.requestRenderAll();
 }
 
 function attempt(run: () => void, onError: (error: unknown) => void): void {

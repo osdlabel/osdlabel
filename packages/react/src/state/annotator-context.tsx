@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { castDraft, produce } from 'immer';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type {
   CellTransform,
@@ -43,7 +44,6 @@ import {
   warnAnnotationRenderError,
 } from 'osdlabel';
 import { createActions } from './actions.js';
-import { annotationReducer } from './reducer.js';
 import {
   createAnnotatorStore,
   selectActiveImageId,
@@ -144,7 +144,6 @@ const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
 
 export interface AnnotatorProviderProps {
   readonly children: ReactNode;
-  /** Pre-existing annotations to load on mount. A copy is kept; the object stays yours. */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * Called when annotation state changes (after initial mount).
@@ -271,13 +270,18 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-/** The initial annotation state, holding a copy of `initialAnnotations` if any were given. */
+/** The initial annotation state, holding `initialAnnotations` if any were given. */
 function seedAnnotationState(
   initialAnnotations: AnnotatorProviderProps['initialAnnotations'],
 ): AnnotationState<OsdFields> {
   const initial = createInitialAnnotationState();
   if (!initialAnnotations) return initial;
-  return annotationReducer(initial, { type: 'LOAD_ANNOTATIONS', payload: initialAnnotations });
+  return produce(initial, (draft) => {
+    for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
+      draft.byImage[imageId as ImageId] = castDraft({ ...annMap });
+    }
+    draft.changeCounter += 1;
+  });
 }
 
 export function AnnotatorProvider({
@@ -475,7 +479,11 @@ export function AnnotatorProvider({
     onConstraintChange?.(status);
   }, [mounted, constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const getAnnotationState = useCallback(() => store.getSnapshot().annotationState, [store]);
+  const getAnnotationContextId = useCallback(
+    (id: AnnotationId, imageId: ImageId) =>
+      store.getSnapshot().annotationState.byImage[imageId]?.[id]?.contextId,
+    [store],
+  );
 
   // Keyboard handler
   useKeyboard(
@@ -487,7 +495,7 @@ export function AnnotatorProvider({
     activeImageId,
     constraintStatus,
     shouldSkipKeyboardShortcutPredicate,
-    getAnnotationState,
+    getAnnotationContextId,
   );
 
   const stableDecorationProviders = useMemo(() => decorationProviders ?? [], [decorationProviders]);

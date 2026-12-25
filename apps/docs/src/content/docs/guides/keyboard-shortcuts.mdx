@@ -35,7 +35,7 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 
 ### Which annotation Delete deletes
 
-`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then, and when no grid cell shows its image. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which checks neither.
+`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which does not check the context.
 
 ### Brush size and the grid-row keys
 

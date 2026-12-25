@@ -128,7 +128,6 @@ function createMockOverlay() {
     }),
     requestRenderAll: vi.fn(),
     discardActiveObject: vi.fn(),
-    getActiveObject: () => undefined,
     bringObjectToFront: vi.fn(),
     // The brush's cursor cue sizes itself in screen pixels.
     getZoom: () => 1,

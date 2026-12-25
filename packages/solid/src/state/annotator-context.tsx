@@ -37,8 +37,6 @@ import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';
 import { createActions } from './actions.js';
-import { writeAnnotations } from 'osdlabel/annotation-writes';
-import { annotationOptions } from './store-raw.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { createAnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
@@ -132,7 +130,7 @@ const AnnotatorContext = createContext<AnnotatorContextValue>();
 
 export interface AnnotatorProviderProps {
   readonly children: JSX.Element;
-  /** Pre-existing annotations to load on mount. A copy is kept; the object stays yours. */
+  /** Pre-existing annotations to load on mount */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * Called when annotation state changes (after initial mount).
@@ -153,9 +151,9 @@ export interface AnnotatorProviderProps {
    * enabled or disabled, or its count or limit changes.
    *
    * The first call always comes, even if no tool is enabled yet, as with no
-   * image in the active cell. It is made in a microtask after mounting, so its
-   * status includes what children set up in their bodies, in `onMount`, or in a
-   * microtask they queue then. An annotator removed before that makes no call.
+   * image in the active cell. It is made in a microtask, so its status includes
+   * what children set up as they mount, or in a microtask they queue then. An
+   * annotator removed before that is not reported.
    *
    * A write that leaves the status as it was, such as moving an annotation, is
    * not reported; use `onAnnotationsChange` for that.
@@ -375,16 +373,15 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     return next;
   };
 
-  // Load initial annotations if provided: a copy, as loadAnnotations makes
+  // Load initial annotations if provided
   if (props.initialAnnotations) {
     setAnnotationState(
-      produce((draft) =>
-        writeAnnotations(
-          draft,
-          { type: 'LOAD_ANNOTATIONS', payload: props.initialAnnotations! },
-          annotationOptions(annotationState),
-        ),
-      ),
+      produce((state) => {
+        for (const [imageId, annMap] of Object.entries(props.initialAnnotations!)) {
+          state.byImage[imageId as ImageId] = { ...annMap };
+        }
+        state.changeCounter += 1;
+      }),
     );
   }
 

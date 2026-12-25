@@ -77,7 +77,6 @@ function makeOverlay(): FabricOverlay {
     off: vi.fn(),
     requestRenderAll: vi.fn(),
     discardActiveObject: vi.fn(),
-    getActiveObject: () => undefined,
     getObjects: vi.fn().mockReturnValue([]),
     remove: vi.fn(),
     add: vi.fn(),

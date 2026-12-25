@@ -649,7 +649,7 @@ Press `v` (or click the select tool) to enter selection mode:
   - a **point** has none: drag it to move it.
 - **Drag rotation control** (circle above the annotation) to rotate
 - **Escape** deselects the current annotation
-- **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context and a cell shows its image
+- **Delete** / **Backspace** deletes the selected annotation
 
 To edit several annotations together, drag a box from empty canvas over them, or **Shift+click** to add or remove one at a time. A multi-selection can be moved, rotated with its rotation control, and resized from its corners only. It always keeps its proportions, even with Shift held: stretching it would skew a rotated rectangle or turn a circle into an ellipse, which their geometry cannot record. Resizing it moves the point annotations in it apart or together, but each one's dot keeps its size: a point is a position, and its dot is always drawn at its style's radius. The edit saves every annotation in the selection as one change, and the selection stays selected. Only the select tool selects by drag-box, so dragging a drawing tool across existing annotations selects none of them.
 
@@ -866,14 +866,6 @@ The index is also normalised to a whole, finite cell: `setActiveCell(1.5)` selec
 Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does nothing rather than selecting cell 0, because silently moving the selection somewhere the user did not press is worse than ignoring the key.
 
 **Shrinking the grid moves the active cell and does not move it back.** If cell 3 is active on a 2x2 and the grid shrinks to 1x1, the active cell becomes 0 — and growing back to 2x2 leaves it at 0. This is worth knowing because the _assignments_ of pruned cells behave the opposite way: they are kept, so a shrink/expand round trip restores the images those cells were showing while the selection stays where the shrink put it. Reaching for `-` then `=` therefore costs the user their cell selection but not their layout.
-
-## The selection
-
-There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid.
-
-- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
-- Once the active cell shows its image again with the select tool on, it is selected on the canvas again; so it is when you go back to the select tool from another one.
-- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
 
 ## Filmstrip
 
@@ -1254,7 +1246,7 @@ if (isToolEnabled('rectangle')) {
 />
 ```
 
-It is called once when the annotator has mounted (in Solid, a microtask later), even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
+It is called once after the annotator has mounted, even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
 
 ---
 
@@ -1490,26 +1482,6 @@ actions.loadAnnotations(byImage);
 3. It checks every annotation whole with `OsdAnnotationSchema` (see [Validation](#validation)).
 
 If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskCells` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the annotations hold.
-
-### What you load stays yours
-
-`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations` and `setContexts`. The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
-
-```tsx
-const { byImage } = deserialize(await fetchDocument());
-actions.loadAnnotations(byImage);
-// ...the user edits...
-save(serialize(annotationState)); // not `byImage`: it has none of the edits
-```
-
-Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again. Loading a document equal to the current annotations redraws nothing.
-
-```tsx
-actions.loadAnnotations({
-  ...annotationState.byImage,
-  [imageId]: { ...annotationState.byImage[imageId], [changed.id]: changed },
-});
-```
 
 ### Keeping your own fields
 
@@ -2706,7 +2678,7 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 | `f`                    | Free hand path tool                                                   |
 | `b`                    | Segmentation brush tool                                               |
 | `Escape`               | Deselect annotation, then deactivate tool                             |
-| `Delete` / `Backspace` | Delete the selected annotation (see below)                            |
+| `Delete` / `Backspace` | Delete selected annotation                                            |
 | `1`–`9`                | Activate grid cell by position (ignored if the grid has no such cell) |
 | `=` / `+`              | Add a grid column                                                     |
 | `-`                    | Remove a grid column                                                  |
@@ -2716,10 +2688,6 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 | `n`                    | New mask: deselect, keeping the brush (brush active)                  |
 | `.` / `>`              | Activate the next annotation context                                  |
 | `,` / `<`              | Activate the previous annotation context                              |
-
-### Which annotation Delete deletes
-
-`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then, and when no grid cell shows its image. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which checks neither.
 
 ### Brush size and the grid-row keys
 

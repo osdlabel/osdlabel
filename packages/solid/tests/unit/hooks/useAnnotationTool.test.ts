@@ -86,7 +86,6 @@ interface MockCanvas {
   setMode: ReturnType<typeof vi.fn>;
   requestRenderAll: ReturnType<typeof vi.fn>;
   discardActiveObject: ReturnType<typeof vi.fn>;
-  getActiveObject: () => undefined;
   bringObjectToFront: ReturnType<typeof vi.fn>;
   getZoom: () => number;
   getObjects: ReturnType<typeof vi.fn>;
@@ -143,7 +142,6 @@ describe('useAnnotationTool', () => {
       setMode: vi.fn(),
       requestRenderAll: vi.fn(),
       discardActiveObject: vi.fn(),
-      getActiveObject: () => undefined,
       bringObjectToFront: vi.fn(),
       // The brush's cursor cue sizes itself in screen pixels.
       getZoom: () => 1,

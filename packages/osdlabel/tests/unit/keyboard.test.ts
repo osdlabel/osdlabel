@@ -236,11 +236,6 @@ describe('Delete of an annotation outside the active context', () => {
     ).toEqual([]);
   });
 
-  it.each(['Delete', 'Backspace'])('%s leaves an annotation no cell shows alone', (key) => {
-    expect(press(key, { isSelectedAnnotationShown: false })).toEqual([]);
-    expect(press(key, { isSelectedAnnotationShown: true })).toHaveLength(2);
-  });
-
   it.each(['Delete', 'Backspace'])('%s deletes one of the active context', (key) => {
     const actions = press(key, { selectedAnnotationContextId: 'ctx-a' as AnnotationContextId });
     expect(actions.map((a) => a.type)).toEqual(['DELETE_ANNOTATION', 'SET_SELECTED_ANNOTATION']);

@@ -13,15 +13,9 @@ import type {
   AnnotationContextId,
   ContextState,
 } from '@osdlabel/annotation-context';
-import type {
-  AnnotationAction,
-  AnnotationPatch,
-  AnnotationUpdate,
-  ContextAction,
-  OsdAnnotation,
-  OsdFields,
-} from 'osdlabel';
+import type { AnnotationPatch, AnnotationUpdate, OsdAnnotation, OsdFields } from 'osdlabel';
 import {
+  applyAnnotationAction,
   applyUIAction,
   applyContextAction,
   validateAddAnnotation,
@@ -30,8 +24,6 @@ import {
   nextBrushRadius,
   getGridCellCount,
 } from 'osdlabel';
-import { writeAnnotations } from 'osdlabel/annotation-writes';
-import { annotationOptions } from './store-raw.js';
 
 export function createActions(
   setAnnotationState: SetStoreFunction<AnnotationState<OsdFields>>,
@@ -49,20 +41,6 @@ export function createActions(
   /** Runs the write that replaces every annotation (`loadAnnotations`). */
   replaceAnnotations: (write: () => void) => void = (write) => write(),
 ) {
-  // The reducers copy what the host passes in. Untracked: an action called from
-  // a host's `createEffect` must not subscribe it to every field of the host's
-  // own store.
-  function dispatchAnnotation(action: AnnotationAction): void {
-    untrack(() =>
-      setAnnotationState(
-        produce((draft) => writeAnnotations(draft, action, annotationOptions(annotationState))),
-      ),
-    );
-  }
-  function dispatchContext(action: ContextAction): void {
-    untrack(() => setContextState(produce((draft) => applyContextAction(draft, action))));
-  }
-
   /**
    * The host function, called untracked: an action called from a host's
    * `createEffect` must not subscribe that effect to whatever the function
@@ -74,14 +52,22 @@ export function createActions(
 
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, contextState)) return;
-    dispatchAnnotation({ type: 'ADD_ANNOTATION', payload: annotation });
+    setAnnotationState(
+      produce((draft) =>
+        applyAnnotationAction(draft, { type: 'ADD_ANNOTATION', payload: annotation }),
+      ),
+    );
   }
 
   function updateAnnotation(id: AnnotationId, imageId: ImageId, patch: AnnotationPatch): void {
-    dispatchAnnotation({
-      type: 'UPDATE_ANNOTATION',
-      payload: { id, imageId, patch },
-    });
+    setAnnotationState(
+      produce((draft) =>
+        applyAnnotationAction(draft, {
+          type: 'UPDATE_ANNOTATION',
+          payload: { id, imageId, patch },
+        }),
+      ),
+    );
   }
 
   /**
@@ -91,10 +77,14 @@ export function createActions(
    * committed this way.
    */
   function updateAnnotations(imageId: ImageId, updates: readonly AnnotationUpdate[]): void {
-    dispatchAnnotation({
-      type: 'UPDATE_ANNOTATIONS',
-      payload: { imageId, updates },
-    });
+    setAnnotationState(
+      produce((draft) =>
+        applyAnnotationAction(draft, {
+          type: 'UPDATE_ANNOTATIONS',
+          payload: { imageId, updates },
+        }),
+      ),
+    );
   }
 
   /**
@@ -113,7 +103,11 @@ export function createActions(
   }
 
   function deleteAnnotation(id: AnnotationId, imageId: ImageId): void {
-    dispatchAnnotation({ type: 'DELETE_ANNOTATION', payload: { id, imageId } });
+    setAnnotationState(
+      produce((draft) =>
+        applyAnnotationAction(draft, { type: 'DELETE_ANNOTATION', payload: { id, imageId } }),
+      ),
+    );
   }
 
   function setActiveTool(tool: ToolType | 'select' | null): void {
@@ -226,20 +220,34 @@ export function createActions(
   }
 
   function setContexts(contexts: AnnotationContext[]): void {
-    dispatchContext({ type: 'SET_CONTEXTS', payload: contexts });
+    setContextState(
+      produce((draft) => applyContextAction(draft, { type: 'SET_CONTEXTS', payload: contexts })),
+    );
   }
 
   function setActiveContext(contextId: AnnotationContextId | null): void {
-    dispatchContext({ type: 'SET_ACTIVE_CONTEXT', payload: contextId });
+    setContextState(
+      produce((draft) =>
+        applyContextAction(draft, { type: 'SET_ACTIVE_CONTEXT', payload: contextId }),
+      ),
+    );
   }
 
   function setDisplayedContexts(contextIds: AnnotationContextId[]): void {
-    dispatchContext({ type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds });
+    setContextState(
+      produce((draft) =>
+        applyContextAction(draft, { type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds }),
+      ),
+    );
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
     replaceAnnotations(() => {
-      dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
+      setAnnotationState(
+        produce((draft) =>
+          applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),
+        ),
+      );
       // A selection naming nothing loaded would come alive again if a later
       // load brought its id back. After the load, not before: at a context's
       // limit the brush is enabled only by the selection.

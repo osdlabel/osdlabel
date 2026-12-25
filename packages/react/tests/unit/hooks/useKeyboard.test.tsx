@@ -1,22 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createAnnotationId } from '@osdlabel/annotation';
-import {
-  createImageId,
-  type AnnotationState,
-  type ImageId,
-  type UIState,
-} from '@osdlabel/viewer-api';
+import { createImageId, type ImageId, type UIState } from '@osdlabel/viewer-api';
 import {
   createAnnotationContextId,
   type AnnotationContext,
   type ContextState,
 } from '@osdlabel/annotation-context';
-import {
-  createAnnotationFromGeometry,
-  createInitialUIState,
-  type ConstraintStatus,
-  type OsdFields,
-} from 'osdlabel';
+import { createInitialUIState, type ConstraintStatus } from 'osdlabel';
 import type { KeyboardShortcutMap } from '@osdlabel/viewer-api';
 import { useKeyboard, DEFAULT_KEYBOARD_SHORTCUTS } from '../../../src/hooks/useKeyboard.js';
 import type { ActiveToolKeyHandlerRef } from '../../../src/state/annotator-context.js';
@@ -50,7 +40,7 @@ interface KeyboardArgs {
   readonly activeImageId: ImageId | undefined;
   readonly constraintStatus: ConstraintStatus;
   readonly shouldSkipTargetPredicate?: ((target: HTMLElement) => boolean) | undefined;
-  readonly getAnnotationState?: Parameters<typeof useKeyboard>[8];
+  readonly getAnnotationContextId?: Parameters<typeof useKeyboard>[8];
 }
 
 function KeyboardHost({ args }: { readonly args: KeyboardArgs }) {
@@ -63,7 +53,7 @@ function KeyboardHost({ args }: { readonly args: KeyboardArgs }) {
     args.activeImageId,
     args.constraintStatus,
     args.shouldSkipTargetPredicate,
-    args.getAnnotationState,
+    args.getAnnotationContextId,
   );
   return null;
 }
@@ -414,37 +404,9 @@ describe('useKeyboard', () => {
       expect(actions.setSelectedAnnotation).toHaveBeenCalledWith(null);
     });
 
-    /** A state holding `ann-1` alone. */
-    const holding = (image: string, context: string): AnnotationState<OsdFields> => {
-      const annotation = createAnnotationFromGeometry(
-        { type: 'point', position: { x: 1, y: 1 } },
-        {
-          id: createAnnotationId('ann-1'),
-          imageId: createImageId(image),
-          contextId: createAnnotationContextId(context),
-          toolType: 'point',
-        },
-      );
-      return {
-        byImage: { [annotation.imageId]: { [annotation.id]: annotation } },
-        changeCounter: 1,
-      };
-    };
-
-    it('should leave an annotation alone whose image no cell shows', () => {
-      updateUi({ selectedAnnotationId: createAnnotationId('ann-1') });
-      update({ getAnnotationState: () => holding('img-9', 'ctx-a') });
-
-      // `img-9` is assigned to cell 8, which a 1x1 grid does not have.
-      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
-      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);
-      expect(actions.deleteAnnotation).not.toHaveBeenCalled();
-      expect(actions.setSelectedAnnotation).not.toHaveBeenCalled();
-    });
-
     it('should leave an annotation outside the active context alone (#271)', () => {
       updateUi({ selectedAnnotationId: createAnnotationId('ann-1') });
-      update({ getAnnotationState: () => holding('img-1', 'ctx-b') });
+      update({ getAnnotationContextId: () => createAnnotationContextId('ctx-b') });
 
       dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
       dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);

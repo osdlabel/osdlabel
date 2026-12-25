@@ -10,7 +10,6 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
 } from 'osdlabel';
 import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
-import { describeSelection } from 'osdlabel/annotator-lifecycle';
 
 export { MAX_GRID_SIZE, DEFAULT_KEYBOARD_SHORTCUTS };
 
@@ -48,6 +47,8 @@ export function useKeyboard(
       if (consumed) return;
     }
 
+    const imageId = activeImageId();
+    const selectedId = uiState.selectedAnnotationId;
     const mappedActions = mapKeyEventToActions(
       e.key,
       e.shiftKey,
@@ -57,9 +58,12 @@ export function useKeyboard(
         activeCellIndex: uiState.activeCellIndex,
         gridColumns: uiState.gridColumns,
         gridRows: uiState.gridRows,
-        selectedAnnotationId: uiState.selectedAnnotationId,
-        ...describeSelection(uiState, annotationState),
-        activeImageId: activeImageId(),
+        selectedAnnotationId: selectedId,
+        selectedAnnotationContextId:
+          imageId !== undefined && selectedId !== null
+            ? annotationState.byImage[imageId]?.[selectedId]?.contextId
+            : undefined,
+        activeImageId: imageId,
         contexts: contextState.contexts,
         activeContextId: contextState.activeContextId,
       },

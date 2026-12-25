@@ -63,7 +63,6 @@ function createMockOverlay() {
     off: (event: string, cb: Listener) => listeners.get(event)?.delete(cb),
     requestRenderAll: vi.fn(),
     discardActiveObject: vi.fn(),
-    getActiveObject: () => undefined,
     bringObjectToFront: vi.fn(),
     getZoom: () => 1,
     getActiveObjects: () => [],

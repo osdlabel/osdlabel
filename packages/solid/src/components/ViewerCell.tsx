@@ -42,7 +42,6 @@ import {
   settleAnnotationObjects,
   swapMaskTints,
 } from 'osdlabel';
-import { restoreSelection } from 'osdlabel/annotator-lifecycle';
 import { shallowEqual } from '../state/shallow-equal.js';
 export interface ViewerCellProps {
   readonly imageSource: ImageSource | undefined;
@@ -274,10 +273,6 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       if (objects.length > 0) {
         ov.canvas.add(...objects);
       }
-      restoreSelection(
-        ov.canvas,
-        untrack(() => uiState.selectedAnnotationId),
-      );
       // The selection may have moved while the objects were being built: the
       // build is asynchronous, and a click, a key or a brush commit (which
       // selects a new mask just before adding it) can change the selection in

@@ -18,7 +18,6 @@ import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import type { Annotation } from '@osdlabel/annotation';
 import type { OsdFields } from 'osdlabel';
-import { restoreSelection } from 'osdlabel/annotator-lifecycle';
 import {
   applyMaskSelectionStyle,
   desiredMaskTint,
@@ -256,7 +255,6 @@ export default function ViewerCell({
       if (objects.length > 0) {
         overlay.canvas.add(...objects);
       }
-      restoreSelection(overlay.canvas, store.getSnapshot().uiState.selectedAnnotationId);
       // The selection may have moved while the objects were being built — a
       // click landing mid-rebuild, say. The selection effect below found no
       // objects to style then, so re-apply against the current selection now
