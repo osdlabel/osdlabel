@@ -18,7 +18,12 @@ import {
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
-import { retireTool } from 'osdlabel/annotator-lifecycle';
+import {
+  isRebuilding,
+  isReplacingObjects,
+  restoreSelection,
+  retireTool,
+} from 'osdlabel/annotator-lifecycle';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -237,7 +242,11 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      // Not when the canvas reports a selected object osdlabel itself removes, to
+      // put a new one in its place: the user deselected nothing.
+      setSelectedAnnotation: (id) => {
+        if (!isReplacingObjects(overlay.canvas)) actions.setSelectedAnnotation(id);
+      },
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = store.getSnapshot().annotationState.byImage[imageIdArg];
         return imageAnns?.[id];
@@ -249,6 +258,14 @@ export function useAnnotationTool(
     // must paint, not drag it.
     overlay.setMode(uiState.activeTool === 'segmentationBrush' ? 'paint' : 'annotation');
     tool.activate(overlay, imageId, callbacks, shortcuts);
+    // With the select tool back, the annotation selected in the state is marked
+    // on the canvas again. In a microtask, once the cell has begun the rebuild the
+    // same change may cause: marking an object about to go would be for nothing.
+    if (uiState.activeTool === 'select') {
+      queueMicrotask(() =>
+        restoreSelection(overlay.canvas, store.getSnapshot().uiState.selectedAnnotationId),
+      );
+    }
 
     const keyHandler = (e: KeyboardEvent) => tool.onKeyDown(e);
     activeToolKeyHandlerRef.handler = keyHandler;
@@ -263,6 +280,10 @@ export function useAnnotationTool(
         return;
       }
       suppressedDown = false;
+      // Fabric has nothing to deselect while the objects are being rebuilt.
+      if (uiState.activeTool === 'select' && !opt.target && isRebuilding(overlay.canvas)) {
+        actions.setSelectedAnnotation(null);
+      }
       const p = getScenePointFromEvent((pt: Point) => overlay.screenToImage(pt), opt);
       tool.onPointerDown(opt.e as PointerEvent, p);
     };

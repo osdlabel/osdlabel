@@ -32,7 +32,7 @@ function createViewer(options: { readonly element: HTMLElement }): unknown {
       viewerElementToImageCoordinates: same,
     },
     drawer: { canvas: document.createElement('canvas') },
-    world: { getItemCount: () => 0, getItemAt: () => undefined },
+    world: { getItemCount: () => 0, getItemAt: () => ({ getContentSize: () => size }) },
     isOpen: () => false,
     forceResize: vi.fn(),
     setMouseNavEnabled: vi.fn(),

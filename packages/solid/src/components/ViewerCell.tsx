@@ -42,6 +42,7 @@ import {
   settleAnnotationObjects,
   swapMaskTints,
 } from 'osdlabel';
+import { clearForRebuild, finishRebuild } from 'osdlabel/annotator-lifecycle';
 import { shallowEqual } from '../state/shallow-equal.js';
 export interface ViewerCellProps {
   readonly imageSource: ImageSource | undefined;
@@ -209,8 +210,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
     }
 
     // Clear all existing annotation objects from canvas
-    const toRemove = ov.canvas.getObjects().filter((obj) => obj.id);
-    if (toRemove.length > 0) ov.canvas.remove(...toRemove);
+    untrack(() => clearForRebuild(ov.canvas, annotationState.byImage));
 
     // Rebuilding is asynchronous, so by the time this run's objects are ready
     // a newer run may have cleared the canvas and started its own rebuild
@@ -273,6 +273,10 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       if (objects.length > 0) {
         ov.canvas.add(...objects);
       }
+      finishRebuild(
+        ov.canvas,
+        untrack(() => uiState.selectedAnnotationId),
+      );
       // The selection may have moved while the objects were being built: the
       // build is asynchronous, and a click, a key or a brush commit (which
       // selects a new mask just before adding it) can change the selection in

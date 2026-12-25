@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/fixtures.js';
+import { selectedAnnotationId } from './helpers/selection.js';
 
 test.describe('Filmstrip', () => {
   test.beforeEach(async ({ page }) => {
@@ -477,5 +478,79 @@ test.describe('Re-assigning the image a cell already shows (#212)', () => {
   test('assigning a different image still starts from a fresh view', async ({ page }) => {
     await page.getByTestId('filmstrip-thumb-portrait').click();
     await expect.poll(() => readRotation(page)).toBe(0);
+  });
+});
+
+test.describe('Switching a cell’s image and the selection', () => {
+  test('Delete leaves a selected annotation alone while its image is away, and it is selected again after', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const canvas = page.locator('canvas.upper-canvas');
+    await canvas.waitFor({ state: 'attached', timeout: 15000 });
+    await page.waitForTimeout(1000);
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const rectangle = page.getByTestId('tool-rectangle');
+    await rectangle.click();
+    await page.mouse.move(box.x + 100, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 250, box.y + 200, { steps: 5 });
+    await page.mouse.up();
+    await expect(rectangle).toContainText('Rect 1/2');
+    await page.getByTestId('tool-select').click();
+    await page.mouse.click(box.x + 175, box.y + 150);
+    await expect.poll(() => selectedAnnotationId(page)).not.toBeNull();
+    const id = await selectedAnnotationId(page);
+
+    const cell = page.locator('[data-annotation-count]').first();
+    await page.getByTestId('filmstrip-item-portrait').click();
+    await expect(cell).toHaveAttribute('data-annotation-count', '0');
+    expect(await selectedAnnotationId(page)).toBeNull();
+    await page.keyboard.press('Delete');
+    await page.waitForTimeout(300);
+    // The limit counts both of the context's images.
+    await expect(rectangle).toContainText('Rect 1/2');
+
+    await page.getByTestId('filmstrip-item-landscape').click();
+    await expect.poll(() => selectedAnnotationId(page)).toBe(id);
+    await page.keyboard.press('Delete');
+    await expect(rectangle).toContainText('Rect 0/2');
+  });
+
+  test('swapping the images of two cells keeps the selection', async ({ page }) => {
+    await page.goto('/');
+    const canvas = page.locator('canvas.upper-canvas').first();
+    await canvas.waitFor({ state: 'attached', timeout: 15000 });
+    await page.keyboard.press('=');
+    await page.keyboard.press('2');
+    await page.getByTestId('filmstrip-item-portrait').click();
+    await expect(page.locator('canvas.upper-canvas')).toHaveCount(2);
+    await page.waitForTimeout(1000);
+    await page.keyboard.press('1');
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const rectangle = page.getByTestId('tool-rectangle');
+    await rectangle.click();
+    await page.mouse.move(box.x + 100, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 200, box.y + 300, { steps: 5 });
+    await page.mouse.up();
+    await expect(rectangle).toContainText('Rect 1/2');
+    await page.getByTestId('tool-select').click();
+    await page.mouse.click(box.x + 150, box.y + 250);
+    await expect.poll(() => selectedAnnotationId(page)).not.toBeNull();
+
+    await page.getByTestId('filmstrip-item-portrait').click();
+    await page.keyboard.press('2');
+    await page.getByTestId('filmstrip-item-landscape').click();
+    await expect(
+      page.getByTestId('grid-cell-1').locator('[data-annotation-count="1"]'),
+    ).toHaveCount(1);
+    await page.waitForTimeout(300);
+
+    // The rectangle is selected in the other cell now, and Delete reaches it.
+    await page.keyboard.press('Delete');
+    await expect(rectangle).toContainText('Rect 0/2');
   });
 });
