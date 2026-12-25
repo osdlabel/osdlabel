@@ -43,7 +43,7 @@
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "typecheck": "tsc -p tsconfig.tests.json",
     "test": "pnpm test:node && vitest run && vitest run --config vitest.config.production.ts",
-    "test:node": "node --test tests/node/state.test.mjs tests/node/hooks-ssr.test.mjs && node --conditions=browser --test tests/node/state.test.mjs tests/node/identity.test.mjs",
+    "test:node": "node --test tests/node/state.test.mjs tests/node/hooks-ssr.test.mjs tests/node/node10-types.test.mjs && node --conditions=browser --test tests/node/state.test.mjs tests/node/identity.test.mjs",
     "test:watch": "vitest",
     "lint": "eslint ."
   },

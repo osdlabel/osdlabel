@@ -103,7 +103,7 @@ The rules:
 
 1. **Never import `@osdlabel/react` into a module that runs on the server.** Isolate it behind a dynamic, client-only boundary.
 2. Treat the annotator as a leaf you load lazily after hydration.
-3. For server code that only needs the data (loading, validating or saving annotations), import from `osdlabel/core`, which needs no DOM and has no React in it. `AnnotatorProvider`, from `@osdlabel/react/state`, can also be rendered on a server around components of your own. See [Without a DOM](/osdlabel/guides/packages-and-architecture/#without-a-dom-tests-and-servers).
+3. For server code that only needs the data (loading, validating or saving annotations), import from `osdlabel/core`, which needs no DOM and has no React in it. `AnnotatorProvider`, imported from `@osdlabel/react/state` in a `'use client'` file, can also be rendered on a server around components of your own; a Server Component cannot import it. See [Without a DOM](/osdlabel/guides/packages-and-architecture/#without-a-dom-tests-and-servers).
 
 (Fabric `id` registration is automatic — the `Annotator` handles it on mount, on the client, so there's no setup call to place carefully.)
 

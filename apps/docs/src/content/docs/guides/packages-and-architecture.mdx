@@ -165,7 +165,12 @@ test('a saved document loads again', () => {
 
 What to know before relying on it:
 
-- **`createAnnotationFromGeometry` is not in `osdlabel/core`**, because it builds a Fabric object. In a test, start from a document you saved earlier. Masks have no such limit: `createMaskAnnotation` is there.
-- **The components are not included.** `Annotator`, `ViewerCell`, `Toolbar` and the rest still need a browser, so mount them on the client only. [React & SSR](/osdlabel/guides/react-and-ssr/#server-side-rendering-nextjs-remix-) shows how. `AnnotatorProvider` with your own components below it does render on a server.
+- **`osdlabel/core` leaves out what needs Fabric, OpenSeadragon or the page.** Import these from the main entries:
+  - the Fabric tools and helpers, and the tool factory (`createAnnotationTool`, the `process…` functions, `enableObjectModifiedCommits`);
+  - `createAnnotationFromGeometry`, which builds a Fabric object. In a test, start from a document you saved earlier. Masks have no such limit: `createMaskAnnotation` is in `osdlabel/core`;
+  - the overlay (`FabricOverlay`, `DecorationLayer`, the drag controls) and `enableLiveDecorationUpdates`;
+  - mask drawing: the mask styling functions, `MaskObjectCache`, `displayBudget`, `buildSegmentationBrushConfig`, and the types `BrushOptions`, `MaskStyle` and `CoarsenEvent`;
+  - the fullscreen, popover placement and button focus helpers.
+- **The components are not included.** `Annotator`, `ViewerCell`, `Toolbar` and the rest still need a browser, so mount them on the client only. [React & SSR](/osdlabel/guides/react-and-ssr/#server-side-rendering-nextjs-remix-) shows how. `AnnotatorProvider` with your own components below it does render on a server. With React Server Components, import it from a `'use client'` file; `osdlabel/core` works in either kind.
 - **In Node, `solid-js` resolves to its server build**, where nothing is reactive: `createConstraintStatus` computes once and does not follow later writes. Call `computeConstraintStatus` from `osdlabel/core` instead, or run the test with `node --conditions=browser` to get the build a browser uses.
-- **These entry points need TypeScript's `moduleResolution` set to `bundler`, `node16` or `nodenext`**, like every sub-path of these packages.
+- **TypeScript:** `osdlabel/core` resolves with `moduleResolution` set to `bundler`, `node16`, `nodenext` or the older `node`. The bindings' sub-paths need `bundler`, `node16` or `nodenext`. A project without the `DOM` lib also needs `skipLibCheck: true`, because the annotation types refer to Fabric's declarations, which use DOM types.
