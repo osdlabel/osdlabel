@@ -55,6 +55,7 @@ const fakeCanvas = {
   off: vi.fn(),
   requestRenderAll: vi.fn(),
   discardActiveObject: vi.fn(),
+  getActiveObject: () => undefined,
   setActiveObject: vi.fn(),
 };
 

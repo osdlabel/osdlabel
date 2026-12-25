@@ -1,3 +1,4 @@
+import { removeToReplace } from './own-removals.js';
 import type { Canvas, FabricObject } from 'fabric';
 import type { Annotation } from '@osdlabel/annotation';
 import { createFabricObjectFromRawData, type FabricFields } from '@osdlabel/fabric-annotations';
@@ -125,6 +126,15 @@ export function applyMaskSelectionStyle(
 export type MaskSwapOutcome = 'replaced' | 'absent' | 'hidden' | 'cancelled';
 
 /**
+ * What a swap needs of the canvas. With the last two, as a real canvas has, a
+ * mask that is selected stays selected.
+ *
+ * @inline
+ */
+type SwapCanvas = Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'> &
+  Partial<Pick<Canvas, 'getActiveObject' | 'setActiveObject'>>;
+
+/**
  * Re-renders one mask's object in a different tint, in place.
  *
  * A tint lives in the raster, so changing it means decoding the mask again —
@@ -141,7 +151,7 @@ export type MaskSwapOutcome = 'replaced' | 'absent' | 'hidden' | 'cancelled';
  * record of what the canvas shows.
  */
 export async function replaceMaskObject(
-  canvas: Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'>,
+  canvas: SwapCanvas,
   annotation: Annotation<FabricFields>,
   fill: string | undefined,
   prepare: (next: FabricObject, previous: FabricObject) => void,
@@ -165,7 +175,10 @@ export async function replaceMaskObject(
   if (index < 0) return 'absent';
   prepare(next, previous);
   canvas.insertAt(index, next);
-  canvas.remove(previous);
+  // The mask stays selected if it was: only its colour changes.
+  const wasActive = canvas.getActiveObject?.() === previous;
+  removeToReplace(canvas, [previous]);
+  if (wasActive) canvas.setActiveObject?.(next);
   canvas.requestRenderAll();
   return 'replaced';
 }
@@ -229,7 +242,7 @@ export class MaskTintState {
 
 /** What {@link swapMaskTints} needs from a cell. */
 export interface MaskTintSwapHost {
-  readonly canvas: Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'>;
+  readonly canvas: SwapCanvas;
   /** The overlay's single authority over interaction flags. */
   readonly applyModeToObject: (obj: FabricObject, readOnly: boolean) => void;
   /** Receives the replacement, under the tint it was drawn in. */
