@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, Activity, StrictMode, useEffect, type ReactNode } from 'react';
+import { act, Activity, StrictMode, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import {
   AnnotatorProvider,
   useAnnotator,
@@ -172,63 +172,93 @@ describe('onConstraintChange', () => {
     />
   );
 
+  const DISABLED = { enabled: false, currentCount: 0, maxCount: null };
+  /** What each call said of the rectangle tool. */
+  const rectangles = (calls: readonly ConstraintStatus[]) => calls.map((s) => s.rectangle);
+  /** Lets the call a mount queues, and what children queue, run. */
+  const settle = () => act(async () => void (await Promise.resolve()));
+
   it.each(wraps)(
-    'is called once at mount for the contexts <Annotator> is given, with an image shown%s',
-    (_name, wrap) => {
+    'is called once after mounting <Annotator>, image shown%s',
+    async (_name, wrap) => {
       const { calls, onConstraintChange } = recorder();
       mount(wrap(annotator(onConstraintChange, (a) => a.assignImageToCell(0, imageId))));
-      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+      await settle();
+      expect(rectangles(calls)).toEqual([ENABLED]);
 
       run((a) => a.addAnnotation(rect('a1')));
-      expect(calls).toHaveLength(2);
-      expect(calls[1]!.rectangle).toEqual({ ...ENABLED, currentCount: 1 });
+      expect(rectangles(calls)).toEqual([ENABLED, { ...ENABLED, currentCount: 1 }]);
     },
   );
 
   it.each(wraps)(
-    'is called with the image, not before, when <Annotator> mounts without one%s',
-    (_name, wrap) => {
-      // No tool can be used without an image, which is the status it starts with.
+    'is called once after mounting <Annotator> without an image, then with one%s',
+    async (_name, wrap) => {
       const { calls, onConstraintChange } = recorder();
       mount(wrap(annotator(onConstraintChange)));
-      expect(calls).toEqual([]);
+      await settle();
+      expect(rectangles(calls)).toEqual([DISABLED]);
       run((a) => a.assignImageToCell(0, imageId));
-      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+      expect(rectangles(calls)).toEqual([DISABLED, ENABLED]);
     },
   );
 
-  it.each(wraps)('is not called when nothing sets a context%s', (_name, wrap) => {
+  it.each(wraps)('is called once after mounting with nothing set up%s', async (_name, wrap) => {
     const { calls, onConstraintChange } = recorder();
     mount(wrap(tree({ onConstraintChange })));
-    expect(calls).toEqual([]);
+    await settle();
+    expect(rectangles(calls)).toEqual([DISABLED]);
   });
 
-  // The two timings must not differ: a host cannot be expected to know which
-  // side of the provider's own effect its setup lands on.
-  const later = (a: AnnotatorActions) => queueMicrotask(() => act(() => setUp(a)));
-  it.each<[string, (a: AnnotatorActions) => void, (node: ReactNode) => ReactNode]>([
-    ['as it mounts', setUp, plain],
-    ['as it mounts, under <StrictMode>', setUp, strict],
-    ['a microtask later', later, plain],
-    ['a microtask later, under <StrictMode>', later, strict],
-  ])(
-    'is called once for what a child sets up %s, then once per change',
-    async (_name, child, wrap) => {
+  it.each(wraps)('is called once after mounting at the limit%s', async (_name, wrap) => {
+    const { calls, onConstraintChange } = recorder();
+    mount(wrap(tree({ initialAnnotations: two, onConstraintChange, onMount: setUp })));
+    await settle();
+    expect(rectangles(calls)).toEqual([{ enabled: false, currentCount: 2, maxCount: 2 }]);
+  });
+
+  // Whichever side of the provider's own effects a child's setup lands on.
+  const inLayoutEffect = (onConstraintChange: (status: ConstraintStatus) => void) => {
+    function LayoutChild() {
+      const { actions } = useAnnotator();
+      latestActions = actions;
+      useLayoutEffect(() => setUp(actions), [actions]);
+      return null;
+    }
+    return (
+      <AnnotatorProvider onConstraintChange={onConstraintChange}>
+        <LayoutChild />
+      </AnnotatorProvider>
+    );
+  };
+  const inMountEffect = (onConstraintChange: (status: ConstraintStatus) => void) =>
+    tree({ onConstraintChange, onMount: setUp });
+  const inMicrotask = (onConstraintChange: (status: ConstraintStatus) => void) =>
+    tree({ onConstraintChange, onMount: (a) => queueMicrotask(() => setUp(a)) });
+  it.each(
+    wraps.flatMap(([name, wrap]) => [
+      { name: `synchronously${name}`, wrap, host: inLayoutEffect },
+      { name: `in a mount effect${name}`, wrap, host: inMountEffect },
+      { name: `a microtask later${name}`, wrap, host: inMicrotask },
+    ]),
+  )(
+    'is called once for what a child sets up $name, then once per change',
+    async ({ wrap, host }) => {
       const { calls, onConstraintChange } = recorder();
-      mount(wrap(tree({ onConstraintChange, onMount: child })));
-      await Promise.resolve();
-      expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+      mount(wrap(host(onConstraintChange)));
+      await settle();
+      expect(rectangles(calls)).toEqual([ENABLED]);
 
       run((a) => a.addAnnotation(rect('a1')));
       run((a) => a.addAnnotation(rect('a2')));
-      expect(calls.slice(1).map((s) => s.rectangle)).toEqual([
+      expect(rectangles(calls).slice(1)).toEqual([
         { enabled: true, currentCount: 1, maxCount: 2 },
         { enabled: false, currentCount: 2, maxCount: 2 },
       ]);
     },
   );
 
-  it('is called for what a child mounted later sets up', () => {
+  it('is called again for what a child mounted later sets up', async () => {
     const { calls, onConstraintChange } = recorder();
     const at = (shown: boolean) => (
       <AnnotatorProvider onConstraintChange={onConstraintChange}>
@@ -236,14 +266,16 @@ describe('onConstraintChange', () => {
       </AnnotatorProvider>
     );
     const m = mount(at(false));
-    expect(calls).toEqual([]);
+    await settle();
+    expect(rectangles(calls)).toEqual([DISABLED]);
     m.rerender(at(true));
-    expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+    expect(rectangles(calls)).toEqual([DISABLED, ENABLED]);
   });
 
-  it('is not called by a write that leaves the status as it was', () => {
+  it('is not called by a write that leaves the status as it was', async () => {
     const { calls, onConstraintChange } = recorder();
     mount(tree({ initialAnnotations: one, onConstraintChange, onMount: setUp }));
+    await settle();
     calls.length = 0;
     run((a) => a.updateAnnotation(createAnnotationId('a1'), imageId, { label: 'moved' }));
     run((a) => a.setDisplayedContexts([contextId]));
@@ -252,21 +284,59 @@ describe('onConstraintChange', () => {
     expect(calls).toEqual([]);
 
     run((a) => a.setActiveContext(null));
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.rectangle.enabled).toBe(false);
+    expect(rectangles(calls)).toEqual([DISABLED]);
   });
 
-  it('is called once across an <Activity> that hides and reveals it', () => {
+  it('is not called for an annotator removed before it has settled', async () => {
     const { calls, onConstraintChange } = recorder();
-    const at = (mode: 'visible' | 'hidden') => (
-      <Activity mode={mode}>{tree({ onConstraintChange, onMount: setUp })}</Activity>
-    );
-    // Hidden from the start: nothing has been set up, so nothing is reported.
-    const m = mount(at('hidden'));
+    mount(tree({ onConstraintChange, onMount: setUp })).unmount();
+    await settle();
     expect(calls).toEqual([]);
-    m.rerender(at('visible'));
-    m.rerender(at('hidden'));
-    m.rerender(at('visible'));
-    expect(calls.map((s) => s.rectangle)).toEqual([ENABLED]);
+  });
+
+  describe('with an <Activity>', () => {
+    const hosted = (onConstraintChange: (status: ConstraintStatus) => void) =>
+      function at(mode: 'visible' | 'hidden') {
+        return <Activity mode={mode}>{tree({ onConstraintChange, onMount: setUp })}</Activity>;
+      };
+
+    it('is called once when first shown, and not when shown again', async () => {
+      const { calls, onConstraintChange } = recorder();
+      const at = hosted(onConstraintChange);
+      const m = mount(at('hidden'));
+      await settle();
+      expect(calls).toEqual([]);
+      for (const mode of ['visible', 'hidden', 'visible'] as const) {
+        m.rerender(at(mode));
+        await settle();
+        expect(rectangles(calls)).toEqual([ENABLED]);
+      }
+    });
+
+    it('is still called once when hidden before it has settled', async () => {
+      const { calls, onConstraintChange } = recorder();
+      const at = hosted(onConstraintChange);
+      const m = mount(at('visible'));
+      m.rerender(at('hidden'));
+      await settle();
+      expect(calls).toEqual([]);
+      m.rerender(at('visible'));
+      await settle();
+      expect(rectangles(calls)).toEqual([ENABLED]);
+    });
+
+    it('is called when shown again if the status changed while hidden', async () => {
+      const { calls, onConstraintChange } = recorder();
+      const at = hosted(onConstraintChange);
+      const m = mount(at('visible'));
+      await settle();
+      m.rerender(at('hidden'));
+      run((a) => a.addAnnotation(rect('a1')));
+      await settle();
+      expect(rectangles(calls)).toEqual([ENABLED]);
+      m.rerender(at('visible'));
+      await settle();
+      expect(rectangles(calls)).toEqual([ENABLED, { ...ENABLED, currentCount: 1 }]);
+    });
   });
 });

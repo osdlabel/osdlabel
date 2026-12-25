@@ -3,9 +3,10 @@
 '@osdlabel/react': minor
 ---
 
-`onConstraintChange` is called at the same times in both bindings. Two **behaviour changes**:
+`onConstraintChange` is called at the same times in both bindings: once after the annotator has mounted, always, and then each time the status changes. **Behaviour changes:**
 
-- **Solid now calls it once after mounting**, as React does, when what was set up while mounting (`<Annotator>`'s `contexts` with an image shown, or a child's own setup) leaves a status other than the one an annotator starts with. It used to report only later changes, or a child's setup in `onMount`.
-- **Neither binding calls it when the status is the same by value.** Both used to call it after every write to the annotations or contexts, such as moving a shape, and React at mount even with every tool still disabled. If you used it as a signal that anything changed, use `onAnnotationsChange`.
+- **Solid now makes the call after mounting**, which it did not. React made it for `<Annotator>`, and for an `<AnnotatorProvider>` whose children set something up; it now makes it for every annotator.
+- **Neither binding calls it when the status is the same by value.** Both used to call it after every write to the annotations or contexts, such as moving a shape. If you used it as a signal that anything changed, use `onAnnotationsChange`.
+- The call after mounting comes in a microtask, with the status as it is by then. It includes what children set up as they mount, or in a microtask they queue then, in one call. An annotator removed before that makes none.
 
-React's repeated calls at mount under `<StrictMode>` are gone.
+In React there is one call after mounting under `<StrictMode>` too, where there were two, and an `<Activity>` that shows the annotator again makes none unless the status changed while it was hidden.

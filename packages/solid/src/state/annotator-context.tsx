@@ -148,16 +148,17 @@ export interface AnnotatorProviderProps {
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   /**
-   * Called when the constraint status changes: a tool becomes enabled or
-   * disabled, or its count or limit changes. A write that leaves the status as
-   * it was, such as moving an annotation, is not reported; use
-   * `onAnnotationsChange` for that.
+   * Called once after the annotator has mounted, with the constraint status at
+   * that point, and from then on each time the status changes: a tool becomes
+   * enabled or disabled, or its count or limit changes.
    *
-   * Mounting counts as one change. What is set up while the annotator mounts
-   * (`<Annotator>`'s `contexts`, or a child calling actions in its body or in `onMount`) is
-   * reported together, once, if it leaves a status other than the one an
-   * annotator starts with, where every tool is disabled. With no image in the
-   * active cell yet, every tool still is, so the first call comes with the image.
+   * The first call always comes, even if no tool is enabled yet, as with no
+   * image in the active cell. It is made in a microtask, so its status includes
+   * what children set up as they mount, or in a microtask they queue then. An
+   * annotator removed before that is not reported.
+   *
+   * A write that leaves the status as it was, such as moving an annotation, is
+   * not reported; use `onAnnotationsChange` for that.
    */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
@@ -304,9 +305,6 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     () => uiState.selectedAnnotationId,
   );
 
-  // Before the children run, which may set contexts at once.
-  let reportedConstraintStatus = JSON.stringify(untrack(constraintStatus));
-
   const activeToolKeyHandlerRef: ActiveToolKeyHandlerRef = { handler: null };
   const fullscreenTargetRef: FullscreenTargetRef = { element: null };
   // Follow later changes to `keyboardShortcuts`, `vertexEdit*` and
@@ -451,12 +449,29 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     </AnnotatorContext.Provider>
   );
 
-  // Fire onConstraintChange when the constraint status changes. Created after
-  // the children, so that it first runs after their `onMount`s: what they set
-  // up while mounting is one report, as in React. Compared by value, since the
-  // memo gives a new object after every annotation or context write.
+  // Fire onConstraintChange once after mounting, then when the status changes.
+  //
+  // The first call waits for a microtask, queued after any that children queue
+  // in their bodies or `onMount`s: these effects are created after the children,
+  // so they run last. So what children set up then is part of it, and not a
+  // second call. Compared by value from then on, since the memo gives a new
+  // object after every annotation or context write.
+  let reportedConstraintStatus: string | undefined;
+  createEffect(() => {
+    let cancelled = false;
+    onCleanup(() => {
+      cancelled = true;
+    });
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const status = untrack(constraintStatus);
+      reportedConstraintStatus = JSON.stringify(status);
+      props.onConstraintChange?.(status);
+    });
+  });
   createEffect(
     on(constraintStatus, (status) => {
+      if (reportedConstraintStatus === undefined) return;
       const next = JSON.stringify(status);
       if (next === reportedConstraintStatus) return;
       reportedConstraintStatus = next;

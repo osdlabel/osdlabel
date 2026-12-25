@@ -160,16 +160,17 @@ export interface AnnotatorProviderProps {
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
   /**
-   * Called when the constraint status changes: a tool becomes enabled or
-   * disabled, or its count or limit changes. A write that leaves the status as
-   * it was, such as moving an annotation, is not reported; use
-   * `onAnnotationsChange` for that.
+   * Called once after the annotator has mounted, with the constraint status at
+   * that point, and from then on each time the status changes: a tool becomes
+   * enabled or disabled, or its count or limit changes.
    *
-   * Mounting counts as one change. What is set up while the annotator mounts
-   * (`<Annotator>`'s `contexts`, or a child calling actions in a mount effect) is
-   * reported together, once, if it leaves a status other than the one an
-   * annotator starts with, where every tool is disabled. With no image in the
-   * active cell yet, every tool still is, so the first call comes with the image.
+   * The first call always comes, even if no tool is enabled yet, as with no
+   * image in the active cell. It is made in a microtask, so its status includes
+   * what children set up as they mount, or in a microtask they queue then. An
+   * annotator removed before that is not reported.
+   *
+   * A write that leaves the status as it was, such as moving an annotation, is
+   * not reported; use `onAnnotationsChange` for that.
    */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
@@ -450,21 +451,40 @@ export function AnnotatorProvider({
     onAnnotationsChange?.(getAllAnnotationsFlat(latest));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fire onConstraintChange when the constraint status changes, starting from
-  // the provider's own first status. Read from the store: children's mount
-  // effects, such as `<Annotator>` setting its contexts, have run by the time
-  // this first does, so what they set up is one report. Compared by value,
-  // since the status is a new object after every annotation or context write,
-  // and effects run again under StrictMode and a revealed `<Activity>`.
-  const [initialConstraintStatus] = useState(() => JSON.stringify(constraintStatus));
-  const reportedConstraintStatusRef = useRef(initialConstraintStatus);
+  // Fire onConstraintChange once after mounting, then when the status changes.
+  //
+  // The first call waits for a microtask, queued after any that children queue
+  // in their mount effects, which run before this one. So what they set up then
+  // is part of it, and not a second call. StrictMode's rehearsal and an
+  // `<Activity>` hidden at once cancel it; the next pass queues it again.
+  //
+  // Read from the store, whose status may be newer than the rendered one, and
+  // compared by value: the status is a new object after every annotation or
+  // context write, and effects run again when an `<Activity>` is revealed.
+  const onConstraintChangeRef = useRef(onConstraintChange);
+  onConstraintChangeRef.current = onConstraintChange;
+  const reportedConstraintStatusRef = useRef<string | undefined>(undefined);
   useEffect(() => {
+    if (reportedConstraintStatusRef.current !== undefined) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const status = store.getConstraintStatus();
+      reportedConstraintStatusRef.current = JSON.stringify(status);
+      onConstraintChangeRef.current?.(status);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [store]);
+  useEffect(() => {
+    if (reportedConstraintStatusRef.current === undefined) return;
     const status = store.getConstraintStatus();
     const next = JSON.stringify(status);
     if (next === reportedConstraintStatusRef.current) return;
     reportedConstraintStatusRef.current = next;
-    onConstraintChange?.(status);
-  }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
+    onConstraintChangeRef.current?.(status);
+  }, [constraintStatus, store]);
 
   const getAnnotationState = useCallback(() => store.getSnapshot().annotationState, [store]);
 

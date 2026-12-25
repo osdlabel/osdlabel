@@ -471,7 +471,7 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
       ['the root unmounted under StrictMode', strict, (h) => h.unmountRoot()],
     ];
 
-    it.each(waysOut)('drops the stroke and calls no host: %s', (_name, wrap, leave) => {
+    it.each(waysOut)('drops the stroke and calls no host: %s', async (_name, wrap, leave) => {
       const callback = vi.fn();
       const h = mountInHost(
         {
@@ -481,6 +481,8 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
         },
         wrap,
       );
+      // The call every mount makes to `onConstraintChange`.
+      await act(async () => void (await Promise.resolve()));
       h.mo.beginStroke();
       callback.mockClear();
       const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
