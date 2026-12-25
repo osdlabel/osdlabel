@@ -134,9 +134,20 @@ describe('compareHostValue', () => {
 
   it('compares what is held twice once', () => {
     // Without a memo, as many comparisons as there are ways down: 2 ** 40.
+    // So the graph counts its reads, and a regression fails instead of hanging.
+    let reads = 0;
     const graph = () => {
       let node: object = { end: true };
-      for (let i = 0; i < 40; i++) node = { left: node, right: node };
+      for (let i = 0; i < 40; i++) {
+        const child = node;
+        node = {
+          get left() {
+            if (++reads > 1000) throw new Error('compared more than once');
+            return child;
+          },
+          right: child,
+        };
+      }
       return node;
     };
     expect(compareHostValue(graph(), graph())).toBe('equal');

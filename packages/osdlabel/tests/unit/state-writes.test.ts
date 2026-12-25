@@ -126,6 +126,69 @@ describe('writeContexts', () => {
   });
 });
 
+describe('writeContexts, for what a store of the framework owns', () => {
+  const setUp = () => {
+    const state = createInitialContextState();
+    /** Stands for the mark a framework's store leaves on an object. */
+    const owned = new WeakSet<object>();
+    const own = <T extends object>(value: T): T => {
+      owned.add(value);
+      return value;
+    };
+    const setContexts = (payload: AnnotationContext[]) =>
+      writeContexts(
+        state,
+        { type: 'SET_CONTEXTS', payload },
+        { base: state, isStoreOwned: (value) => owned.has(value) },
+      );
+    return { state, own, setContexts };
+  };
+
+  it('holds the object itself, at the top or inside a copy', () => {
+    const { state, own, setContexts } = setUp();
+    const all = own(contexts());
+    setContexts(all);
+    expect(state.contexts).toBe(all);
+    const one = own(contexts()[0]!);
+    const given = [one, contexts()[0]!];
+    setContexts(given);
+    expect(state.contexts).not.toBe(given);
+    expect(state.contexts[0]).toBe(one);
+    expect(state.contexts[1]).not.toBe(given[1]);
+  });
+
+  it('is equal to itself alone, either way round', () => {
+    const { state, own, setContexts } = setUp();
+    const one = own(contexts()[0]!);
+    setContexts([one]);
+    const held = state.contexts;
+    setContexts([one]);
+    expect(state.contexts).toBe(held);
+    const twin = own(contexts()[0]!);
+    setContexts([twin]);
+    expect(state.contexts[0]).toBe(twin);
+    setContexts(contexts());
+    expect(state.contexts[0]).not.toBe(twin);
+    expect(state.contexts).toEqual(contexts());
+    setContexts([twin]);
+    expect(state.contexts[0]).toBe(twin);
+  });
+
+  it('may hold itself, and may hold something that was not copied', () => {
+    const { state, own, setContexts } = setUp();
+    const one = own(contexts()[0]!);
+    Object.assign(one, { self: one });
+    setContexts([one]);
+    const held = state.contexts;
+    setContexts([one]);
+    expect(state.contexts).toBe(held);
+    // Which may have changed in place, so another array is a change.
+    Object.assign(one, { note: new Host() });
+    setContexts([one]);
+    expect(state.contexts).not.toBe(held);
+  });
+});
+
 describe('writeAnnotations', () => {
   const setUp = (doc = makeDoc()) => {
     const state = createInitialAnnotationState();
@@ -218,6 +281,22 @@ describe('writeAnnotations', () => {
     const before = held();
     load({ ...state.byImage, [one]: { ...before.one } });
     expect(held().one).not.toBe(before.one);
+  });
+
+  it.each([undefined, null])('leaves out an image or an annotation that is %s', (nothing) => {
+    const { state, load, held } = setUp();
+    const before = held();
+    const nested = { ...before.one, [a1]: nothing } as unknown as ByImage[ImageId];
+    load({ ...state.byImage, [one]: nested });
+    expect(Object.keys(state.byImage[one]!)).toEqual(['a2']);
+    expect(state.byImage[two]).toBe(before.two);
+    load({ ...state.byImage, [one]: nothing as unknown as ByImage[ImageId] });
+    expect(Object.keys(state.byImage)).toEqual([two]);
+    // Nothing was left out of what is held, so nothing changed.
+    const { byImage } = state;
+    load({ ...byImage, [one]: nothing as unknown as ByImage[ImageId] });
+    expect(state.byImage[two]).toBe(before.two);
+    expect(() => load(nothing as unknown as ByImage)).toThrow(/annotations to load are/);
   });
 
   it('copies through the public reducer as well', () => {

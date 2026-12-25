@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { createComponent, createEffect, createRoot, untrack } from 'solid-js';
-import { createStore } from 'solid-js/store';
-import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
+import { batch, createComponent, createEffect, createRoot, untrack } from 'solid-js';
+import { createMutable, createStore, unwrap } from 'solid-js/store';
+import { createAnnotationId, type AnnotationId, type ToolType } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
-import { createAnnotationFromGeometry, deserialize, serialize, type OsdAnnotation } from 'osdlabel';
+import {
+  createAnnotationFromGeometry,
+  deserialize,
+  serialize,
+  type AnnotationPatch,
+  type OsdAnnotation,
+} from 'osdlabel';
 import {
   AnnotatorProvider,
   useAnnotator,
@@ -41,6 +47,12 @@ const makeContexts = (): AnnotationContext[] => [
   { id: contextId, label: 'One', tools: [{ type: 'polyline', maxCount: 5 }] },
 ];
 
+/** A context as a host's store holds it, whose fields its setter can reach. */
+interface StoredContext extends Omit<AnnotationContext, 'tools'> {
+  tools: { type: ToolType; maxCount: number }[];
+}
+const makeStored = () => makeContexts() as StoredContext[];
+
 /** What a host keeps, and gives the annotator more than once. */
 const hostValues = () => ({
   contexts: makeContexts(),
@@ -70,6 +82,7 @@ function mountProvider(props: Omit<AnnotatorProviderProps, 'children'> = {}) {
     annotations: () => ctx!.annotationState.byImage[imageId] ?? {},
     contexts: () => ctx!.contextState.contexts,
     displayed: () => ctx!.contextState.displayedContextIds,
+    selected: () => ctx!.uiState.selectedAnnotationId,
   };
 }
 type Harness = ReturnType<typeof mountProvider>;
@@ -145,6 +158,72 @@ describe('objects a host passes in', () => {
     h.actions.loadAnnotations(doc);
     edit(h);
     expect(Object.keys(h.annotations())).toEqual(['a2']);
+  });
+
+  // `{ [imageId]: saved[imageId] }` with nothing saved, which type-checks
+  // without `noUncheckedIndexedAccess`.
+  describe.each([undefined, null])('an entry that is %s', (nothing) => {
+    const other = createImageId('img-other');
+    const none = nothing as unknown as Record<AnnotationId, OsdAnnotation>;
+    const withoutImage = () => ({
+      [imageId]: none,
+      [other]: { a1: { ...makeDoc()[imageId]!['a1']!, imageId: other } },
+    });
+    const withoutAnnotation = () => ({ [imageId]: { a1: nothing!, ...makeTwo() } });
+    const makeTwo = () => ({ a2: { ...polygon('a2'), createdAt: 'then', updatedAt: 'then' } });
+    const ids = (h: Harness) => serialize(h.state()).map((a) => [a.imageId, a.id]);
+
+    it.each([false, true])('is left out by loadAnnotations; image held before: %s', (isHeld) => {
+      const h = mountProvider();
+      if (isHeld) {
+        h.actions.addAnnotation(polygon('a1'));
+        h.actions.setSelectedAnnotation(a1);
+      }
+      h.actions.loadAnnotations(withoutImage());
+      expect(Object.keys(h.state().byImage)).toEqual([other]);
+      expect(ids(h)).toEqual([[other, 'a1']]);
+      h.actions.loadAnnotations(withoutAnnotation());
+      expect(ids(h)).toEqual([[imageId, 'a2']]);
+      expect(Object.keys(h.annotations())).toEqual(['a2']);
+      // The image takes annotations like any other.
+      h.actions.loadAnnotations(withoutImage());
+      h.actions.addAnnotation(polygon('a3'));
+      expect(Object.keys(h.annotations())).toEqual(['a3']);
+    });
+
+    it('is left out of initialAnnotations', () => {
+      expect(ids(mountProvider({ initialAnnotations: withoutImage() }))).toEqual([[other, 'a1']]);
+      expect(ids(mountProvider({ initialAnnotations: withoutAnnotation() }))).toEqual([
+        [imageId, 'a2'],
+      ]);
+    });
+
+    it('deselects an annotation that is not loaded', () => {
+      const h = mountProvider();
+      h.actions.addAnnotation(polygon('a1'));
+      h.actions.setSelectedAnnotation(a1);
+      h.actions.loadAnnotations(withoutAnnotation());
+      expect(h.selected()).toBeNull();
+    });
+
+    it('is an empty patch, and no displayed contexts, but not contexts', () => {
+      const h = mountProvider({ initialAnnotations: makeDoc() });
+      const patch = nothing as unknown as AnnotationPatch;
+      h.actions.updateAnnotation(a1, imageId, patch);
+      expect(h.annotations()[a1]!.updatedAt).not.toBe('then');
+      h.actions.updateAnnotations(imageId, [{ id: a1, patch }]);
+      expect(h.state().changeCounter).toBe(3);
+      expect(h.annotations()[a1]).toMatchObject({ id: 'a1', geometry: polygon('a1').geometry });
+
+      h.actions.setContexts(makeContexts());
+      h.actions.setDisplayedContexts([contextId]);
+      h.actions.setDisplayedContexts(nothing as unknown as [typeof contextId]);
+      expect(h.displayed() ?? []).toEqual([]);
+      expect(() => h.actions.setContexts(nothing as unknown as AnnotationContext[])).toThrow(
+        /contexts to set are (undefined|null), not an array/,
+      );
+      expect(h.contexts()).toEqual(makeContexts());
+    });
   });
 
   // Ids are the host's to choose, and these name something every plain object
@@ -542,6 +621,187 @@ describe('objects a host passes in', () => {
     displayed.length = 0;
     expect(h.contexts()).toHaveLength(1);
     expect(h.displayed()).toEqual([contextId]);
+  });
+
+  // On `main` the annotator held the objects behind a host's store, so a write
+  // the host made there was a write to the annotator. For contexts, which no
+  // action changes in place, it still does. Solid only: a React host replaces
+  // its state, and there is no store to hold.
+  describe('contexts a host keeps in a Solid store', () => {
+    const limit = (h: Harness) => h.contexts()[0]!.tools[0]!.maxCount;
+    const setUp = () => {
+      const [store, setStore] = createStore({ contexts: makeStored() });
+      const h = mountProvider();
+      h.actions.assignImageToCell(0, imageId);
+      const setLimit = (maxCount: number) => setStore('contexts', 0, 'tools', 0, { maxCount });
+      return { store, setStore, setLimit, h };
+    };
+    /** `fn` in an effect of the host's, and how often that ran. */
+    const inEffect = (fn: () => void) => {
+      const effect = { runs: 0 };
+      createRoot(() =>
+        createEffect(() => {
+          effect.runs += 1;
+          fn();
+        }),
+      );
+      return effect;
+    };
+
+    it.each<[string, (contexts: AnnotationContext[]) => AnnotationContext[]]>([
+      ['as they are', (contexts) => contexts],
+      ['in an array of their own', (contexts) => [...contexts]],
+      ['unwrapped', (contexts) => unwrap(contexts)],
+      ['spread, with a field replaced', ([first]) => [{ ...first!, label: 'Mine' }]],
+    ])('follows a write into one, passed %s, and runs no effect again', (_name, pass) => {
+      const { store, setLimit, h } = setUp();
+      const effect = inEffect(() => {
+        h.actions.setContexts(pass(store.contexts));
+        h.actions.setActiveContext(contextId);
+      });
+      h.actions.addAnnotation(polygon('a1'));
+      expect(h.annotator.constraintStatus().polyline).toMatchObject({ enabled: true });
+      setLimit(1);
+      expect(limit(h)).toBe(1);
+      expect(h.annotator.constraintStatus().polyline).toMatchObject({ enabled: false });
+      // At once, inside a batch too.
+      batch(() => {
+        setLimit(2);
+        h.actions.addAnnotation(polygon('a2'));
+      });
+      expect(Object.keys(h.annotations())).toEqual(['a1', 'a2']);
+      expect(effect.runs).toBe(1);
+    });
+
+    it('follows them when set outside an effect, and from a mutable store', () => {
+      const { store, setLimit, h } = setUp();
+      h.actions.setContexts(store.contexts);
+      setLimit(1);
+      expect(limit(h)).toBe(1);
+      const mutable = createMutable({ contexts: makeStored() });
+      h.actions.setContexts(mutable.contexts);
+      mutable.contexts[0]!.tools[0]!.maxCount = 9;
+      expect(limit(h)).toBe(9);
+    });
+
+    it('follows a context added, and contexts replaced by equal ones', () => {
+      const { store, setStore, setLimit, h } = setUp();
+      const effect = inEffect(() => h.actions.setContexts(store.contexts));
+      setStore('contexts', 1, { ...makeStored()[0]!, id: createAnnotationContextId('ctx-2') });
+      expect(h.contexts().map((c) => c.id)).toEqual([contextId, 'ctx-2']);
+      expect(effect.runs).toBe(1);
+
+      setStore('contexts', makeStored());
+      expect(effect.runs).toBe(2);
+      expect(h.contexts()).toHaveLength(1);
+      setLimit(1);
+      expect(limit(h)).toBe(1);
+    });
+
+    it('leaves alone what else the effect did', () => {
+      const { store, setLimit, h } = setUp();
+      const doc = makeDoc();
+      const effect = inEffect(() => {
+        h.actions.setContexts(store.contexts);
+        h.actions.setActiveContext(contextId);
+        h.actions.loadAnnotations(doc);
+      });
+      h.actions.addAnnotation(polygon('a2'));
+      h.actions.setActiveContext(null);
+      setLimit(1);
+      expect(limit(h)).toBe(1);
+      expect(effect.runs).toBe(1);
+      expect(Object.keys(h.annotations())).toEqual(['a1', 'a2']);
+      expect(h.annotator.contextState.activeContextId).toBeNull();
+    });
+
+    it('changes nothing when given them again, and stops following for equal plain ones', () => {
+      const { store, setLimit, h } = setUp();
+      h.actions.setContexts([...store.contexts]);
+      const held = h.contexts();
+      h.actions.setContexts([...store.contexts]);
+      h.actions.setContexts([...h.contexts()]);
+      expect(h.contexts()).toBe(held);
+
+      const plain = makeContexts();
+      h.actions.setContexts(plain);
+      expect(h.contexts()).not.toBe(held);
+      setLimit(1);
+      expect(limit(h)).toBe(5);
+      expectUntouched(plain);
+    });
+
+    it('follows displayed contexts too', () => {
+      const other = createAnnotationContextId('ctx-2');
+      const [store, setStore] = createStore({ ids: [contextId] });
+      const h = mountProvider();
+      const effect = inEffect(() => h.actions.setDisplayedContexts(store.ids));
+      setStore('ids', 1, other);
+      expect(h.displayed()).toEqual([contextId, other]);
+      setStore('ids', 0, other);
+      expect(h.displayed()).toEqual([other, other]);
+      expect(effect.runs).toBe(1);
+    });
+
+    it('takes one that holds itself, as a store may', () => {
+      const { store, setStore, h } = setUp();
+      setStore('contexts', 0, { self: store.contexts[0] } as Partial<StoredContext>);
+      h.actions.setContexts([...store.contexts]);
+      const held = h.contexts();
+      h.actions.setContexts([...store.contexts]);
+      expect(h.contexts()).toBe(held);
+    });
+  });
+
+  // Not so for annotations: the user edits those, and the two would write into
+  // each other. The guide tells a host what to do instead.
+  describe('a document a host keeps in a Solid store', () => {
+    const labels = (h: Harness) => Object.values(h.annotations()).map((a) => [a.id, a.label]);
+
+    it('is copied: a write into it does not reach the annotator, nor an edit the store', () => {
+      const [store, setStore] = createStore({ doc: makeDoc() });
+      const h = mountProvider();
+      createRoot(() => createEffect(() => h.actions.loadAnnotations(store.doc)));
+      h.actions.addAnnotation(polygon('a2'));
+      setStore('doc', imageId, 'a1', { label: 'host' });
+      expect(labels(h)).toEqual([
+        ['a1', undefined],
+        ['a2', undefined],
+      ]);
+      expect(Object.keys(store.doc[imageId]!)).toEqual(['a1']);
+    });
+
+    it('reaches it through an action, which keeps the edits of the user', () => {
+      const h = mountProvider({ initialAnnotations: makeDoc() });
+      h.actions.addAnnotation(polygon('a2'));
+      h.actions.updateAnnotation(a1, imageId, { label: 'host' });
+      expect(labels(h)).toEqual([
+        ['a1', 'host'],
+        ['a2', undefined],
+      ]);
+    });
+
+    it('replaces the annotations when the effect reads every field', () => {
+      const [store, setStore] = createStore({ doc: makeDoc() });
+      const h = mountProvider();
+      createRoot(() =>
+        createEffect(() => {
+          JSON.stringify(store.doc);
+          h.actions.loadAnnotations(store.doc);
+        }),
+      );
+      h.actions.addAnnotation(polygon('a2'));
+      setStore('doc', imageId, 'a1', { label: 'host' });
+      expect(labels(h)).toEqual([['a1', 'host']]);
+      setStore('doc', imageId, 'b1', {
+        ...makeDoc()[imageId]!['a1']!,
+        ...{ id: 'b1' as AnnotationId },
+      });
+      expect(labels(h)).toEqual([
+        ['a1', 'host'],
+        ['b1', undefined],
+      ]);
+    });
   });
 
   it('does not subscribe a host effect to the store it passes in', () => {

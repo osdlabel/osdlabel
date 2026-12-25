@@ -197,7 +197,8 @@ export function createActions(
       // load brought its id back. After the load, not before: at a context's
       // limit the brush is enabled only by the selection.
       const selected = getUIState().selectedAnnotationId ?? null;
-      if (selected !== null && !Object.values(byImage).some((m) => Object.hasOwn(m, selected))) {
+      const loaded = Object.values(getAnnotationState().byImage);
+      if (selected !== null && !loaded.some((m) => Object.hasOwn(m, selected))) {
         setSelectedAnnotation(null);
       }
     });

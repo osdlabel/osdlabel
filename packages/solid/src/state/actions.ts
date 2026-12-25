@@ -1,5 +1,5 @@
 import { untrack } from 'solid-js';
-import { type SetStoreFunction, produce } from 'solid-js/store';
+import { type SetStoreFunction, produce, unwrap } from 'solid-js/store';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
 import type {
   AnnotationState,
@@ -50,7 +50,10 @@ export function createActions(
 ) {
   // The reducers copy what the host passes in. Untracked: an action called from
   // a host's `createEffect` must not subscribe it to every field of the host's
-  // own store.
+  // own store. The effect would run again on a write into one, and with it every
+  // other action it calls: a `loadAnnotations` would drop the user's edits, and
+  // a `setActiveContext` the user's choice. Contexts in a host's store are
+  // followed without that; see `isStoreOwned` in `store-raw.ts`.
   function dispatchAnnotation(action: AnnotationAction): void {
     untrack(() =>
       setAnnotationState(
@@ -245,7 +248,8 @@ export function createActions(
       // load brought its id back. After the load, not before: at a context's
       // limit the brush is enabled only by the selection.
       const selected = untrack(() => uiState.selectedAnnotationId);
-      if (selected !== null && !Object.values(byImage).some((m) => Object.hasOwn(m, selected))) {
+      const loaded = Object.values(unwrap(annotationState).byImage);
+      if (selected !== null && !loaded.some((m) => Object.hasOwn(m, selected))) {
         setSelectedAnnotation(null);
       }
     });

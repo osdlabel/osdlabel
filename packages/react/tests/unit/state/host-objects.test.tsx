@@ -3,7 +3,13 @@ import { useEffect } from 'react';
 import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
-import { createAnnotationFromGeometry, deserialize, serialize, type OsdAnnotation } from 'osdlabel';
+import {
+  createAnnotationFromGeometry,
+  deserialize,
+  serialize,
+  type AnnotationPatch,
+  type OsdAnnotation,
+} from 'osdlabel';
 import { useAnnotator } from '../../../src/state/annotator-context.js';
 import { renderAnnotator, type AnnotatorHarness, type ProviderProps } from '../render-annotator.js';
 import { unmountAll } from '../mount.js';
@@ -64,6 +70,7 @@ function mountProvider(props: ProviderProps = {}) {
     annotations: () => h.current.annotationState.byImage[imageId] ?? {},
     contexts: () => h.current.contextState.contexts,
     displayed: () => h.current.contextState.displayedContextIds,
+    selected: () => h.current.uiState.selectedAnnotationId,
   };
 }
 type Harness = ReturnType<typeof mountProvider>;
@@ -141,6 +148,72 @@ describe('objects a host passes in', () => {
     h.actions.loadAnnotations(doc);
     edit(h);
     expect(Object.keys(h.annotations())).toEqual(['a2']);
+  });
+
+  // `{ [imageId]: saved[imageId] }` with nothing saved, which type-checks
+  // without `noUncheckedIndexedAccess`.
+  describe.each([undefined, null])('an entry that is %s', (nothing) => {
+    const other = createImageId('img-other');
+    const none = nothing as unknown as Record<AnnotationId, OsdAnnotation>;
+    const withoutImage = () => ({
+      [imageId]: none,
+      [other]: { a1: { ...makeDoc()[imageId]!['a1']!, imageId: other } },
+    });
+    const withoutAnnotation = () => ({ [imageId]: { a1: nothing!, ...makeTwo() } });
+    const makeTwo = () => ({ a2: { ...polygon('a2'), createdAt: 'then', updatedAt: 'then' } });
+    const ids = (h: Harness) => serialize(h.state()).map((a) => [a.imageId, a.id]);
+
+    it.each([false, true])('is left out by loadAnnotations; image held before: %s', (isHeld) => {
+      const h = mountProvider();
+      if (isHeld) {
+        h.actions.addAnnotation(polygon('a1'));
+        h.actions.setSelectedAnnotation(a1);
+      }
+      h.actions.loadAnnotations(withoutImage());
+      expect(Object.keys(h.state().byImage)).toEqual([other]);
+      expect(ids(h)).toEqual([[other, 'a1']]);
+      h.actions.loadAnnotations(withoutAnnotation());
+      expect(ids(h)).toEqual([[imageId, 'a2']]);
+      expect(Object.keys(h.annotations())).toEqual(['a2']);
+      // The image takes annotations like any other.
+      h.actions.loadAnnotations(withoutImage());
+      h.actions.addAnnotation(polygon('a3'));
+      expect(Object.keys(h.annotations())).toEqual(['a3']);
+    });
+
+    it('is left out of initialAnnotations', () => {
+      expect(ids(mountProvider({ initialAnnotations: withoutImage() }))).toEqual([[other, 'a1']]);
+      expect(ids(mountProvider({ initialAnnotations: withoutAnnotation() }))).toEqual([
+        [imageId, 'a2'],
+      ]);
+    });
+
+    it('deselects an annotation that is not loaded', () => {
+      const h = mountProvider();
+      h.actions.addAnnotation(polygon('a1'));
+      h.actions.setSelectedAnnotation(a1);
+      h.actions.loadAnnotations(withoutAnnotation());
+      expect(h.selected()).toBeNull();
+    });
+
+    it('is an empty patch, and no displayed contexts, but not contexts', () => {
+      const h = mountProvider({ initialAnnotations: makeDoc() });
+      const patch = nothing as unknown as AnnotationPatch;
+      h.actions.updateAnnotation(a1, imageId, patch);
+      expect(h.annotations()[a1]!.updatedAt).not.toBe('then');
+      h.actions.updateAnnotations(imageId, [{ id: a1, patch }]);
+      expect(h.state().changeCounter).toBe(3);
+      expect(h.annotations()[a1]).toMatchObject({ id: 'a1', geometry: polygon('a1').geometry });
+
+      h.actions.setContexts(makeContexts());
+      h.actions.setDisplayedContexts([contextId]);
+      h.actions.setDisplayedContexts(nothing as unknown as [typeof contextId]);
+      expect(h.displayed() ?? []).toEqual([]);
+      expect(() => h.actions.setContexts(nothing as unknown as AnnotationContext[])).toThrow(
+        /contexts to set are (undefined|null), not an array/,
+      );
+      expect(h.contexts()).toEqual(makeContexts());
+    });
   });
 
   // Ids are the host's to choose, and these name something every plain object

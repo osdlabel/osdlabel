@@ -4,6 +4,15 @@ export type ToRaw = (value: object) => object;
 const asIs: ToRaw = (value) => value;
 
 /**
+ * Whether a store of the framework owns an object, which it knows by the mark
+ * the store leaves on it. The host then changes the object through that store,
+ * and whoever reads it is told.
+ */
+export type IsStoreOwned = (value: object) => boolean;
+
+const never: IsStoreOwned = () => false;
+
+/**
  * How a copy that is held compares with what a host passes.
  *
  * `unknown` is for what looks equal but holds something that is neither a plain
@@ -40,9 +49,13 @@ export function isCopyOf(held: object | undefined, source: object): boolean {
   return held !== undefined && sources.get(held)?.deref() === source;
 }
 
+/** What a state holds as it was given, because a store owns it; see {@link updateHostValue}. */
+const adopted = new WeakSet<object>();
+
 /** One pass over a value: what was copied so far, and whether anything was not. */
 interface CopyPass {
   readonly toRaw: ToRaw;
+  readonly isStoreOwned: IsStoreOwned;
   readonly copies: Map<object, unknown>;
   hasUncopied: boolean;
 }
@@ -66,14 +79,22 @@ const UNFINISHED = Symbol('unfinished');
  * instance in a host's own annotation field, is passed on as it is: neither
  * store writes into or freezes those.
  */
-export function copyHostValue<T>(value: T, toRaw: ToRaw = asIs): T {
-  return copy(value, { toRaw, copies: new Map(), hasUncopied: false }) as T;
+export function copyHostValue<T>(
+  value: T,
+  toRaw: ToRaw = asIs,
+  isStoreOwned: IsStoreOwned = never,
+): T {
+  return copy(value, { toRaw, isStoreOwned, copies: new Map(), hasUncopied: false }) as T;
 }
 
 function copy(value: unknown, pass: CopyPass): unknown {
   if (typeof value === 'function') pass.hasUncopied = true;
   if (typeof value !== 'object' || value === null) return value;
   const source = pass.toRaw(value);
+  if (pass.isStoreOwned(source)) {
+    adopted.add(source);
+    return source;
+  }
   const known = pass.copies.get(source);
   if (known === UNFINISHED) {
     throw new TypeError(
@@ -110,6 +131,11 @@ function copyContents(source: object, pass: CopyPass): unknown {
  * So an effect that sets one stable array settles, whatever is in the array, and
  * a new array holding a changed instance is a change.
  *
+ * What a store of the framework owns is not copied, wherever it is in `value`:
+ * the state then follows what the host writes into its store. Only for what no
+ * action changes in place, which would write into the host's store in turn.
+ * Such an object equals itself alone, since an equal one is another to follow.
+ *
  * @param held What the state holds, without proxies, if the caller can tell.
  *   Without it the same object gives the same copy again, which a store that
  *   compares by identity takes as no change.
@@ -118,16 +144,17 @@ export function updateHostValue<T extends object>(
   held: T | undefined,
   value: T,
   toRaw: ToRaw = asIs,
+  isStoreOwned: IsStoreOwned = never,
 ): T {
   const source = toRaw(value) as T;
   if (held === source) return held;
   const candidate = held ?? (lastCopies.get(source) as T | undefined);
   if (candidate !== undefined) {
-    const comparison = compare(candidate, source, toRaw);
+    const comparison = compare(candidate, source, toRaw, isStoreOwned);
     if (comparison === 'equal') return candidate;
     if (comparison === 'unknown' && isCopyOf(candidate, source)) return candidate;
   }
-  const result = copyHostValue(source, toRaw);
+  const result = copyHostValue(source, toRaw, isStoreOwned);
   recordSource(result, source);
   lastCopies.set(source, result);
   return result;
@@ -177,6 +204,7 @@ export function copyAnnotation<T extends object>(
 
   const pass: CopyPass = {
     toRaw,
+    isStoreOwned: never,
     copies: new Map([[source, UNFINISHED]]),
     hasUncopied: false,
   };
@@ -244,7 +272,12 @@ export function compareHostValue(held: unknown, value: unknown): Comparison {
   return compare(held, value, asIs);
 }
 
-function compare(held: unknown, value: unknown, toRaw: ToRaw): Comparison {
+function compare(
+  held: unknown,
+  value: unknown,
+  toRaw: ToRaw,
+  isStoreOwned: IsStoreOwned = never,
+): Comparison {
   /** What each object that is held was found to look like. */
   const compared = new Map<object, object>();
   let hasUncopied = false;
@@ -256,9 +289,11 @@ function compare(held: unknown, value: unknown, toRaw: ToRaw): Comparison {
     }
     const source = toRaw(b);
     if (compared.get(a) === source) return true;
-    if (!looksEqualInside(a, source)) return false;
+    if (a !== source && (adopted.has(a) || isStoreOwned(source))) return false;
+    // Before looking inside: an object a store owns may hold itself. Taken back
+    // by no one, since the first difference ends the comparison.
     compared.set(a, source);
-    return true;
+    return looksEqualInside(a, source);
   };
 
   const looksEqualInside = (a: object, b: object): boolean => {

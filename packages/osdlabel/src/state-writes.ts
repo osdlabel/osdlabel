@@ -25,6 +25,12 @@ export interface WriteOptions<TState> {
    * the host passes back is recognised.
    */
   readonly toRaw?: ((value: object) => object) | undefined;
+  /**
+   * Whether a store of the framework owns an object, so that contexts a host
+   * keeps in one are held as they are and the state follows its writes. Not for
+   * annotations: those the user edits, and the host's store must not see that.
+   */
+  readonly isStoreOwned?: ((value: object) => boolean) | undefined;
 }
 
 /** `applyAnnotationAction`, with what a binding knows about its own state. */
@@ -93,7 +99,8 @@ function updateImage(
         .filter(({ id }) => Object.hasOwn(held, id))
         .map(({ id, patch }) => ({
           id,
-          copied: copyAnnotation(patch, toRaw, heldAnnotation(base, imageId, id)),
+          // No patch at all is an empty one, as it is to a spread.
+          copied: copyAnnotation(patch ?? {}, toRaw, heldAnnotation(base, imageId, id)),
         }))
     : [];
   if (known.length === 0) return false;
@@ -129,20 +136,28 @@ function heldAnnotation(
 export function writeContexts(
   draft: ContextState,
   action: ContextAction,
-  { base, toRaw }: WriteOptions<ContextState> = {},
+  { base, toRaw, isStoreOwned }: WriteOptions<ContextState> = {},
 ): void {
   switch (action.type) {
     case 'SET_CONTEXTS':
+      if (!action.payload) {
+        throw new TypeError(
+          `osdlabel: the contexts to set are ${String(action.payload)}, not an array`,
+        );
+      }
       // Equal ones are no change, so that a host may set its contexts from an
       // effect that runs again when they change. Compared with `base`, never
       // with the draft: reading a `Map` through an Immer draft throws.
-      draft.contexts = updateHostValue(base?.contexts, action.payload, toRaw);
+      draft.contexts = updateHostValue(base?.contexts, action.payload, toRaw, isStoreOwned);
       break;
     case 'SET_ACTIVE_CONTEXT':
       draft.activeContextId = action.payload;
       break;
     case 'SET_DISPLAYED_CONTEXTS':
-      draft.displayedContextIds = updateHostValue(base?.displayedContextIds, action.payload, toRaw);
+      // The types ask for an array, but a missing one has always meant none.
+      draft.displayedContextIds =
+        action.payload &&
+        updateHostValue(base?.displayedContextIds, action.payload, toRaw, isStoreOwned);
       break;
   }
 }
