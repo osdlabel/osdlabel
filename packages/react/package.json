@@ -42,7 +42,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.tests.json",
-    "test": "vitest run",
+    "test": "pnpm test:node && vitest run",
+    "test:node": "node --test \"tests/node/*.test.mjs\"",
     "test:watch": "vitest",
     "lint": "eslint ."
   },

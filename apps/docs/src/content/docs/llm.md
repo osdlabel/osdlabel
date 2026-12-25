@@ -321,6 +321,7 @@ The overlay bridge connecting Fabric.js and OpenSeaDragon.
 Framework-agnostic shared logic layer.
 
 - Contains the `OsdAnnotation` composed type, serialization (`serialize`/`deserialize`), pure action reducers (`applyAnnotationAction`, `applyUIAction`, `applyContextAction`), constraint computation, keyboard mapping, and tool factory.
+- Has a second entry point, [`osdlabel/core`](#without-a-dom-tests-and-servers), with the part that needs no DOM.
 - **No framework dependencies** — works with both SolidJS `produce()` and Immer `produce()`.
 
 ### `@osdlabel/solid`
@@ -344,7 +345,7 @@ React annotator UI layer.
 For most applications, importing from the framework-specific package (`@osdlabel/solid` or `@osdlabel/react`) is the quickest way to get started. Both re-export everything from `osdlabel`.
 
 :::tip[Import rule]
-**Import every public type and value from the single umbrella package you're already using** (`@osdlabel/solid`, `@osdlabel/react`, or `osdlabel`). Commonly-needed types such as `ImageId`, `AnnotationId`, and `ImageSource` physically live in lower-level subpackages (`@osdlabel/viewer-api`, `@osdlabel/annotation`), so importing them from those paths only resolves when the subpackage is a **direct dependency** of your app. The umbrella re-exports them all — sticking to it avoids "cannot find module" errors and keeps your dependency list to one package. Reach for direct subpackage imports (below) only when you've added that subpackage as an explicit dependency for a custom UI layer.
+**Import every public type and value from the single umbrella package you're already using** (`@osdlabel/solid`, `@osdlabel/react`, or `osdlabel`). Commonly-needed types such as `ImageId`, `AnnotationId`, and `ImageSource` physically live in lower-level subpackages (`@osdlabel/viewer-api`, `@osdlabel/annotation`), so importing them from those paths only resolves when the subpackage is a **direct dependency** of your app. The umbrella re-exports them all — sticking to it avoids "cannot find module" errors and keeps your dependency list to one package. Reach for direct subpackage imports (below) only when you've added that subpackage as an explicit dependency for a custom UI layer. The one exception is code that runs without a browser: see [Without a DOM](#without-a-dom-tests-and-servers).
 :::
 
 ### 1. Framework package (recommended)
@@ -363,6 +364,46 @@ For advanced usage or building a custom UI layer, import from the granular packa
 ```ts
 
 ```
+
+## Without a DOM: tests and servers
+
+Importing `osdlabel`, `@osdlabel/react` or `@osdlabel/solid` loads OpenSeadragon, which reads `document` as it loads. In plain Node that throws `document is not defined`. For a unit test of your save or validation logic, or for server code, import from these instead:
+
+| Entry point                                      | Loads                                           | Has                                                                                                                                                                                                     |
+| ------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `osdlabel/core`                                  | no Fabric, no OpenSeadragon, no UI framework    | Types and ID factories, initial state, reducers, constraints, `serialize` / `serializeDocument` / `deserialize`, validation schemas, keyboard mapping, decoration providers, geometry math, mask codecs |
+| `@osdlabel/react/state`, `@osdlabel/solid/state` | the framework and Fabric, but not OpenSeadragon | `createActions`, `AnnotatorProvider`, `useAnnotator`, and React's reducers or Solid's store factories                                                                                                   |
+| `@osdlabel/react/hooks`, `@osdlabel/solid/hooks` | the same                                        | `useConstraints`, `useFullscreen`, `useKeyboard`                                                                                                                                                        |
+
+They hold the same functions and classes as the main entries, not copies. Your app can import `osdlabel` while its tests import `osdlabel/core`, and `error instanceof SerializationError` holds across the two. With a strict package manager such as pnpm, add `osdlabel` to your own dependencies to import from it.
+
+A test needs no jsdom and no mocks:
+
+```ts
+
+  applyAnnotationAction,
+  createInitialAnnotationState,
+  deserialize,
+  serializeDocument,
+} from 'osdlabel/core';
+
+test('a saved document loads again', () => {
+  const state = createInitialAnnotationState();
+  applyAnnotationAction(state, { type: 'ADD_ANNOTATION', payload: savedAnnotation });
+
+  const json = JSON.stringify(serializeDocument(state));
+
+  const { byImage } = deserialize(JSON.parse(json));
+  assert.ok(byImage[savedAnnotation.imageId]?.[savedAnnotation.id]);
+});
+```
+
+What to know before relying on it:
+
+- **`createAnnotationFromGeometry` is not in `osdlabel/core`**, because it builds a Fabric object. In a test, start from a document you saved earlier. Masks have no such limit: `createMaskAnnotation` is there.
+- **The components are not included.** `Annotator`, `ViewerCell`, `Toolbar` and the rest still need a browser, so mount them on the client only. [React & SSR](/osdlabel/guides/react-and-ssr/#server-side-rendering-nextjs-remix-) shows how. `AnnotatorProvider` with your own components below it does render on a server.
+- **In Node, `solid-js` resolves to its server build**, where nothing is reactive: `createConstraintStatus` computes once and does not follow later writes. Call `computeConstraintStatus` from `osdlabel/core` instead, or run the test with `node --conditions=browser` to get the build a browser uses.
+- **These entry points need TypeScript's `moduleResolution` set to `bundler`, `node16` or `nodenext`**, like every sub-path of these packages.
 
 ---
 
