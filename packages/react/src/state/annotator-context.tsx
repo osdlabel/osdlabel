@@ -428,14 +428,18 @@ export function AnnotatorProvider({
     [maxCells, maskStyle, maxCanvasPixels],
   );
 
-  // Fire onAnnotationsChange when annotations change (skip initial render)
-  const isFirstAnnotationRender = useRef(true);
+  // Fire onAnnotationsChange when annotations change. Compared with the last
+  // counter reported (at first, the one mounted with), not skipped by a
+  // first-render flag: StrictMode and a revealed `<Activity>` run effects again
+  // with nothing changed. Read from the store, not from this render: a child's
+  // mount effect may already have written, and the rendered state would then be
+  // reported after a newer one.
+  const reportedChangeCounterRef = useRef(annotationState.changeCounter);
   useEffect(() => {
-    if (isFirstAnnotationRender.current) {
-      isFirstAnnotationRender.current = false;
-      return;
-    }
-    onAnnotationsChange?.(getAllAnnotationsFlat(annotationState));
+    const latest = store.getSnapshot().annotationState;
+    if (latest.changeCounter === reportedChangeCounterRef.current) return;
+    reportedChangeCounterRef.current = latest.changeCounter;
+    onAnnotationsChange?.(getAllAnnotationsFlat(latest));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fire onConstraintChange when constraint status changes (skip initial render)
