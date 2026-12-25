@@ -1,5 +1,4 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { act } from 'react';
 import { createAnnotationId } from '@osdlabel/annotation';
 import { createImageId, type ImageId } from '@osdlabel/viewer-api';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
@@ -360,10 +359,9 @@ describe('Constraint Enforcement', () => {
   });
 
   describe('onConstraintChange', () => {
-    it('reports the status after mounting, then each change', async () => {
+    it('reports the status after mounting, then each change', () => {
       const onConstraintChange = vi.fn();
       const h = renderAnnotator({ onConstraintChange });
-      await act(async () => void (await Promise.resolve()));
       expect(onConstraintChange).toHaveBeenCalledTimes(1);
       onConstraintChange.mockClear();
 

@@ -1,5 +1,16 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, Activity, StrictMode, useEffect, useLayoutEffect, type ReactNode } from 'react';
+import {
+  act,
+  Activity,
+  Component,
+  StrictMode,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import {
   AnnotatorProvider,
   useAnnotator,
@@ -175,7 +186,7 @@ describe('onConstraintChange', () => {
   const DISABLED = { enabled: false, currentCount: 0, maxCount: null };
   /** What each call said of the rectangle tool. */
   const rectangles = (calls: readonly ConstraintStatus[]) => calls.map((s) => s.rectangle);
-  /** Lets the call a mount queues, and what children queue, run. */
+  /** Lets what children queue run. */
   const settle = () => act(async () => void (await Promise.resolve()));
 
   it.each(wraps)(
@@ -183,7 +194,6 @@ describe('onConstraintChange', () => {
     async (_name, wrap) => {
       const { calls, onConstraintChange } = recorder();
       mount(wrap(annotator(onConstraintChange, (a) => a.assignImageToCell(0, imageId))));
-      await settle();
       expect(rectangles(calls)).toEqual([ENABLED]);
 
       run((a) => a.addAnnotation(rect('a1')));
@@ -196,7 +206,6 @@ describe('onConstraintChange', () => {
     async (_name, wrap) => {
       const { calls, onConstraintChange } = recorder();
       mount(wrap(annotator(onConstraintChange)));
-      await settle();
       expect(rectangles(calls)).toEqual([DISABLED]);
       run((a) => a.assignImageToCell(0, imageId));
       expect(rectangles(calls)).toEqual([DISABLED, ENABLED]);
@@ -233,20 +242,16 @@ describe('onConstraintChange', () => {
   };
   const inMountEffect = (onConstraintChange: (status: ConstraintStatus) => void) =>
     tree({ onConstraintChange, onMount: setUp });
-  const inMicrotask = (onConstraintChange: (status: ConstraintStatus) => void) =>
-    tree({ onConstraintChange, onMount: (a) => queueMicrotask(() => setUp(a)) });
   it.each(
     wraps.flatMap(([name, wrap]) => [
       { name: `synchronously${name}`, wrap, host: inLayoutEffect },
       { name: `in a mount effect${name}`, wrap, host: inMountEffect },
-      { name: `a microtask later${name}`, wrap, host: inMicrotask },
     ]),
   )(
     'is called once for what a child sets up $name, then once per change',
     async ({ wrap, host }) => {
       const { calls, onConstraintChange } = recorder();
       mount(wrap(host(onConstraintChange)));
-      await settle();
       expect(rectangles(calls)).toEqual([ENABLED]);
 
       run((a) => a.addAnnotation(rect('a1')));
@@ -257,6 +262,70 @@ describe('onConstraintChange', () => {
       ]);
     },
   );
+
+  it.each(wraps)(
+    'is called at mount, then for what a child sets up a microtask later%s',
+    async (_name, wrap) => {
+      // Not waited for: the first call is part of the mounting.
+      const { calls, onConstraintChange } = recorder();
+      mount(wrap(tree({ onConstraintChange, onMount: (a) => queueMicrotask(() => setUp(a)) })));
+      expect(rectangles(calls)).toEqual([DISABLED]);
+      await settle();
+      expect(rectangles(calls)).toEqual([DISABLED, ENABLED]);
+    },
+  );
+
+  it.each(wraps)('is called by the time flushSync returns%s', async (_name, wrap) => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+    const { calls, onConstraintChange } = recorder();
+    const root = createRoot(document.createElement('div'));
+    flushSync(() =>
+      root.render(wrap(annotator(onConstraintChange, (a) => a.assignImageToCell(0, imageId)))),
+    );
+    expect(rectangles(calls)).toEqual([ENABLED]);
+    root.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('may set the state of the host, with no update left outside act', async () => {
+    const logged = vi.spyOn(console, 'error');
+    function Host() {
+      const [enabled, setEnabled] = useState<boolean>();
+      return (
+        <>
+          <output>{String(enabled)}</output>
+          {annotator(
+            (status) => setEnabled(status.rectangle.enabled),
+            (a) => a.assignImageToCell(0, imageId),
+          )}
+        </>
+      );
+    }
+    const m = mount(<Host />);
+    expect(m.container.querySelector('output')!.textContent).toBe('true');
+    await settle();
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
+  it('leaves an error the host throws at mount to its error boundary', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    class Boundary extends Component<{ readonly children: ReactNode }> {
+      override state = { message: '' };
+      static getDerivedStateFromError(error: Error) {
+        return { message: error.message };
+      }
+      override render() {
+        return this.state.message || this.props.children;
+      }
+    }
+    const throwing = () => {
+      throw new Error('host callback failed');
+    };
+    const m = mount(<Boundary>{annotator(throwing)}</Boundary>);
+    expect(m.container.textContent).toBe('host callback failed');
+    logged.mockRestore();
+  });
 
   it('is called again for what a child mounted later sets up', async () => {
     const { calls, onConstraintChange } = recorder();
@@ -287,11 +356,11 @@ describe('onConstraintChange', () => {
     expect(rectangles(calls)).toEqual([DISABLED]);
   });
 
-  it('is not called for an annotator removed before it has settled', async () => {
+  it('is called once for an annotator removed right after it mounted', async () => {
     const { calls, onConstraintChange } = recorder();
     mount(tree({ onConstraintChange, onMount: setUp })).unmount();
     await settle();
-    expect(calls).toEqual([]);
+    expect(rectangles(calls)).toEqual([ENABLED]);
   });
 
   describe('with an <Activity>', () => {
@@ -313,13 +382,12 @@ describe('onConstraintChange', () => {
       }
     });
 
-    it('is still called once when hidden before it has settled', async () => {
+    it('is called once when hidden right after it is first shown', async () => {
       const { calls, onConstraintChange } = recorder();
       const at = hosted(onConstraintChange);
       const m = mount(at('visible'));
       m.rerender(at('hidden'));
       await settle();
-      expect(calls).toEqual([]);
       m.rerender(at('visible'));
       await settle();
       expect(rectangles(calls)).toEqual([ENABLED]);

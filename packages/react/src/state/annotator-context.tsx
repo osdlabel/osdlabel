@@ -165,9 +165,10 @@ export interface AnnotatorProviderProps {
    * enabled or disabled, or its count or limit changes.
    *
    * The first call always comes, even if no tool is enabled yet, as with no
-   * image in the active cell. It is made in a microtask, so its status includes
-   * what children set up as they mount, or in a microtask they queue then. An
-   * annotator removed before that is not reported.
+   * image in the active cell. It is made in an effect of the mounting itself, so
+   * a synchronous render that flushes effects (`flushSync`, `act`) includes it,
+   * and its status has what children set up in their mount effects. What they set
+   * up later, a microtask after mounting for one, is a change of its own.
    *
    * A write that leaves the status as it was, such as moving an annotation, is
    * not reported; use `onAnnotationsChange` for that.
@@ -453,38 +454,26 @@ export function AnnotatorProvider({
 
   // Fire onConstraintChange once after mounting, then when the status changes.
   //
-  // The first call waits for a microtask, queued after any that children queue
-  // in their mount effects, which run before this one. So what they set up then
-  // is part of it, and not a second call. StrictMode's rehearsal and an
-  // `<Activity>` hidden at once cancel it; the next pass queues it again.
+  // The first call belongs to the render that `mounted` causes, by which time
+  // children's mount effects have run, so what they set up is part of it. Not
+  // in the first effect run, which StrictMode rehearses.
   //
   // Read from the store, whose status may be newer than the rendered one, and
   // compared by value: the status is a new object after every annotation or
   // context write, and effects run again when an `<Activity>` is revealed.
-  const onConstraintChangeRef = useRef(onConstraintChange);
-  onConstraintChangeRef.current = onConstraintChange;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const reportedConstraintStatusRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (reportedConstraintStatusRef.current !== undefined) return;
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      const status = store.getConstraintStatus();
-      reportedConstraintStatusRef.current = JSON.stringify(status);
-      onConstraintChangeRef.current?.(status);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [store]);
-  useEffect(() => {
-    if (reportedConstraintStatusRef.current === undefined) return;
+    if (!mounted) return;
     const status = store.getConstraintStatus();
     const next = JSON.stringify(status);
     if (next === reportedConstraintStatusRef.current) return;
     reportedConstraintStatusRef.current = next;
-    onConstraintChangeRef.current?.(status);
-  }, [constraintStatus, store]);
+    onConstraintChange?.(status);
+  }, [mounted, constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getAnnotationState = useCallback(() => store.getSnapshot().annotationState, [store]);
 

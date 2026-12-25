@@ -266,4 +266,4 @@ if (isToolEnabled('rectangle')) {
 />
 ```
 
-It is called once after the annotator has mounted, even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
+It is called once when the annotator has mounted (in Solid, a microtask later), even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
