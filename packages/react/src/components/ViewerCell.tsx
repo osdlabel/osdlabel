@@ -7,7 +7,7 @@ import { createFabricObjectFromRawData } from '@osdlabel/fabric-annotations';
 import type { OverlayMode } from '@osdlabel/fabric-osd';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
-import type { ImageSource } from '@osdlabel/viewer-api';
+import type { ImageId, ImageSource } from '@osdlabel/viewer-api';
 import {
   DEFAULT_VIEWER_OPTIONS,
   isSameTileSource,
@@ -18,6 +18,7 @@ import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import type { Annotation } from '@osdlabel/annotation';
 import type { OsdFields } from 'osdlabel';
+import { restoreSelection } from 'osdlabel/annotator-lifecycle';
 import {
   applyMaskSelectionStyle,
   desiredMaskTint,
@@ -60,6 +61,7 @@ export default function ViewerCell({
     reportAnnotationRenderError,
     brushOptions,
     store,
+    actions,
   } = useAnnotator();
   const containerRef = useRef<HTMLDivElement>(null);
   // Mirrored into a ref so the rebuild below can read the current style
@@ -177,8 +179,23 @@ export default function ViewerCell({
       : Object.values(currentImageAnns);
   }, [currentImageAnns, contextState.activeContextId, contextState.displayedContextIds]);
 
+  /**
+   * What the last rebuild ran for, and whether one since the selection was last
+   * restored was for another image, or for the cell turning active or inactive.
+   */
+  const builtForRef = useRef<{ imageId: ImageId | undefined; isActive: boolean } | undefined>(
+    undefined,
+  );
+  const mustRestoreSelectionRef = useRef(false);
+
   // Sync annotations to canvas
   useEffect(() => {
+    const builtFor = builtForRef.current;
+    if (builtFor?.imageId !== imageSource?.id || builtFor?.isActive !== isActive) {
+      mustRestoreSelectionRef.current = true;
+    }
+    builtForRef.current = { imageId: imageSource?.id, isActive };
+
     if (!overlay || !imageSource?.id) {
       // No image means nothing to reuse; without this the previous image's
       // rasters stayed in memory until the cell went away.
@@ -186,6 +203,7 @@ export default function ViewerCell({
       return;
     }
 
+    const imageId = imageSource.id;
     const activeContextId = contextState.activeContextId;
     const matching = visibleAnnotations;
     if (maxCanvasPixels !== builtUnderBudgetRef.current) {
@@ -255,6 +273,13 @@ export default function ViewerCell({
       if (objects.length > 0) {
         overlay.canvas.add(...objects);
       }
+      if (mustRestoreSelectionRef.current) {
+        mustRestoreSelectionRef.current = false;
+        const { uiState: ui, annotationState: latest } = store.getSnapshot();
+        const id = ui.selectedAnnotationId;
+        const isOnImage = id !== null && latest.byImage[imageId]?.[id] !== undefined;
+        restoreSelection(overlay.canvas, id, isOnImage, () => actions.setSelectedAnnotation(null));
+      }
       // The selection may have moved while the objects were being built — a
       // click landing mid-rebuild, say. The selection effect below found no
       // objects to style then, so re-apply against the current selection now
@@ -296,6 +321,7 @@ export default function ViewerCell({
     visibleAnnotations,
     reportAnnotationRenderError,
     store,
+    actions,
     maskObjects,
     tintState,
     maxCanvasPixels,

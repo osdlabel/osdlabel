@@ -17,7 +17,7 @@ import { createFabricObjectFromRawData } from '@osdlabel/fabric-annotations';
 import type { OverlayMode } from '@osdlabel/fabric-osd';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
-import type { ImageSource } from '@osdlabel/viewer-api';
+import type { ImageId, ImageSource } from '@osdlabel/viewer-api';
 import {
   DEFAULT_VIEWER_OPTIONS,
   isSameTileSource,
@@ -42,6 +42,7 @@ import {
   settleAnnotationObjects,
   swapMaskTints,
 } from 'osdlabel';
+import { restoreSelection } from 'osdlabel/annotator-lifecycle';
 import { shallowEqual } from '../state/shallow-equal.js';
 export interface ViewerCellProps {
   readonly imageSource: ImageSource | undefined;
@@ -63,6 +64,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
     renderDomDecoration,
     reportAnnotationRenderError,
     brushOptions,
+    actions,
   } = useAnnotator();
   // Value-compared: the provider's getters track the host's whole
   // `brushOptions` expression, so a new object with only a new callback or an
@@ -183,14 +185,25 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
   /** The display budget the cached masks were drawn under; a change clears them. */
   let builtUnderBudget: number | undefined;
 
+  /**
+   * What the last rebuild ran for, and whether one since the selection was last
+   * restored was for another image, or for the cell turning active or inactive.
+   */
+  let builtFor: { readonly imageId: ImageId | undefined; readonly isActive: boolean } | undefined;
+  let mustRestoreSelection = false;
+
   // Sync annotations from state to canvas (full clear-and-reload)
   createEffect(() => {
     const ov = overlay();
     const imageId = props.imageSource?.id;
     const activeContextId = contextState.activeContextId;
     // Track this as reactive dependencies so the effect re-runs
-    void props.isActive;
+    const isActive = props.isActive;
     void contextState.displayedContextIds;
+    if (builtFor?.imageId !== imageId || builtFor?.isActive !== isActive) {
+      mustRestoreSelection = true;
+    }
+    builtFor = { imageId, isActive };
 
     if (!ov || !imageId) {
       // No image means nothing to reuse; without this the previous image's
@@ -272,6 +285,14 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       for (const obj of objects) ov.applyModeToObject(obj, obj._readOnly === true);
       if (objects.length > 0) {
         ov.canvas.add(...objects);
+      }
+      if (mustRestoreSelection) {
+        mustRestoreSelection = false;
+        untrack(() => {
+          const id = uiState.selectedAnnotationId;
+          const isOnImage = id !== null && annotationState.byImage[imageId]?.[id] !== undefined;
+          restoreSelection(ov.canvas, id, isOnImage, () => actions.setSelectedAnnotation(null));
+        });
       }
       // The selection may have moved while the objects were being built: the
       // build is asynchronous, and a click, a key or a brush commit (which

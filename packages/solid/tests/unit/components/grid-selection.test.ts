@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createComponent, untrack } from 'solid-js';
+import { batch, createComponent, untrack } from 'solid-js';
 import { render } from 'solid-js/web';
 import { createAnnotationId } from '@osdlabel/annotation';
-import { createAnnotationContextId } from '@osdlabel/annotation-context';
+import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { initFabricModule } from '@osdlabel/fabric-annotations';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationFromGeometry } from 'osdlabel';
@@ -11,10 +11,12 @@ import GridView from '../../../src/components/GridView.js';
 import { openViewers } from './stub-viewer.js';
 
 /**
- * What a change of the grid does to the selection: it is dropped once no cell
- * shows its image any more, and kept while one does. A real Fabric canvas and
- * the real provider, grid, cells and tools, since what each binding did here
- * came from the order its effects ran in. Mirrored for React in
+ * A change of the grid keeps the selection, whatever it does to the cell that
+ * showed the annotation; the delete keys leave the annotation alone while no
+ * cell shows it, and it is selected on the canvas again once one does. A real
+ * Fabric canvas and the real provider, grid, cells and tools. Run for both
+ * orders in which the state and the cells can be set up, since they decide the
+ * order Solid runs the cells' effects in. Mirrored for React in
  * `packages/react/tests/unit/components/grid-selection.test.tsx`.
  */
 vi.mock('openseadragon', async () => (await import('./stub-viewer.js')).mockOpenSeadragon());
@@ -34,29 +36,44 @@ const images = [
   { id: image2, tileSource: 'y.png' },
 ];
 const context = createAnnotationContextId('ctx-a');
+const otherContext = createAnnotationContextId('ctx-b');
 const a1 = createAnnotationId('a1');
-const annotation = createAnnotationFromGeometry(
-  { type: 'rectangle', origin: { x: 100, y: 100 }, width: 40, height: 40, rotation: 0 },
-  { id: a1, imageId: image1, contextId: context, toolType: 'rectangle' },
-);
-const contexts = [
-  {
-    id: context,
-    label: 'A',
-    tools: [{ type: 'rectangle' }, { type: 'segmentationBrush' }] as const,
-  },
-];
+const a2 = createAnnotationId('a2');
+const rect = (id: typeof a1) =>
+  createAnnotationFromGeometry(
+    { type: 'rectangle', origin: { x: 100, y: 100 }, width: 40, height: 40, rotation: 0 },
+    { id, imageId: image1, contextId: context, toolType: 'rectangle' },
+  );
+const contexts: AnnotationContext[] = [context, otherContext].map((id) => ({
+  id,
+  label: id,
+  tools: [{ type: 'rectangle' }, { type: 'segmentationBrush' }],
+}));
 
 let current: ReturnType<typeof useAnnotator> | undefined;
 let dispose: (() => void) | undefined;
 type Actions = ReturnType<typeof useAnnotator>['actions'];
 const run = (fn: (actions: Actions) => void): void => fn(current!.actions);
+const runInBatch = (fn: (actions: Actions) => void): void => batch(() => run(fn));
 const selected = () => current!.uiState.selectedAnnotationId;
 const stored = (imageId: typeof image1) =>
   Object.values(current!.annotationState.byImage[imageId] ?? {});
 
 /** Mounts a grid of `columns` cells showing `shown`, with the rectangle on image 1. */
-async function mountGrid(columns: number, shown: readonly (typeof image1)[]): Promise<void> {
+async function mountGrid(
+  columns: number,
+  shown: readonly (typeof image1)[],
+  order: 'before' | 'after',
+): Promise<void> {
+  const setUp = () =>
+    run((a) => {
+      a.addAnnotation(rect(a1));
+      a.setContexts(contexts);
+      a.setActiveContext(context);
+      a.setGridDimensions(columns, 1);
+      shown.forEach((imageId, cell) => a.assignImageToCell(cell, imageId));
+      a.setActiveTool('select');
+    });
   const container = document.createElement('div');
   document.body.append(container);
   const unmount = render(
@@ -68,16 +85,7 @@ async function mountGrid(columns: number, shown: readonly (typeof image1)[]): Pr
           return untrack(() => {
             const ctx = useAnnotator();
             current = ctx;
-            // Before the cells mount: with this order of effects, the canvas was
-            // cleared while the old tool still listened, which dropped the selection.
-            run((a) => {
-              a.addAnnotation(annotation);
-              a.setContexts(contexts.map((c) => ({ ...c, tools: [...c.tools] })));
-              a.setActiveContext(context);
-              a.setGridDimensions(columns, 1);
-              shown.forEach((imageId, cell) => a.assignImageToCell(cell, imageId));
-              a.setActiveTool('select');
-            });
+            if (order === 'before') setUp();
             return createComponent(GridView, {
               get columns() {
                 return ctx.uiState.gridColumns;
@@ -96,12 +104,16 @@ async function mountGrid(columns: number, shown: readonly (typeof image1)[]): Pr
     unmount();
     container.remove();
   };
+  if (order === 'after') setUp();
   openViewers();
   await settled();
 }
 
 interface TestOverlay {
-  readonly canvas: { getObjects(): unknown[]; readonly upperCanvasEl: HTMLCanvasElement };
+  readonly canvas: {
+    getActiveObject(): { readonly id?: string } | undefined;
+    readonly upperCanvasEl: HTMLCanvasElement;
+  };
 }
 /** The overlay of a cell, as `testMode` publishes it. */
 function overlayOf(cell: number): TestOverlay {
@@ -127,98 +139,209 @@ function fire(cell: number, type: 'pointerdown' | 'pointermove' | 'pointerup', x
   );
 }
 
+/** The annotation a cell's canvas marks as selected. */
+const onCanvas = (cell: number) => overlayOf(cell).canvas.getActiveObject()?.id;
+
+const press = (key: string): void =>
+  void window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const open = openViewers;
+
 function selectByClick(cell: number): void {
   fire(cell, 'pointerdown', 120);
   fire(cell, 'pointerup', 120);
   expect(selected()).toBe(a1);
 }
 
-describe('the selection when the grid changes', () => {
-  beforeEach(() => {
-    current = undefined;
-  });
-  afterEach(() => {
-    dispose?.();
-    dispose = undefined;
-  });
-
-  it('is dropped when the only cell showing its image gets another, and stays so on return', async () => {
-    await mountGrid(1, [image1]);
-    selectByClick(0);
-    run((a) => a.assignImageToCell(0, image2));
-    expect(selected()).toBeNull();
-    await settled();
-    run((a) => a.assignImageToCell(0, image1));
-    await settled();
-    expect(selected()).toBeNull();
-  });
-
-  it('is dropped when that cell is emptied', async () => {
-    await mountGrid(1, [image1]);
-    selectByClick(0);
-    run((a) => a.unassignImageFromCell(0));
-    expect(selected()).toBeNull();
-  });
-
-  it('is dropped when the grid shrinks past that cell', async () => {
-    await mountGrid(2, [image2, image1]);
-    run((a) => a.setActiveCell(1));
-    await settled();
-    selectByClick(1);
-    run((a) => a.setGridDimensions(1, 1));
-    expect(selected()).toBeNull();
-  });
-
-  it.each<[string, (a: Actions) => void]>([
-    ['its cell gets another image', (a) => a.assignImageToCell(1, image2)],
-    ['its cell is emptied', (a) => a.unassignImageFromCell(1)],
-    ['the grid shrinks past its cell', (a) => a.setGridDimensions(1, 1)],
-  ])('is kept while another cell shows its image: %s', async (_name, change) => {
-    await mountGrid(2, [image1, image1]);
-    run((a) => a.setActiveCell(1));
-    await settled();
-    selectByClick(1);
-    run(change);
-    expect(selected()).toBe(a1);
-    await settled();
-    expect(selected()).toBe(a1);
-  });
-
-  it('is kept when set by a host and its image is still shown', async () => {
-    await mountGrid(2, [image1, image2]);
-    run((a) => {
-      a.setActiveTool(null);
-      a.setSelectedAnnotation(a1);
-      a.assignImageToCell(1, image1);
+describe.each(['before', 'after'] as const)(
+  'the selection when the grid changes, set up %s the cells mount',
+  (order) => {
+    beforeEach(() => {
+      current = undefined;
     });
-    expect(selected()).toBe(a1);
-    run((a) => {
-      a.assignImageToCell(1, image2);
-      a.assignImageToCell(0, image2);
+    afterEach(() => {
+      dispose?.();
+      dispose = undefined;
     });
-    expect(selected()).toBeNull();
-  });
 
-  it('is kept when a host selects before it shows the image', async () => {
-    await mountGrid(1, [image2]);
-    run((a) => {
-      a.setActiveTool(null);
-      a.setSelectedAnnotation(a1);
-      a.setGridDimensions(2, 1);
-      a.assignImageToCell(1, image1);
+    const mount = (columns: number, shown: readonly (typeof image1)[]) =>
+      mountGrid(columns, shown, order);
+
+    it('is kept while its only cell shows another image, and is on the canvas again after', async () => {
+      await mount(1, [image1]);
+      selectByClick(0);
+      run((a) => a.assignImageToCell(0, image2));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBeUndefined();
+
+      // Nothing shows the annotation, so the keys leave it, and the selection, alone.
+      press('Delete');
+      press('Backspace');
+      expect(stored(image1)).toHaveLength(1);
+      expect(selected()).toBe(a1);
+
+      run((a) => a.assignImageToCell(0, image1));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBe(a1);
+      press('Delete');
+      expect(stored(image1)).toEqual([]);
+      expect(selected()).toBeNull();
     });
-    expect(selected()).toBe(a1);
-  });
 
-  it('does not come back with the stroke a change of image commits', async () => {
-    await mountGrid(1, [image1]);
-    run((a) => a.setActiveTool('segmentationBrush'));
-    await settled();
-    fire(0, 'pointerdown', 300);
-    fire(0, 'pointermove', 340);
-    run((a) => a.assignImageToCell(0, image2));
-    await settled();
-    expect(stored(image1).map((a) => a.geometry.type)).toEqual(['rectangle', 'mask']);
-    expect(selected()).toBeNull();
-  });
-});
+    it('is on the canvas again when the image comes back at once', async () => {
+      await mount(1, [image1]);
+      selectByClick(0);
+      run((a) => {
+        a.assignImageToCell(0, image2);
+        a.assignImageToCell(0, image1);
+      });
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBe(a1);
+    });
+
+    it('is kept, out of reach of Delete, while its cell is empty', async () => {
+      await mount(1, [image1]);
+      selectByClick(0);
+      run((a) => a.unassignImageFromCell(0));
+      await settled();
+      press('Delete');
+      expect(selected()).toBe(a1);
+      expect(stored(image1)).toHaveLength(1);
+      run((a) => a.assignImageToCell(0, image1));
+      open();
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBe(a1);
+    });
+
+    it('is kept, out of reach of Delete, while the grid is too small to show it', async () => {
+      await mount(2, [image2, image1]);
+      run((a) => a.setActiveCell(1));
+      await settled();
+      selectByClick(1);
+      run((a) => a.setGridDimensions(1, 1));
+      await settled();
+      press('Delete');
+      expect(selected()).toBe(a1);
+      expect(stored(image1)).toHaveLength(1);
+      run((a) => a.setGridDimensions(2, 1));
+      open();
+      await settled();
+      expect(onCanvas(1)).toBeUndefined();
+      run((a) => a.setActiveCell(1));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(1)).toBe(a1);
+    });
+
+    it('is kept when two cells swap their images', async () => {
+      await mount(2, [image1, image2]);
+      selectByClick(0);
+      run((a) => a.assignImageToCell(0, image2));
+      run((a) => a.assignImageToCell(1, image1));
+      await settled();
+      expect(selected()).toBe(a1);
+      // The other cell is not the active one, so its canvas marks nothing yet.
+      expect(onCanvas(1)).toBeUndefined();
+      run((a) => a.setActiveCell(1));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(1)).toBe(a1);
+    });
+
+    it('is kept when two cells swap their images in one batch', async () => {
+      await mount(2, [image1, image2]);
+      selectByClick(0);
+      runInBatch((a) => {
+        a.assignImageToCell(0, image2);
+        a.assignImageToCell(1, image1);
+        a.setActiveCell(1);
+      });
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(1)).toBe(a1);
+    });
+
+    it('is kept when its cell is maximised', async () => {
+      await mount(2, [image2, image1]);
+      run((a) => a.setActiveCell(1));
+      await settled();
+      selectByClick(1);
+      run((a) => a.setGridDimensions(1, 1));
+      run((a) => a.assignImageToCell(0, image1));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBe(a1);
+    });
+
+    it.each<[string, (a: Actions) => void]>([
+      ['its cell gets another image', (a) => a.assignImageToCell(1, image2)],
+      ['its cell is emptied', (a) => a.unassignImageFromCell(1)],
+      ['the grid shrinks past its cell', (a) => a.setGridDimensions(1, 1)],
+      ['another cell turns active', (a) => a.setActiveCell(0)],
+    ])('is kept while another cell shows its image: %s', async (_name, change) => {
+      await mount(2, [image1, image1]);
+      run((a) => a.setActiveCell(1));
+      await settled();
+      selectByClick(1);
+      run(change);
+      expect(selected()).toBe(a1);
+      run((a) => a.setActiveCell(0));
+      await settled();
+      expect(selected()).toBe(a1);
+      expect(onCanvas(0)).toBe(a1);
+    });
+
+    it.each<[string, (typeof context)[]]>([
+      ['read-only', [context, otherContext]],
+      ['hidden', []],
+    ])('is cleared when its image comes back with it %s', async (_name, displayed) => {
+      await mount(1, [image1]);
+      selectByClick(0);
+      run((a) => a.assignImageToCell(0, image2));
+      run((a) => {
+        a.setDisplayedContexts(displayed);
+        a.setActiveContext(otherContext);
+      });
+      await settled();
+      expect(selected()).toBe(a1);
+      run((a) => a.assignImageToCell(0, image1));
+      await settled();
+      expect(selected()).toBeNull();
+      expect(onCanvas(0)).toBeUndefined();
+    });
+
+    it('follows a selection the host makes before the objects are back', async () => {
+      await mount(1, [image1]);
+      selectByClick(0);
+      run((a) => a.addAnnotation(rect(a2)));
+      await settled();
+      run((a) => a.setSelectedAnnotation(a1));
+      run((a) => a.assignImageToCell(0, image2));
+      run((a) => {
+        a.assignImageToCell(0, image1);
+        a.setSelectedAnnotation(a2);
+      });
+      await settled();
+      expect(selected()).toBe(a2);
+      expect(onCanvas(0)).toBe(a2);
+    });
+
+    it('is the mask of a stroke that a change of image commits', async () => {
+      await mount(1, [image1]);
+      run((a) => a.setActiveTool('segmentationBrush'));
+      await settled();
+      fire(0, 'pointerdown', 300);
+      fire(0, 'pointermove', 340);
+      run((a) => a.assignImageToCell(0, image2));
+      await settled();
+      const [, mask] = stored(image1);
+      expect(mask?.geometry.type).toBe('mask');
+      expect(selected()).toBe(mask!.id);
+      press('Delete');
+      expect(stored(image1)).toHaveLength(2);
+    });
+  },
+);

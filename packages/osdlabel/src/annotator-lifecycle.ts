@@ -1,6 +1,9 @@
+import type { Canvas } from 'fabric';
+import type { AnnotationId } from '@osdlabel/annotation';
 import type { AnnotationTool } from '@osdlabel/fabric-annotations';
-import type { AnnotationState, UIState } from '@osdlabel/viewer-api';
-import { getGridCellCount } from './cell-assignment.js';
+import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
+import { getCellAssignmentState } from './cell-assignment.js';
+import type { KeyboardMappingState } from './keyboard.js';
 import type { OsdFields } from './types.js';
 
 /**
@@ -80,28 +83,65 @@ export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle):
 }
 
 /**
- * Whether a cell of the current grid shows the image the selected annotation
- * is on. The bindings compare it before and after a change of the grid, and
- * drop a selection that is shown no longer: nothing on screen marks it, yet
- * Delete would remove it once its image is back. Compared, not just checked
- * afterwards, so that a host may select first and show the image next.
+ * What the keyboard mapper needs to know about the selected annotation, so that
+ * Delete leaves alone one the user cannot edit (another context's) or cannot
+ * see (no cell shows its image). Nothing for one that is not in the state.
  */
-export function isSelectionShown(
-  ui: Partial<
-    Pick<UIState, 'selectedAnnotationId' | 'gridAssignments' | 'gridColumns' | 'gridRows'>
-  >,
+export function describeSelection(
+  ui: UIState,
   annotationState: AnnotationState<OsdFields>,
-): boolean {
-  const { selectedAnnotationId: id, gridAssignments, gridColumns, gridRows } = ui;
-  if (id == null || !gridAssignments || gridColumns === undefined || gridRows === undefined) {
-    return false;
+): Pick<KeyboardMappingState, 'selectedAnnotationContextId' | 'isSelectedAnnotationShown'> {
+  const id = ui.selectedAnnotationId;
+  if (id === null) return {};
+  const { byImage } = annotationState;
+  const holds = (imageId: ImageId | undefined) =>
+    imageId !== undefined &&
+    Object.hasOwn(byImage, imageId) &&
+    Object.hasOwn(byImage[imageId]!, id);
+  const activeImageId = ui.gridAssignments[ui.activeCellIndex];
+  // The one Delete would remove.
+  if (activeImageId !== undefined && holds(activeImageId)) {
+    return {
+      selectedAnnotationContextId: byImage[activeImageId]![id]!.contextId,
+      isSelectedAnnotationShown: true,
+    };
   }
-  const cellCount = getGridCellCount({ gridColumns, gridRows });
-  for (let cell = 0; cell < cellCount; cell += 1) {
-    const imageId = gridAssignments[cell];
-    if (imageId !== undefined && annotationState.byImage[imageId]?.[id]) return true;
+  const imageIds = (Object.keys(byImage) as ImageId[]).filter(holds);
+  if (imageIds.length === 0) return {};
+  return {
+    isSelectedAnnotationShown: imageIds.some(
+      (imageId) => getCellAssignmentState(ui, imageId) !== 'none',
+    ),
+  };
+}
+
+/**
+ * Makes a cell's canvas and the selection in the state name the same annotation
+ * once the cell has built the objects of an image it was given, or of the one
+ * it shows when it becomes the active cell. The selection outlives both, but
+ * the Fabric object that was selected does not.
+ *
+ * The annotation is selected on the canvas again; or, if it cannot be (it has
+ * come back read-only, or not at all), the selection is cleared, as it is when
+ * that happens to a selected annotation in place. Does nothing unless the
+ * select tool is active on this canvas, as only that marks a selection there.
+ *
+ * @param isOnImage Whether the selected annotation is on the cell's image.
+ */
+export function restoreSelection(
+  canvas: Canvas,
+  selectedId: AnnotationId | null,
+  isOnImage: boolean,
+  clear: () => void,
+): void {
+  if (!canvas.selection || selectedId === null || !isOnImage || canvas.getActiveObject()) return;
+  const object = canvas.getObjects().find((o) => o.id === selectedId);
+  if (object?.selectable) {
+    canvas.setActiveObject(object);
+    canvas.requestRenderAll();
+  } else {
+    clear();
   }
-  return false;
 }
 
 function attempt(run: () => void, onError: (error: unknown) => void): void {

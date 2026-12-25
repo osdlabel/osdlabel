@@ -28,6 +28,8 @@ export default defineConfig({
     globals: true,
     include: [
       'tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts',
+      // Rests on the order the cells' effects and cleanups run in.
+      'tests/unit/components/grid-selection.test.ts',
       // Rests on the provider's effects running after its children's.
       'tests/unit/state/host-callbacks.test.ts',
     ],

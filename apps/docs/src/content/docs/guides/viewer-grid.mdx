@@ -76,6 +76,13 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 
 **Shrinking the grid moves the active cell and does not move it back.** If cell 3 is active on a 2x2 and the grid shrinks to 1x1, the active cell becomes 0 — and growing back to 2x2 leaves it at 0. This is worth knowing because the _assignments_ of pruned cells behave the opposite way: they are kept, so a shrink/expand round trip restores the images those cells were showing while the selection stays where the shrink put it. Reaching for `-` then `=` therefore costs the user their cell selection but not their layout.
 
+## The selection
+
+There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid.
+
+- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
+- Once the active cell shows its image again with the select tool on, it is selected on the canvas again. If it cannot be, because its context is no longer the active one, the selection is cleared.
+
 ## Filmstrip
 
 The `Filmstrip` component shows thumbnails of all available images and allows drag-to-assign interaction:

@@ -476,9 +476,9 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
       // changes.
       //
       // `selectedAnnotationId` is deliberately left alone: it is global, so
-      // another cell may still show the image whose annotation is selected.
-      // The bindings' actions, which see the annotations too, drop it once no
-      // cell does (`isSelectionShown`).
+      // another cell may still show the image whose annotation is selected,
+      // and the one destructive reader (Delete) is already gated on
+      // `activeImageId`.
       const cellIndex = toCellIndex(action.payload.cellIndex);
       if (cellIndex === undefined) break;
       delete draft.gridAssignments[cellIndex];

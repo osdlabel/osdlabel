@@ -10,7 +10,6 @@ import {
   createAnnotationTool,
   createDragVectorControl,
   enableObjectModifiedCommits,
-  getCellAssignmentState,
   getScenePointFromEvent,
   getToneValue,
   processToolAddAnnotation,
@@ -158,12 +157,6 @@ export function useAnnotationTool(
       return;
     }
 
-    // Whether a grid cell shows this tool's image. A host with a layout of its
-    // own may assign no cells, so what matters below is the change.
-    const isImageShown = () =>
-      getCellAssignmentState(store.getSnapshot().uiState, imageId) !== 'none';
-    const wasImageShown = isImageShown();
-
     const tool: AnnotationTool | null = createAnnotationTool(uiState.activeTool, {
       vertexEdit: vertexEditConfig,
       vertexMarkers: vertexMarkerOptions,
@@ -202,10 +195,7 @@ export function useAnnotationTool(
                 updateAnnotation: (id, imageIdArg, patch) =>
                   actions.updateAnnotation(id, imageIdArg, patch),
                 deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-                // A stroke committed because its image left the grid is not
-                // selected: nothing would show it.
-                setSelectedAnnotation: (id) =>
-                  actions.setSelectedAnnotation(wasImageShown && !isImageShown() ? null : id),
+                setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
                 adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
                 onCapacityExceeded: (error) => brushOptionsRef.current.onCapacityExceeded?.(error),
                 seedMaskObject: (seed) => seedRef.current?.(seed),

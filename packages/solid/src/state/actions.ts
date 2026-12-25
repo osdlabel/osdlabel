@@ -31,7 +31,6 @@ import {
   nextBrushRadius,
   getGridCellCount,
 } from 'osdlabel';
-import { isSelectionShown } from 'osdlabel/annotator-lifecycle';
 import { annotationOptions } from './store-raw.js';
 
 export function createActions(
@@ -168,18 +167,6 @@ export function createActions(
   }
 
   /**
-   * Runs a write that changes which images the grid shows, and drops the
-   * selection if it takes the last cell showing the selected annotation's
-   * image away.
-   */
-  function changeGrid(write: () => void): void {
-    const isShown = () => untrack(() => isSelectionShown(uiState, annotationState));
-    const wasShown = isShown();
-    write();
-    if (wasShown && !isShown()) setSelectedAnnotation(null);
-  }
-
-  /**
    * Shows `imageId` in a cell. A cell given a different image starts at the
    * provider's `getInitialCellTransform(imageId)` (merged over
    * `DEFAULT_CELL_TRANSFORM`), or at the default without it, in the same store
@@ -187,24 +174,20 @@ export function createActions(
    */
   function assignImageToCell(cellIndex: number, imageId: ImageId): void {
     const transform = initialTransformFor(imageId);
-    changeGrid(() =>
-      setUIState(
-        produce((draft) =>
-          applyUIAction(draft, {
-            type: 'ASSIGN_IMAGE_TO_CELL',
-            payload: { cellIndex, imageId, transform },
-          }),
-        ),
+    setUIState(
+      produce((draft) =>
+        applyUIAction(draft, {
+          type: 'ASSIGN_IMAGE_TO_CELL',
+          payload: { cellIndex, imageId, transform },
+        }),
       ),
     );
   }
 
   function unassignImageFromCell(cellIndex: number): void {
-    changeGrid(() =>
-      setUIState(
-        produce((draft) =>
-          applyUIAction(draft, { type: 'UNASSIGN_IMAGE_FROM_CELL', payload: { cellIndex } }),
-        ),
+    setUIState(
+      produce((draft) =>
+        applyUIAction(draft, { type: 'UNASSIGN_IMAGE_FROM_CELL', payload: { cellIndex } }),
       ),
     );
   }
@@ -217,14 +200,12 @@ export function createActions(
    */
   function setGridDimensions(columns: number, rows: number): void {
     const initialTransforms = untrack(() => restoredCellTransforms());
-    changeGrid(() =>
-      setUIState(
-        produce((draft) =>
-          applyUIAction(draft, {
-            type: 'SET_GRID_DIMENSIONS',
-            payload: { columns, rows, initialTransforms },
-          }),
-        ),
+    setUIState(
+      produce((draft) =>
+        applyUIAction(draft, {
+          type: 'SET_GRID_DIMENSIONS',
+          payload: { columns, rows, initialTransforms },
+        }),
       ),
     );
   }

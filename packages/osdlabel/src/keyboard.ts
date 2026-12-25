@@ -76,6 +76,11 @@ export interface KeyboardMappingState {
    * annotations may be changed. Omit it to delete whatever is selected.
    */
   readonly selectedAnnotationContextId?: AnnotationContextId | undefined;
+  /**
+   * Whether a cell shows the image the selected annotation is on. The delete
+   * shortcuts do nothing when it is `false`. Omit it if that is not known.
+   */
+  readonly isSelectedAnnotationShown?: boolean | undefined;
   readonly activeImageId: ImageId | undefined;
   /**
    * Annotation contexts in configured order — the ring the context-cycling
@@ -205,7 +210,8 @@ export function mapKeyEventToActions(
     const readOnly =
       state.selectedAnnotationContextId !== undefined &&
       state.selectedAnnotationContextId !== state.activeContextId;
-    if (state.selectedAnnotationId && state.activeImageId && !readOnly) {
+    const hidden = state.isSelectedAnnotationShown === false;
+    if (state.selectedAnnotationId && state.activeImageId && !readOnly && !hidden) {
       actions.push({
         type: 'DELETE_ANNOTATION',
         payload: { id: state.selectedAnnotationId, imageId: state.activeImageId },

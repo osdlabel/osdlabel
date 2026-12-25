@@ -29,7 +29,6 @@ import {
   getGridCellCount,
   DEFAULT_BRUSH_RADIUS,
 } from 'osdlabel';
-import { isSelectionShown } from 'osdlabel/annotator-lifecycle';
 
 export function createActions(
   dispatchAnnotation: Dispatch<AnnotationAction>,
@@ -42,8 +41,7 @@ export function createActions(
    * it to the default; without `gridAssignments`, `gridColumns` and `gridRows`,
    * a resize passes no initial transforms for the cells it restores; without
    * `brushRadius`, the brush resize shortcuts step from `DEFAULT_BRUSH_RADIUS`;
-   * without `selectedAnnotationId`, a load or a change of the grid leaves the
-   * selection as it is.
+   * without `selectedAnnotationId`, a load leaves the selection as it is.
    */
   getUIState: () => Pick<UIState, 'activeCellIndex'> &
     Partial<
@@ -136,18 +134,6 @@ export function createActions(
   }
 
   /**
-   * Runs a write that changes which images the grid shows, and drops the
-   * selection if it takes the last cell showing the selected annotation's
-   * image away.
-   */
-  function changeGrid(write: () => void): void {
-    const isShown = () => isSelectionShown(getUIState(), getAnnotationState());
-    const wasShown = isShown();
-    write();
-    if (wasShown && !isShown()) setSelectedAnnotation(null);
-  }
-
-  /**
    * Shows `imageId` in a cell. A cell given a different image starts at the
    * provider's `getInitialCellTransform(imageId)` (merged over
    * `DEFAULT_CELL_TRANSFORM`), or at the default without it, in the same store
@@ -155,13 +141,11 @@ export function createActions(
    */
   function assignImageToCell(cellIndex: number, imageId: ImageId): void {
     const transform = getInitialCellTransform(imageId);
-    changeGrid(() =>
-      dispatchUI({ type: 'ASSIGN_IMAGE_TO_CELL', payload: { cellIndex, imageId, transform } }),
-    );
+    dispatchUI({ type: 'ASSIGN_IMAGE_TO_CELL', payload: { cellIndex, imageId, transform } });
   }
 
   function unassignImageFromCell(cellIndex: number): void {
-    changeGrid(() => dispatchUI({ type: 'UNASSIGN_IMAGE_FROM_CELL', payload: { cellIndex } }));
+    dispatchUI({ type: 'UNASSIGN_IMAGE_FROM_CELL', payload: { cellIndex } });
   }
 
   /**
@@ -172,9 +156,7 @@ export function createActions(
    */
   function setGridDimensions(columns: number, rows: number): void {
     const initialTransforms = restoredCellTransforms();
-    changeGrid(() =>
-      dispatchUI({ type: 'SET_GRID_DIMENSIONS', payload: { columns, rows, initialTransforms } }),
-    );
+    dispatchUI({ type: 'SET_GRID_DIMENSIONS', payload: { columns, rows, initialTransforms } });
   }
 
   /**
