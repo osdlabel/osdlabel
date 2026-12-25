@@ -872,7 +872,8 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid.
 
 - While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
-- Once the active cell shows its image again with the select tool on, it is selected on the canvas again. If it cannot be, because its context is no longer the active one, the selection is cleared.
+- Once the active cell shows its image again with the select tool on, it is selected on the canvas again; so it is when you go back to the select tool from another one.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
 
 ## Filmstrip
 
@@ -1253,7 +1254,7 @@ if (isToolEnabled('rectangle')) {
 />
 ```
 
-It is called once after the annotator has mounted, even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
+It is called once when the annotator has mounted (in Solid, a microtask later), even if no tool is enabled yet, so you can initialise from it. After that it is called only when a tool becomes enabled or disabled, or its count or limit changes. It is not a signal that an annotation changed: use [`onAnnotationsChange`](/osdlabel/guides/serialization/#listening-to-changes) for that.
 
 ---
 
@@ -1501,7 +1502,7 @@ actions.loadAnnotations(byImage);
 save(serialize(annotationState)); // not `byImage`: it has none of the edits
 ```
 
-Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again.
+Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again. Loading a document equal to the current annotations redraws nothing.
 
 ```tsx
 actions.loadAnnotations({
