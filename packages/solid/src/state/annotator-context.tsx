@@ -145,7 +145,14 @@ export interface AnnotatorProviderProps {
    * `actions.loadAnnotations` before reassigning images.
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
-  /** Called when constraint status changes (after initial mount) */
+  /**
+   * Called when the constraint status changes: a tool becomes enabled or
+   * disabled, or its count or limit changes. Not called at mount, neither for
+   * the initial status nor for what is set up while mounting (`<Annotator>`'s
+   * `contexts`, or a child's own setup as it mounts), nor by a write that
+   * leaves the status as it was. Read `useAnnotator().constraintStatus()` for the
+   * status to start from.
+   */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
   /**
@@ -387,19 +394,6 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     ),
   );
 
-  // Fire onConstraintChange when constraint status changes (defer: skip initial mount)
-  createEffect(
-    on(
-      constraintStatus,
-      (status) => {
-        if (props.onConstraintChange) {
-          props.onConstraintChange(status);
-        }
-      },
-      { defer: true },
-    ),
-  );
-
   const value: AnnotatorContextValue = {
     annotationState,
     uiState,
@@ -446,6 +440,23 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       </LifecycleContext.Provider>
     </AnnotatorContext.Provider>
   );
+
+  // Fire onConstraintChange when the constraint status changes. Created after
+  // the children, so its first run, which only takes the baseline, comes after
+  // their `onMount`s: what they set up while mounting is not a change, as in
+  // React. Compared by value, since the memo gives a new object after every
+  // annotation or context write.
+  let reportedConstraintStatus: string | undefined;
+  createEffect(
+    on(constraintStatus, (status) => {
+      const reported = reportedConstraintStatus;
+      const next = JSON.stringify(status);
+      reportedConstraintStatus = next;
+      if (reported === undefined || reported === next) return;
+      props.onConstraintChange?.(status);
+    }),
+  );
+
   // The second marker; see the top.
   createRenderEffect(markUnmounting);
   return view;

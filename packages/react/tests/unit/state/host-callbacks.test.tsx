@@ -1,13 +1,20 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, Activity, StrictMode, useEffect, type ReactNode } from 'react';
 import {
   AnnotatorProvider,
   useAnnotator,
   type AnnotatorProviderProps,
 } from '../../../src/state/annotator-context.js';
+import { createAnnotationId } from '@osdlabel/annotation';
+import type { AnnotationContext } from '@osdlabel/annotation-context';
+import type { ConstraintStatus } from 'osdlabel';
 import { mount, unmountAll } from '../mount.js';
-import { byImage, rect } from '../fixtures.js';
+import { byImage, contextId, imageId, rect } from '../fixtures.js';
 import type { AnnotatorActions } from '../render-annotator.js';
+
+// The grid mounts OSD viewers, which jsdom cannot host.
+vi.mock('../../../src/components/GridView.js', () => ({ default: () => null }));
+const { default: Annotator } = await import('../../../src/components/Annotator.js');
 
 /**
  * When the provider calls the host. Solid's counterpart is
@@ -127,5 +134,86 @@ describe('onAnnotationsChange', () => {
     run((a) => a.loadAnnotations(two));
     m.rerender(at('visible'));
     expect(counts).toEqual([2]);
+  });
+});
+
+describe('onConstraintChange', () => {
+  const contexts: AnnotationContext[] = [
+    { id: contextId, label: 'A', tools: [{ type: 'rectangle', maxCount: 2 }] },
+  ];
+  const recorder = () => {
+    const calls: ConstraintStatus[] = [];
+    return { calls, onConstraintChange: (status: ConstraintStatus) => void calls.push(status) };
+  };
+  const setUp = (a: AnnotatorActions) => {
+    a.assignImageToCell(0, imageId);
+    a.setContexts(contexts);
+    a.setActiveContext(contextId);
+  };
+  const plain = (node: ReactNode) => node;
+  const strict = (node: ReactNode) => <StrictMode>{node}</StrictMode>;
+  const wraps: [string, (node: ReactNode) => ReactNode][] = [
+    ['', plain],
+    [', under <StrictMode>', strict],
+  ];
+
+  it.each(wraps)('is not called for the contexts <Annotator> is mounted with%s', (_name, wrap) => {
+    const { calls, onConstraintChange } = recorder();
+    mount(
+      wrap(
+        <Annotator
+          images={[{ id: imageId, tileSource: 'x.png' }]}
+          contexts={contexts}
+          onConstraintChange={onConstraintChange}
+          providerChildren={<Child onMount={(a) => a.assignImageToCell(0, imageId)} />}
+        />,
+      ),
+    );
+    expect(calls).toEqual([]);
+
+    run((a) => a.addAnnotation(rect('a1')));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.rectangle).toEqual({ enabled: true, currentCount: 1, maxCount: 2 });
+  });
+
+  it.each(wraps)(
+    'is not called for what a child sets up as it mounts, and then once per change%s',
+    (_name, wrap) => {
+      const { calls, onConstraintChange } = recorder();
+      mount(wrap(tree({ onConstraintChange, onMount: setUp })));
+      expect(calls).toEqual([]);
+
+      run((a) => a.addAnnotation(rect('a1')));
+      run((a) => a.addAnnotation(rect('a2')));
+      expect(calls.map((s) => s.rectangle)).toEqual([
+        { enabled: true, currentCount: 1, maxCount: 2 },
+        { enabled: false, currentCount: 2, maxCount: 2 },
+      ]);
+    },
+  );
+
+  it('is not called by a write that leaves the status as it was', () => {
+    const { calls, onConstraintChange } = recorder();
+    mount(tree({ initialAnnotations: one, onConstraintChange, onMount: setUp }));
+    run((a) => a.updateAnnotation(createAnnotationId('a1'), imageId, { label: 'moved' }));
+    run((a) => a.setDisplayedContexts([contextId]));
+    run((a) => a.setContexts([...contexts]));
+    run((a) => a.setActiveTool('select'));
+    expect(calls).toEqual([]);
+
+    run((a) => a.setActiveContext(null));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.rectangle.enabled).toBe(false);
+  });
+
+  it('is not called when an <Activity> reveals it again with nothing changed', () => {
+    const { calls, onConstraintChange } = recorder();
+    const at = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>{tree({ onConstraintChange, onMount: setUp })}</Activity>
+    );
+    const m = mount(at('visible'));
+    m.rerender(at('hidden'));
+    m.rerender(at('visible'));
+    expect(calls).toEqual([]);
   });
 });

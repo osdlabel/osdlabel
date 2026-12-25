@@ -158,6 +158,14 @@ export interface AnnotatorProviderProps {
    * `actions.loadAnnotations` before reassigning images.
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
+  /**
+   * Called when the constraint status changes: a tool becomes enabled or
+   * disabled, or its count or limit changes. Not called at mount, neither for
+   * the initial status nor for what is set up while mounting (`<Annotator>`'s
+   * `contexts`, or a child's own setup as it mounts), nor by a write that
+   * leaves the status as it was. Read `useAnnotator().constraintStatus` for the
+   * status to start from.
+   */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
   /**
@@ -442,14 +450,19 @@ export function AnnotatorProvider({
     onAnnotationsChange?.(getAllAnnotationsFlat(latest));
   }, [annotationState.changeCounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fire onConstraintChange when constraint status changes (skip initial render)
-  const isFirstConstraintRender = useRef(true);
+  // Fire onConstraintChange when the constraint status changes. The baseline is
+  // the store's status once the tree has mounted: children's mount effects,
+  // such as `<Annotator>` setting its contexts, have run by then. Compared by
+  // value, since the status is a new object after every annotation or context
+  // write, and effects run again under StrictMode and a revealed `<Activity>`.
+  const reportedConstraintStatusRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (isFirstConstraintRender.current) {
-      isFirstConstraintRender.current = false;
-      return;
-    }
-    onConstraintChange?.(constraintStatus);
+    const status = store.getConstraintStatus();
+    const reported = reportedConstraintStatusRef.current;
+    const next = JSON.stringify(status);
+    reportedConstraintStatusRef.current = next;
+    if (reported === undefined || reported === next) return;
+    onConstraintChange?.(status);
   }, [constraintStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getAnnotationContextId = useCallback(

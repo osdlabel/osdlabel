@@ -26,7 +26,11 @@ export default defineConfig({
     env: { VITE_SOLID_BUILD: 'production' },
     environment: 'jsdom',
     globals: true,
-    include: ['tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts'],
+    include: [
+      'tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts',
+      // Rests on the provider's effects running after its children's.
+      'tests/unit/state/host-callbacks.test.ts',
+    ],
     setupFiles: ['./tests/setup.ts'],
   },
 });
