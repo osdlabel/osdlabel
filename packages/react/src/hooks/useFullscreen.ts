@@ -4,7 +4,7 @@ import {
   isFullscreenSupported,
   onFullscreenChange,
   toggleFullscreen,
-} from 'osdlabel';
+} from 'osdlabel/fullscreen';
 
 export interface UseFullscreenResult {
   /** The element currently displayed fullscreen, or `null`. */

@@ -34,15 +34,17 @@ import type {
 } from 'osdlabel';
 import {
   DEFAULT_KEYBOARD_SHORTCUTS,
-  DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
-  DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
   resolveInitialCellTransform,
   createInitialAnnotationState,
   createInitialUIState,
   createInitialContextState,
   majorityCoarsen,
   warnAnnotationRenderError,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import {
+  DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
+  DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+} from '@osdlabel/fabric-annotations';
 import { createActions } from './actions.js';
 import {
   createAnnotatorStore,

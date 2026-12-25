@@ -24,11 +24,11 @@ import type {
 import {
   validateAddAnnotation,
   computeConstraintStatus,
-  processConvertCircleToRectangle,
   nextBrushRadius,
   getGridCellCount,
   DEFAULT_BRUSH_RADIUS,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import { processConvertCircleToRectangle } from 'osdlabel/tool-factory';
 
 export function createActions(
   dispatchAnnotation: Dispatch<AnnotationAction>,

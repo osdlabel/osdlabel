@@ -5,10 +5,10 @@ import type { KeyboardShortcutMap } from '@osdlabel/viewer-api';
 import {
   mapKeyEventToActions,
   shouldSkipKeyboardShortcut,
-  shouldSuppressEscapeKey,
   MAX_GRID_SIZE,
   DEFAULT_KEYBOARD_SHORTCUTS,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import { shouldSuppressEscapeKey } from 'osdlabel/fullscreen';
 import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
 
 export { MAX_GRID_SIZE, DEFAULT_KEYBOARD_SHORTCUTS };
@@ -75,12 +75,11 @@ export function useKeyboard(
     }
   };
 
+  // The cleanup is registered in here, not beside it: on a server `onMount`
+  // never runs but `onCleanup` does, and there is no `window` to clean up.
   onMount(() => {
     window.addEventListener('keydown', handleKeyDown);
-  });
-
-  onCleanup(() => {
-    window.removeEventListener('keydown', handleKeyDown);
+    onCleanup(() => window.removeEventListener('keydown', handleKeyDown));
   });
 }
 
