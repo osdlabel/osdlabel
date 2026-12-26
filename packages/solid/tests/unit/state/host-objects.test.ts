@@ -667,9 +667,9 @@ describe('objects a host passes in', () => {
       // At once, inside a batch too.
       batch(() => {
         setLimit(2);
-        h.actions.addAnnotation(polygon('a2'));
+        expect(limit(h)).toBe(2);
+        expect(h.annotator.constraintStatus().polyline).toMatchObject({ enabled: true });
       });
-      expect(Object.keys(h.annotations())).toEqual(['a1', 'a2']);
       expect(effect.runs).toBe(1);
     });
 
