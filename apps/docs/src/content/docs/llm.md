@@ -671,8 +671,8 @@ The constraint status describes the active context on the image in the active ce
 - **Create one store per mount**: in a `useState` initializer in React, in a component's body in Solid. Not in React's render itself, and not inline in the prop (`store={createAnnotatorStore()}`), which makes another store each time it is read. The annotator keeps the first it was given and warns.
 - **On a server, create one per request.** A store at the top level of a module is shared by every request that server handles, and would show one user's annotations to another.
 - **To switch to another store, mount another annotator**: change its `key` in React, or use a keyed `<Show>` in Solid. A changed `store` prop is ignored, with a warning. One store per document keeps two documents from ever mixing.
-- **Mount one annotator on a store at a time.** Two would share one selection, grid and tool, and both would act on each keyboard shortcut; you get a warning. Give each its own store.
-- **Pass `initialAnnotations` and `getInitialCellTransform` to `createAnnotatorStore`**, not to the annotator, which ignores them beside `store`, with a warning. TypeScript refuses the combination.
+- **Do not mount two annotators on one store at the same time.** It does not work, and you get a warning. Both act on every keyboard shortcut, so one press rotates by 180° or flips the image and flips it back, and each edit counts twice. They share one selection, grid and tool. The second one's `contexts` replace the first's, and stay after it unmounts. Give each its own store.
+- **Pass `initialAnnotations` and `getInitialCellTransform` to `createAnnotatorStore`**, not to the annotator, which ignores them beside `store`, with a warning. TypeScript does not refuse the combination on the component itself. For that check in a wrapper of your own, give it the props `AnnotatorWithStoreProps` or `AnnotatorProviderWithStoreProps`.
 - **With hot module replacement in development**, a store created in the module you edit is made anew on each edit, and its annotations go. If you keep a store at module level in a browser-only app, put it in a module of its own.
 
 Only `createAnnotatorStore` can make a store. A copy of one (`{ ...store }`), an object of your own, or a store of the other binding throws a `TypeError`.
@@ -683,12 +683,12 @@ Everything in the store: annotations, the selection, the grid and the images in 
 
 - **The active context** stays if the new `contexts` has one with its id, even if the objects are new. Otherwise the first context becomes active, or none if there are none.
 - **The displayed contexts** stay until you pass `displayedContextIds`. From then on they follow the prop.
-- **The selection** stays in the store, but the new canvas does not mark the annotation as selected until the user selects it again, and <kbd>Delete</kbd> removes it before that too. To mount with nothing selected, call `actions.setSelectedAnnotation(null)` first.
-- **A shape or brush stroke still being drawn** as the annotator unmounts is discarded, not saved: nobody finished it.
+- **The selection** stays in the store, but the new canvas does not mark the annotation as selected until the user selects it again, and <kbd>Delete</kbd> removes it before that too. If it is a mask, the next brush stroke is added to it wherever the user paints, instead of starting a new mask. This is a gap that a later release is to close. To mount with nothing selected, call `actions.setSelectedAnnotation(null)` first.
+- **Whatever the user is in the middle of** as the annotator unmounts is discarded, not saved: a brush stroke, a half-drawn shape, or a shape being moved, resized or rotated with the button still down. An edit released just before counts.
 
 ### What is called, and when
 
-`onAnnotationsChange` and `onConstraintChange` belong to the mounted annotator. They are called for writes made while it is mounted, wherever those come from. A write made while it is unmounted, or as it unmounts, reaches the store and whoever follows it, and is not repeated to the callbacks at the next mount. `onConstraintChange` is still called once after every mount, with the status at that point.
+`onAnnotationsChange` and `onConstraintChange` belong to the mounted annotator. They are called for writes made while it is mounted, wherever those come from. A write made while it is unmounted, or as it unmounts, reaches the store and whoever follows it, and is not repeated to the callbacks at the next mount. (A React `<Activity>` hides an annotator without unmounting it, so a write made meanwhile is reported when it is shown again. With two such tabs on one store, each reports what was written in the other, and a host that saves in the callback saves twice.) `onConstraintChange` is still called once after every mount, with the status at that point.
 
 So with a store of your own, save from the store. In React, `subscribe` calls back after every write, including those to the view and those the annotator makes as it mounts. `annotationState.changeCounter` tells you whether annotations were among them:
 
@@ -702,7 +702,7 @@ const stop = store.subscribe(() => {
 });
 ```
 
-Solid needs no `subscribe`: an effect follows whatever it reads. Outside any component, give the effect a root of its own, and call the function it returns to stop:
+Solid needs no `subscribe`: an effect follows whatever it reads. `store.constraintStatus()` is computed each time it is read; if you read it in many places outside the annotator, share one `createMemo(store.constraintStatus)`. Outside any component, give the effect a root of its own, and call the function it returns to stop:
 
 ```ts
 
