@@ -283,21 +283,24 @@ describe('writeAnnotations', () => {
     expect(held().one).not.toBe(before.one);
   });
 
-  it.each([undefined, null])('leaves out an image or an annotation that is %s', (nothing) => {
-    const { state, load, held } = setUp();
-    const before = held();
-    const nested = { ...before.one, [a1]: nothing } as unknown as ByImage[ImageId];
-    load({ ...state.byImage, [one]: nested });
-    expect(Object.keys(state.byImage[one]!)).toEqual(['a2']);
-    expect(state.byImage[two]).toBe(before.two);
-    load({ ...state.byImage, [one]: nothing as unknown as ByImage[ImageId] });
-    expect(Object.keys(state.byImage)).toEqual([two]);
-    // Nothing was left out of what is held, so nothing changed.
-    const { byImage } = state;
-    load({ ...byImage, [one]: nothing as unknown as ByImage[ImageId] });
-    expect(state.byImage[two]).toBe(before.two);
-    expect(() => load(nothing as unknown as ByImage)).toThrow(/annotations to load are/);
-  });
+  it.each([undefined, null, false, 0, 'x'])(
+    'leaves out an image or an annotation that is %s',
+    (nothing) => {
+      const { state, load, held } = setUp();
+      const before = held();
+      const nested = { ...before.one, [a1]: nothing } as unknown as ByImage[ImageId];
+      load({ ...state.byImage, [one]: nested });
+      expect(Object.keys(state.byImage[one]!)).toEqual(['a2']);
+      expect(state.byImage[two]).toBe(before.two);
+      load({ ...state.byImage, [one]: nothing as unknown as ByImage[ImageId] });
+      expect(Object.keys(state.byImage)).toEqual([two]);
+      // Nothing was left out of what is held, so nothing changed.
+      const { byImage } = state;
+      load({ ...byImage, [one]: nothing as unknown as ByImage[ImageId] });
+      expect(state.byImage[two]).toBe(before.two);
+      expect(() => load(nothing as unknown as ByImage)).toThrow(/annotations to load are/);
+    },
+  );
 
   it('copies through the public reducer as well', () => {
     const state = createInitialAnnotationState();

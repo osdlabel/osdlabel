@@ -12,11 +12,16 @@ function toRaw(value: object): object {
 
 /**
  * Whether one of Solid's stores has handed out a proxy for the object: the mark
- * is on the object itself. Contexts kept in a host's store are so recognised,
- * whether the host passes the store's proxy, an array of proxies or `unwrap`'s
- * result, and are held as they are. The two stores then share the signals that
- * are on those objects too, so a write the host makes is seen at once, inside a
- * `batch` as well, and the host's effect need not run again to pass it.
+ * is on the object itself, from the first time it is read through the store.
+ * Contexts kept in a host's store are so recognised when the host passes what it
+ * read there, the proxies themselves or in an array of its own, and are held as
+ * they are. The two stores then share the signals that are on those objects too,
+ * so a write the host makes is seen at once, inside a `batch` as well, and the
+ * host's effect need not run again to pass it.
+ *
+ * An object a store holds but has never been asked for looks like any other, so
+ * it is copied: the object the store was created from, or one reached through
+ * `unwrap`, unless it happens to have been read as well.
  *
  * React has no counterpart: a host's state there is replaced, not written into.
  */

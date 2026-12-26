@@ -216,6 +216,21 @@ describe('objects a host passes in', () => {
     });
   });
 
+  // `{ a1: isShown && annotation }`, say.
+  it.each([false, 0, 'text'])('leaves out an image or an annotation that is %s', (entry) => {
+    const other = createImageId('img-other');
+    const doc = {
+      [imageId]: { ...makeDoc()[imageId], a2: entry },
+      [other]: entry,
+    } as unknown as ReturnType<typeof makeDoc>;
+    const loaded = mountProvider();
+    loaded.actions.loadAnnotations(doc);
+    for (const h of [loaded, mountProvider({ initialAnnotations: doc })]) {
+      expect(Object.keys(h.state().byImage)).toEqual([imageId]);
+      expect(Object.keys(h.annotations())).toEqual(['a1']);
+    }
+  });
+
   // Ids are the host's to choose, and these name something every plain object
   // inherits. `deserialize` returns maps without a prototype for the same reason.
   describe('ids an object inherits a property for', () => {

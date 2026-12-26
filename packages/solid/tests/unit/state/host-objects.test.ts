@@ -226,6 +226,21 @@ describe('objects a host passes in', () => {
     });
   });
 
+  // `{ a1: isShown && annotation }`, say.
+  it.each([false, 0, 'text'])('leaves out an image or an annotation that is %s', (entry) => {
+    const other = createImageId('img-other');
+    const doc = {
+      [imageId]: { ...makeDoc()[imageId], a2: entry },
+      [other]: entry,
+    } as unknown as ReturnType<typeof makeDoc>;
+    const loaded = mountProvider();
+    loaded.actions.loadAnnotations(doc);
+    for (const h of [loaded, mountProvider({ initialAnnotations: doc })]) {
+      expect(Object.keys(h.state().byImage)).toEqual([imageId]);
+      expect(Object.keys(h.annotations())).toEqual(['a1']);
+    }
+  });
+
   // Ids are the host's to choose, and these name something every plain object
   // inherits. `deserialize` returns maps without a prototype for the same reason.
   describe('ids an object inherits a property for', () => {
@@ -648,6 +663,19 @@ describe('objects a host passes in', () => {
       return effect;
     };
 
+    // Solid marks an object when it is first read through its store, and there
+    // is nothing else to tell it by. So the guide says to pass what was read.
+    it('cannot recognise one that was never read through the store', () => {
+      const original = makeStored();
+      const [store, setStore] = createStore({ contexts: original });
+      const h = mountProvider();
+      h.actions.setContexts(original);
+      setStore('contexts', 0, 'tools', 0, { maxCount: 1 });
+      expect(limit(h)).toBe(5);
+      h.actions.setContexts(store.contexts);
+      expect(limit(h)).toBe(1);
+    });
+
     it.each<[string, (contexts: AnnotationContext[]) => AnnotationContext[]]>([
       ['as they are', (contexts) => contexts],
       ['in an array of their own', (contexts) => [...contexts]],
@@ -781,26 +809,49 @@ describe('objects a host passes in', () => {
       ]);
     });
 
-    it('replaces the annotations when the effect reads every field', () => {
-      const [store, setStore] = createStore({ doc: makeDoc() });
+    /** The user draws `u1`; then the host replaces its contexts. */
+    const drawThenReplaceContexts = (load: (h: Harness, store: HostStore) => void) => {
+      const [store, setStore] = createStore({ contexts: makeStored(), doc: makeDoc() });
       const h = mountProvider();
-      createRoot(() =>
+      createRoot(() => load(h, store));
+      h.actions.addAnnotation(polygon('u1'));
+      const [first] = makeStored();
+      setStore('contexts', [{ ...first!, label: 'New' }]);
+      expect(h.contexts()[0]!.label).toBe('New');
+      return Object.keys(h.annotations());
+    };
+    interface HostStore {
+      readonly contexts: AnnotationContext[];
+      readonly doc: ReturnType<typeof makeDoc>;
+    }
+
+    it('keeps the edits of the user when an effect of its own loads it, as the guide says', () => {
+      const ids = drawThenReplaceContexts(({ actions }, store) => {
         createEffect(() => {
-          JSON.stringify(store.doc);
-          h.actions.loadAnnotations(store.doc);
-        }),
-      );
-      h.actions.addAnnotation(polygon('a2'));
-      setStore('doc', imageId, 'a1', { label: 'host' });
-      expect(labels(h)).toEqual([['a1', 'host']]);
-      setStore('doc', imageId, 'b1', {
-        ...makeDoc()[imageId]!['a1']!,
-        ...{ id: 'b1' as AnnotationId },
+          actions.setContexts(store.contexts);
+          actions.setActiveContext(store.contexts[0]!.id);
+        });
+        createEffect(() => actions.loadAnnotations(store.doc));
       });
-      expect(labels(h)).toEqual([
-        ['a1', 'host'],
-        ['b1', undefined],
-      ]);
+      expect(ids).toEqual(['a1', 'u1']);
+    });
+
+    it('drops them when the effect that loads it runs again for something else', () => {
+      const ids = drawThenReplaceContexts(({ actions }, store) => {
+        createEffect(() => {
+          actions.setContexts(store.contexts);
+          actions.loadAnnotations(store.doc);
+        });
+      });
+      expect(ids).toEqual(['a1']);
+    });
+
+    it('shares an annotation that came from the annotator and that the host stored', () => {
+      const h = mountProvider({ initialAnnotations: makeDoc() });
+      const [store, setStore] = createStore({ list: Object.values(h.annotations()) });
+      setStore('list', 0, { label: 'host' });
+      expect(store.list).toHaveLength(1);
+      expect(labels(h)).toEqual([['a1', 'host']]);
     });
   });
 

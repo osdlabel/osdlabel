@@ -27,8 +27,9 @@ export function ownEntry<K extends string, V>(map: Record<K, V>, id: K): V | und
   return Object.hasOwn(map, id) ? map[id] : undefined;
 }
 
-function isNullish(value: unknown): value is null | undefined {
-  return value === undefined || value === null;
+/** Not `null`, nor what an expression such as `saved && saved[id]` gives instead of an object. */
+function isObject(value: unknown): value is object {
+  return typeof value === 'object' && value !== null;
 }
 
 /** Applies `edit` to the annotations of an image, created if it has none yet. */
@@ -59,8 +60,9 @@ export function editImage(
  * differs: an image whose annotations all equal the ones `base` holds, in the
  * same order, keeps its map, so the cells showing it have nothing to redraw.
  *
- * An image or an annotation given as `undefined` or `null` is left out: a host
- * that passes `{ [imageId]: saved[imageId] }` may have nothing saved for it.
+ * An image or an annotation that is not an object is left out: a host that
+ * passes `{ [imageId]: saved[imageId] }` may have nothing saved for it, and
+ * `{ a1: isShown && annotation }` gives `false`.
  *
  * @param base The state before the write, without the framework's proxies.
  */
@@ -71,12 +73,12 @@ export function replaceAnnotations(
   toRaw: ToRaw,
 ): void {
   const next = createIdMap<ByImage>();
-  if (isNullish(payload)) {
+  if (!isObject(payload)) {
     throw new TypeError(`osdlabel: the annotations to load are ${String(payload)}, not an object`);
   }
   const source = toRaw(payload) as ByImage;
   for (const imageId of Object.keys(source) as ImageId[]) {
-    if (isNullish(source[imageId])) continue;
+    if (!isObject(source[imageId])) continue;
     const incoming = toRaw(source[imageId]!) as ImageAnnotations;
     const held = base && ownEntry(base.byImage, imageId);
     next[imageId] = held === incoming ? held : copyImage(incoming, held, source, toRaw);
@@ -107,7 +109,7 @@ function copyImage(
   toRaw: ToRaw,
 ): ImageAnnotations {
   const annotations = createIdMap<ImageAnnotations>();
-  const ids = (Object.keys(incoming) as AnnotationId[]).filter((id) => !isNullish(incoming[id]));
+  const ids = (Object.keys(incoming) as AnnotationId[]).filter((id) => isObject(incoming[id]));
   const heldIds = held ? Object.keys(held) : [];
   let isHeld = held !== undefined && ids.length === heldIds.length;
   ids.forEach((id, index) => {
