@@ -41,6 +41,7 @@ import {
   type AnnotatorStore,
   type AnnotatorStoreInternals,
 } from './annotator-store.js';
+import { createConstraintStatus } from './context-store.js';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import type { AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
 import { LifecycleContext } from './lifecycle-context.js';
@@ -312,7 +313,11 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-/** The props of an `<AnnotatorProvider>` given a store the host created. */
+/**
+ * The props of an `<AnnotatorProvider>` given a store the host created. Stricter
+ * than the component, for a wrapper of your own: it refuses the options that
+ * belong to the store, which the component would ignore with a warning.
+ */
 export interface AnnotatorProviderWithStoreProps extends Omit<
   AnnotatorProviderProps,
   'initialAnnotations' | 'getInitialCellTransform'
@@ -331,9 +336,10 @@ export interface AnnotatorProviderWithStoreProps extends Omit<
 }
 
 export function AnnotatorProvider(
-  props:
-    | (AnnotatorProviderProps & { readonly store?: undefined })
-    | AnnotatorProviderWithStoreProps,
+  props: AnnotatorProviderProps & {
+    /** A store the host created; see {@link AnnotatorProviderWithStoreProps}. */
+    readonly store?: AnnotatorStore | undefined;
+  },
 ) {
   // Read once: `store={createAnnotatorStore()}` compiles to a getter that makes
   // another store on every read.
@@ -371,8 +377,13 @@ export function AnnotatorProvider(
 
   const { annotationState, uiState, contextState, actions } = store;
   const activeImageId = () => uiState.gridAssignments[uiState.activeCellIndex];
-  // A memo for this tree. The store's own accessor computes nothing by itself.
-  const constraintStatus = createMemo(store.constraintStatus);
+  // A memo for this tree, where the store's own accessor computes on each read.
+  const constraintStatus = createConstraintStatus(
+    contextState,
+    annotationState,
+    activeImageId,
+    () => uiState.selectedAnnotationId,
+  );
 
   warnAboutStore(props, given, internals);
 
@@ -531,7 +542,7 @@ export function AnnotatorProvider(
   });
   createEffect(
     on(constraintStatus, (status) => {
-      if (lifecycle.unmounting || reportedConstraintStatus === undefined) return;
+      if (reportedConstraintStatus === undefined) return;
       const next = JSON.stringify(status);
       if (next === reportedConstraintStatus) return;
       reportedConstraintStatus = next;

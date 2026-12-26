@@ -4,6 +4,7 @@ import type {
   AnnotatorProviderProps,
   AnnotatorProviderWithStoreProps,
 } from '../state/annotator-context.js';
+import type { AnnotatorStore } from '../state/annotator-store.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import Toolbar from './Toolbar.js';
 import StatusBar from './StatusBar.js';
@@ -67,7 +68,11 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   readonly providerChildren?: JSX.Element | undefined;
 }
 
-/** The props of an `<Annotator>` given a store the host created. */
+/**
+ * The props of an `<Annotator>` given a store the host created. Stricter than
+ * the component, for a wrapper of your own: it refuses the options that belong to
+ * the store, which the component would ignore with a warning.
+ */
 export interface AnnotatorWithStoreProps
   extends
     Omit<AnnotatorProps, 'initialAnnotations' | 'getInitialCellTransform'>,
@@ -177,13 +182,14 @@ const AnnotatorInner: Component<Omit<AnnotatorProps, keyof AnnotatorProviderProp
 };
 
 const Annotator: Component<
-  (AnnotatorProps & { readonly store?: undefined }) | AnnotatorWithStoreProps
+  AnnotatorProps & {
+    /** A store the host created; see {@link AnnotatorWithStoreProps}. */
+    readonly store?: AnnotatorStore | undefined;
+  }
 > = (props) => {
   return (
     <AnnotatorProvider
-      // The union was checked at this component's own boundary; read prop by
-      // prop, it is lost which member they came from.
-      store={props.store as undefined}
+      store={props.store}
       initialAnnotations={props.initialAnnotations}
       onAnnotationsChange={props.onAnnotationsChange}
       onConstraintChange={props.onConstraintChange}
@@ -201,7 +207,11 @@ const Annotator: Component<
       onAnnotationRenderError={props.onAnnotationRenderError}
       getInitialCellTransform={props.getInitialCellTransform}
     >
-      <AnnotatorSetup contexts={props.contexts} displayedContextIds={props.displayedContextIds} />
+      <AnnotatorSetup
+        contexts={props.contexts}
+        displayedContextIds={props.displayedContextIds}
+        ownedByHost={(props.store ?? undefined) !== undefined}
+      />
       <AnnotatorInner
         images={props.images}
         contexts={props.contexts}
@@ -227,26 +237,32 @@ const Annotator: Component<
 const AnnotatorSetup: Component<{
   readonly contexts: readonly AnnotationContext[];
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;
+  /** The state is in a store the host created, and may be older than this mount. */
+  readonly ownedByHost: boolean;
 }> = (props) => {
   const { actions, contextState } = useAnnotator();
-  // A store the host owns may already have an active context: it stays while
-  // the new list has one with its id.
+  const ownedByHost = untrack(() => props.ownedByHost);
+  // In a store the host owns the active context stays while the new list has
+  // one with its id; the annotator's own starts at the first.
   untrack(() => {
     const contexts = props.contexts;
-    const keepsActive = contexts.some((c) => c.id === contextState.activeContextId);
+    const kept = ownedByHost
+      ? contexts.find((c) => c.id === contextState.activeContextId)
+      : undefined;
+    const next = kept ?? contexts[0];
     batch(() => {
       actions.setContexts([...contexts]);
-      if (!keepsActive) actions.setActiveContext(contexts[0]?.id ?? null);
+      if (next !== undefined || ownedByHost) actions.setActiveContext(next?.id ?? null);
     });
   });
 
-  // Until the host passes some, the store's stay.
-  let passed = false;
+  // In a store the host owns, the displayed contexts stay until the host passes
+  // some.
+  let follows = !ownedByHost;
   createEffect(() => {
     const ids = props.displayedContextIds;
-    if (ids === undefined && !passed) return;
-    passed = true;
-    actions.setDisplayedContexts(ids ? [...ids] : []);
+    if (ids !== undefined) follows = true;
+    if (follows) actions.setDisplayedContexts(ids ? [...ids] : []);
   });
 
   return null;

@@ -33,9 +33,9 @@ const images = [{ id: imageId, tileSource: 'x.png' }];
 const contexts: AnnotationContext[] = [
   { id: contextId, label: 'A', tools: [{ type: 'rectangle' }, { type: 'segmentationBrush' }] },
 ];
-const rect = (id: string) =>
+const rect = (id: string, x = 100) =>
   createAnnotationFromGeometry(
-    { type: 'rectangle', origin: { x: 100, y: 100 }, width: 40, height: 40, rotation: 0 },
+    { type: 'rectangle', origin: { x, y: 100 }, width: 40, height: 40, rotation: 0 },
     { id: createAnnotationId(id), imageId, contextId, toolType: 'rectangle' },
   );
 
@@ -72,10 +72,15 @@ const marked = () => canvas().getActiveObject()?.id;
 
 /** Lets the canvas rebuild, which is asynchronous. */
 const settled = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
-function fire(type: 'pointerdown' | 'pointermove' | 'pointerup', x: number): void {
+function fire(
+  type: 'pointerdown' | 'pointermove' | 'pointerup',
+  x: number,
+  shiftKey = false,
+): void {
   canvas().upperCanvasEl.dispatchEvent(
     new MouseEvent(type, {
       clientX: x,
+      shiftKey,
       clientY: 120,
       // The brush takes a move with no button down for a release it missed.
       buttons: type === 'pointerup' ? 0 : 1,
@@ -182,6 +187,48 @@ describe('an annotator mounted again on the same store', () => {
     fire('pointerup', 360);
     expect(stored(store)).toHaveLength(2);
     expect(onAnnotationsChange).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with a drag still held as it unmounts', () => {
+    const origins = (store: AnnotatorStore) =>
+      Object.values(store.annotationState.byImage[imageId]!).map((a) =>
+        a.geometry.type === 'rectangle' ? a.geometry.origin.x : undefined,
+      );
+    /** Both rectangles, with `ids` of them selected, dragged 30 to the right, the button down. */
+    async function dragging(ids: 1 | 2) {
+      const store = createHostStore('select');
+      store.actions.addAnnotation(rect('a2', 300));
+      const onAnnotationsChange = vi.fn();
+      const unmount = await mountAnnotator(store, onAnnotationsChange);
+      fire('pointerdown', 120);
+      fire('pointerup', 120);
+      if (ids === 2) {
+        fire('pointerdown', 320, true);
+        fire('pointerup', 320, true);
+      }
+      fire('pointerdown', 120);
+      fire('pointermove', 130);
+      fire('pointermove', 150);
+      return { store, unmount, onAnnotationsChange };
+    }
+
+    it.each([1, 2] as const)('drops the edit of %i selected', async (ids) => {
+      const { store, unmount, onAnnotationsChange } = await dragging(ids);
+      unmount();
+      await settled();
+      expect(origins(store)).toEqual([100, 300]);
+      expect(onAnnotationsChange).not.toHaveBeenCalled();
+    });
+
+    it.each([1, 2] as const)('keeps an edit of %i released just before', async (ids) => {
+      const { store, unmount } = await dragging(ids);
+      // The commit waits for a microtask, by when the annotator is gone.
+      fire('pointerup', 150);
+      expect(origins(store)).toEqual([100, 300]);
+      unmount();
+      await settled();
+      expect(origins(store)).toEqual(ids === 2 ? [130, 330] : [130, 300]);
+    });
   });
 
   it('tells the brush of a load the host makes, on the second annotator as on the first', async () => {

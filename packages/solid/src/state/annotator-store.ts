@@ -1,5 +1,5 @@
-import { untrack, type Accessor } from 'solid-js';
-import { produce } from 'solid-js/store';
+import { getListener, untrack, type Accessor } from 'solid-js';
+import { produce, unwrap } from 'solid-js/store';
 import type { AnnotationId } from '@osdlabel/annotation';
 import type { AnnotationState, CellTransform, ImageId, UIState } from '@osdlabel/viewer-api';
 import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
@@ -66,7 +66,10 @@ export interface AnnotatorStore {
   readonly contextState: ContextState;
   /**
    * The constraint status as of the latest write. Read in a tracking scope, it
-   * follows what the status depends on and no other write.
+   * follows everything the status depends on and no other write.
+   *
+   * Computed on each read: outside `useAnnotator()`, whose status is a memo, put
+   * it in a `createMemo` if you read it in many places.
    */
   readonly constraintStatus: Accessor<ConstraintStatus>;
   /**
@@ -107,41 +110,45 @@ class SolidAnnotatorStore {
 }
 
 /**
- * The active image's constraint status, computed when read and what it depends
- * on has changed.
+ * The active image's constraint status, computed on every read, in the reader's
+ * own tracking scope.
  *
- * Not a memo: made outside a component one would need a root, and someone to
- * dispose of it, or it would stop updating with the component it was first read
- * in.
+ * Not cached on the state's identities or its `changeCounter`: contexts and
+ * annotations a host passes from a Solid store of its own share its signals, so
+ * the host can change a tool's limit, say, with no action called. Only the
+ * computation itself reads everything it depends on. And not a memo: made
+ * outside a component one would need a root, and someone to dispose of it, or it
+ * would stop updating with the component it was first read in.
  */
 function createConstraintReader(
   contextState: ContextState,
   annotationState: AnnotationState<OsdFields>,
   uiState: UIState,
 ): Accessor<ConstraintStatus> {
-  let key: readonly unknown[] | undefined;
-  let status: ConstraintStatus | undefined;
+  let last: ConstraintStatus | undefined;
   return () => {
-    // Read before the comparison, so the caller's tracking scope subscribes to
-    // them whether or not the cache answers. `changeCounter` moves on every
-    // annotation write, so it stands for the whole annotation tree.
-    const imageId = uiState.gridAssignments[uiState.activeCellIndex];
-    const selectedAnnotationId = uiState.selectedAnnotationId;
-    const next = [
-      contextState.contexts,
-      contextState.activeContextId,
-      annotationState.changeCounter,
-      imageId,
-      selectedAnnotationId,
-    ];
-    if (status === undefined || key === undefined || next.some((value, i) => value !== key![i])) {
-      status = untrack(() =>
-        computeConstraintStatus(contextState, annotationState, imageId, selectedAnnotationId),
-      );
-      key = next;
-    }
-    return status;
+    // With nobody to subscribe, the plain objects behind the stores will do:
+    // they hold the same values, and reading them is far cheaper.
+    const tracked = getListener() !== null;
+    const next = computeConstraintStatus(
+      tracked ? contextState : unwrap(contextState),
+      tracked ? annotationState : unwrap(annotationState),
+      uiState.gridAssignments[uiState.activeCellIndex],
+      uiState.selectedAnnotationId,
+    );
+    // The same object for the same answer, for a host that compares or keys on it.
+    if (last === undefined || !isSameStatus(last, next)) last = next;
+    return last;
   };
+}
+
+function isSameStatus(a: ConstraintStatus, b: ConstraintStatus): boolean {
+  return (Object.keys(b) as (keyof ConstraintStatus)[]).every(
+    (type) =>
+      a[type].enabled === b[type].enabled &&
+      a[type].currentCount === b[type].currentCount &&
+      a[type].maxCount === b[type].maxCount,
+  );
 }
 
 /**

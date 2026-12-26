@@ -27,19 +27,24 @@ export const accepted = [
   <Annotator {...base} initialAnnotations={seed} getInitialCellTransform={() => undefined} />,
   <Annotator {...base} store={store} />,
   <Annotator {...base} store={store} initialAnnotations={undefined} />,
+  // Refused by `AnnotatorWithStoreProps` below, not by the component, whose props
+  // stay one object type that hosts can `Omit` from; it warns when it is run.
+  <Annotator {...base} store={store} initialAnnotations={seed} />,
   // Absent, the annotator keeps its state to itself; arriving later, it is ignored.
   <Annotator {...base} store={maybe} />,
   <AnnotatorProvider store={store}>{null}</AnnotatorProvider>,
   <AnnotatorProvider initialAnnotations={seed}>{null}</AnnotatorProvider>,
 ];
 
+const Strict = (props: AnnotatorWithStoreProps) => <Annotator {...props} />;
+const StrictProvider = (props: AnnotatorProviderWithStoreProps) => <AnnotatorProvider {...props} />;
 export const refused = [
   // @ts-expect-error the annotations belong to the store
-  <Annotator {...base} store={store} initialAnnotations={seed} />,
+  <Strict {...base} store={store} initialAnnotations={seed} />,
   // @ts-expect-error so does the initial transform
-  <Annotator {...base} store={store} getInitialCellTransform={() => undefined} />,
+  <Strict {...base} store={store} getInitialCellTransform={() => undefined} />,
   // @ts-expect-error the same for the provider
-  <AnnotatorProvider store={store} initialAnnotations={seed} children={null} />,
+  <StrictProvider store={store} initialAnnotations={seed} children={null} />,
 ];
 
 // The brand: a store cannot be made by hand, not even from a real one's parts.

@@ -16,8 +16,12 @@ import {
 } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { render } from 'solid-js/web';
-import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
-import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
+import { createAnnotationId, type AnnotationId, type ToolType } from '@osdlabel/annotation';
+import {
+  createAnnotationContextId,
+  type AnnotationContext,
+  type CountScope,
+} from '@osdlabel/annotation-context';
 import { createImageId, type ImageId, type ImageSource } from '@osdlabel/viewer-api';
 import {
   computeConstraintStatus,
@@ -80,6 +84,14 @@ const byImage = (
     annotations.map((a): [string, OsdAnnotation] => [a.id, { ...a, createdAt: '', updatedAt: '' }]),
   ),
 });
+
+/** Tools as a host's own store holds them, whose fields its setter can reach. */
+const hostTools = (
+  maxCount: number,
+): { type: ToolType; maxCount: number; countScope?: CountScope }[] => [
+  { type: 'rectangle', maxCount },
+  { type: 'circle', maxCount },
+];
 
 /** What a host with no annotator does to get a constraint status that says something. */
 function setUp(store: AnnotatorStore, contexts = [context('ctx1', 2), context('ctx2')]): void {
@@ -167,7 +179,20 @@ describe('a store with no provider', () => {
 
   it('keeps the status equal to a fresh computation over random writes', () => {
     const store = createAnnotatorStore();
-    const contexts = [context('ctx1', 3), { ...context('ctx2', 2), imageIds: [image2] }];
+    // In Solid stores of the host's, which it writes with no action called.
+    const [contexts, setContexts] = createStore([
+      { ...context('ctx1', 3), tools: hostTools(3) },
+      { ...context('ctx2', 2), tools: hostTools(2), imageIds: [image2] },
+    ]);
+    const [annotations, setAnnotations] = createStore(byImage(rect('x'), rect('y')));
+    // An effect reading the status is told of every change of it.
+    let followed: ConstraintStatus | undefined;
+    disposers.push(
+      createRoot((dispose) => {
+        createEffect(() => (followed = store.constraintStatus()));
+        return dispose;
+      }),
+    );
     let seed = 7;
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
     const pick = <T>(xs: readonly T[]): T => xs[random(xs.length)]!;
@@ -184,8 +209,19 @@ describe('a store with no provider', () => {
           actions.updateAnnotation(createAnnotationId(id), image, {
             toolType: pick(['rectangle', 'circle', 'segmentationBrush'] as const),
           }),
-        () => actions.loadAnnotations(byImage(rect('x'), rect('y'))),
-        () => actions.setContexts(pick([contexts, [contexts[0]!], []])),
+        () => actions.loadAnnotations(pick([annotations, byImage(rect('x'), rect('y'))])),
+        () =>
+          setAnnotations(imageId, createAnnotationId(pick(['x', 'y'])), {
+            toolType: pick(['rectangle', 'circle'] as const),
+          }),
+        () => setContexts(random(2), 'tools', random(2), { maxCount: 1 + random(3) }),
+        () =>
+          setContexts(random(2), 'tools', random(2), {
+            countScope: pick(['per-image', 'global'] as const),
+          }),
+        () => setContexts(random(2), 'tools', pick([hostTools(2), hostTools(1).slice(1)])),
+        () => setContexts(1, 'imageIds', pick([[image2], [imageId, image2], [imageId]])),
+        () => actions.setContexts(pick([[...contexts], [contexts[0]!], []])),
         () => actions.setActiveContext(pick([contextId, context2, null])),
         () => actions.setGridDimensions(1 + random(2), 1),
         () => actions.setActiveCell(random(3)),
@@ -194,15 +230,44 @@ describe('a store with no provider', () => {
         () => actions.setSelectedAnnotation(pick([createAnnotationId(id), null])),
       ])();
       const { contextState, annotationState, uiState } = store;
-      expect(store.constraintStatus()).toEqual(
-        computeConstraintStatus(
-          contextState,
-          annotationState,
-          uiState.gridAssignments[uiState.activeCellIndex],
-          uiState.selectedAnnotationId,
-        ),
+      const fresh = computeConstraintStatus(
+        contextState,
+        annotationState,
+        uiState.gridAssignments[uiState.activeCellIndex],
+        uiState.selectedAnnotationId,
       );
+      expect(store.constraintStatus()).toEqual(fresh);
+      expect(followed).toEqual(fresh);
     }
+  });
+
+  it('follows the selection: a mask selected at the limit of the brush keeps it enabled', () => {
+    const store = createAnnotatorStore();
+    setUp(store, [
+      { ...context('ctx1'), tools: [{ type: 'segmentationBrush', maxCount: 1 }] },
+      context('ctx2'),
+    ]);
+    store.actions.addAnnotation({
+      ...rect('m'),
+      toolType: 'segmentationBrush',
+      geometry: { type: 'mask', origin: { x: 0, y: 0 }, width: 1, height: 1, pixelCount: 1 },
+    });
+    const seen: Record<'store' | 'provider', boolean[]> = { store: [], provider: [] };
+    mount(() =>
+      provider(store, ({ constraintStatus }) => {
+        createEffect(() => {
+          seen.provider.push(constraintStatus().segmentationBrush.enabled);
+        });
+        createEffect(() => {
+          seen.store.push(store.constraintStatus().segmentationBrush.enabled);
+        });
+      }),
+    );
+    store.actions.setSelectedAnnotation(createAnnotationId('m'));
+    expect(store.constraintStatus().segmentationBrush.enabled).toBe(true);
+    store.actions.setSelectedAnnotation(null);
+    expect(store.constraintStatus().segmentationBrush.enabled).toBe(false);
+    expect(seen).toEqual({ store: [false, true, false], provider: [false, true, false] });
   });
 
   it('answers with the same status object until something it depends on changes', () => {
@@ -405,7 +470,7 @@ describe('a store given to a provider', () => {
     expect(container.textContent).toBe('11');
     value!.actions.addAnnotation(rect('b'));
     expect(container.textContent).toBe('22');
-    expect(value!.constraintStatus()).toBe(store.constraintStatus());
+    expect(value!.constraintStatus()).toEqual(store.constraintStatus());
     expect(warnings()).toEqual([]);
   });
 
@@ -464,7 +529,8 @@ describe('a store given to a provider', () => {
 
   it('is refused unless createAnnotatorStore made it, naming the fix', () => {
     const react = { getSnapshot() {}, subscribe() {}, getConstraintStatus() {}, actions: {} };
-    for (const store of [react, { ...createAnnotatorStore() }, {}]) {
+    // Falsy ones too, as `store={count() && store}` would pass; null is no store.
+    for (const store of [react, { ...createAnnotatorStore() }, {}, 0, '']) {
       const mountIt = () =>
         createRoot((dispose) => {
           try {

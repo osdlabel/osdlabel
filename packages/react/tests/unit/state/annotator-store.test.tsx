@@ -163,6 +163,36 @@ describe('a store with no provider', () => {
     }
   });
 
+  it('follows the selection: a mask selected at the limit of the brush keeps it enabled', () => {
+    const store = createAnnotatorStore();
+    setUp(store, [
+      { ...context('ctx1'), tools: [{ type: 'segmentationBrush', maxCount: 1 }] },
+      context('ctx2'),
+    ]);
+    store.actions.addAnnotation({
+      ...rect('m'),
+      toolType: 'segmentationBrush',
+      geometry: { type: 'mask', origin: { x: 0, y: 0 }, width: 1, height: 1, pixelCount: 1 },
+    });
+    const enabled = () => store.getConstraintStatus().segmentationBrush.enabled;
+    const seen: boolean[] = [];
+    const Probe = () => {
+      seen.push(useAnnotator().constraintStatus.segmentationBrush.enabled);
+      return null;
+    };
+    mount(
+      <AnnotatorProvider store={store}>
+        <Probe />
+      </AnnotatorProvider>,
+    );
+    expect(enabled()).toBe(false);
+    act(() => store.actions.setSelectedAnnotation(createAnnotationId('m')));
+    expect(enabled()).toBe(true);
+    act(() => store.actions.setSelectedAnnotation(null));
+    expect(enabled()).toBe(false);
+    expect(seen).toEqual([false, true, false]);
+  });
+
   it('answers with the same status object until something it depends on changes', () => {
     const store = createAnnotatorStore();
     setUp(store);
@@ -367,7 +397,8 @@ describe('a store given to a provider', () => {
       constraintStatus() {},
       actions: {},
     };
-    for (const store of [solid, { ...createAnnotatorStore() }, {}]) {
+    // Falsy ones too, as `store={count && store}` would pass; null is no store.
+    for (const store of [solid, { ...createAnnotatorStore() }, {}, 0, '']) {
       const render = () =>
         renderToString(
           <AnnotatorProvider store={store as unknown as AnnotatorStore}>{null}</AnnotatorProvider>,

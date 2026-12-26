@@ -91,6 +91,8 @@ export function useAnnotationTool(
         getAnnotationState: () => annotationState,
         updateAnnotation: (id, patch) => actions.updateAnnotation(id, imgId, patch),
         updateAnnotations: (updates) => actions.updateAnnotations(imgId, updates),
+        // An unmount ends a drag still held; it is dropped, as a brush stroke is.
+        shouldIgnoreEdit: () => lifecycle.unmounting,
       }),
     );
   });

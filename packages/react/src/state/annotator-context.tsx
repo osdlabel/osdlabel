@@ -274,7 +274,11 @@ export interface AnnotatorProviderProps {
     | undefined;
 }
 
-/** The props of an `<AnnotatorProvider>` given a store the host created. */
+/**
+ * The props of an `<AnnotatorProvider>` given a store the host created. Stricter
+ * than the component, for a wrapper of your own: it refuses the options that
+ * belong to the store, which the component would ignore with a warning.
+ */
 export interface AnnotatorProviderWithStoreProps extends Omit<
   AnnotatorProviderProps,
   'initialAnnotations' | 'getInitialCellTransform'
@@ -359,7 +363,10 @@ export function AnnotatorProvider({
   renderDomDecoration,
   onAnnotationRenderError,
   getInitialCellTransform,
-}: (AnnotatorProviderProps & { readonly store?: undefined }) | AnnotatorProviderWithStoreProps) {
+}: AnnotatorProviderProps & {
+  /** A store the host created; see {@link AnnotatorProviderWithStoreProps}. */
+  readonly store?: AnnotatorStore | undefined;
+}) {
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
   // (#217). `useReducer` would defer each reducer to the next render, leaving
@@ -406,9 +413,11 @@ export function AnnotatorProvider({
   // callback such as `onCoarsen` can run. `onAnnotationsChange` does not.
   //
   // `unmounting` is the provider's own; the rest belongs to the store.
-  const [lifecycle] = useState(
-    (): AnnotatorLifecycle => ({ ...internals.replacement, unmounting: false }),
-  );
+  const [lifecycle] = useState((): AnnotatorLifecycle & { readonly ownedByHost: boolean } => ({
+    ...internals.replacement,
+    unmounting: false,
+    ownedByHost: given !== undefined,
+  }));
   useInsertionEffect(() => {
     lifecycle.unmounting = false;
     return () => {
