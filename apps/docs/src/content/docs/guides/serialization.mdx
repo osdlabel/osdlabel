@@ -272,16 +272,24 @@ It is copied all the same, so a later write into your store does not reach the a
 actions.updateAnnotation(id, imageId, { label: 'Reviewed' });
 ```
 
-To add an annotation or replace one whole, use the merge shown above. If instead your store is to replace what the annotator holds on every change, read all of it in the effect, so that the effect depends on all of it:
+To add an annotation or replace one whole, use the merge shown above.
+
+**Every call to `loadAnnotations` drops the edits that are not in what you pass, even if you pass the same object as before.** So an effect that loads must not run again for anything but another document. Keep it free of everything else you read, contexts above all:
 
 ```tsx
 createEffect(() => {
-  JSON.stringify(store.doc); // reads every field
-  actions.loadAnnotations(store.doc);
+  actions.setContexts(store.contexts);
+  actions.setActiveContext(store.contexts[0].id);
 });
+// On its own: in the effect above, new contexts would load the document again.
+createEffect(() => actions.loadAnnotations(store.doc));
 ```
 
-That drops any edit your store does not have, so write those to it from `onAnnotationsChange` first. It also takes a second or more for thousands of annotations. Contexts in a Solid store need none of this: see [Changing contexts later](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
+Do not mirror the document both ways, with an effect that reads all of it and an `onAnnotationsChange` that writes into it. A load calls `onAnnotationsChange` too, so the two can call each other without end, and of two changes made in one `batch`, the user's and yours, one is lost. Keep what `onAnnotationsChange` gives you for saving, apart from what you load.
+
+An annotation the annotator gave you is the annotator's own object. If you put it in your store and write into it there, the annotator shows that, without calling `onAnnotationsChange`.
+
+Contexts in a Solid store are followed: see [Changing contexts later](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
 
 ### Keeping your own fields
 
