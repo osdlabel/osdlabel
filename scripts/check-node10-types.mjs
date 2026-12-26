@@ -34,8 +34,8 @@ export function checkNode10Types(ts, packageDir) {
     declare const props: Pick<AnnotatorProps, 'images' | 'contexts'>;
     Annotator({ ...props });
     Annotator({ ...props, store });
-    // @ts-expect-error The annotations belong to the store.
-    Annotator({ ...props, store, initialAnnotations: {} });
+    // @ts-expect-error Not a store.
+    Annotator({ ...props, store: { dispatch() {} } });
   `;
   const options = {
     module: ts.ModuleKind.ESNext,
