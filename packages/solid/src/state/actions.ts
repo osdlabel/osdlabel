@@ -1,5 +1,5 @@
 import { untrack } from 'solid-js';
-import { type SetStoreFunction, produce } from 'solid-js/store';
+import { type SetStoreFunction, produce, unwrap } from 'solid-js/store';
 import type { AnnotationId, ToolType } from '@osdlabel/annotation';
 import type {
   AnnotationState,
@@ -13,17 +13,24 @@ import type {
   AnnotationContextId,
   ContextState,
 } from '@osdlabel/annotation-context';
-import type { AnnotationPatch, AnnotationUpdate, OsdAnnotation, OsdFields } from 'osdlabel';
+import type {
+  AnnotationAction,
+  AnnotationPatch,
+  AnnotationUpdate,
+  ContextAction,
+  OsdAnnotation,
+  OsdFields,
+} from 'osdlabel';
 import {
-  applyAnnotationAction,
   applyUIAction,
-  applyContextAction,
   validateAddAnnotation,
   computeConstraintStatus,
   nextBrushRadius,
   getGridCellCount,
 } from 'osdlabel/core';
 import { processConvertCircleToRectangle } from 'osdlabel/tool-factory';
+import { writeAnnotations, writeContexts } from 'osdlabel/state-writes';
+import { writeOptions } from './store-raw.js';
 
 export function createActions(
   setAnnotationState: SetStoreFunction<AnnotationState<OsdFields>>,
@@ -41,6 +48,25 @@ export function createActions(
   /** Runs the write that replaces every annotation (`loadAnnotations`). */
   replaceAnnotations: (write: () => void) => void = (write) => write(),
 ) {
+  // The reducers copy what the host passes in. Untracked: an action called from
+  // a host's `createEffect` must not subscribe it to every field of the host's
+  // own store. The effect would run again on a write into one, and with it every
+  // other action it calls: a `loadAnnotations` would drop the user's edits, and
+  // a `setActiveContext` the user's choice. Contexts in a host's store are
+  // followed without that; see `isStoreOwned` in `store-raw.ts`.
+  function dispatchAnnotation(action: AnnotationAction): void {
+    untrack(() =>
+      setAnnotationState(
+        produce((draft) => writeAnnotations(draft, action, writeOptions(annotationState))),
+      ),
+    );
+  }
+  function dispatchContext(action: ContextAction): void {
+    untrack(() =>
+      setContextState(produce((draft) => writeContexts(draft, action, writeOptions(contextState)))),
+    );
+  }
+
   /**
    * The host function, called untracked: an action called from a host's
    * `createEffect` must not subscribe that effect to whatever the function
@@ -52,22 +78,14 @@ export function createActions(
 
   function addAnnotation(annotation: Omit<OsdAnnotation, 'createdAt' | 'updatedAt'>): void {
     if (!validateAddAnnotation(annotation, contextState)) return;
-    setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, { type: 'ADD_ANNOTATION', payload: annotation }),
-      ),
-    );
+    dispatchAnnotation({ type: 'ADD_ANNOTATION', payload: annotation });
   }
 
   function updateAnnotation(id: AnnotationId, imageId: ImageId, patch: AnnotationPatch): void {
-    setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, {
-          type: 'UPDATE_ANNOTATION',
-          payload: { id, imageId, patch },
-        }),
-      ),
-    );
+    dispatchAnnotation({
+      type: 'UPDATE_ANNOTATION',
+      payload: { id, imageId, patch },
+    });
   }
 
   /**
@@ -77,14 +95,10 @@ export function createActions(
    * committed this way.
    */
   function updateAnnotations(imageId: ImageId, updates: readonly AnnotationUpdate[]): void {
-    setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, {
-          type: 'UPDATE_ANNOTATIONS',
-          payload: { imageId, updates },
-        }),
-      ),
-    );
+    dispatchAnnotation({
+      type: 'UPDATE_ANNOTATIONS',
+      payload: { imageId, updates },
+    });
   }
 
   /**
@@ -103,11 +117,7 @@ export function createActions(
   }
 
   function deleteAnnotation(id: AnnotationId, imageId: ImageId): void {
-    setAnnotationState(
-      produce((draft) =>
-        applyAnnotationAction(draft, { type: 'DELETE_ANNOTATION', payload: { id, imageId } }),
-      ),
-    );
+    dispatchAnnotation({ type: 'DELETE_ANNOTATION', payload: { id, imageId } });
   }
 
   function setActiveTool(tool: ToolType | 'select' | null): void {
@@ -220,39 +230,26 @@ export function createActions(
   }
 
   function setContexts(contexts: AnnotationContext[]): void {
-    setContextState(
-      produce((draft) => applyContextAction(draft, { type: 'SET_CONTEXTS', payload: contexts })),
-    );
+    dispatchContext({ type: 'SET_CONTEXTS', payload: contexts });
   }
 
   function setActiveContext(contextId: AnnotationContextId | null): void {
-    setContextState(
-      produce((draft) =>
-        applyContextAction(draft, { type: 'SET_ACTIVE_CONTEXT', payload: contextId }),
-      ),
-    );
+    dispatchContext({ type: 'SET_ACTIVE_CONTEXT', payload: contextId });
   }
 
   function setDisplayedContexts(contextIds: AnnotationContextId[]): void {
-    setContextState(
-      produce((draft) =>
-        applyContextAction(draft, { type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds }),
-      ),
-    );
+    dispatchContext({ type: 'SET_DISPLAYED_CONTEXTS', payload: contextIds });
   }
 
   function loadAnnotations(byImage: Record<ImageId, Record<AnnotationId, OsdAnnotation>>): void {
     replaceAnnotations(() => {
-      setAnnotationState(
-        produce((draft) =>
-          applyAnnotationAction(draft, { type: 'LOAD_ANNOTATIONS', payload: byImage }),
-        ),
-      );
+      dispatchAnnotation({ type: 'LOAD_ANNOTATIONS', payload: byImage });
       // A selection naming nothing loaded would come alive again if a later
       // load brought its id back. After the load, not before: at a context's
       // limit the brush is enabled only by the selection.
       const selected = untrack(() => uiState.selectedAnnotationId);
-      if (selected !== null && !Object.values(byImage).some((m) => Object.hasOwn(m, selected))) {
+      const loaded = Object.values(unwrap(annotationState).byImage);
+      if (selected !== null && !loaded.some((m) => Object.hasOwn(m, selected))) {
         setSelectedAnnotation(null);
       }
     });

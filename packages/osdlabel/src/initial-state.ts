@@ -2,10 +2,11 @@ import type { AnnotationState, UIState } from '@osdlabel/viewer-api';
 import { DEFAULT_BRUSH_RADIUS } from '@osdlabel/viewer-api';
 import type { ContextState } from '@osdlabel/annotation-context';
 import type { OsdFields } from './types.js';
+import { createIdMap } from './annotation-maps.js';
 
 export function createInitialAnnotationState(): AnnotationState<OsdFields> {
   return {
-    byImage: {},
+    byImage: createIdMap(),
     changeCounter: 0,
   };
 }

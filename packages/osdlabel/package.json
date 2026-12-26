@@ -10,6 +10,9 @@
       "core": [
         "./dist/core.d.ts"
       ],
+      "state-writes": [
+        "./dist/state-writes.d.ts"
+      ],
       "annotator-lifecycle": [
         "./dist/annotator-lifecycle.d.ts"
       ]
