@@ -1,4 +1,4 @@
-import { FabricObject } from 'fabric';
+import { FabricObject, type Canvas } from 'fabric';
 import type { ToolOverlay } from '../types.js';
 import {
   DEFAULT_ANNOTATION_STYLE,
@@ -34,6 +34,12 @@ export interface ToolCallbacks {
   ) => void;
   readonly deleteAnnotation: (id: AnnotationId, imageId: ImageId) => void;
   readonly setSelectedAnnotation: (id: AnnotationId | null) => void;
+  /**
+   * The annotation the state has selected. Given it, the select tool makes the
+   * canvas follow the state: what it marks as selected is this annotation, and
+   * only what the user does on the canvas is reported to `setSelectedAnnotation`.
+   */
+  readonly getSelectedAnnotationId?: (() => AnnotationId | null) | undefined;
   readonly getAnnotation: (id: AnnotationId, imageId: ImageId) => BaseAnnotation | undefined;
 }
 
@@ -229,9 +235,14 @@ export abstract class BaseTool implements AnnotationTool {
   abstract cancel(): void;
 
   /** @returns whether anything was deleted. */
+  /** The objects the delete keys delete the annotations of. */
+  protected getObjectsToDelete(canvas: Canvas): FabricObject[] {
+    return canvas.getActiveObjects().slice();
+  }
+
   private deleteSelected(): boolean {
     if (!this.callbacks || !this.imageId || !this.overlay) return false;
-    const activeObjects = this.overlay.canvas.getActiveObjects().slice();
+    const activeObjects = this.getObjectsToDelete(this.overlay.canvas);
     if (activeObjects.length === 0) return false;
 
     // Discard selection first to prevent Fabric from errors when objects are removed

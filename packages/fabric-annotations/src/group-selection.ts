@@ -1,3 +1,4 @@
+import { changeSelectionQuietly } from './canvas-selection.js';
 import { ActiveSelection } from 'fabric';
 import type { Canvas, FabricObject } from 'fabric';
 import { uniformScaleControls } from './shape-controls.js';
@@ -111,7 +112,8 @@ export function reselectWhenAdded(canvas: Canvas, ids: readonly string[]): () =>
     } else {
       const selection = new ActiveSelection(objects, { canvas });
       configureGroupSelection(selection);
-      canvas.setActiveObject(selection);
+      // What the user had selected before the edit, not a new choice of theirs.
+      changeSelectionQuietly(canvas, () => canvas.setActiveObject(selection));
     }
     canvas.requestRenderAll();
   }

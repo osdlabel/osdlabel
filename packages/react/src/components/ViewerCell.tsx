@@ -18,7 +18,7 @@ import { useAnnotationTool } from '../hooks/useAnnotationTool.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import type { Annotation } from '@osdlabel/annotation';
 import type { OsdFields } from 'osdlabel';
-import { clearForRebuild, finishRebuild } from 'osdlabel/annotator-lifecycle';
+import { finishRebuild, removeForRebuild } from '@osdlabel/fabric-annotations/canvas-selection';
 import {
   applyMaskSelectionStyle,
   desiredMaskTint,
@@ -195,7 +195,10 @@ export default function ViewerCell({
     }
 
     // Clear existing annotation objects
-    clearForRebuild(overlay.canvas, store.getSnapshot().annotationState.byImage);
+    const { byImage } = store.getSnapshot().annotationState;
+    removeForRebuild(overlay.canvas, (id) =>
+      Object.values(byImage).some((annotations) => Object.hasOwn(annotations, id)),
+    );
 
     // Rebuilding is asynchronous, so by the time this run's objects are ready
     // a newer run may have cleared the canvas and started its own rebuild
@@ -255,7 +258,7 @@ export default function ViewerCell({
       if (objects.length > 0) {
         overlay.canvas.add(...objects);
       }
-      finishRebuild(overlay.canvas, store.getSnapshot().uiState.selectedAnnotationId);
+      finishRebuild(overlay.canvas);
       // The selection may have moved while the objects were being built — a
       // click landing mid-rebuild, say. The selection effect below found no
       // objects to style then, so re-apply against the current selection now

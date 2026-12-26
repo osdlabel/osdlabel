@@ -1,6 +1,6 @@
-import { removeToReplace } from './own-removals.js';
 import type { Canvas, FabricObject } from 'fabric';
 import type { Annotation } from '@osdlabel/annotation';
+import { removeReplaced } from '@osdlabel/fabric-annotations/canvas-selection';
 import { createFabricObjectFromRawData, type FabricFields } from '@osdlabel/fabric-annotations';
 import type { MaskStyle } from './brush-options.js';
 import type { MaskObjectCache } from './mask-object-cache.js';
@@ -126,15 +126,6 @@ export function applyMaskSelectionStyle(
 export type MaskSwapOutcome = 'replaced' | 'absent' | 'hidden' | 'cancelled';
 
 /**
- * What a swap needs of the canvas. With the last two, as a real canvas has, a
- * mask that is selected stays selected.
- *
- * @inline
- */
-type SwapCanvas = Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'> &
-  Partial<Pick<Canvas, 'getActiveObject' | 'setActiveObject'>>;
-
-/**
  * Re-renders one mask's object in a different tint, in place.
  *
  * A tint lives in the raster, so changing it means decoding the mask again —
@@ -151,7 +142,7 @@ type SwapCanvas = Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRe
  * record of what the canvas shows.
  */
 export async function replaceMaskObject(
-  canvas: SwapCanvas,
+  canvas: Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'>,
   annotation: Annotation<FabricFields>,
   fill: string | undefined,
   prepare: (next: FabricObject, previous: FabricObject) => void,
@@ -175,10 +166,8 @@ export async function replaceMaskObject(
   if (index < 0) return 'absent';
   prepare(next, previous);
   canvas.insertAt(index, next);
-  // The mask stays selected if it was: only its colour changes.
-  const wasActive = canvas.getActiveObject?.() === previous;
-  removeToReplace(canvas, [previous]);
-  if (wasActive) canvas.setActiveObject?.(next);
+  // If it was selected, the one that takes its place is, as the state says.
+  removeReplaced(canvas, previous);
   canvas.requestRenderAll();
   return 'replaced';
 }
@@ -242,7 +231,7 @@ export class MaskTintState {
 
 /** What {@link swapMaskTints} needs from a cell. */
 export interface MaskTintSwapHost {
-  readonly canvas: SwapCanvas;
+  readonly canvas: Pick<Canvas, 'getObjects' | 'insertAt' | 'remove' | 'requestRenderAll'>;
   /** The overlay's single authority over interaction flags. */
   readonly applyModeToObject: (obj: FabricObject, readOnly: boolean) => void;
   /** Receives the replacement, under the tint it was drawn in. */

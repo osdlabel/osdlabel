@@ -78,11 +78,13 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 
 ## The selection
 
-There is one selected annotation (`uiState.selectedAnnotationId`), and changing the grid keeps it: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as an update your code makes. Pressing on empty canvas or `Escape` ends it, and so does deleting the annotation.
+There is one selected annotation, `uiState.selectedAnnotationId`. While the select tool is on, the active cell marks that annotation on the canvas, whether the user clicked it, painted it with the brush, or your code selected it with `actions.setSelectedAnnotation`.
 
-- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete.
-- Once the active cell shows its image again with the select tool on, it is selected on the canvas again; so it is when you go back to the select tool from another one.
-- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
+Changing the grid keeps the selection: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as moving one or an update your code makes. It ends when the user selects another annotation, presses on empty canvas with the select tool, or presses `Escape`; when your code sets it; or when the annotation is deleted.
+
+- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete. It is marked again once the active cell shows its image.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, `Delete` leaves it alone, and a press on empty canvas ends it like any other.
+- Several annotations selected together, with a drag-box or `Shift`+click, are held by the canvas alone: `selectedAnnotationId` is `null` then. Selecting one annotation from your code ends it. `setSelectedAnnotation(null)` does not, since it changes nothing.
 
 ## Filmstrip
 

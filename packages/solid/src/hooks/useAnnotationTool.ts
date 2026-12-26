@@ -18,12 +18,8 @@ import {
   canAddAnnotation,
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
-import {
-  isRebuilding,
-  isReplacingObjects,
-  restoreSelection,
-  retireTool,
-} from 'osdlabel/annotator-lifecycle';
+import { retireTool } from 'osdlabel/annotator-lifecycle';
+import { reconcileSelection } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -242,11 +238,8 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      // Not when the canvas reports a selected object osdlabel itself removes, to
-      // put a new one in its place: the user deselected nothing.
-      setSelectedAnnotation: (id) => {
-        if (!isReplacingObjects(ov.canvas)) actions.setSelectedAnnotation(id);
-      },
+      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      getSelectedAnnotationId: () => untrack(() => uiState.selectedAnnotationId),
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = annotationState.byImage[imageIdArg];
         return imageAnns?.[id];
@@ -267,12 +260,6 @@ export function useAnnotationTool(
     // immune only because it reads through refs; this is the structural
     // equivalent.
     untrack(() => tool.activate(ov, imgId, callbacks, shortcuts));
-    // With the select tool back, the annotation selected in the state is marked
-    // on the canvas again. In a microtask, once the cell has begun the rebuild the
-    // same change may cause: marking an object about to go would be for nothing.
-    if (type === 'select') {
-      queueMicrotask(() => restoreSelection(ov.canvas, uiState.selectedAnnotationId));
-    }
 
     const keyHandler = (e: KeyboardEvent) => tool!.onKeyDown(e);
     activeToolKeyHandlerRef.handler = keyHandler;
@@ -295,10 +282,6 @@ export function useAnnotationTool(
       }
 
       suppressedDown = false;
-      // Fabric has nothing to deselect while the objects are being rebuilt.
-      if (type === 'select' && !opt.target && isRebuilding(ov.canvas)) {
-        actions.setSelectedAnnotation(null);
-      }
       const p = getScenePointFromEvent((pt: Point) => ov.screenToImage(pt), opt);
       tool.onPointerDown(opt.e as PointerEvent, p);
     };
@@ -357,5 +340,14 @@ export function useAnnotationTool(
       ov.canvas.off('mouse:up', handleUp);
       retireTool(tool, lifecycle);
     });
+  });
+
+  // The state's selection → the canvas. The other way, what the user selects, is
+  // the select tool's `setSelectedAnnotation` above. After the tool effect, so
+  // that a tool activated by the same change is there to do it.
+  createEffect(() => {
+    const ov = overlay();
+    void uiState.selectedAnnotationId;
+    if (ov) untrack(() => reconcileSelection(ov.canvas));
   });
 }
