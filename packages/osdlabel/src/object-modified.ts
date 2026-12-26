@@ -74,6 +74,13 @@ export interface ObjectModifiedCommitOptions {
   readonly updateAnnotation: (id: AnnotationId, patch: ObjectModifiedPatch) => void;
   /** Commit an edit of several annotations as one change (`actions.updateAnnotations`). */
   readonly updateAnnotations: (updates: readonly ObjectModifiedUpdate[]) => void;
+  /**
+   * Whether to drop the edit Fabric is reporting now. Asked as it is reported,
+   * not when it is committed: an edit the user finished just before the
+   * annotator unmounts counts, one that ends only because it unmounts does not.
+   * Every edit counts if left out.
+   */
+  readonly shouldIgnoreEdit?: (() => boolean) | undefined;
 }
 
 /**
@@ -106,6 +113,7 @@ export interface ObjectModifiedCommitOptions {
  */
 export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions): () => void {
   const { overlay, imageId, getAnnotationState, updateAnnotation, updateAnnotations } = options;
+  const { shouldIgnoreEdit } = options;
   const canvas = overlay.canvas;
   let disposed = false;
   let cancelReselect: (() => void) | undefined;
@@ -152,6 +160,7 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
     readonly target: FabricObject;
     readonly transform?: Transform;
   }): void => {
+    if (shouldIgnoreEdit?.()) return;
     const atStart = transform ? membersAtStart.get(transform) : undefined;
     queueMicrotask(() => {
       if (isGroupSelection(target)) commitGroup(target, atStart);

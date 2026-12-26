@@ -197,7 +197,10 @@ interface Commit {
  * synchronously-run effect does; otherwise on the next task, as React's
  * effect runs after the render.
  */
-async function openViewer(options: { readonly syncRemove: boolean }) {
+async function openViewer(options: {
+  readonly syncRemove: boolean;
+  readonly shouldIgnoreEdit?: () => boolean;
+}) {
   const canvas = openCanvas();
   const state: AnnotationState<OsdFields> = createInitialAnnotationState();
   state.byImage[imageId] = {};
@@ -249,6 +252,7 @@ async function openViewer(options: { readonly syncRemove: boolean }) {
       applyAnnotationAction(state, { type: 'UPDATE_ANNOTATION', payload: { id, imageId, patch } });
       rebuild();
     },
+    ...(options.shouldIgnoreEdit ? { shouldIgnoreEdit: options.shouldIgnoreEdit } : {}),
     updateAnnotations: (updates) => {
       commits.push({ kind: 'batch', ids: updates.map((u) => u.id) });
       applyAnnotationAction(state, { type: 'UPDATE_ANNOTATIONS', payload: { imageId, updates } });
@@ -537,6 +541,23 @@ describe('enableObjectModifiedCommits teardown', () => {
     await viewer.rebuilt();
     expect(viewer.commits).toHaveLength(1);
     expect(viewer.canvas.getActiveObject()).toBeUndefined();
+  });
+});
+
+describe('shouldIgnoreEdit', () => {
+  it('is asked as Fabric reports an edit, not as the edit is committed', async () => {
+    let ignoring = false;
+    const viewer = await openViewer({ syncRemove: false, shouldIgnoreEdit: () => ignoring });
+    selectAll(viewer);
+    gesture(viewer.canvas, { x: 160, y: 130 }, { x: 197, y: 109 });
+    ignoring = true;
+    await viewer.rebuilt();
+    expect(viewer.commits).toHaveLength(1);
+
+    gesture(viewer.canvas, { x: 197, y: 109 }, { x: 160, y: 130 });
+    ignoring = false;
+    await viewer.rebuilt();
+    expect(viewer.commits).toHaveLength(1);
   });
 });
 

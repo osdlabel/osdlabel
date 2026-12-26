@@ -4,6 +4,7 @@ import type {
   AnnotationContextId,
   ContextState,
   ConstraintStatus,
+  CountScope,
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage, getCountableImageIds } from '@osdlabel/annotation-context';
 import type { OsdFields } from './types.js';
@@ -47,18 +48,29 @@ export function computeConstraintStatus(
     return result as ConstraintStatus;
   }
 
+  // One pass over the annotations for all tools that share a scope, not one per
+  // tool: in Solid each field read here is a tracked read of a store.
+  const countsByScope = new Map<CountScope, ReadonlyMap<ToolType, number>>();
+  const countsIn = (scope: CountScope): ReadonlyMap<ToolType, number> => {
+    let counts = countsByScope.get(scope);
+    if (!counts) {
+      counts = countByToolType(
+        annotationState,
+        activeContext.id,
+        getCountableImageIds(activeContext, currentImageId, scope),
+      );
+      countsByScope.set(scope, counts);
+    }
+    return counts;
+  };
+
   for (const type of ALL_TOOL_TYPES) {
     const toolConstraint = activeContext.tools.find((t) => t.type === type);
     if (!toolConstraint) {
       result[type] = { enabled: false, currentCount: 0, maxCount: null };
     } else {
       const countScope = toolConstraint.countScope ?? 'global';
-      const currentCount = countAnnotationsForContextAndType(
-        annotationState,
-        activeContext.id,
-        type,
-        getCountableImageIds(activeContext, currentImageId, countScope),
-      );
+      const currentCount = countsIn(countScope).get(type) ?? 0;
       const maxCount = toolConstraint.maxCount ?? null;
       const underLimit = maxCount === null || currentCount < maxCount;
       const enabled =
@@ -87,7 +99,16 @@ export function countAnnotationsForContextAndType(
   type: ToolType,
   scopedImageIds?: readonly ImageId[] | undefined,
 ): number {
-  let count = 0;
+  return countByToolType(annotationState, contextId, scopedImageIds).get(type) ?? 0;
+}
+
+/** How many of a context's annotations each tool drew, on the given images or on all. */
+function countByToolType(
+  annotationState: AnnotationState<OsdFields>,
+  contextId: AnnotationContextId,
+  scopedImageIds: readonly ImageId[] | undefined,
+): ReadonlyMap<ToolType, number> {
+  const counts = new Map<ToolType, number>();
   const imageBuckets = scopedImageIds
     ? scopedImageIds.map((id) => annotationState.byImage[id])
     : Object.values(annotationState.byImage);
@@ -95,13 +116,12 @@ export function countAnnotationsForContextAndType(
   for (const imageAnns of imageBuckets) {
     if (!imageAnns) continue;
     for (const ann of Object.values(imageAnns)) {
-      if (ann.contextId === contextId && ann.toolType === type) {
-        count++;
-      }
+      if (ann.contextId !== contextId) continue;
+      const type = ann.toolType;
+      counts.set(type, (counts.get(type) ?? 0) + 1);
     }
   }
-
-  return count;
+  return counts;
 }
 
 /**
