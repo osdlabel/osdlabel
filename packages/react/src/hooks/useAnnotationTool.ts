@@ -69,15 +69,17 @@ export function useAnnotationTool(
   const seedRef = useRef(cell?.seedMaskObject);
   seedRef.current = cell?.seedMaskObject;
 
-  // Auto-switch to select tool when active drawing tool becomes disabled
+  // Auto-switch to select tool when active drawing tool becomes disabled. Read
+  // from the store: at mount, `<Annotator>` has set its contexts by now, and the
+  // status rendered before it did would drop a tool chosen before mounting.
   useEffect(() => {
-    const tool = uiState.activeTool;
+    const tool = store.getSnapshot().uiState.activeTool;
     if (tool && tool !== 'select') {
-      if (!constraintStatus[tool as ToolType].enabled) {
+      if (!store.getConstraintStatus()[tool as ToolType].enabled) {
         actions.setActiveTool('select');
       }
     }
-  }, [uiState.activeTool, constraintStatus, actions]);
+  }, [uiState.activeTool, constraintStatus, actions, store]);
 
   // The Fabric handlers and tool callbacks below outlive many renders, and a
   // tool can call back into them right after an action it issued itself (add
@@ -237,7 +239,11 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      // Not when the select tool lets go of its object because the annotator
+      // unmounts: the user deselected nothing, and the store may live on (#229).
+      setSelectedAnnotation: (id) => {
+        if (!lifecycle.unmounting) actions.setSelectedAnnotation(id);
+      },
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = store.getSnapshot().annotationState.byImage[imageIdArg];
         return imageAnns?.[id];

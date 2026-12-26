@@ -1,6 +1,9 @@
-import { useCallback, useEffect, type ReactNode, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
 import { AnnotatorProvider } from '../state/annotator-context.js';
-import type { AnnotatorProviderProps } from '../state/annotator-context.js';
+import type {
+  AnnotatorProviderProps,
+  AnnotatorProviderWithStoreProps,
+} from '../state/annotator-context.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import Toolbar from './Toolbar.js';
 import StatusBar from './StatusBar.js';
@@ -12,6 +15,10 @@ import { ViewControls } from './ViewControls.js';
 import type { ImageSource } from '@osdlabel/viewer-api';
 import type { AnnotationContext, AnnotationContextId } from '@osdlabel/annotation-context';
 
+/**
+ * The props of an `<Annotator>` that keeps its state to itself. For one given a
+ * store the host created, see {@link AnnotatorWithStoreProps}.
+ */
 export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'> {
   /** Available images for annotation */
   readonly images: readonly ImageSource[];
@@ -60,6 +67,15 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   readonly providerChildren?: ReactNode | undefined;
 }
 
+/** The props of an `<Annotator>` given a store the host created. */
+export interface AnnotatorWithStoreProps
+  extends
+    Omit<AnnotatorProps, 'initialAnnotations' | 'getInitialCellTransform'>,
+    Pick<
+      AnnotatorProviderWithStoreProps,
+      'store' | 'initialAnnotations' | 'getInitialCellTransform'
+    > {}
+
 function AnnotatorSetup({
   contexts,
   displayedContextIds,
@@ -67,20 +83,25 @@ function AnnotatorSetup({
   readonly contexts: readonly AnnotationContext[];
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;
 }) {
-  const { actions } = useAnnotator();
+  const { actions, store } = useAnnotator();
 
-  // Initialize contexts on mount
+  // Initialize contexts on mount. A store the host owns may already have an
+  // active context: it stays while the new list has one with its id.
   useEffect(() => {
+    const { activeContextId } = store.getSnapshot().contextState;
     actions.setContexts([...contexts]);
-    if (contexts.length > 0) {
-      actions.setActiveContext(contexts[0]!.id);
+    if (!contexts.some((c) => c.id === activeContextId)) {
+      actions.setActiveContext(contexts[0]?.id ?? null);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: contexts are initial config, not reactive props
 
-  // Sync displayed context IDs
+  // Sync displayed context IDs. Until the host passes some, the store's stay.
+  const passed = useRef(false);
   useEffect(() => {
+    if (displayedContextIds === undefined && !passed.current) return;
+    passed.current = true;
     actions.setDisplayedContexts(displayedContextIds ? [...displayedContextIds] : []);
-  }, [displayedContextIds]); // eslint-disable-line react-hooks/exhaustive-deps -- actions is stable (memoised on the provider's store)
+  }, [displayedContextIds]); // eslint-disable-line react-hooks/exhaustive-deps -- actions is stable (it belongs to the store)
 
   return null;
 }
@@ -215,9 +236,11 @@ export default function Annotator({
   noContextLabel,
   providerChildren,
   ...providerProps
-}: AnnotatorProps) {
+}: (AnnotatorProps & { readonly store?: undefined }) | AnnotatorWithStoreProps) {
   return (
-    <AnnotatorProvider {...providerProps}>
+    // The union was checked at this component's own boundary; taking the props
+    // apart loses which member they came from.
+    <AnnotatorProvider {...(providerProps as Omit<AnnotatorProviderProps, 'children'>)}>
       <AnnotatorSetup contexts={contexts} displayedContextIds={displayedContextIds} />
       <AnnotatorInner
         images={images}

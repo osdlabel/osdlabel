@@ -233,6 +233,8 @@ const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
 
+These `actions` come from `useAnnotator()`, inside the annotator. To load from outside it, use the `actions` of [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store).
+
 `deserialize()` checks a document's annotations in three steps, the cheap one first:
 
 1. Before it decodes any mask, it checks what each annotation declares against itself, with `OsdAnnotationCrossFieldSchema` from `@osdlabel/validation`: that its `geometry.type` and the kind of its `rawAnnotationData` agree ([below](#geometry-and-the-saved-fabric-object)), and that its `toolType` draws that geometry ([Choosing a `toolType`](#choosing-a-tooltype)).

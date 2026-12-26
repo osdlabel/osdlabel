@@ -372,7 +372,7 @@ Importing `osdlabel`, `@osdlabel/react` or `@osdlabel/solid` loads OpenSeadragon
 | Entry point                                      | Loads                                           | Has                                                                                                                                                                                                     |
 | ------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `osdlabel/core`                                  | no Fabric, no OpenSeadragon, no UI framework    | Types and ID factories, initial state, reducers, constraints, `serialize` / `serializeDocument` / `deserialize`, validation schemas, keyboard mapping, decoration providers, geometry math, mask codecs |
-| `@osdlabel/react/state`, `@osdlabel/solid/state` | the framework and Fabric, but not OpenSeadragon | `createActions`, `AnnotatorProvider`, `useAnnotator`, and React's reducers or Solid's store factories                                                                                                   |
+| `@osdlabel/react/state`, `@osdlabel/solid/state` | the framework and Fabric, but not OpenSeadragon | `createAnnotatorStore`, `AnnotatorProvider`, `useAnnotator`                                                                                                                                             |
 | `@osdlabel/react/hooks`, `@osdlabel/solid/hooks` | the same                                        | `useConstraints`, `useFullscreen`, `useKeyboard`                                                                                                                                                        |
 
 They hold the same functions and classes as the main entries, not copies. Your app can import `osdlabel` while its tests import `osdlabel/core`, and `error instanceof SerializationError` holds across the two. With a strict package manager such as pnpm, add `osdlabel` to your own dependencies to import from it.
@@ -407,7 +407,8 @@ What to know before relying on it:
   - mask drawing: the mask styling functions, `MaskObjectCache`, `displayBudget`, `buildSegmentationBrushConfig`, and the types `BrushOptions`, `MaskStyle` and `CoarsenEvent`;
   - the fullscreen, popover placement and button focus helpers.
 - **The components are not included.** `Annotator`, `ViewerCell`, `Toolbar` and the rest still need a browser, so mount them on the client only. [React & SSR](/osdlabel/guides/react-and-ssr/#server-side-rendering-nextjs-remix-) shows how. `AnnotatorProvider` with your own components below it does render on a server. With React Server Components, import it from a `'use client'` file; `osdlabel/core` works in either kind.
-- **In Node, `solid-js` resolves to its server build**, where nothing is reactive: `createConstraintStatus` computes once and does not follow later writes. Call `computeConstraintStatus` from `osdlabel/core` instead, or run the test with `node --conditions=browser` to get the build a browser uses.
+- **To test what depends on an annotator's state**, make one with `createAnnotatorStore` from a binding's `/state` entry point. See [Testing with no viewer](/osdlabel/guides/state-and-hooks/#testing-with-no-viewer).
+- **In Node, `solid-js` resolves to its server build**, where nothing is reactive. A store's `constraintStatus()` still answers correctly, because it is computed when read, but effects do not run, and the deprecated `createConstraintStatus` computes once and does not follow later writes. To test those, run the test with `node --conditions=browser` to get the build a browser uses.
 - **TypeScript:** `osdlabel/core` resolves with `moduleResolution` set to `bundler`, `node16`, `nodenext` or the older `node`. The bindings' sub-paths need `bundler`, `node16` or `nodenext`. A project without the `DOM` lib also needs `skipLibCheck: true`, because the annotation types refer to Fabric's declarations, which use DOM types.
 
 ---
@@ -447,6 +448,8 @@ The `AnnotatorProvider` is the context provider that manages all state stores. U
 ```
 
 Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
+
+Both also accept `store`, a store you created with `createAnnotatorStore`, so that code outside the annotator can read and write its state, and the state outlives it. See [Owning the store](/osdlabel/guides/state-and-hooks/#owning-the-store).
 
 Both `Annotator` and `AnnotatorProvider` accept two decoration-related props: `decorationProviders` (a `readonly DecorationProvider<OsdFields>[]` composed in array order) and `defaultPixelSpacing` (a fallback `PixelSpacing` used when an `ImageSource` does not specify its own). See the [Decorations](/osdlabel/guides/decorations/) and [Measurements](/osdlabel/guides/measurements/) guides for usage.
 
@@ -533,7 +536,7 @@ osdlabel uses three internal state slices:
 | **UIState**         | Active tool, active cell, grid dimensions, grid assignments, selected annotation |
 | **ContextState**    | Available contexts and the active context ID                                     |
 
-All of these stores are provided to the component tree via the `AnnotatorProvider`.
+All of these stores are provided to the component tree via the `AnnotatorProvider`. To read or write them from outside it, [own the store](#owning-the-store).
 
 ## `useAnnotator`
 
@@ -591,6 +594,152 @@ function AddAndCheck({ annotation }: { annotation: NewAnnotation }) {
 `store.getSnapshot()` returns `{ annotationState, uiState, contextState }` as of the latest write, and `store.getConstraintStatus()` the constraint status of that snapshot. Render code should keep using the values from `useAnnotator()`. Solid needs no equivalent: its stores are already live.
 
 Because the store is read through `useSyncExternalStore`, an action dispatched inside `startTransition` renders synchronously rather than as a transition.
+
+## Owning the store
+
+By default `<Annotator>` and `<AnnotatorProvider>` make a store of their own, which only components inside them can reach and which goes when they unmount. Create the store yourself when code outside the annotator needs it, or when the state must outlive it:
+
+- **Loading annotations that arrive later**, or applying a colleague's changes from a websocket: call the store's actions from wherever the data arrives.
+- **Keeping the state across an unmount**: a tab, a route, a collapsed panel.
+- **Controls outside the annotator**: a Save button in the header, an unsaved-changes badge, a review list.
+- **Testing your own logic with no viewer**: see [below](#testing-with-no-viewer).
+
+```tsx
+// React
+
+function CaseView({ savedDocument }: { savedDocument: unknown }) {
+  const [store] = useState(() =>
+    createAnnotatorStore({ initialAnnotations: deserialize(savedDocument).byImage }),
+  );
+  const [open, setOpen] = useState(true);
+  const status = useSyncExternalStore(
+    store.subscribe,
+    store.getConstraintStatus,
+    store.getConstraintStatus,
+  );
+
+  return (
+    <>
+      <header>
+        {status.rectangle.currentCount} rectangles
+        <button onClick={() => save(serialize(store.getSnapshot().annotationState))}>Save</button>
+        <button onClick={() => setOpen(!open)}>Show or hide</button>
+      </header>
+      {open && <Annotator store={store} images={images} contexts={contexts} />}
+    </>
+  );
+}
+```
+
+```tsx
+// Solid
+
+function CaseView(props: { savedDocument: unknown }) {
+  const store = createAnnotatorStore({
+    initialAnnotations: deserialize(props.savedDocument).byImage,
+  });
+  const [open, setOpen] = createSignal(true);
+
+  return (
+    <>
+      <header>
+        {store.constraintStatus().rectangle.currentCount} rectangles
+        <button onClick={() => save(serialize(store.annotationState))}>Save</button>
+        <button onClick={() => setOpen(!open())}>Show or hide</button>
+      </header>
+      <Show when={open()}>
+        <Annotator store={store} images={images} contexts={contexts} />
+      </Show>
+    </>
+  );
+}
+```
+
+The two stores read differently, each in the way of its framework, and are written alike:
+
+|                   | React                                                         | Solid                                        |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------- |
+| State             | `getSnapshot()`                                               | `annotationState`, `uiState`, `contextState` |
+| Constraint status | `getConstraintStatus()`                                       | `constraintStatus()`                         |
+| Following it      | `subscribe(listener)`, or `useSyncExternalStore` to render it | reading it in a component or an effect       |
+| Writing           | `actions`, the same object as `useAnnotator().actions`        | the same                                     |
+
+The constraint status describes the active context on the image in the active cell. Before an annotator has mounted, or without one, set those yourself with `actions.setContexts`, `actions.setActiveContext` and `actions.assignImageToCell`; until then every tool is disabled.
+
+### Where to create it
+
+- **Create one store per mount**: in a `useState` initializer in React, in a component's body in Solid. Not in React's render itself, and not inline in the prop (`store={createAnnotatorStore()}`), which makes another store each time it is read. The annotator keeps the first it was given and warns.
+- **On a server, create one per request.** A store at the top level of a module is shared by every request that server handles, and would show one user's annotations to another.
+- **To switch to another store, mount another annotator**: change its `key` in React, or use a keyed `<Show>` in Solid. A changed `store` prop is ignored, with a warning. One store per document keeps two documents from ever mixing.
+- **Mount one annotator on a store at a time.** Two would share one selection, grid and tool, and both would act on each keyboard shortcut; you get a warning. Give each its own store.
+- **Pass `initialAnnotations` and `getInitialCellTransform` to `createAnnotatorStore`**, not to the annotator, which ignores them beside `store`, with a warning. TypeScript refuses the combination.
+- **With hot module replacement in development**, a store created in the module you edit is made anew on each edit, and its annotations go. If you keep a store at module level in a browser-only app, put it in a module of its own.
+
+Only `createAnnotatorStore` can make a store. A copy of one (`{ ...store }`), an object of your own, or a store of the other binding throws a `TypeError`.
+
+### What a remount keeps
+
+Everything in the store: annotations, the selection, the grid and the images in it, each cell's rotation, flip, exposure and contrast, the active tool, and the brush's settings. How far each viewer was zoomed and panned is not part of the state, and starts over.
+
+- **The active context** stays if the new `contexts` has one with its id, even if the objects are new. Otherwise the first context becomes active, or none if there are none.
+- **The displayed contexts** stay until you pass `displayedContextIds`. From then on they follow the prop.
+- **The selection** stays in the store, but the new canvas does not mark the annotation as selected until the user selects it again, and <kbd>Delete</kbd> removes it before that too. To mount with nothing selected, call `actions.setSelectedAnnotation(null)` first.
+- **A shape or brush stroke still being drawn** as the annotator unmounts is discarded, not saved: nobody finished it.
+
+### What is called, and when
+
+`onAnnotationsChange` and `onConstraintChange` belong to the mounted annotator. They are called for writes made while it is mounted, wherever those come from. A write made while it is unmounted, or as it unmounts, reaches the store and whoever follows it, and is not repeated to the callbacks at the next mount. `onConstraintChange` is still called once after every mount, with the status at that point.
+
+So with a store of your own, save from the store. In React, `subscribe` calls back after every write, including those to the view and those the annotator makes as it mounts. `annotationState.changeCounter` tells you whether annotations were among them:
+
+```ts
+let saved = store.getSnapshot().annotationState.changeCounter;
+const stop = store.subscribe(() => {
+  const { annotationState } = store.getSnapshot();
+  if (annotationState.changeCounter === saved) return;
+  saved = annotationState.changeCounter;
+  saveSoon(serialize(annotationState)); // debounced
+});
+```
+
+Solid needs no `subscribe`: an effect follows whatever it reads. Outside any component, give the effect a root of its own, and call the function it returns to stop:
+
+```ts
+
+const stop = createRoot((dispose) => {
+  let saved = untrack(() => store.annotationState.changeCounter);
+  createEffect(() => {
+    const { changeCounter } = store.annotationState;
+    if (changeCounter === saved) return;
+    saved = changeCounter;
+    // Untracked, so that the effect follows the counter and nothing else.
+    saveSoon(untrack(() => serialize(store.annotationState))); // debounced
+  });
+  return dispose;
+});
+```
+
+When you apply changes that came from your server with the same store, set your own flag around the write if you must not save them back.
+
+### Testing with no viewer
+
+From each binding's `/state` entry point, `createAnnotatorStore` needs no DOM, so a test of your save or "can submit" logic runs in plain Node:
+
+```ts
+
+test('a case can be submitted once it has a rectangle', () => {
+  const store = createAnnotatorStore();
+  store.actions.setContexts(contexts);
+  store.actions.setActiveContext(contexts[0].id);
+  store.actions.assignImageToCell(0, imageId);
+  assert.equal(canSubmit(store), false);
+
+  store.actions.addAnnotation(savedRectangle);
+  assert.equal(canSubmit(store), true);
+});
+```
+
+With Solid, Node resolves `solid-js` to its server build. The store and its `constraintStatus()` are right there too, but no effect runs. To test code that follows the store in an effect, run `node --conditions=browser`, which gets the build a browser uses. See [Without a DOM](/osdlabel/guides/packages-and-architecture/#without-a-dom-tests-and-servers).
 
 ## `useConstraints`
 
@@ -1520,6 +1669,8 @@ const parsed = JSON.parse(jsonString);
 const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
+
+These `actions` come from `useAnnotator()`, inside the annotator. To load from outside it, use the `actions` of [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store).
 
 `deserialize()` checks a document's annotations in three steps, the cheap one first:
 

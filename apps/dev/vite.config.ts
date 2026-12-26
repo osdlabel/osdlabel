@@ -16,12 +16,14 @@ export default defineConfig({
       // `annotator.html` mounts the stock <Annotator> (App.tsx composes its own
       // layout), and `grid-controls.html` puts <GridControls> in a host slot,
       // so both layouts have an E2E harness (#147). `viewer-cell.html` mounts
-      // a lone <ViewerCell> whose annotation rebuild a spec drives (#160).
+      // a lone <ViewerCell> whose annotation rebuild a spec drives (#160), and
+      // `host-store.html` an <Annotator> on a store the page owns (#229).
       input: {
         main: resolve(__dirname, 'index.html'),
         annotator: resolve(__dirname, 'annotator.html'),
         gridControls: resolve(__dirname, 'grid-controls.html'),
         viewerCell: resolve(__dirname, 'viewer-cell.html'),
+        hostStore: resolve(__dirname, 'host-store.html'),
       },
     },
   },

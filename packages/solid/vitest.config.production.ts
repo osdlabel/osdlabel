@@ -30,6 +30,9 @@ export default defineConfig({
       'tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts',
       // Rests on the provider's effects running after its children's.
       'tests/unit/state/host-callbacks.test.ts',
+      // Rests on what an unmount cleans up first, and on roots without owners.
+      'tests/unit/state/annotator-store.test.ts',
+      'tests/unit/components/annotator-remount.test.ts',
     ],
     setupFiles: ['./tests/setup.ts'],
   },
