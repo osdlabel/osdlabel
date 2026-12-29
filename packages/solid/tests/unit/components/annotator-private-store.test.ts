@@ -154,6 +154,32 @@ describe('an annotator without a store', () => {
     expect(runs).toBe(0);
   });
 
+  // React lets go of the tool: it judges by the status it rendered, before the child's write.
+  it('keeps a tool at its limit when a child raises the limit in the same pass', () => {
+    const limited = (maxCount: number): AnnotationContext[] => [
+      { id: ctx1, label: '1', tools: [{ type: 'rectangle', maxCount }] },
+    ];
+    mountProvider(({ actions, constraintStatus }) => {
+      actions.setContexts(limited(1));
+      actions.setActiveContext(ctx1);
+      actions.assignImageToCell(0, imageId);
+      actions.setActiveTool('rectangle');
+      createEffect(() => {
+        const { currentCount, maxCount } = constraintStatus().rectangle;
+        if (currentCount === 1 && maxCount === 1) actions.setContexts(limited(2));
+      });
+      useAnnotationTool(
+        () => undefined,
+        () => imageId,
+        () => true,
+      );
+    });
+    expect(latest!.uiState.activeTool).toBe('rectangle');
+    latest!.actions.addAnnotation(rect('a'));
+    expect(latest!.constraintStatus().rectangle).toMatchObject({ enabled: true, maxCount: 2 });
+    expect(latest!.uiState.activeTool).toBe('rectangle');
+  });
+
   // What did change without a store: React never made this call.
   it('does not report a write a child makes as it unmounts', () => {
     const onAnnotationsChange = vi.fn();

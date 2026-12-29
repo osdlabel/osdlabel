@@ -5,6 +5,7 @@ import {
   createEffect,
   createMemo,
   createRenderEffect,
+  createResource,
   createRoot,
   createSignal,
   onCleanup,
@@ -311,6 +312,46 @@ describe('a store with no provider', () => {
     expect(runs((a) => a.rotateActiveImageCW())).toEqual([]);
     expect(runs((a) => a.setDisplayedContexts([contextId]))).toEqual([]);
     expect(runs((a) => a.assignImageToCell(3, imageId))).toEqual([]);
+  });
+
+  it('answers for the latest writes while a transition that made them is pending', async () => {
+    const store = createAnnotatorStore();
+    setUp(store, [
+      { ...context('ctx1'), imageIds: [imageId] },
+      { ...context('ctx2', 7), imageIds: [image2] },
+    ]);
+    // A tracked reader of both, so that the transition holds their old values back,
+    // and a resource that keeps it pending.
+    let release: (text: string) => void = () => {};
+    const gate = new Promise<string>((resolve) => (release = resolve));
+    mount(() =>
+      createComponent(Suspense, {
+        get children() {
+          const [late] = createResource(
+            () => store.contextState.activeContextId === context2,
+            () => gate,
+          );
+          return createMemo(
+            () => `${String(store.constraintStatus().rectangle.maxCount)} ${late() ?? ''}`,
+          ) as unknown as JSX.Element;
+        },
+      }),
+    );
+    const shown = container.textContent;
+    const done = startTransition(() => {
+      store.actions.assignImageToCell(0, image2);
+      store.actions.setActiveContext(context2);
+    });
+    await settle();
+    expect(container.textContent).toBe(shown); // Still pending.
+    expect(store.constraintStatus().rectangle).toEqual({
+      enabled: true,
+      currentCount: 0,
+      maxCount: 7,
+    });
+    release('done');
+    await done;
+    expect(container.textContent).toBe('7 done');
   });
 
   it('outlives the component that made it and the one that read it first', () => {

@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createAnnotationId } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { initFabricModule } from '@osdlabel/fabric-annotations';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationFromGeometry, type OsdAnnotation } from 'osdlabel';
 import { createAnnotatorStore, type AnnotatorStore } from '../../../src/state/annotator-store.js';
+import { useAnnotator } from '../../../src/state/annotator-context.js';
 import Annotator from '../../../src/components/Annotator.js';
 import { mount, unmountAll } from '../mount.js';
 import { openViewers } from './stub-viewer.js';
@@ -243,5 +244,54 @@ describe('an annotator mounted again on the same store', () => {
     act(() => store.actions.loadAnnotations({}));
     act(() => store.actions.setActiveTool('select'));
     expect(stored(store)).toEqual([]);
+  });
+});
+
+describe('an annotator without a store, unmounted', () => {
+  afterEach(unmountAll);
+
+  /** Mounts one whose child hands its context value out, as a host may capture it. */
+  async function mountPrivate() {
+    let captured: ReturnType<typeof useAnnotator> | undefined;
+    const Child = () => {
+      captured = useAnnotator();
+      const { actions } = captured;
+      useEffect(() => {
+        actions.addAnnotation(rect(a1));
+        actions.assignImageToCell(0, imageId);
+        actions.setActiveTool('select');
+      }, [actions]);
+      return null;
+    };
+    const mounted = mount(
+      <Annotator images={images} contexts={contexts} providerChildren={<Child />} testMode />,
+    );
+    act(() => openViewers());
+    await settled();
+    fire('pointerdown', 120);
+    fire('pointerup', 120);
+    const { store } = captured!;
+    expect(store.getSnapshot().uiState.selectedAnnotationId).toBe(a1);
+    return { store, unmount: () => mounted.unmount() };
+  }
+
+  it('clears the selection, and says so to whoever follows it, as before #229', async () => {
+    const { store, unmount } = await mountPrivate();
+    const heard: (string | null)[] = [];
+    store.subscribe(() => heard.push(store.getSnapshot().uiState.selectedAnnotationId));
+    unmount();
+    expect(store.getSnapshot().uiState.selectedAnnotationId).toBeNull();
+    expect(heard).toEqual([null]);
+  });
+
+  it('drops the edit of a drag still held, as with a store of the host', async () => {
+    const { store, unmount } = await mountPrivate();
+    const before = store.getSnapshot().annotationState;
+    fire('pointerdown', 120);
+    fire('pointermove', 130);
+    fire('pointermove', 150);
+    unmount();
+    await settled();
+    expect(store.getSnapshot().annotationState).toBe(before);
   });
 });

@@ -152,6 +152,44 @@ describe('an annotator without a store', () => {
     expect(latest!.uiState.activeTool).toBe('rectangle');
   });
 
+  // With a store of the host's, whose latest status must agree, it stays; in Solid it
+  // always does.
+  it('leaves a tool at its limit, though a child raises the limit in the same pass', () => {
+    const limited = (maxCount: number): AnnotationContext[] => [
+      { id: ctx1, label: '1', tools: [{ type: 'rectangle', maxCount }] },
+    ];
+    const Raises = () => {
+      const { actions, constraintStatus } = useAnnotator();
+      const { currentCount } = constraintStatus.rectangle;
+      useEffect(() => {
+        if (currentCount === 1) actions.setContexts(limited(2));
+      }, [currentCount, actions]);
+      return null;
+    };
+    const Cell = () => {
+      useAnnotationTool(undefined, imageId, true);
+      return null;
+    };
+    mount(
+      <AnnotatorProvider>
+        <Child
+          setUp={(a) => {
+            a.setContexts(limited(1));
+            a.setActiveContext(ctx1);
+            a.assignImageToCell(0, imageId);
+            a.setActiveTool('rectangle');
+          }}
+        />
+        <Raises />
+        <Cell />
+      </AnnotatorProvider>,
+    );
+    expect(latest!.uiState.activeTool).toBe('rectangle');
+    act(() => latest!.actions.addAnnotation(rect('a')));
+    expect(latest!.constraintStatus.rectangle).toMatchObject({ enabled: true, maxCount: 2 });
+    expect(latest!.uiState.activeTool).toBe('select');
+  });
+
   it('does not report a write a child makes as it unmounts', () => {
     const onAnnotationsChange = vi.fn();
     const Late = () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createComponent } from 'solid-js';
+import { createComponent, createEffect, createRoot, untrack } from 'solid-js';
 import { render } from 'solid-js/web';
 import { createAnnotationId } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
@@ -7,6 +7,7 @@ import { initFabricModule } from '@osdlabel/fabric-annotations';
 import { createImageId } from '@osdlabel/viewer-api';
 import { createAnnotationFromGeometry, type OsdAnnotation } from 'osdlabel';
 import { createAnnotatorStore, type AnnotatorStore } from '../../../src/state/annotator-store.js';
+import { useAnnotator } from '../../../src/state/annotator-context.js';
 import Annotator from '../../../src/components/Annotator.js';
 import { openViewers } from './stub-viewer.js';
 
@@ -243,5 +244,72 @@ describe('an annotator mounted again on the same store', () => {
     store.actions.loadAnnotations({});
     store.actions.setActiveTool('select');
     expect(stored(store)).toEqual([]);
+  });
+});
+
+describe('an annotator without a store, unmounted', () => {
+  afterEach(() => dispose?.());
+
+  /** Mounts one whose child hands its context value out, as a host may capture it. */
+  async function mountPrivate() {
+    let captured: ReturnType<typeof useAnnotator> | undefined;
+    const heard: (string | null)[] = [];
+    const container = document.body.appendChild(document.createElement('div'));
+    const unmount = render(
+      () =>
+        createComponent(Annotator, {
+          images,
+          contexts,
+          testMode: true,
+          get providerChildren() {
+            return untrack(() => {
+              captured = useAnnotator();
+              captured.actions.addAnnotation(rect(a1));
+              captured.actions.assignImageToCell(0, imageId);
+              captured.actions.setActiveTool('select');
+              return null;
+            });
+          },
+        }),
+      container,
+    );
+    const { uiState, annotationState } = captured!;
+    const stop = createRoot((disposeRoot) => {
+      createEffect(() => void heard.push(uiState.selectedAnnotationId));
+      return disposeRoot;
+    });
+    dispose = () => {
+      unmount();
+      stop();
+      container.remove();
+      dispose = undefined;
+    };
+    openViewers();
+    await settled();
+    fire('pointerdown', 120);
+    fire('pointerup', 120);
+    expect(uiState.selectedAnnotationId).toBe(a1);
+    heard.length = 0;
+    return { uiState, annotationState, heard, unmount };
+  }
+
+  it('clears the selection, and says so to whoever follows it, as before #229', async () => {
+    const { uiState, heard, unmount } = await mountPrivate();
+    unmount();
+    expect(uiState.selectedAnnotationId).toBeNull();
+    expect(heard).toEqual([null]);
+  });
+
+  // This did change without a store: the edit used to be written, though
+  // `onAnnotationsChange` was not told. React dropped it already.
+  it('drops the edit of a drag still held, as with a store of the host', async () => {
+    const { annotationState, unmount } = await mountPrivate();
+    const before = JSON.stringify(annotationState);
+    fire('pointerdown', 120);
+    fire('pointermove', 130);
+    fire('pointermove', 150);
+    unmount();
+    await settled();
+    expect(JSON.stringify(annotationState)).toBe(before);
   });
 });

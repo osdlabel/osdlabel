@@ -66,10 +66,12 @@ export interface AnnotatorStore {
   readonly contextState: ContextState;
   /**
    * The constraint status as of the latest write. Read in a tracking scope, it
-   * follows everything the status depends on and no other write.
+   * follows everything the status is computed from, so the scope also runs again
+   * for writes that leave the status as it was, such as a new label or another
+   * selection. The status is then the same object as before.
    *
-   * Computed on each read: outside `useAnnotator()`, whose status is a memo, put
-   * it in a `createMemo` if you read it in many places.
+   * Computed on each read: outside `useAnnotator()`, whose status is a memo, share
+   * one `createMemo(store.constraintStatus)`, which also keeps those runs away.
    */
   readonly constraintStatus: Accessor<ConstraintStatus>;
   /**
@@ -127,14 +129,16 @@ function createConstraintReader(
 ): Accessor<ConstraintStatus> {
   let last: ConstraintStatus | undefined;
   return () => {
-    // With nobody to subscribe, the plain objects behind the stores will do:
-    // they hold the same values, and reading them is far cheaper.
+    // With nobody to subscribe, read the plain objects behind the stores, which
+    // is far cheaper. All three or none: under a pending transition a store still
+    // answers with the values from before it, and the plain objects do not.
     const tracked = getListener() !== null;
+    const ui = tracked ? uiState : unwrap(uiState);
     const next = computeConstraintStatus(
       tracked ? contextState : unwrap(contextState),
       tracked ? annotationState : unwrap(annotationState),
-      uiState.gridAssignments[uiState.activeCellIndex],
-      uiState.selectedAnnotationId,
+      ui.gridAssignments[ui.activeCellIndex],
+      ui.selectedAnnotationId,
     );
     // The same object for the same answer, for a host that compares or keys on it.
     if (last === undefined || !isSameStatus(last, next)) last = next;
