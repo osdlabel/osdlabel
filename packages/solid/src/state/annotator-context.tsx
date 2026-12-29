@@ -147,7 +147,19 @@ export interface AnnotatorProviderProps {
    * `actions.loadAnnotations` before reassigning images.
    */
   readonly onAnnotationsChange?: ((annotations: OsdAnnotation[]) => void) | undefined;
-  /** Called when constraint status changes (after initial mount) */
+  /**
+   * Called once after the annotator has mounted, with the constraint status at
+   * that point, and from then on each time the status changes: a tool becomes
+   * enabled or disabled, or its count or limit changes.
+   *
+   * The first call always comes, even if no tool is enabled yet, as with no
+   * image in the active cell. It is made in a microtask, so its status includes
+   * what children set up as they mount, or in a microtask they queue then. An
+   * annotator removed before that is not reported.
+   *
+   * A write that leaves the status as it was, such as moving an annotation, is
+   * not reported; use `onAnnotationsChange` for that.
+   */
   readonly onConstraintChange?: ((status: ConstraintStatus) => void) | undefined;
   readonly keyboardShortcuts?: Partial<KeyboardShortcutMap> | undefined;
   /**
@@ -389,19 +401,6 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     ),
   );
 
-  // Fire onConstraintChange when constraint status changes (defer: skip initial mount)
-  createEffect(
-    on(
-      constraintStatus,
-      (status) => {
-        if (props.onConstraintChange) {
-          props.onConstraintChange(status);
-        }
-      },
-      { defer: true },
-    ),
-  );
-
   const value: AnnotatorContextValue = {
     annotationState,
     uiState,
@@ -448,6 +447,37 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
       </LifecycleContext.Provider>
     </AnnotatorContext.Provider>
   );
+
+  // Fire onConstraintChange once after mounting, then when the status changes.
+  //
+  // The first call waits for a microtask, queued after any that children queue
+  // in their bodies or `onMount`s: these effects are created after the children,
+  // so they run last. So what children set up then is part of it, and not a
+  // second call. Compared by value from then on, since the memo gives a new
+  // object after every annotation or context write.
+  let reportedConstraintStatus: string | undefined;
+  createEffect(() => {
+    let cancelled = false;
+    onCleanup(() => {
+      cancelled = true;
+    });
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const status = untrack(constraintStatus);
+      reportedConstraintStatus = JSON.stringify(status);
+      props.onConstraintChange?.(status);
+    });
+  });
+  createEffect(
+    on(constraintStatus, (status) => {
+      if (reportedConstraintStatus === undefined) return;
+      const next = JSON.stringify(status);
+      if (next === reportedConstraintStatus) return;
+      reportedConstraintStatus = next;
+      props.onConstraintChange?.(status);
+    }),
+  );
+
   // The second marker; see the top.
   createRenderEffect(markUnmounting);
   return view;

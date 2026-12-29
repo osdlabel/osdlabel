@@ -1,6 +1,11 @@
 import { useEffect, useCallback } from 'react';
+import type { AnnotationId } from '@osdlabel/annotation';
 import type { KeyboardShortcutMap, ImageId, UIState } from '@osdlabel/viewer-api';
-import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
+import type {
+  AnnotationContextId,
+  ConstraintStatus,
+  ContextState,
+} from '@osdlabel/annotation-context';
 import {
   mapKeyEventToActions,
   shouldSkipKeyboardShortcut,
@@ -14,6 +19,12 @@ import type { createActions } from '../state/actions.js';
 
 export { MAX_GRID_SIZE, DEFAULT_KEYBOARD_SHORTCUTS };
 
+/**
+ * @param getAnnotationContextId The context an annotation belongs to. Given it,
+ *   the delete shortcuts leave a selected annotation of another context than
+ *   the active one alone, as the provider's own keyboard handling does. Must be
+ *   stable: a new function subscribes the listener again.
+ */
 export function useKeyboard(
   shortcuts: KeyboardShortcutMap,
   activeToolKeyHandlerRef: ActiveToolKeyHandlerRef,
@@ -23,6 +34,7 @@ export function useKeyboard(
   activeImageId: ImageId | undefined,
   constraintStatus: ConstraintStatus,
   shouldSkipTargetPredicate?: (target: HTMLElement) => boolean,
+  getAnnotationContextId?: (id: AnnotationId, imageId: ImageId) => AnnotationContextId | undefined,
 ) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -57,6 +69,10 @@ export function useKeyboard(
           gridColumns: uiState.gridColumns,
           gridRows: uiState.gridRows,
           selectedAnnotationId: uiState.selectedAnnotationId,
+          selectedAnnotationContextId:
+            activeImageId !== undefined && uiState.selectedAnnotationId !== null
+              ? getAnnotationContextId?.(uiState.selectedAnnotationId, activeImageId)
+              : undefined,
           activeImageId,
           contexts: contextState.contexts,
           activeContextId: contextState.activeContextId,
@@ -80,6 +96,7 @@ export function useKeyboard(
       activeImageId,
       constraintStatus,
       shouldSkipTargetPredicate,
+      getAnnotationContextId,
     ],
   );
 

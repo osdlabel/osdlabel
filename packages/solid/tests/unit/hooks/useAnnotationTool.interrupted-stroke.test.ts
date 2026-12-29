@@ -529,21 +529,28 @@ describe('a brush stroke interrupted mid-press (#239)', () => {
       ['the root disposed under <Suspense>', 'suspense', () => dispose!()],
     ];
 
-    it.each(waysOut)('drops the stroke and calls no host: %s', async (_name, under, leave) => {
+    it.each(waysOut)('drops the stroke and calls no host: %s', async (name, under, leave) => {
       const callback = vi.fn();
+      const onConstraintChange = vi.fn();
       const h = setup({
         under,
         onChange: callback,
-        onConstraintChange: callback,
+        onConstraintChange,
         brushOptions: { ...COARSENS, onCoarsen: callback, onCapacityExceeded: callback },
       });
+      // The call every mount makes to `onConstraintChange`.
+      await Promise.resolve();
       h.mo.beginStroke();
       callback.mockClear();
+      onConstraintChange.mockClear();
       const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
       await leave(h);
 
       expect(h.stored()).toEqual({});
       expect(callback).not.toHaveBeenCalled();
+      // A fresh annotator reports its own mount, and nothing of the old one's.
+      const isReplaced = name.startsWith('replaced');
+      expect(onConstraintChange).toHaveBeenCalledTimes(isReplaced ? 1 : 0);
       // The frameworks log the error beside it; the tool must log none.
       expect(logged).not.toHaveBeenCalledWith(
         expect.stringContaining('a tool failed to deactivate'),

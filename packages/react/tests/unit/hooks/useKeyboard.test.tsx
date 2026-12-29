@@ -40,6 +40,7 @@ interface KeyboardArgs {
   readonly activeImageId: ImageId | undefined;
   readonly constraintStatus: ConstraintStatus;
   readonly shouldSkipTargetPredicate?: ((target: HTMLElement) => boolean) | undefined;
+  readonly getAnnotationContextId?: Parameters<typeof useKeyboard>[8];
 }
 
 function KeyboardHost({ args }: { readonly args: KeyboardArgs }) {
@@ -52,6 +53,7 @@ function KeyboardHost({ args }: { readonly args: KeyboardArgs }) {
     args.activeImageId,
     args.constraintStatus,
     args.shouldSkipTargetPredicate,
+    args.getAnnotationContextId,
   );
   return null;
 }
@@ -400,6 +402,20 @@ describe('useKeyboard', () => {
 
       expect(actions.deleteAnnotation).toHaveBeenCalledWith('ann-2', 'img-2');
       expect(actions.setSelectedAnnotation).toHaveBeenCalledWith(null);
+    });
+
+    it('should leave an annotation outside the active context alone (#271)', () => {
+      updateUi({ selectedAnnotationId: createAnnotationId('ann-1') });
+      update({ getAnnotationContextId: () => createAnnotationContextId('ctx-b') });
+
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);
+      expect(actions.deleteAnnotation).not.toHaveBeenCalled();
+      expect(actions.setSelectedAnnotation).not.toHaveBeenCalled();
+
+      updateContexts({ activeContextId: createAnnotationContextId('ctx-b') });
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
+      expect(actions.deleteAnnotation).toHaveBeenCalledWith('ann-1', 'img-1');
     });
 
     it('should do nothing if no annotation is selected', () => {

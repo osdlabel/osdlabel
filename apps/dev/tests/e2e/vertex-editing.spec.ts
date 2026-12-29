@@ -128,6 +128,64 @@ test.describe('Polygon vertex editing', () => {
 
     expect(await readPolyPointCounts(page)).toEqual([4]);
   });
+
+  test('a change of context ends the editing, and Delete then changes nothing (#271)', async ({
+    page,
+  }) => {
+    // Displayed throughout, so the polygon stays on the canvas, read-only,
+    // once another context is active.
+    await page.getByTestId('display-ctx-ctx-3').check();
+    const box = await page.locator('canvas.upper-canvas').boundingBox();
+    if (!box) throw new Error('canvas not found');
+    const X = (n: number) => box.x + n;
+    const Y = (n: number) => box.y + n;
+    /** Long-presses the body, then presses the vertex at (x, y): the Delete target. */
+    const editVertex = async (x: number, y: number) => {
+      await page.mouse.move(X(260), Y(260));
+      await page.mouse.down();
+      await page.waitForTimeout(700);
+      await page.mouse.up();
+      await page.mouse.click(X(x), Y(y));
+      await page.waitForTimeout(200);
+    };
+
+    await page.getByTestId('tool-polyline').click();
+    for (const [x, y] of [
+      [200, 200],
+      [320, 200],
+      [380, 260],
+      [320, 320],
+      [200, 320],
+    ] as const) {
+      await page.mouse.click(X(x), Y(y));
+      await page.waitForTimeout(150);
+    }
+    await page.mouse.click(X(202), Y(202));
+    await expect.poll(() => readPolyPointCounts(page)).toEqual([5]);
+
+    // Control: the same gesture and key do delete a vertex in its own context.
+    await page.getByTestId('tool-select').click();
+    await editVertex(320, 320);
+    await page.keyboard.press('Delete');
+    await expect.poll(() => readPolyPointCounts(page)).toEqual([4]);
+
+    // Leave edit mode and start again on another vertex.
+    await page.keyboard.press('Escape');
+    await editVertex(200, 320);
+    const before = await annotationsText(page);
+    // The shortcut, not the app's own <select>, which also turns the tool off.
+    await page.keyboard.press(',');
+    await expect(page.getByTestId('status-context')).toContainText('Pneumothorax');
+    await expect(page.locator('[data-annotation-count]').first()).toHaveAttribute(
+      'data-annotation-count',
+      '1',
+    );
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('Delete');
+    await page.waitForTimeout(400);
+    expect(await annotationsText(page)).toBe(before);
+  });
 });
 
 // ── Edge-insert handles commit what they paint ───────────────────────────────

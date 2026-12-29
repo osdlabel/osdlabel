@@ -22,7 +22,7 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 | `f`                    | Free hand path tool                                                   |
 | `b`                    | Segmentation brush tool                                               |
 | `Escape`               | Deselect annotation, then deactivate tool                             |
-| `Delete` / `Backspace` | Delete selected annotation                                            |
+| `Delete` / `Backspace` | Delete the selected annotation (see below)                            |
 | `1`–`9`                | Activate grid cell by position (ignored if the grid has no such cell) |
 | `=` / `+`              | Add a grid column                                                     |
 | `-`                    | Remove a grid column                                                  |
@@ -32,6 +32,10 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 | `n`                    | New mask: deselect, keeping the brush (brush active)                  |
 | `.` / `>`              | Activate the next annotation context                                  |
 | `,` / `<`              | Activate the previous annotation context                              |
+
+### Which annotation Delete deletes
+
+`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which does not check the context.
 
 ### Brush size and the grid-row keys
 

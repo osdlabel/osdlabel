@@ -63,6 +63,12 @@ export class PolyVertexEditor {
   private editingObject: Polyline | null = null;
   private editingId: string | null = null;
   /**
+   * The edited object has been taken off the canvas and nothing has replaced
+   * it: a rebuild is under way, or its annotation is no longer shown. It may
+   * no longer be editable either, so no key changes it (see {@link onKeyDown}).
+   */
+  private detached = false;
+  /**
    * The vertex control last pressed (e.g. `'p2'`), used as the Delete/Backspace
    * target. Tracked here because Fabric clears `obj.__corner` on mouse up, so by
    * the time a key is pressed the hovered-corner state is already gone.
@@ -89,6 +95,8 @@ export class PolyVertexEditor {
   private readonly onMouseUp = () => this.handleMouseUp();
   private readonly onObjectAdded = (e: { target: FabricObject }) =>
     this.handleObjectAdded(e.target);
+  private readonly onObjectRemoved = (e: { target: FabricObject }) =>
+    this.handleObjectRemoved(e.target);
 
   constructor(options: PolyVertexEditorOptions) {
     this.longPressMs = options.longPressMs;
@@ -102,6 +110,7 @@ export class PolyVertexEditor {
     this.canvas.on('mouse:move', this.onMouseMove);
     this.canvas.on('mouse:up', this.onMouseUp);
     this.canvas.on('object:added', this.onObjectAdded);
+    this.canvas.on('object:removed', this.onObjectRemoved);
   }
 
   deactivate(): void {
@@ -112,6 +121,7 @@ export class PolyVertexEditor {
       this.canvas.off('mouse:move', this.onMouseMove);
       this.canvas.off('mouse:up', this.onMouseUp);
       this.canvas.off('object:added', this.onObjectAdded);
+      this.canvas.off('object:removed', this.onObjectRemoved);
     }
     this.canvas = null;
   }
@@ -133,6 +143,10 @@ export class PolyVertexEditor {
    * it there. Ignored or not, they are consumed. Escape stays live mid-drag:
    * it changes only the handles, and the drag goes on moving the vertex it
    * began on, which the release commits as painted.
+   *
+   * They are ignored, and consumed, while the shape is off the canvas as well:
+   * the active context may have changed, which hides the shape or brings it
+   * back read-only, and either way the key must not edit it (#271).
    */
   onKeyDown(event: KeyboardEvent): boolean {
     if (!this.editingObject) return false;
@@ -143,7 +157,7 @@ export class PolyVertexEditor {
     if (event.key === 'Delete' || event.key === 'Backspace') {
       // Consumed even when ignored, so a vertex delete never falls through to
       // deleting the whole annotation (the host tool's default Delete action).
-      if (!this.canvas?._currentTransform) this.deleteActiveVertex();
+      if (!this.detached && !this.canvas?._currentTransform) this.deleteActiveVertex();
       return true;
     }
     return false;
@@ -244,6 +258,7 @@ export class PolyVertexEditor {
     if (!this.canvas || poly === this.editingObject) return;
     this.editingObject = poly;
     this.editingId = poly.id ?? null;
+    this.detached = false;
     this.activeVertexKey = null;
     this.applyEditControls(poly);
   }
@@ -252,6 +267,7 @@ export class PolyVertexEditor {
     const poly = this.editingObject;
     this.editingObject = null;
     this.editingId = null;
+    this.detached = false;
     this.activeVertexKey = null;
     this.keyBeforePress = undefined;
     if (!poly) return;
@@ -265,14 +281,27 @@ export class PolyVertexEditor {
   /**
    * After a vertex edit commits, the host rebuilds the Fabric object from state
    * (a fresh instance with default controls). Re-apply edit controls to the new
-   * instance so the edit session continues without another long-press.
+   * instance so the edit session continues without another long-press. A shape
+   * that comes back read-only, because its context is no longer the active one,
+   * ends the session instead (#271); `_readOnly` is set before it is added.
    */
   private handleObjectAdded(target: FabricObject): void {
     if (!this.editingId || !this.canvas) return;
     if (target === this.editingObject) return;
     if (target.id !== this.editingId || !(target instanceof Polyline)) return;
+    if (target._readOnly) {
+      this.exitEditMode();
+      return;
+    }
     this.editingObject = target;
+    this.detached = false;
     this.applyEditControls(target);
+  }
+
+  /** A long press on a shape taken off the canvas must not start editing it. */
+  private handleObjectRemoved(target: FabricObject): void {
+    if (target === this.editingObject) this.detached = true;
+    if (target === this.pressTarget) this.clearPress();
   }
 
   /**

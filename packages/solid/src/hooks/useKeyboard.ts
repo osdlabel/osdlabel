@@ -22,7 +22,8 @@ export function useKeyboard(
   activeToolKeyHandlerRef: ActiveToolKeyHandlerRef,
   shouldSkipTargetPredicate?: (target: HTMLElement) => boolean,
 ) {
-  const { actions, uiState, contextState, activeImageId, constraintStatus } = useAnnotator();
+  const { actions, uiState, annotationState, contextState, activeImageId, constraintStatus } =
+    useAnnotator();
   const { isToolEnabled: _isToolEnabled } = useConstraints();
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -46,6 +47,8 @@ export function useKeyboard(
       if (consumed) return;
     }
 
+    const imageId = activeImageId();
+    const selectedId = uiState.selectedAnnotationId;
     const mappedActions = mapKeyEventToActions(
       e.key,
       e.shiftKey,
@@ -55,8 +58,12 @@ export function useKeyboard(
         activeCellIndex: uiState.activeCellIndex,
         gridColumns: uiState.gridColumns,
         gridRows: uiState.gridRows,
-        selectedAnnotationId: uiState.selectedAnnotationId,
-        activeImageId: activeImageId(),
+        selectedAnnotationId: selectedId,
+        selectedAnnotationContextId:
+          imageId !== undefined && selectedId !== null
+            ? annotationState.byImage[imageId]?.[selectedId]?.contextId
+            : undefined,
+        activeImageId: imageId,
         contexts: contextState.contexts,
         activeContextId: contextState.activeContextId,
       },

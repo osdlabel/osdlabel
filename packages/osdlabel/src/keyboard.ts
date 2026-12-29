@@ -70,6 +70,12 @@ export interface KeyboardMappingState {
   readonly gridColumns: number;
   readonly gridRows: number;
   readonly selectedAnnotationId: AnnotationId | null;
+  /**
+   * The context the selected annotation belongs to. The delete shortcuts do
+   * nothing when it is not `activeContextId`, since only the active context's
+   * annotations may be changed. Omit it to delete whatever is selected.
+   */
+  readonly selectedAnnotationContextId?: AnnotationContextId | undefined;
   readonly activeImageId: ImageId | undefined;
   /**
    * Annotation contexts in configured order — the ring the context-cycling
@@ -196,7 +202,10 @@ export function mapKeyEventToActions(
 
   // Delete
   else if (key === shortcuts.delete || key === shortcuts.deleteAlt) {
-    if (state.selectedAnnotationId && state.activeImageId) {
+    const readOnly =
+      state.selectedAnnotationContextId !== undefined &&
+      state.selectedAnnotationContextId !== state.activeContextId;
+    if (state.selectedAnnotationId && state.activeImageId && !readOnly) {
       actions.push({
         type: 'DELETE_ANNOTATION',
         payload: { id: state.selectedAnnotationId, imageId: state.activeImageId },
