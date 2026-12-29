@@ -694,7 +694,7 @@ Press `v` (or click the select tool) to enter selection mode:
   - a **line**, **polyline** or **polygon** has the full set, and **Shift** turns a side handle into a shear, which its stored points follow;
   - a **point** has none: drag it to move it.
 - **Drag rotation control** (circle above the annotation) to rotate
-- **Click empty canvas** to deselect what you clicked or moved; **Escape** deselects anything
+- **Click empty canvas** to deselect what you clicked or moved since you last chose the select tool or opened the image; **Escape** deselects anything
 - **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context and a cell shows its image
 
 To edit several annotations together, drag a box from empty canvas over them, or **Shift+click** to add or remove one at a time. A multi-selection can be moved, rotated with its rotation control, and resized from its corners only. It always keeps its proportions, even with Shift held: stretching it would skew a rotated rectangle or turn a circle into an ellipse, which their geometry cannot record. Resizing it moves the point annotations in it apart or together, but each one's dot keeps its size: a point is a position, and its dot is always drawn at its style's radius. The edit saves every annotation in the selection as one change, and the selection stays selected. Only the select tool selects by drag-box, so dragging a drawing tool across existing annotations selects none of them.
@@ -917,11 +917,13 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 
 There is one selected annotation, `uiState.selectedAnnotationId`. While the select tool is on, the active cell marks that annotation on the canvas, whether the user clicked it, painted it with the brush, or your code selected it with `actions.setSelectedAnnotation`.
 
-Changing the grid keeps the selection: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as moving one or an update your code makes. It ends when the user selects another annotation or presses `Escape`, when your code sets it, or when the annotation is deleted. A press on empty canvas with the select tool ends it too, if the user made the selection or has since clicked or moved the annotation. One made by your code or by the brush is left, so a stray press does not keep the brush from going on with its mask.
+Changing the grid keeps the selection: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as moving one or an update your code makes. It ends when the user selects another annotation or presses `Escape`, when your code sets it, or when the annotation is deleted. A press on empty canvas with the select tool ends it too, if the user made the selection, or clicked or moved the annotation, since the select tool was last chosen and the image was last shown in the active cell. Any other selection is left, such as one made by your code or by the brush, so a stray press does not keep the brush from going on with its mask. The user can click the annotation again, or press `Escape`.
 
 - While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete. It is marked again once the active cell shows its image.
 - An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
 - Several annotations selected together, with a drag-box or `Shift`+click, are held by the canvas alone: `selectedAnnotationId` is `null` then. Selecting one annotation from your code ends it, and if all but one are deleted, that one becomes the selected annotation. `setSelectedAnnotation(null)` does not, since it changes nothing.
+- If your code deletes the selected annotation while another tool is on or its cell shows another image, `selectedAnnotationId` is cleared once the select tool is chosen or the image is shown again.
+- Select with `setSelectedAnnotation`, not on the Fabric canvas: osdlabel cannot tell your `discardActiveObject()` from the user deselecting. A Fabric object of your own, without an `id`, can be active beside the selected annotation, and `Delete` deletes the annotation then.
 
 ## Filmstrip
 
