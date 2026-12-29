@@ -65,10 +65,12 @@ export function createAnnotatorLifecycle(): AnnotatorLifecycle {
  * what becomes of one thrown when the stroke ends with the pointer's release,
  * inside a DOM event.
  *
- * When the provider itself is going away the stroke is discarded first. Its
- * store dies with it, so a commit could only reach the host through a callback
- * made during the unmount, when what the callback closes over may already
- * belong to the next document.
+ * When the provider itself is going away the stroke is discarded first. With a
+ * store of the provider's own, the store dies with it, so a commit could only
+ * reach the host through a callback made during the unmount, when what the
+ * callback closes over may already belong to the next document. With a store
+ * the host owns the write would persist, unseen by any callback, so the rule
+ * is the same: an unmount writes nothing.
  */
 export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle): void {
   if (!lifecycle.unmounting) {
