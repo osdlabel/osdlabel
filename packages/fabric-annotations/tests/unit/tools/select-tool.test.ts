@@ -4,11 +4,18 @@ import { RectangleTool } from '../../../src/tools/rectangle-tool.js';
 import type { ToolOverlay } from '../../../src/types.js';
 import type { ToolCallbacks } from '../../../src/tools/base-tool.js';
 import { buildFabricObjectFromGeometry } from '../../../src/build-fabric-object.js';
+import {
+  finishRebuild,
+  reconcileSelection,
+  removeForRebuild,
+  selectAfterRebuild,
+} from '../../../src/canvas-selection.js';
 import { getFabricOptions } from '../../../src/fabric-utils.js';
 import {
   createAnnotationId,
   DEFAULT_ANNOTATION_STYLE,
   type AnnotationId,
+  type BaseAnnotation,
   type VectorGeometry,
 } from '@osdlabel/annotation';
 import { createImageId } from '@osdlabel/viewer-api';
@@ -466,6 +473,218 @@ describe('SelectTool vertex editing, on a real canvas', () => {
     expect(tool.onKeyDown(new KeyboardEvent('keydown', { key: 'Delete' }))).toBe(true);
     expect(modified).toHaveBeenCalledTimes(2);
     expect(pointCount()).toBe(3);
+    expect(deleteAnnotation).not.toHaveBeenCalled();
+    tool.deactivate();
+  });
+});
+
+/**
+ * With `getSelectedAnnotationId` the canvas follows the state. The bindings' own
+ * suites (`selection-follows-state`) go through the real provider and cells.
+ */
+describe('SelectTool following the state, on a real canvas', () => {
+  const imageId = createImageId('img');
+  const [one, two] = ['one', 'two'].map(createAnnotationId) as [AnnotationId, AnnotationId];
+
+  afterEach(disposeCanvases);
+
+  function setUp(options: { readonly follows?: boolean } = {}) {
+    const canvas = openCanvas();
+    const add = (id: AnnotationId, x: number) => {
+      const object = buildFabricObjectFromGeometry(
+        { type: 'rectangle', origin: { x, y: 100 }, width: 40, height: 40, rotation: 0 },
+        getFabricOptions(DEFAULT_ANNOTATION_STYLE, id),
+      );
+      canvas.add(object);
+      return object;
+    };
+    const stored = new Set<string>([one, two]);
+    let selected: AnnotationId | null = null;
+    const setSelectedAnnotation = vi.fn((id: AnnotationId | null) => void (selected = id));
+    const deleteAnnotation = vi.fn();
+    const callbacks: ToolCallbacks = {
+      getActiveContextId: () => null,
+      getToolConstraint: () => undefined,
+      canAddAnnotation: () => true,
+      addAnnotation: vi.fn(),
+      updateAnnotation: vi.fn(),
+      deleteAnnotation,
+      setSelectedAnnotation,
+      // Only its presence is read.
+      getAnnotation: (id) => (stored.has(id) ? ({} as BaseAnnotation) : undefined),
+      ...(options.follows === false ? {} : { getSelectedAnnotationId: () => selected }),
+    };
+    const objects = { one: add(one, 100), two: add(two, 200) };
+    const tool = new SelectTool();
+    const activate = () =>
+      tool.activate(
+        createMockToolOverlay(canvas),
+        imageId,
+        callbacks,
+        createTestKeyboardShortcuts(),
+      );
+    activate();
+    return {
+      canvas,
+      stored,
+      activate,
+      objects,
+      add,
+      tool,
+      setSelectedAnnotation,
+      deleteAnnotation,
+      /** The host selects, and the binding passes it on. */
+      hostSelects: (id: AnnotationId | null) => {
+        selected = id;
+        reconcileSelection(canvas);
+      },
+      pressDelete: () => tool.onKeyDown({ key: 'Delete' } as KeyboardEvent),
+    };
+  }
+
+  it('marks what the host selects, and reports nothing', () => {
+    const { canvas, objects, hostSelects, setSelectedAnnotation } = setUp();
+    hostSelects(one);
+    expect(canvas.getActiveObject()).toBe(objects.one);
+    hostSelects(two);
+    expect(canvas.getActiveObject()).toBe(objects.two);
+    objects.one.selectable = false;
+    hostSelects(one);
+    expect(canvas.getActiveObject()).toBeUndefined();
+    hostSelects(null);
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('keeps the mark through a rebuild, and clears only an id that is gone', () => {
+    const { canvas, objects, add, hostSelects, setSelectedAnnotation } = setUp();
+    hostSelects(one);
+    removeForRebuild(canvas, () => true);
+    expect(canvas.getObjects()).toEqual([]);
+    const next = add(one, 100);
+    finishRebuild(canvas);
+    expect(next).not.toBe(objects.one);
+    expect(canvas.getActiveObject()).toBe(next);
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+
+    removeForRebuild(canvas, (id) => id !== one);
+    expect(setSelectedAnnotation.mock.calls).toEqual([[null]]);
+  });
+
+  it('deletes by the state while a gesture keeps the canvas behind', () => {
+    const { canvas, hostSelects, pressDelete, deleteAnnotation } = setUp();
+    forward(canvas, 'pointerdown', { x: 120, y: 120 });
+    hostSelects(two);
+    expect(canvas.getActiveObjects().map((o) => o.id)).toEqual([one]);
+    // Left to the host's own handling, which deletes what the state names.
+    expect(pressDelete()).toBe(false);
+    expect(deleteAnnotation).not.toHaveBeenCalled();
+    forward(canvas, 'pointerup', { x: 120, y: 120 });
+  });
+
+  it('lets go of the canvas without a word when it is cancelled', () => {
+    const { canvas, tool, hostSelects, setSelectedAnnotation } = setUp();
+    hostSelects(one);
+    tool.cancel();
+    expect(canvas.getActiveObject()).toBeUndefined();
+    tool.deactivate();
+    // No longer the one that keeps this canvas.
+    hostSelects(two);
+    expect(canvas.getActiveObject()).toBeUndefined();
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('makes a multi-selection again as soon as its objects are back, however they come', () => {
+    const { canvas, add } = setUp();
+    removeForRebuild(canvas, () => true);
+    expect(selectAfterRebuild(canvas, [one, two])).toBe(true);
+    add(one, 100);
+    expect(canvas.getActiveObject()).toBeUndefined();
+    add(two, 200);
+    // No `finishRebuild`: a host may put the objects on the canvas itself.
+    expect(canvas.getActiveObject()).toBeInstanceOf(ActiveSelection);
+    expect(canvas.getActiveObjects().map((o) => o.id)).toEqual([one, two]);
+  });
+
+  it('adopts the active object, but not one that may not be edited', () => {
+    const { canvas, objects, tool, activate, setSelectedAnnotation } = setUp();
+    tool.deactivate();
+    objects.one.selectable = false;
+    canvas.setActiveObject(objects.one);
+    setSelectedAnnotation.mockClear();
+    activate();
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+    expect(canvas.getActiveObject()).toBeUndefined();
+
+    tool.deactivate();
+    canvas.setActiveObject(objects.two);
+    setSelectedAnnotation.mockClear();
+    activate();
+    expect(setSelectedAnnotation.mock.calls).toEqual([[two]]);
+    expect(canvas.getActiveObject()).toBe(objects.two);
+  });
+
+  it('used again, has forgotten whose the selection was', () => {
+    const { canvas, objects, tool, activate, hostSelects, setSelectedAnnotation } = setUp();
+    click(canvas, { x: 120, y: 120 });
+    tool.deactivate();
+    hostSelects(one);
+    setSelectedAnnotation.mockClear();
+    activate();
+    click(canvas, { x: 600, y: 400 });
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+    hostSelects(one);
+    expect(canvas.getActiveObject()).toBe(objects.one);
+  });
+
+  it('used again, clears an annotation deleted in the meantime, but not one never seen', () => {
+    const { canvas, stored, tool, activate, hostSelects, setSelectedAnnotation } = setUp();
+    const isInState = (id: string) => stored.has(id);
+    const deleteWhileOff = (id: AnnotationId) => {
+      hostSelects(id);
+      tool.deactivate();
+      // As the host has it, whose selection the tool going off does not end.
+      hostSelects(id);
+      stored.delete(id);
+      removeForRebuild(canvas, isInState);
+      setSelectedAnnotation.mockClear();
+      activate();
+    };
+    deleteWhileOff(createAnnotationId('unseen'));
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+    deleteWhileOff(one);
+    expect(setSelectedAnnotation.mock.calls).toEqual([[null]]);
+
+    // Back on an image this canvas does not show, so with no rebuild of it.
+    const elsewhere = new Set<string>();
+    hostSelects(two);
+    tool.deactivate();
+    hostSelects(two);
+    stored.delete(two);
+    removeForRebuild(canvas, (id) => elsewhere.has(id));
+    elsewhere.add(two);
+    setSelectedAnnotation.mockClear();
+    activate();
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('that one annotation is gone says nothing of the next one selected', () => {
+    const { canvas, stored, hostSelects, setSelectedAnnotation } = setUp();
+    hostSelects(one);
+    stored.delete(one);
+    hostSelects(createAnnotationId('unseen'));
+    removeForRebuild(canvas, (id) => stored.has(id));
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('without the callback, reports every change of the canvas, as before', () => {
+    const { canvas, tool, setSelectedAnnotation, pressDelete, deleteAnnotation } = setUp({
+      follows: false,
+    });
+    click(canvas, { x: 120, y: 120 });
+    expect(setSelectedAnnotation).toHaveBeenLastCalledWith(one);
+    removeForRebuild(canvas, () => true);
+    expect(setSelectedAnnotation).toHaveBeenLastCalledWith(null);
+    expect(pressDelete()).toBe(false);
     expect(deleteAnnotation).not.toHaveBeenCalled();
     tool.deactivate();
   });

@@ -17,8 +17,14 @@ import {
   VIEWER_CONTROL_SPECS,
   canAddAnnotation,
 } from 'osdlabel';
-import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
+import type {
+  ConstraintStatus,
+  DragAxisBehavior,
+  MaskObjectSeed,
+  ViewerControlAxisSpec,
+} from 'osdlabel';
 import { retireTool } from 'osdlabel/annotator-lifecycle';
+import { reconcileSelection } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -69,15 +75,19 @@ export function useAnnotationTool(
   const seedRef = useRef(cell?.seedMaskObject);
   seedRef.current = cell?.seedMaskObject;
 
-  // Auto-switch to select tool when active drawing tool becomes disabled
+  // Auto-switch to select tool when active drawing tool becomes disabled. In a
+  // store the host owns a tool may have been chosen before mounting: it is first
+  // rendered with a status older than the contexts `<Annotator>` has set by now,
+  // so there the latest status must agree.
   useEffect(() => {
     const tool = uiState.activeTool;
     if (tool && tool !== 'select') {
-      if (!constraintStatus[tool as ToolType].enabled) {
-        actions.setActiveTool('select');
-      }
+      const isEnabled = (status: ConstraintStatus) => status[tool as ToolType].enabled;
+      if (isEnabled(constraintStatus)) return;
+      if (lifecycle.ownedByHost && isEnabled(store.getConstraintStatus())) return;
+      actions.setActiveTool('select');
     }
-  }, [uiState.activeTool, constraintStatus, actions]);
+  }, [uiState.activeTool, constraintStatus, actions, store, lifecycle]);
 
   // The Fabric handlers and tool callbacks below outlive many renders, and a
   // tool can call back into them right after an action it issued itself (add
@@ -97,8 +107,12 @@ export function useAnnotationTool(
       getAnnotationState: () => store.getSnapshot().annotationState,
       updateAnnotation: (id, patch) => actions.updateAnnotation(id, imageId, patch),
       updateAnnotations: (updates) => actions.updateAnnotations(imageId, updates),
+      // An unmount ends a drag still held; it is dropped, as a brush stroke is.
+      // Here for parity with Solid only: React stops listening for edits before
+      // the tool lets go, so it is never asked while unmounting.
+      shouldIgnoreEdit: () => lifecycle.unmounting,
     });
-  }, [overlay, imageId, actions, store]);
+  }, [overlay, imageId, actions, store, lifecycle]);
 
   // The brush redraws its cursor ring as the canvas renders, so a radius
   // changed with no pointer move and no key for the tool to see (the toolbar's
@@ -238,6 +252,7 @@ export function useAnnotationTool(
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
       setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      getSelectedAnnotationId: () => store.getSnapshot().uiState.selectedAnnotationId,
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = store.getSnapshot().annotationState.byImage[imageIdArg];
         return imageAnns?.[id];
@@ -336,4 +351,11 @@ export function useAnnotationTool(
     activeToolKeyHandlerRef,
     lifecycle,
   ]);
+
+  // The state's selection → the canvas. The other way, what the user selects, is
+  // the select tool's `setSelectedAnnotation` above. After the tool effect, so
+  // that a tool activated by the same change is there to do it.
+  useEffect(() => {
+    if (overlay) reconcileSelection(overlay.canvas);
+  }, [overlay, uiState.selectedAnnotationId]);
 }

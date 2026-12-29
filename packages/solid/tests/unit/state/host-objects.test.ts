@@ -16,6 +16,7 @@ import {
   useAnnotator,
   type AnnotatorProviderProps,
 } from '../../../src/state/annotator-context.js';
+import { createAnnotatorStore } from '../../../src/state/annotator-store.js';
 
 /**
  * What a host passes in stays the host's: the store keeps a copy, so neither
@@ -62,10 +63,14 @@ const hostValues = () => ({
   richContexts: makeContexts().map((c) => ({ ...c, when: new Date(0), tags: new Map([[1, 'x']]) })),
 });
 
-type Annotator = ReturnType<typeof useAnnotator>;
+/** What an annotator hands its components, and a host-owned store has too. */
+type Annotator = Pick<
+  ReturnType<typeof useAnnotator>,
+  'annotationState' | 'uiState' | 'contextState' | 'constraintStatus' | 'actions'
+>;
 
 function mountProvider(props: Omit<AnnotatorProviderProps, 'children'> = {}) {
-  let ctx: ReturnType<typeof useAnnotator> | undefined;
+  let ctx: Annotator | undefined;
   createRoot(() =>
     createComponent(AnnotatorProvider, {
       ...props,
@@ -75,17 +80,22 @@ function mountProvider(props: Omit<AnnotatorProviderProps, 'children'> = {}) {
       },
     }),
   );
-  return {
-    annotator: ctx!,
-    actions: ctx!.actions,
-    state: () => ctx!.annotationState,
-    annotations: () => ctx!.annotationState.byImage[imageId] ?? {},
-    contexts: () => ctx!.contextState.contexts,
-    displayed: () => ctx!.contextState.displayedContextIds,
-    selected: () => ctx!.uiState.selectedAnnotationId,
-  };
+  return harness(ctx!);
 }
-type Harness = ReturnType<typeof mountProvider>;
+const harness = (annotator: Annotator) => ({
+  annotator,
+  actions: annotator.actions,
+  state: () => annotator.annotationState,
+  annotations: () => annotator.annotationState.byImage[imageId] ?? {},
+  contexts: () => annotator.contextState.contexts,
+  displayed: () => annotator.contextState.displayedContextIds,
+  selected: () => annotator.uiState.selectedAnnotationId,
+});
+type Harness = ReturnType<typeof harness>;
+
+/** The same of a store the host created and shows nowhere. */
+const createHostStore: typeof mountProvider = ({ initialAnnotations } = {}) =>
+  harness(createAnnotatorStore({ initialAnnotations }));
 
 /** Adds, changes and deletes annotations, as a user would. */
 function edit({ actions }: Harness): void {
@@ -102,7 +112,10 @@ function expectUntouched(value: unknown): void {
   for (const nested of Object.values(value)) expectUntouched(nested);
 }
 
-describe('objects a host passes in', () => {
+describe.each([
+  ['an annotator', mountProvider],
+  ['a store of its own', createHostStore],
+])('objects a host passes in to %s', (_kind, mountProvider) => {
   it.each<[string, (doc: ReturnType<typeof makeDoc>) => Harness]>([
     [
       'loadAnnotations',

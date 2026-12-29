@@ -19,6 +19,7 @@ import {
 } from 'osdlabel';
 import type { DragAxisBehavior, MaskObjectSeed, ViewerControlAxisSpec } from 'osdlabel';
 import { retireTool } from 'osdlabel/annotator-lifecycle';
+import { reconcileSelection } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -91,6 +92,8 @@ export function useAnnotationTool(
         getAnnotationState: () => annotationState,
         updateAnnotation: (id, patch) => actions.updateAnnotation(id, imgId, patch),
         updateAnnotations: (updates) => actions.updateAnnotations(imgId, updates),
+        // An unmount ends a drag still held; it is dropped, as a brush stroke is.
+        shouldIgnoreEdit: () => lifecycle.unmounting,
       }),
     );
   });
@@ -238,6 +241,7 @@ export function useAnnotationTool(
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
       setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      getSelectedAnnotationId: () => untrack(() => uiState.selectedAnnotationId),
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = annotationState.byImage[imageIdArg];
         return imageAnns?.[id];
@@ -338,5 +342,14 @@ export function useAnnotationTool(
       ov.canvas.off('mouse:up', handleUp);
       retireTool(tool, lifecycle);
     });
+  });
+
+  // The state's selection → the canvas. The other way, what the user selects, is
+  // the select tool's `setSelectedAnnotation` above. After the tool effect, so
+  // that a tool activated by the same change is there to do it.
+  createEffect(() => {
+    const ov = overlay();
+    void uiState.selectedAnnotationId;
+    if (ov) untrack(() => reconcileSelection(ov.canvas));
   });
 }

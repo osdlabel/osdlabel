@@ -1,4 +1,8 @@
 import type { AnnotationTool } from '@osdlabel/fabric-annotations';
+import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
+import { getCellAssignmentState } from './cell-assignment.js';
+import type { KeyboardMappingState } from './keyboard.js';
+import type { OsdFields } from './types.js';
 
 /**
  * What an annotator provider tells the tools running under it about itself,
@@ -74,6 +78,39 @@ export function retireTool(tool: AnnotationTool, lifecycle: AnnotatorLifecycle):
   // Apart, so that a failure to discard still deactivates.
   attempt(() => tool.cancel(), logWhileUnmounting);
   attempt(() => tool.deactivate(), logWhileUnmounting);
+}
+
+/**
+ * What the keyboard mapper needs to know about the selected annotation, so that
+ * Delete leaves alone one the user cannot edit (another context's) or cannot
+ * see (no cell shows its image). Nothing for one that is not in the state.
+ */
+export function describeSelection(
+  ui: UIState,
+  annotationState: AnnotationState<OsdFields>,
+): Pick<KeyboardMappingState, 'selectedAnnotationContextId' | 'isSelectedAnnotationShown'> {
+  const id = ui.selectedAnnotationId;
+  if (id === null) return {};
+  const { byImage } = annotationState;
+  const holds = (imageId: ImageId | undefined) =>
+    imageId !== undefined &&
+    Object.hasOwn(byImage, imageId) &&
+    Object.hasOwn(byImage[imageId]!, id);
+  const activeImageId = ui.gridAssignments[ui.activeCellIndex];
+  // The one Delete would remove.
+  if (activeImageId !== undefined && holds(activeImageId)) {
+    return {
+      selectedAnnotationContextId: byImage[activeImageId]![id]!.contextId,
+      isSelectedAnnotationShown: true,
+    };
+  }
+  const imageIds = (Object.keys(byImage) as ImageId[]).filter(holds);
+  if (imageIds.length === 0) return {};
+  return {
+    isSelectedAnnotationShown: imageIds.some(
+      (imageId) => getCellAssignmentState(ui, imageId) !== 'none',
+    ),
+  };
 }
 
 function attempt(run: () => void, onError: (error: unknown) => void): void {

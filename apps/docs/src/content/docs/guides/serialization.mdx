@@ -233,6 +233,8 @@ const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
 
+These `actions` come from `useAnnotator()`, inside the annotator. To load from outside it, use the `actions` of [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store).
+
 `deserialize()` checks a document's annotations in three steps, the cheap one first:
 
 1. Before it decodes any mask, it checks what each annotation declares against itself, with `OsdAnnotationCrossFieldSchema` from `@osdlabel/validation`: that its `geometry.type` and the kind of its `rawAnnotationData` agree ([below](#geometry-and-the-saved-fabric-object)), and that its `toolType` draws that geometry ([Choosing a `toolType`](#choosing-a-tooltype)).
@@ -243,7 +245,7 @@ If any annotation fails step 1 or step 3 it throws `SerializationError`, whose m
 
 ### What you load stays yours
 
-`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`. The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
+`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`, whether you call them inside the annotator or on [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store). The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
 
 ```tsx
 const { byImage } = deserialize(await fetchDocument());

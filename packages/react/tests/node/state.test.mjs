@@ -75,5 +75,34 @@ describe('@osdlabel/react/state in plain Node', () => {
     assert.deepEqual(store.annotations(), []);
   });
 
+  it('makes a store a host test can use with no viewer', () => {
+    const store = state.createAnnotatorStore({
+      initialAnnotations: { [imageId]: { [circle.id]: circle } },
+      getInitialCellTransform: () => ({ rotation: 90 }),
+    });
+    assert.ok(Object.values(store.getConstraintStatus()).every((tool) => !tool.enabled));
+    store.actions.setContexts([
+      { id: contextId, label: 'Review', tools: [{ type: 'rectangle', maxCount: 1 }] },
+    ]);
+    store.actions.setActiveContext(contextId);
+    store.actions.assignImageToCell(0, imageId);
+    assert.equal(store.getSnapshot().uiState.cellTransforms[0].rotation, 90);
+    assert.deepEqual(store.getConstraintStatus().rectangle, {
+      enabled: true,
+      currentCount: 0,
+      maxCount: 1,
+    });
+
+    store.actions.convertAnnotation(circle.id, imageId);
+    assert.deepEqual(store.getConstraintStatus().rectangle, {
+      enabled: false,
+      currentCount: 1,
+      maxCount: 1,
+    });
+    const [saved] = core.serialize(store.getSnapshot().annotationState);
+    assert.equal(saved.toolType, 'rectangle');
+    assert.equal(saved.id, circle.id);
+  });
+
   it('defined no DOM along the way', assertNoDom);
 });

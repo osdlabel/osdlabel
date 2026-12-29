@@ -1,3 +1,4 @@
+import { changeSelectionQuietly } from './canvas-selection.js';
 import { ActiveSelection } from 'fabric';
 import type { Canvas, FabricObject } from 'fabric';
 import { uniformScaleControls } from './shape-controls.js';
@@ -64,7 +65,8 @@ export function dissolveGroupSelection(canvas: Canvas, selection: ActiveSelectio
   const members = selection.getObjects();
   if (members.length === 0) return [];
   if (canvas.getActiveObject() === selection) {
-    canvas.discardActiveObject();
+    // Not the user deselecting, who may still have hold of the canvas.
+    changeSelectionQuietly(canvas, () => canvas.discardActiveObject());
   } else {
     selection.removeAll();
   }

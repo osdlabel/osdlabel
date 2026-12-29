@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createAnnotationId } from '@osdlabel/annotation';
-import { createAnnotationContextId } from '@osdlabel/annotation-context';
+import { createAnnotationContextId, type CountScope } from '@osdlabel/annotation-context';
 import { createImageId } from '@osdlabel/viewer-api';
 import { BoundedDenseMaskBuffer } from '@osdlabel/mask';
 import { canAddAnnotation, computeConstraintStatus } from '../../src/constraints.js';
@@ -111,6 +111,45 @@ describe('the brush at its limit', () => {
       createAnnotationId('m3'),
     );
     expect(s.segmentationBrush.enabled).toBe(false);
+  });
+});
+
+describe('count scopes', () => {
+  it('counts each tool in its own scope, whichever comes first', () => {
+    const on = (id: string, image: typeof imageId, toolType: 'rectangle' | 'circle') => ({
+      ...rectangle,
+      id: createAnnotationId(id),
+      imageId: image,
+      toolType,
+    });
+    const { annotationState, contextState } = states([
+      on('r1', imageId, 'rectangle'),
+      on('r2', otherImage, 'rectangle'),
+      on('c1', imageId, 'circle'),
+      on('c2', otherImage, 'circle'),
+    ]);
+    const count = (rectangleScope: CountScope, circleScope: CountScope) => {
+      const status = computeConstraintStatus(
+        {
+          ...contextState,
+          contexts: [
+            {
+              id: contextId,
+              label: 'One',
+              tools: [
+                { type: 'rectangle', countScope: rectangleScope },
+                { type: 'circle', countScope: circleScope },
+              ],
+            },
+          ],
+        },
+        annotationState,
+        imageId,
+      );
+      return [status.rectangle.currentCount, status.circle.currentCount];
+    };
+    expect(count('global', 'per-image')).toEqual([2, 1]);
+    expect(count('per-image', 'global')).toEqual([1, 2]);
   });
 });
 

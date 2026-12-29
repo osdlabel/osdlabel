@@ -38,6 +38,7 @@ const fakeCanvas = {
   off: vi.fn(),
   requestRenderAll: vi.fn(),
   discardActiveObject: vi.fn(),
+  getActiveObject: () => undefined,
 };
 
 /** Per annotation id, what its object build waits on before resolving. */

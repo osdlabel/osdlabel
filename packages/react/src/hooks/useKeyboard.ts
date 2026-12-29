@@ -1,11 +1,6 @@
 import { useEffect, useCallback } from 'react';
-import type { AnnotationId } from '@osdlabel/annotation';
-import type { KeyboardShortcutMap, ImageId, UIState } from '@osdlabel/viewer-api';
-import type {
-  AnnotationContextId,
-  ConstraintStatus,
-  ContextState,
-} from '@osdlabel/annotation-context';
+import type { AnnotationState, KeyboardShortcutMap, ImageId, UIState } from '@osdlabel/viewer-api';
+import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
 import {
   mapKeyEventToActions,
   shouldSkipKeyboardShortcut,
@@ -13,17 +8,18 @@ import {
   MAX_GRID_SIZE,
 } from 'osdlabel/core';
 import { shouldSuppressEscapeKey } from 'osdlabel/fullscreen';
-import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
+import type { AnnotationAction, ContextAction, OsdFields, UIAction } from 'osdlabel';
+import { describeSelection } from 'osdlabel/annotator-lifecycle';
 import type { ActiveToolKeyHandlerRef } from '../state/annotator-context.js';
 import type { createActions } from '../state/actions.js';
 
 export { MAX_GRID_SIZE, DEFAULT_KEYBOARD_SHORTCUTS };
 
 /**
- * @param getAnnotationContextId The context an annotation belongs to. Given it,
- *   the delete shortcuts leave a selected annotation of another context than
- *   the active one alone, as the provider's own keyboard handling does. Must be
- *   stable: a new function subscribes the listener again.
+ * @param getAnnotationState The current annotations. Given it, the delete
+ *   shortcuts leave alone a selected annotation that is not in the active
+ *   context or whose image no cell shows, as the provider's own keyboard
+ *   handling does. Must be stable: a new function subscribes the listener again.
  */
 export function useKeyboard(
   shortcuts: KeyboardShortcutMap,
@@ -34,7 +30,7 @@ export function useKeyboard(
   activeImageId: ImageId | undefined,
   constraintStatus: ConstraintStatus,
   shouldSkipTargetPredicate?: (target: HTMLElement) => boolean,
-  getAnnotationContextId?: (id: AnnotationId, imageId: ImageId) => AnnotationContextId | undefined,
+  getAnnotationState?: () => AnnotationState<OsdFields>,
 ) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -69,10 +65,7 @@ export function useKeyboard(
           gridColumns: uiState.gridColumns,
           gridRows: uiState.gridRows,
           selectedAnnotationId: uiState.selectedAnnotationId,
-          selectedAnnotationContextId:
-            activeImageId !== undefined && uiState.selectedAnnotationId !== null
-              ? getAnnotationContextId?.(uiState.selectedAnnotationId, activeImageId)
-              : undefined,
+          ...(getAnnotationState ? describeSelection(uiState, getAnnotationState()) : {}),
           activeImageId,
           contexts: contextState.contexts,
           activeContextId: contextState.activeContextId,
@@ -96,7 +89,7 @@ export function useKeyboard(
       activeImageId,
       constraintStatus,
       shouldSkipTargetPredicate,
-      getAnnotationContextId,
+      getAnnotationState,
     ],
   );
 

@@ -32,6 +32,10 @@ import { processConvertCircleToRectangle } from 'osdlabel/tool-factory';
 import { writeAnnotations, writeContexts } from 'osdlabel/state-writes';
 import { writeOptions } from './store-raw.js';
 
+/**
+ * @deprecated Use `actions` of the store `createAnnotatorStore` makes, or
+ *   `useAnnotator().actions`.
+ */
 export function createActions(
   setAnnotationState: SetStoreFunction<AnnotationState<OsdFields>>,
   setUIState: SetStoreFunction<UIState>,

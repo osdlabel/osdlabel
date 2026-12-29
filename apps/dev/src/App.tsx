@@ -32,6 +32,7 @@ import type {
   DecorationProvider,
   DomDecoration,
   TextDecoration,
+  AnnotationId,
   OsdFields,
 } from '@osdlabel/solid';
 import { FabricObject } from 'fabric';
@@ -172,11 +173,14 @@ function AppContent() {
       __osdTest?: {
         serialize: () => ReturnType<typeof serialize>;
         fabricCustomProperties: () => string[];
+        selectAnnotation: (id: string | null) => void;
       };
     }
   ).__osdTest = {
     serialize: () => serialize(annotationState),
     fabricCustomProperties: () => [...(FabricObject.customProperties ?? [])],
+    // Selects as a host's own list of annotations would.
+    selectAnnotation: (id) => actions.setSelectedAnnotation(id as AnnotationId | null),
   };
 
   // `?record` only: the pointer recorder (see `pointer-recorder.ts`). The

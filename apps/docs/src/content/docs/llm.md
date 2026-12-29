@@ -372,7 +372,7 @@ Importing `osdlabel`, `@osdlabel/react` or `@osdlabel/solid` loads OpenSeadragon
 | Entry point                                      | Loads                                           | Has                                                                                                                                                                                                     |
 | ------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `osdlabel/core`                                  | no Fabric, no OpenSeadragon, no UI framework    | Types and ID factories, initial state, reducers, constraints, `serialize` / `serializeDocument` / `deserialize`, validation schemas, keyboard mapping, decoration providers, geometry math, mask codecs |
-| `@osdlabel/react/state`, `@osdlabel/solid/state` | the framework and Fabric, but not OpenSeadragon | `createActions`, `AnnotatorProvider`, `useAnnotator`, and React's reducers or Solid's store factories                                                                                                   |
+| `@osdlabel/react/state`, `@osdlabel/solid/state` | the framework and Fabric, but not OpenSeadragon | `createAnnotatorStore`, `AnnotatorProvider`, `useAnnotator`                                                                                                                                             |
 | `@osdlabel/react/hooks`, `@osdlabel/solid/hooks` | the same                                        | `useConstraints`, `useFullscreen`, `useKeyboard`                                                                                                                                                        |
 
 They hold the same functions and classes as the main entries, not copies. Your app can import `osdlabel` while its tests import `osdlabel/core`, and `error instanceof SerializationError` holds across the two. With a strict package manager such as pnpm, add `osdlabel` to your own dependencies to import from it.
@@ -407,7 +407,8 @@ What to know before relying on it:
   - mask drawing: the mask styling functions, `MaskObjectCache`, `displayBudget`, `buildSegmentationBrushConfig`, and the types `BrushOptions`, `MaskStyle` and `CoarsenEvent`;
   - the fullscreen, popover placement and button focus helpers.
 - **The components are not included.** `Annotator`, `ViewerCell`, `Toolbar` and the rest still need a browser, so mount them on the client only. [React & SSR](/osdlabel/guides/react-and-ssr/#server-side-rendering-nextjs-remix-) shows how. `AnnotatorProvider` with your own components below it does render on a server. With React Server Components, import it from a `'use client'` file; `osdlabel/core` works in either kind.
-- **In Node, `solid-js` resolves to its server build**, where nothing is reactive: `createConstraintStatus` computes once and does not follow later writes. Call `computeConstraintStatus` from `osdlabel/core` instead, or run the test with `node --conditions=browser` to get the build a browser uses.
+- **To test what depends on an annotator's state**, make one with `createAnnotatorStore` from a binding's `/state` entry point. See [Testing with no viewer](/osdlabel/guides/state-and-hooks/#testing-with-no-viewer).
+- **In Node, `solid-js` resolves to its server build**, where nothing is reactive. A store's `constraintStatus()` still answers correctly, because it is computed when read, but effects do not run, and the deprecated `createConstraintStatus` computes once and does not follow later writes. To test those, run the test with `node --conditions=browser` to get the build a browser uses.
 - **TypeScript:** `osdlabel/core` resolves with `moduleResolution` set to `bundler`, `node16`, `nodenext` or the older `node`. The bindings' sub-paths need `bundler`, `node16` or `nodenext`. A project without the `DOM` lib also needs `skipLibCheck: true`, because the annotation types refer to Fabric's declarations, which use DOM types.
 
 ---
@@ -447,6 +448,8 @@ The `AnnotatorProvider` is the context provider that manages all state stores. U
 ```
 
 Both also accept `fullscreenTarget`, naming the element the fullscreen toggle should display (an element or a getter). It defaults to whatever claimed `fullscreenTargetRef` on the context — the `Annotator` root, or your own wrapper in a custom layout. `Annotator` and `ViewControls` additionally take `showFullscreenControl` to hide the toggle. See [Fullscreen](/osdlabel/guides/basic-controls/#fullscreen).
+
+Both also accept `store`, a store you created with `createAnnotatorStore`, so that code outside the annotator can read and write its state, and the state outlives it. See [Owning the store](/osdlabel/guides/state-and-hooks/#owning-the-store).
 
 Both `Annotator` and `AnnotatorProvider` accept two decoration-related props: `decorationProviders` (a `readonly DecorationProvider<OsdFields>[]` composed in array order) and `defaultPixelSpacing` (a fallback `PixelSpacing` used when an `ImageSource` does not specify its own). See the [Decorations](/osdlabel/guides/decorations/) and [Measurements](/osdlabel/guides/measurements/) guides for usage.
 
@@ -533,7 +536,7 @@ osdlabel uses three internal state slices:
 | **UIState**         | Active tool, active cell, grid dimensions, grid assignments, selected annotation |
 | **ContextState**    | Available contexts and the active context ID                                     |
 
-All of these stores are provided to the component tree via the `AnnotatorProvider`.
+All of these stores are provided to the component tree via the `AnnotatorProvider`. To read or write them from outside it, [own the store](#owning-the-store).
 
 ## `useAnnotator`
 
@@ -591,6 +594,154 @@ function AddAndCheck({ annotation }: { annotation: NewAnnotation }) {
 `store.getSnapshot()` returns `{ annotationState, uiState, contextState }` as of the latest write, and `store.getConstraintStatus()` the constraint status of that snapshot. Render code should keep using the values from `useAnnotator()`. Solid needs no equivalent: its stores are already live.
 
 Because the store is read through `useSyncExternalStore`, an action dispatched inside `startTransition` renders synchronously rather than as a transition.
+
+## Owning the store
+
+By default `<Annotator>` and `<AnnotatorProvider>` make a store of their own, which only components inside them can reach and which goes when they unmount. Create the store yourself when code outside the annotator needs it, or when the state must outlive it:
+
+- **Loading annotations that arrive later**, or applying a colleague's changes from a websocket: call the store's actions from wherever the data arrives.
+- **Keeping the state across an unmount**: a tab, a route, a collapsed panel.
+- **Controls outside the annotator**: a Save button in the header, an unsaved-changes badge, a review list.
+- **Testing your own logic with no viewer**: see [below](#testing-with-no-viewer).
+
+```tsx
+// React
+
+function CaseView({ savedDocument }: { savedDocument: unknown }) {
+  const [store] = useState(() =>
+    createAnnotatorStore({ initialAnnotations: deserialize(savedDocument).byImage }),
+  );
+  const [open, setOpen] = useState(true);
+  const status = useSyncExternalStore(
+    store.subscribe,
+    store.getConstraintStatus,
+    store.getConstraintStatus,
+  );
+
+  return (
+    <>
+      <header>
+        {status.rectangle.currentCount} rectangles
+        <button onClick={() => save(serialize(store.getSnapshot().annotationState))}>Save</button>
+        <button onClick={() => setOpen(!open)}>Show or hide</button>
+      </header>
+      {open && <Annotator store={store} images={images} contexts={contexts} />}
+    </>
+  );
+}
+```
+
+```tsx
+// Solid
+
+function CaseView(props: { savedDocument: unknown }) {
+  const store = createAnnotatorStore({
+    initialAnnotations: deserialize(props.savedDocument).byImage,
+  });
+  const [open, setOpen] = createSignal(true);
+
+  return (
+    <>
+      <header>
+        {store.constraintStatus().rectangle.currentCount} rectangles
+        <button onClick={() => save(serialize(store.annotationState))}>Save</button>
+        <button onClick={() => setOpen(!open())}>Show or hide</button>
+      </header>
+      <Show when={open()}>
+        <Annotator store={store} images={images} contexts={contexts} />
+      </Show>
+    </>
+  );
+}
+```
+
+The two stores read differently, each in the way of its framework, and are written alike:
+
+|                   | React                                                         | Solid                                        |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------- |
+| State             | `getSnapshot()`                                               | `annotationState`, `uiState`, `contextState` |
+| Constraint status | `getConstraintStatus()`                                       | `constraintStatus()`                         |
+| Following it      | `subscribe(listener)`, or `useSyncExternalStore` to render it | reading it in a component or an effect       |
+| Writing           | `actions`, the same object as `useAnnotator().actions`        | the same                                     |
+
+The constraint status describes the active context on the image in the active cell. Before an annotator has mounted, or without one, set those yourself with `actions.setContexts`, `actions.setActiveContext` and `actions.assignImageToCell`; until then every tool is disabled.
+
+### Where to create it
+
+- **Create one store per mount**: in a `useState` initializer in React, in a component's body in Solid. Not in React's render itself, and not inline in the prop (`store={createAnnotatorStore()}`), which makes another store each time it is read. The annotator keeps the first it was given and warns.
+- **On a server, create one per request.** A store at the top level of a module is shared by every request that server handles, and would show one user's annotations to another.
+- **To switch to another store, mount another annotator**: change its `key` in React, or use a keyed `<Show>` in Solid. A changed `store` prop is ignored, with a warning. One store per document keeps two documents from ever mixing.
+- **Do not mount two annotators on one store at the same time.** It does not work, and you get a warning. Both act on every keyboard shortcut, so one press rotates by 180° or flips the image and flips it back, and each edit counts twice. They share one selection, grid and tool. The second one's `contexts` replace the first's, and stay after it unmounts. Give each its own store.
+- **Pass `initialAnnotations` and `getInitialCellTransform` to `createAnnotatorStore`**, not to the annotator, which ignores them beside `store`, with a warning. TypeScript does not refuse the combination on the component itself. For that check in a wrapper of your own, give it the props `AnnotatorWithStoreProps` or `AnnotatorProviderWithStoreProps`.
+- **With hot module replacement in development**, a store created in the module you edit is made anew on each edit, and its annotations go. If you keep a store at module level in a browser-only app, put it in a module of its own.
+
+Only `createAnnotatorStore` can make a store. A copy of one (`{ ...store }`), an object of your own, or a store of the other binding throws a `TypeError`.
+
+### What a remount keeps
+
+Everything in the store: annotations, the selection, the grid and the images in it, each cell's rotation, flip, exposure and contrast, the active tool, and the brush's settings. How far each viewer was zoomed and panned is not part of the state, and starts over.
+
+- **The active context** stays if the new `contexts` has one with its id, even if the objects are new. Otherwise the first context becomes active, or none if there are none.
+- **The displayed contexts** stay until you pass `displayedContextIds`. From then on they follow the prop.
+- **The selection** stays, and with the select tool on it is marked on the new canvas, also if your code made it while no annotator was mounted; <kbd>Delete</kbd> removes the annotation that is marked. With another tool on, it works as it does without an unmount: nothing marks the selected annotation until the user chooses the select tool, yet <kbd>Delete</kbd> removes it, and the next brush stroke goes on with the selected mask, which stands out by the other masks being dimmed (or by `maskStyle.selectedFill`), so not if it is the only one. If your code deleted the selected annotation in the meantime, `selectedAnnotationId` still names it; it marks nothing, and an annotation added under that id is selected. To mount with nothing selected, call `actions.setSelectedAnnotation(null)` first.
+- **Whatever the user is in the middle of** as the annotator unmounts is discarded, not saved: a brush stroke, a half-drawn shape, or a shape being moved, resized or rotated with the button still down. An edit released just before counts. This holds without a store of your own too, for state you kept hold of from `useAnnotator()`.
+
+### What is called, and when
+
+`onAnnotationsChange` and `onConstraintChange` belong to the mounted annotator. They are called for writes made while it is mounted, wherever those come from. A write made while it is unmounted, or as it unmounts, reaches the store and whoever follows it, and is not repeated to the callbacks at the next mount. (A React `<Activity>` hides an annotator without unmounting it, so a write made meanwhile is reported when it is shown again. With two such tabs on one store, each reports what was written in the other, and a host that saves in the callback saves twice.) `onConstraintChange` is still called once after every mount, with the status at that point.
+
+So with a store of your own, save from the store. In React, `subscribe` calls back after every write, including those to the view and those the annotator makes as it mounts. `annotationState.changeCounter` tells you whether annotations were among them:
+
+```ts
+let saved = store.getSnapshot().annotationState.changeCounter;
+const stop = store.subscribe(() => {
+  const { annotationState } = store.getSnapshot();
+  if (annotationState.changeCounter === saved) return;
+  saved = annotationState.changeCounter;
+  saveSoon(serialize(annotationState)); // debounced
+});
+```
+
+Solid needs no `subscribe`: an effect follows whatever it reads. `store.constraintStatus()` is computed each time it is read, and an effect or component that reads it follows every annotation. With 300 annotations a read takes about 0.05 ms in plain code and 0.3 to 0.7 ms in an effect; with 5,000, about 1 ms and 8 to 16 ms. If you read it in more than one place outside the annotator, or have many annotations, share one `createMemo(store.constraintStatus)`, which also spares its readers the writes that leave the status as it was. Outside any component, give the effect a root of its own, and call the function it returns to stop:
+
+```ts
+
+const stop = createRoot((dispose) => {
+  let saved = untrack(() => store.annotationState.changeCounter);
+  createEffect(() => {
+    const { changeCounter } = store.annotationState;
+    if (changeCounter === saved) return;
+    saved = changeCounter;
+    // Untracked, so that the effect follows the counter and nothing else.
+    saveSoon(untrack(() => serialize(store.annotationState))); // debounced
+  });
+  return dispose;
+});
+```
+
+The store copies what you give it, as [`loadAnnotations`](/osdlabel/guides/serialization/#what-you-load-stays-yours) does everywhere, so two stores can start from one document. In Solid, an effect that calls `store.actions.loadAnnotations` must do nothing else that can make it run again, or it [drops the user's edits](/osdlabel/guides/serialization/#if-your-document-is-in-a-solid-store); contexts from a Solid store of yours, set with `store.actions.setContexts`, are [followed](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
+
+When you apply changes that came from your server with the same store, set your own flag around the write if you must not save them back.
+
+### Testing with no viewer
+
+From each binding's `/state` entry point, `createAnnotatorStore` needs no DOM, so a test of your save or "can submit" logic runs in plain Node:
+
+```ts
+
+test('a case can be submitted once it has a rectangle', () => {
+  const store = createAnnotatorStore();
+  store.actions.setContexts(contexts);
+  store.actions.setActiveContext(contexts[0].id);
+  store.actions.assignImageToCell(0, imageId);
+  assert.equal(canSubmit(store), false);
+
+  store.actions.addAnnotation(savedRectangle);
+  assert.equal(canSubmit(store), true);
+});
+```
+
+With Solid, Node resolves `solid-js` to its server build. The store and its `constraintStatus()` are right there too, but no effect runs. To test code that follows the store in an effect, run `node --conditions=browser`, which gets the build a browser uses. See [Without a DOM](/osdlabel/guides/packages-and-architecture/#without-a-dom-tests-and-servers).
 
 ## `useConstraints`
 
@@ -694,8 +845,8 @@ Press `v` (or click the select tool) to enter selection mode:
   - a **line**, **polyline** or **polygon** has the full set, and **Shift** turns a side handle into a shear, which its stored points follow;
   - a **point** has none: drag it to move it.
 - **Drag rotation control** (circle above the annotation) to rotate
-- **Escape** deselects the current annotation
-- **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context
+- **Click empty canvas** to deselect what you clicked or moved since you last chose the select tool or opened the image; **Escape** deselects anything
+- **Delete** / **Backspace** deletes the selected annotation, if it belongs to the active context and a cell shows its image
 
 To edit several annotations together, drag a box from empty canvas over them, or **Shift+click** to add or remove one at a time. A multi-selection can be moved, rotated with its rotation control, and resized from its corners only. It always keeps its proportions, even with Shift held: stretching it would skew a rotated rectangle or turn a circle into an ellipse, which their geometry cannot record. Resizing it moves the point annotations in it apart or together, but each one's dot keeps its size: a point is a position, and its dot is always drawn at its style's radius. The edit saves every annotation in the selection as one change, and the selection stays selected. Only the select tool selects by drag-box, so dragging a drawing tool across existing annotations selects none of them.
 
@@ -912,6 +1063,18 @@ The index is also normalised to a whole, finite cell: `setActiveCell(1.5)` selec
 Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does nothing rather than selecting cell 0, because silently moving the selection somewhere the user did not press is worse than ignoring the key.
 
 **Shrinking the grid moves the active cell and does not move it back.** If cell 3 is active on a 2x2 and the grid shrinks to 1x1, the active cell becomes 0 — and growing back to 2x2 leaves it at 0. This is worth knowing because the _assignments_ of pruned cells behave the opposite way: they are kept, so a shrink/expand round trip restores the images those cells were showing while the selection stays where the shrink put it. Reaching for `-` then `=` therefore costs the user their cell selection but not their layout.
+
+## The selection
+
+There is one selected annotation, `uiState.selectedAnnotationId`. While the select tool is on, the active cell marks that annotation on the canvas, whether the user clicked it, painted it with the brush, or your code selected it with `actions.setSelectedAnnotation`.
+
+Changing the grid keeps the selection: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as moving one or an update your code makes. It ends when the user selects another annotation or presses `Escape`, when your code sets it, or when the annotation is deleted. A press on empty canvas with the select tool ends it too, if the user made the selection, or clicked or moved the annotation, since the select tool was last chosen and the image was last shown in the active cell. Any other selection is left, such as one made by your code or by the brush, so a stray press does not keep the brush from going on with its mask. The user can click the annotation again, or press `Escape`.
+
+- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete. It is marked again once the active cell shows its image.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
+- Several annotations selected together, with a drag-box or `Shift`+click, are held by the canvas alone: `selectedAnnotationId` is `null` then. Selecting one annotation from your code ends it, and if all but one are deleted, that one becomes the selected annotation. `setSelectedAnnotation(null)` does not, since it changes nothing.
+- If your code deletes the selected annotation while another tool is on or its cell shows another image, `selectedAnnotationId` is cleared once the select tool is chosen or the image is shown again.
+- Select with `setSelectedAnnotation`, not on the Fabric canvas: osdlabel cannot tell your `discardActiveObject()` from the user deselecting. A Fabric object of your own, without an `id`, can be active beside the selected annotation, and `Delete` deletes the annotation then.
 
 ## Filmstrip
 
@@ -1527,6 +1690,8 @@ const { byImage } = deserialize(parsed);
 actions.loadAnnotations(byImage);
 ```
 
+These `actions` come from `useAnnotator()`, inside the annotator. To load from outside it, use the `actions` of [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store).
+
 `deserialize()` checks a document's annotations in three steps, the cheap one first:
 
 1. Before it decodes any mask, it checks what each annotation declares against itself, with `OsdAnnotationCrossFieldSchema` from `@osdlabel/validation`: that its `geometry.type` and the kind of its `rawAnnotationData` agree ([below](#geometry-and-the-saved-fabric-object)), and that its `toolType` draws that geometry ([Choosing a `toolType`](#choosing-a-tooltype)).
@@ -1537,7 +1702,7 @@ If any annotation fails step 1 or step 3 it throws `SerializationError`, whose m
 
 ### What you load stays yours
 
-`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`. The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
+`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`, whether you call them inside the annotator or on [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store). The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
 
 ```tsx
 const { byImage } = deserialize(await fetchDocument());
@@ -2793,7 +2958,7 @@ osdlabel is designed for high-throughput annotation tasks with a comprehensive s
 
 ### Which annotation Delete deletes
 
-`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which does not check the context.
+`Delete` and `Backspace` leave the selected annotation alone when it belongs to a context other than the active one (or none is active), since it is read-only then, and when no grid cell shows its image. That includes an annotation your code selected with `actions.setSelectedAnnotation`. To delete one anyway, call `actions.deleteAnnotation(id, imageId)`, which checks neither.
 
 ### Brush size and the grid-row keys
 

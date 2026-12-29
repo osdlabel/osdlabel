@@ -8,6 +8,7 @@ import type {
   Transform,
 } from 'fabric';
 import type { ToolOverlay } from './types.js';
+import { changeSelectionQuietly } from './canvas-selection.js';
 
 /** Minimum vertices required to keep a shape valid. */
 const MIN_POLYGON_POINTS = 3;
@@ -295,7 +296,17 @@ export class PolyVertexEditor {
     }
     this.editingObject = target;
     this.detached = false;
-    this.applyEditControls(target);
+    // Not the user selecting it: the rebuild has put it in the old one's place.
+    changeSelectionQuietly(this.canvas, () => this.applyEditControls(target));
+  }
+
+  /**
+   * Leaves edit mode if the shape is no longer the selected object. Called by the
+   * tool that owns the editor once it has changed the canvas's selection itself.
+   */
+  onActiveObjectChanged(): void {
+    if (!this.editingObject || this.detached) return;
+    if (this.canvas?.getActiveObject() !== this.editingObject) this.exitEditMode();
   }
 
   /** A long press on a shape taken off the canvas must not start editing it. */

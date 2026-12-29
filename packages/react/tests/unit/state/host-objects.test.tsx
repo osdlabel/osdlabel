@@ -11,6 +11,7 @@ import {
   type OsdAnnotation,
 } from 'osdlabel';
 import { useAnnotator } from '../../../src/state/annotator-context.js';
+import { createAnnotatorStore } from '../../../src/state/annotator-store.js';
 import { renderAnnotator, type AnnotatorHarness, type ProviderProps } from '../render-annotator.js';
 import { unmountAll } from '../mount.js';
 import { imageId } from '../fixtures.js';
@@ -75,6 +76,20 @@ function mountProvider(props: ProviderProps = {}) {
 }
 type Harness = ReturnType<typeof mountProvider>;
 
+/** The same of a store the host created and shows nowhere, called from outside React. */
+function createHostStore({ initialAnnotations }: ProviderProps = {}): Harness {
+  const store = createAnnotatorStore({ initialAnnotations });
+  const { getSnapshot } = store;
+  return {
+    actions: store.actions,
+    state: () => getSnapshot().annotationState,
+    annotations: () => getSnapshot().annotationState.byImage[imageId] ?? {},
+    contexts: () => getSnapshot().contextState.contexts,
+    displayed: () => getSnapshot().contextState.displayedContextIds,
+    selected: () => getSnapshot().uiState.selectedAnnotationId,
+  };
+}
+
 /** Adds, changes and deletes annotations, as a user would. */
 function edit({ actions }: Harness): void {
   actions.addAnnotation(polygon('a2'));
@@ -92,7 +107,10 @@ function expectUntouched(value: unknown): void {
 
 afterEach(unmountAll);
 
-describe('objects a host passes in', () => {
+describe.each([
+  ['an annotator', mountProvider],
+  ['a store of its own', createHostStore],
+])('objects a host passes in to %s', (_kind, mountProvider) => {
   it.each<[string, (doc: ReturnType<typeof makeDoc>) => Harness]>([
     [
       'loadAnnotations',

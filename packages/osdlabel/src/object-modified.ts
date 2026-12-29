@@ -6,6 +6,7 @@ import {
   reselectWhenAdded,
   type FabricRawAnnotationData,
 } from '@osdlabel/fabric-annotations';
+import { selectAfterRebuild } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ActiveSelection, Canvas, FabricObject, Transform } from 'fabric';
 import type { AnnotationPatch, AnnotationUpdate } from './actions.js';
 import { processObjectModified } from './tool-factory.js';
@@ -74,6 +75,13 @@ export interface ObjectModifiedCommitOptions {
   readonly updateAnnotation: (id: AnnotationId, patch: ObjectModifiedPatch) => void;
   /** Commit an edit of several annotations as one change (`actions.updateAnnotations`). */
   readonly updateAnnotations: (updates: readonly ObjectModifiedUpdate[]) => void;
+  /**
+   * Whether to drop the edit Fabric is reporting now. Asked as it is reported,
+   * not when it is committed: an edit the user finished just before the
+   * annotator unmounts counts, one that ends only because it unmounts does not.
+   * Every edit counts if left out.
+   */
+  readonly shouldIgnoreEdit?: (() => boolean) | undefined;
 }
 
 /**
@@ -106,6 +114,7 @@ export interface ObjectModifiedCommitOptions {
  */
 export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions): () => void {
   const { overlay, imageId, getAnnotationState, updateAnnotation, updateAnnotations } = options;
+  const { shouldIgnoreEdit } = options;
   const canvas = overlay.canvas;
   let disposed = false;
   let cancelReselect: (() => void) | undefined;
@@ -137,10 +146,8 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
     if (updates.length === 0) return;
     if (!disposed) {
       cancelReselect?.();
-      cancelReselect = reselectWhenAdded(
-        canvas,
-        updates.map((u) => u.id),
-      );
+      const ids = updates.map((u) => u.id);
+      cancelReselect = selectAfterRebuild(canvas, ids) ? undefined : reselectWhenAdded(canvas, ids);
     }
     updateAnnotations(updates);
   };
@@ -152,6 +159,7 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
     readonly target: FabricObject;
     readonly transform?: Transform;
   }): void => {
+    if (shouldIgnoreEdit?.()) return;
     const atStart = transform ? membersAtStart.get(transform) : undefined;
     queueMicrotask(() => {
       if (isGroupSelection(target)) commitGroup(target, atStart);

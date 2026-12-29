@@ -8,10 +8,10 @@ import {
   createInitialUIState,
 } from 'osdlabel';
 import {
-  createAnnotatorStore,
+  createStateStore,
   selectActiveImageId,
-  type AnnotatorStore,
-} from '../../../src/state/annotator-store.js';
+  type StateStore,
+} from '../../../src/state/state-store.js';
 import { contextId, imageId, rect } from '../fixtures.js';
 
 /**
@@ -24,9 +24,9 @@ import { contextId, imageId, rect } from '../fixtures.js';
  * identity changes exactly when the state does, and a constraint-status
  * selector that keeps its identity across writes that do not affect it.
  */
-describe('createAnnotatorStore', () => {
-  function createStore(): AnnotatorStore {
-    return createAnnotatorStore({
+describe('createStateStore', () => {
+  function createStore(): StateStore {
+    return createStateStore({
       annotationState: createInitialAnnotationState(),
       uiState: createInitialUIState(),
       contextState: createInitialContextState(),
@@ -86,7 +86,7 @@ describe('createAnnotatorStore', () => {
   });
 
   describe('selectConstraintStatus', () => {
-    function createActiveStore(): AnnotatorStore {
+    function createActiveStore(): StateStore {
       const store = createStore();
       store.dispatchUI({ type: 'ASSIGN_IMAGE_TO_CELL', payload: { cellIndex: 0, imageId } });
       store.dispatchContext({ type: 'SET_CONTEXTS', payload: [context] });

@@ -10,6 +10,7 @@ import {
 } from 'osdlabel/core';
 import { shouldSuppressEscapeKey } from 'osdlabel/fullscreen';
 import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
+import { describeSelection } from 'osdlabel/annotator-lifecycle';
 
 export { MAX_GRID_SIZE, DEFAULT_KEYBOARD_SHORTCUTS };
 
@@ -47,8 +48,6 @@ export function useKeyboard(
       if (consumed) return;
     }
 
-    const imageId = activeImageId();
-    const selectedId = uiState.selectedAnnotationId;
     const mappedActions = mapKeyEventToActions(
       e.key,
       e.shiftKey,
@@ -58,12 +57,9 @@ export function useKeyboard(
         activeCellIndex: uiState.activeCellIndex,
         gridColumns: uiState.gridColumns,
         gridRows: uiState.gridRows,
-        selectedAnnotationId: selectedId,
-        selectedAnnotationContextId:
-          imageId !== undefined && selectedId !== null
-            ? annotationState.byImage[imageId]?.[selectedId]?.contextId
-            : undefined,
-        activeImageId: imageId,
+        selectedAnnotationId: uiState.selectedAnnotationId,
+        ...describeSelection(uiState, annotationState),
+        activeImageId: activeImageId(),
         contexts: contextState.contexts,
         activeContextId: contextState.activeContextId,
       },
