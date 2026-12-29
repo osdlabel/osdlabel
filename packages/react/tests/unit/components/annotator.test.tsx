@@ -11,7 +11,7 @@ vi.mock('../../../src/components/GridView.js', () => ({
 
 const { default: Annotator } = await import('../../../src/components/Annotator.js');
 const { default: StatusBar } = await import('../../../src/components/StatusBar.js');
-const { AnnotatorProvider } = await import('../../../src/state/annotator-context.js');
+const { AnnotatorProvider, useAnnotator } = await import('../../../src/state/annotator-context.js');
 
 const images: readonly ImageSource[] = [{ id: createImageId('img-1'), tileSource: 'x.png' }];
 const contexts: readonly AnnotationContext[] = [
@@ -118,6 +118,27 @@ describe('Annotator', () => {
     m.rerender(render({ showStatusBar: false, showFps: true }));
     expect(fps(m)).toBeNull();
     expect(caf).toHaveBeenCalled();
+  });
+
+  it('reads contexts once, and follows displayedContextIds', () => {
+    const [ctx1, ctx2] = [contexts[0]!.id, createAnnotationContextId('ctx-2')];
+    let latest: ReturnType<typeof useAnnotator> | undefined;
+    const Probe = () => {
+      latest = useAnnotator();
+      return null;
+    };
+    const tree = (label: string, ids: readonly (typeof ctx1)[]) => (
+      <Annotator
+        images={images}
+        contexts={[{ ...contexts[0]!, label }]}
+        displayedContextIds={ids}
+        providerChildren={<Probe />}
+      />
+    );
+    const m = mount(tree('One', [ctx1]));
+    m.rerender(tree('Two', [ctx1, ctx2]));
+    expect(latest!.contextState.contexts[0]!.label).toBe('One');
+    expect(latest!.contextState.displayedContextIds).toEqual([ctx1, ctx2]);
   });
 
   describe('context labels', () => {

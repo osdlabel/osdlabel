@@ -2,6 +2,8 @@
 // output can be imported and used in plain Node, with no DOM.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 /** The package a resolved module URL belongs to, or `undefined` for a Node built-in. */
 function packageOf(url) {
@@ -72,4 +74,17 @@ export function assertSameExports(entry, main) {
     assert.ok(name in main, `${name} is missing from the main entry`);
     assert.equal(entry[name], main[name], `${name} is a different value in the main entry`);
   }
+}
+
+/** How many of the `WeakRef`s still hold their object once it has been garbage collected. */
+export async function aliveAfterGc(refs) {
+  // As `node --expose-gc` would, for the suites are run without it.
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc');
+  for (let i = 0; i < 4; i++) {
+    // A turn of the loop first: a WeakRef holds its object until the task that read it ends.
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    gc();
+  }
+  return refs.filter((ref) => ref.deref() !== undefined).length;
 }

@@ -28,6 +28,8 @@ export default defineConfig({
     globals: true,
     include: [
       'tests/unit/hooks/useAnnotationTool.interrupted-stroke.test.ts',
+      // Rests on the mark a store leaves on an object, which each build makes.
+      'tests/unit/components/annotator-contexts.test.ts',
       // Rests on the order the cells' effects and cleanups run in.
       'tests/unit/components/grid-selection.test.ts',
       'tests/unit/components/selection-follows-state.test.ts',
@@ -35,6 +37,10 @@ export default defineConfig({
       'tests/unit/state/host-objects.test.ts',
       // Rests on the provider's effects running after its children's.
       'tests/unit/state/host-callbacks.test.ts',
+      // Rests on what an unmount cleans up first, and on roots without owners.
+      'tests/unit/state/annotator-store.test.ts',
+      'tests/unit/components/annotator-remount.test.ts',
+      'tests/unit/components/annotator-private-store.test.ts',
     ],
     setupFiles: ['./tests/setup.ts'],
   },

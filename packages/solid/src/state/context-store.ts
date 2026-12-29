@@ -7,11 +7,21 @@ import type { ContextState, ConstraintStatus } from '@osdlabel/annotation-contex
 import type { OsdFields } from 'osdlabel';
 import { createInitialContextState, computeConstraintStatus } from 'osdlabel/core';
 
+/**
+ * @deprecated Use `createAnnotatorStore`, which makes one store with all of an annotator's
+ *   state and its actions, and which `<Annotator store={…}>` accepts.
+ */
 export function createContextStore() {
   const [state, setState] = createStore<ContextState>(createInitialContextState());
   return { state, setState };
 }
 
+/**
+ * A memo of the constraint status. It needs an owner: a component or a root.
+ *
+ * @deprecated Use `constraintStatus` of the store `createAnnotatorStore` makes, which needs
+ *   none, or `useAnnotator().constraintStatus`.
+ */
 export function createConstraintStatus(
   contextState: ContextState,
   annotationState: AnnotationState<OsdFields>,

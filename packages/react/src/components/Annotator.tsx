@@ -1,6 +1,10 @@
-import { useCallback, useEffect, type ReactNode, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
 import { AnnotatorProvider } from '../state/annotator-context.js';
-import type { AnnotatorProviderProps } from '../state/annotator-context.js';
+import type {
+  AnnotatorProviderProps,
+  AnnotatorProviderWithStoreProps,
+} from '../state/annotator-context.js';
+import type { AnnotatorStore } from '../state/annotator-store.js';
 import { useAnnotator } from '../state/annotator-context.js';
 import Toolbar from './Toolbar.js';
 import StatusBar from './StatusBar.js';
@@ -12,6 +16,10 @@ import { ViewControls } from './ViewControls.js';
 import type { ImageSource } from '@osdlabel/viewer-api';
 import type { AnnotationContext, AnnotationContextId } from '@osdlabel/annotation-context';
 
+/**
+ * The props of an `<Annotator>` that keeps its state to itself. For one given a
+ * store the host created, see {@link AnnotatorWithStoreProps}.
+ */
 export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'> {
   /** Available images for annotation */
   readonly images: readonly ImageSource[];
@@ -60,27 +68,50 @@ export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'>
   readonly providerChildren?: ReactNode | undefined;
 }
 
+/**
+ * The props of an `<Annotator>` given a store the host created. Stricter than
+ * the component, for a wrapper of your own: it refuses the options that belong to
+ * the store, which the component would ignore with a warning.
+ */
+export interface AnnotatorWithStoreProps
+  extends
+    Omit<AnnotatorProps, 'initialAnnotations' | 'getInitialCellTransform'>,
+    Pick<
+      AnnotatorProviderWithStoreProps,
+      'store' | 'initialAnnotations' | 'getInitialCellTransform'
+    > {}
+
 function AnnotatorSetup({
   contexts,
   displayedContextIds,
+  ownedByHost,
 }: {
   readonly contexts: readonly AnnotationContext[];
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;
+  /** The state is in a store the host created, and may be older than this mount. */
+  readonly ownedByHost: boolean;
 }) {
-  const { actions } = useAnnotator();
+  const { actions, store } = useAnnotator();
 
-  // Initialize contexts on mount
+  // Initialize contexts on mount. In a store the host owns the active context
+  // stays while the new list has one with its id; the annotator's own starts at
+  // the first.
   useEffect(() => {
+    const { activeContextId } = store.getSnapshot().contextState;
+    const kept = ownedByHost ? contexts.find((c) => c.id === activeContextId) : undefined;
+    const next = kept ?? contexts[0];
     actions.setContexts([...contexts]);
-    if (contexts.length > 0) {
-      actions.setActiveContext(contexts[0]!.id);
-    }
+    if (next !== undefined || ownedByHost) actions.setActiveContext(next?.id ?? null);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: contexts are initial config, not reactive props
 
-  // Sync displayed context IDs
+  // Sync displayed context IDs. In a store the host owns, they stay until the
+  // host passes some.
+  const follows = useRef(!ownedByHost);
   useEffect(() => {
+    if (displayedContextIds !== undefined) follows.current = true;
+    if (!follows.current) return;
     actions.setDisplayedContexts(displayedContextIds ? [...displayedContextIds] : []);
-  }, [displayedContextIds]); // eslint-disable-line react-hooks/exhaustive-deps -- actions is stable (memoised on the provider's store)
+  }, [displayedContextIds]); // eslint-disable-line react-hooks/exhaustive-deps -- actions is stable (it belongs to the store)
 
   return null;
 }
@@ -215,10 +246,17 @@ export default function Annotator({
   noContextLabel,
   providerChildren,
   ...providerProps
-}: AnnotatorProps) {
+}: AnnotatorProps & {
+  /** A store the host created; see {@link AnnotatorWithStoreProps}. */
+  readonly store?: AnnotatorStore | undefined;
+}) {
   return (
     <AnnotatorProvider {...providerProps}>
-      <AnnotatorSetup contexts={contexts} displayedContextIds={displayedContextIds} />
+      <AnnotatorSetup
+        contexts={contexts}
+        displayedContextIds={displayedContextIds}
+        ownedByHost={(providerProps.store ?? undefined) !== undefined}
+      />
       <AnnotatorInner
         images={images}
         contexts={contexts}

@@ -1,144 +1,165 @@
-import type { Dispatch } from 'react';
 import type { AnnotationId } from '@osdlabel/annotation';
-import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
-import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
-import type { AnnotationAction, ContextAction, OsdFields, UIAction } from 'osdlabel';
-import { computeConstraintStatus } from 'osdlabel/core';
-import { annotationReducer, contextReducer, uiReducer } from './reducer.js';
+import type { AnnotationState, CellTransform, ImageId } from '@osdlabel/viewer-api';
+import type { OsdAnnotation, OsdFields } from 'osdlabel';
+import {
+  createInitialAnnotationState,
+  createInitialContextState,
+  createInitialUIState,
+} from 'osdlabel/core';
+import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
+import { castDraft, produce } from 'immer';
+import { createActions } from './actions.js';
+import { createStateStore, type AnnotatorStoreReader, type StateStore } from './state-store.js';
 
 /**
- * The three state slices, as one immutable value. A write that changes a slice
- * produces a new snapshot holding the new slice and the other two unchanged by
- * identity; a write that changes nothing leaves the snapshot as it was.
+ * Every write a host or a component can make: `useAnnotator().actions`, and
+ * `actions` of a store made with {@link createAnnotatorStore}.
  */
-export interface AnnotatorSnapshot {
-  readonly annotationState: AnnotationState<OsdFields>;
-  readonly uiState: UIState;
-  readonly contextState: ContextState;
-}
+export type AnnotatorActions = ReturnType<typeof createActions>;
 
-/**
- * The read side of the annotator store, as `useAnnotator().store` exposes it.
- *
- * The store is what makes React's actions behave like Solid's within one
- * batch (#217). Every write is applied to it synchronously, so
- * {@link AnnotatorStoreReader.getSnapshot} already reflects a write that the
- * component tree has not rendered yet. `useAnnotator()`'s `annotationState`,
- * `uiState`, `contextState` and `constraintStatus` are the last *rendered*
- * values; read the store instead from code that runs outside render (an event
- * handler, a long-lived Fabric listener) and must see writes made earlier in
- * the same handler.
- */
-export interface AnnotatorStoreReader {
+/** Options of {@link createAnnotatorStore}. */
+export interface CreateAnnotatorStoreOptions {
+  /** Annotations the store starts with. Read once, when the store is created. */
+  readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
-   * The latest state, every write so far applied. Keeps its identity until a
-   * write changes something, as `useSyncExternalStore` requires.
+   * The transform a cell starts at when it is given an image, and the one a
+   * view reset returns it to; see
+   * `getInitialCellTransform` of `AnnotatorProviderProps`. The store takes it
+   * instead of the annotator, because its actions need it with no annotator
+   * mounted too. The function is fixed for the store's life; what it returns
+   * may change, since it is called afresh each time.
    */
-  getSnapshot(): AnnotatorSnapshot;
-  /** Calls `listener` after every write that changes the snapshot. Returns the unsubscribe. */
-  subscribe(listener: () => void): () => void;
-  /** The constraint status as of the latest write. */
-  getConstraintStatus(): ConstraintStatus;
+  readonly getInitialCellTransform?:
+    | ((imageId: ImageId) => Partial<CellTransform> | undefined)
+    | undefined;
 }
 
+declare const annotatorStoreBrand: unique symbol;
+
 /**
- * The store itself, internal to `AnnotatorProvider`: the reader plus the
- * memoised selector render uses and the three dispatchers `createActions`
- * takes. Not exported from the package; hosts get the reader.
+ * Annotator state that the host creates and owns, with
+ * {@link createAnnotatorStore}, and hands to `<Annotator store={…}>` or
+ * `<AnnotatorProvider store={…}>`.
+ *
+ * It can be read and written with or without an annotator showing it, and
+ * keeps its state when the annotator unmounts. There is nothing to dispose of.
+ *
+ * Opaque: only `createAnnotatorStore` makes one. A copy, a hand-made object or
+ * a store of the Solid binding is refused with a `TypeError`.
  */
 export interface AnnotatorStore extends AnnotatorStoreReader {
+  /** @internal */
+  readonly [annotatorStoreBrand]: 'react';
   /**
-   * The constraint status of `snapshot`, memoised on the identities of its
-   * context state and annotation state and on its active image id. An update
-   * that touches none of those returns the previous status object. The cache
-   * holds one entry, shared with `getConstraintStatus`; only the provider
-   * calls this, always with the latest snapshot, so the two never evict each
-   * other. A caller passing an older snapshot would, which is why it is not on
-   * the reader.
+   * The only way to write. The same object as `useAnnotator().actions` under a
+   * provider given this store.
    */
-  selectConstraintStatus(snapshot: AnnotatorSnapshot): ConstraintStatus;
-  readonly dispatchAnnotation: Dispatch<AnnotationAction>;
-  readonly dispatchUI: Dispatch<UIAction>;
-  readonly dispatchContext: Dispatch<ContextAction>;
-}
-
-/** The image in the active grid cell, if any. */
-export function selectActiveImageId(
-  uiState: Pick<UIState, 'gridAssignments' | 'activeCellIndex'>,
-): ImageId | undefined {
-  return uiState.gridAssignments[uiState.activeCellIndex];
+  readonly actions: AnnotatorActions;
 }
 
 /**
- * Creates the store `AnnotatorProvider` keeps its state in.
+ * What the provider needs of a store and a host must not see.
  *
- * Each dispatch runs the slice's Immer reducer (`annotationReducer`,
- * `uiReducer`, `contextReducer`) against the latest snapshot immediately,
- * rather than at the next render as `useReducer` would. The provider reads it
- * through `useSyncExternalStore`.
+ * @internal
  */
-export function createAnnotatorStore(initial: AnnotatorSnapshot): AnnotatorStore {
-  let snapshot: AnnotatorSnapshot = initial;
-  const listeners = new Set<() => void>();
+export interface AnnotatorStoreInternals {
+  readonly state: StateStore;
+  readonly getInitialCellTransform: (imageId: ImageId) => Partial<CellTransform> | undefined;
+  /**
+   * Tells the tools of whichever provider shows the store that `loadAnnotations`
+   * is replacing its annotations. The store's, since a host may load with none.
+   */
+  readonly replacement: Pick<AnnotatorLifecycle, 'onAnnotationsReplace' | 'replaceAnnotations'>;
+  /** Providers mounted on this store now. */
+  mounts: number;
+}
 
-  function commit<K extends keyof AnnotatorSnapshot>(key: K, next: AnnotatorSnapshot[K]): void {
-    // An Immer no-op returns its input, so an action that changes nothing
-    // neither replaces the snapshot nor re-renders anything.
-    if (Object.is(next, snapshot[key])) return;
-    snapshot = { ...snapshot, [key]: next };
-    // A copy, so a listener that unsubscribes (or subscribes) mid-notify does
-    // not disturb the iteration.
-    for (const listener of [...listeners]) listener();
+const internalsOf = new WeakMap<object, AnnotatorStoreInternals>();
+
+/** A class, as in Solid, so Immer and other draft or proxy libraries leave it alone. */
+class ReactAnnotatorStore {
+  constructor(fields: Omit<AnnotatorStore, typeof annotatorStoreBrand>) {
+    Object.assign(this, fields);
+    Object.freeze(this);
   }
+}
 
-  let cachedContextState: ContextState | undefined;
-  let cachedAnnotationState: AnnotationState<OsdFields> | undefined;
-  let cachedActiveImageId: ImageId | undefined;
-  let cachedSelectedAnnotationId: AnnotationId | null | undefined;
-  let cachedStatus: ConstraintStatus | undefined;
-
-  function selectConstraintStatus(s: AnnotatorSnapshot): ConstraintStatus {
-    const activeImageId = selectActiveImageId(s.uiState);
-    // The selection is an input: the brush stays enabled at its limit while a
-    // mask it can refine is selected.
-    const selectedAnnotationId = s.uiState.selectedAnnotationId;
-    if (
-      cachedStatus !== undefined &&
-      cachedContextState === s.contextState &&
-      cachedAnnotationState === s.annotationState &&
-      cachedActiveImageId === activeImageId &&
-      cachedSelectedAnnotationId === selectedAnnotationId
-    ) {
-      return cachedStatus;
+/** The initial annotation state, holding `initialAnnotations` if any were given. */
+function seedAnnotationState(
+  initialAnnotations: CreateAnnotatorStoreOptions['initialAnnotations'],
+): AnnotationState<OsdFields> {
+  const initial = createInitialAnnotationState();
+  if (!initialAnnotations) return initial;
+  return produce(initial, (draft) => {
+    for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
+      draft.byImage[imageId as ImageId] = castDraft({ ...annMap });
     }
-    const status = computeConstraintStatus(
-      s.contextState,
-      s.annotationState,
-      activeImageId,
-      selectedAnnotationId,
-    );
-    cachedContextState = s.contextState;
-    cachedAnnotationState = s.annotationState;
-    cachedActiveImageId = activeImageId;
-    cachedSelectedAnnotationId = selectedAnnotationId;
-    cachedStatus = status;
-    return status;
-  }
+    draft.changeCounter += 1;
+  });
+}
 
-  return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    selectConstraintStatus,
-    getConstraintStatus: () => selectConstraintStatus(snapshot),
-    dispatchAnnotation: (action) =>
-      commit('annotationState', annotationReducer(snapshot.annotationState, action)),
-    dispatchUI: (action) => commit('uiState', uiReducer(snapshot.uiState, action)),
-    dispatchContext: (action) =>
-      commit('contextState', contextReducer(snapshot.contextState, action)),
-  };
+/**
+ * Creates the state of an annotator, for a host to own and pass as `store`.
+ *
+ * Use it to load or save annotations from outside the annotator, to keep the
+ * state while the annotator is unmounted, or to test host logic with no viewer:
+ * it needs no DOM, imported from `@osdlabel/react/state`.
+ *
+ * Create one per mount or per request, for example in a `useState`
+ * initializer, not in render and not in a module a server shares between
+ * requests.
+ *
+ * ```tsx
+ * const [store] = useState(() => createAnnotatorStore({ initialAnnotations }));
+ * return (
+ *   <>
+ *     <button onClick={() => save(serialize(store.getSnapshot().annotationState))}>Save</button>
+ *     <Annotator store={store} images={images} contexts={contexts} />
+ *   </>
+ * );
+ * ```
+ */
+export function createAnnotatorStore(options: CreateAnnotatorStoreOptions = {}): AnnotatorStore {
+  const { initialAnnotations } = options;
+  const getInitialCellTransform = options.getInitialCellTransform ?? (() => undefined);
+  const state = createStateStore({
+    annotationState: seedAnnotationState(initialAnnotations),
+    uiState: createInitialUIState(),
+    contextState: createInitialContextState(),
+  });
+  const replacement: AnnotatorStoreInternals['replacement'] = createAnnotatorLifecycle();
+  const store = new ReactAnnotatorStore({
+    getSnapshot: state.getSnapshot,
+    subscribe: state.subscribe,
+    getConstraintStatus: state.getConstraintStatus,
+    actions: createActions(
+      state.dispatchAnnotation,
+      state.dispatchUI,
+      state.dispatchContext,
+      () => state.getSnapshot().contextState,
+      () => state.getSnapshot().uiState,
+      () => state.getSnapshot().annotationState,
+      getInitialCellTransform,
+      replacement.replaceAnnotations,
+    ),
+  }) as unknown as AnnotatorStore;
+  internalsOf.set(store, { state, getInitialCellTransform, replacement, mounts: 0 });
+  return store;
+}
+
+/**
+ * The internals of a store this package made; throws for anything else.
+ *
+ * @internal
+ */
+export function getAnnotatorStoreInternals(store: AnnotatorStore): AnnotatorStoreInternals {
+  const internals = internalsOf.get(store);
+  if (!internals) {
+    throw new TypeError(
+      'osdlabel: `store` must be the object createAnnotatorStore() from @osdlabel/react returned. ' +
+        'A store from @osdlabel/solid or from another copy of @osdlabel/react, a copy of a store ' +
+        'and a hand-made object do not work.',
+    );
+  }
+  return internals;
 }

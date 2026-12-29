@@ -10,6 +10,7 @@ import { assertNoDom, importWithPackages } from '../../../../scripts/dom-free-im
 const { module: state, packages } = await importWithPackages(() => import('@osdlabel/solid/state'));
 const core = await import('osdlabel/core');
 const { isServer } = await import('solid-js/web');
+const { createEffect, createRoot } = await import('solid-js');
 
 const imageId = core.createImageId('slide-1');
 const contextId = core.createAnnotationContextId('review');
@@ -89,6 +90,49 @@ describe(`@osdlabel/solid/state in plain Node (solid-js ${isServer ? 'server' : 
     });
     assert.equal(store.constraintStatus().rectangle.currentCount, 1);
     assert.equal(store.memoisedStatus().rectangle.currentCount, isServer ? 0 : 1);
+  });
+
+  it('makes a store a host test can use with no viewer', () => {
+    const store = state.createAnnotatorStore({
+      initialAnnotations: { [imageId]: { [circle.id]: circle } },
+      getInitialCellTransform: () => ({ rotation: 90 }),
+    });
+    assert.ok(Object.values(store.constraintStatus()).every((tool) => !tool.enabled));
+    store.actions.setContexts([
+      { id: contextId, label: 'Review', tools: [{ type: 'rectangle', maxCount: 1 }] },
+    ]);
+    store.actions.setActiveContext(contextId);
+    store.actions.assignImageToCell(0, imageId);
+    assert.equal(store.uiState.cellTransforms[0].rotation, 90);
+    assert.deepEqual(store.constraintStatus().rectangle, {
+      enabled: true,
+      currentCount: 0,
+      maxCount: 1,
+    });
+
+    store.actions.convertAnnotation(circle.id, imageId);
+    assert.deepEqual(store.constraintStatus().rectangle, {
+      enabled: false,
+      currentCount: 1,
+      maxCount: 1,
+    });
+    const [saved] = core.serialize(store.annotationState);
+    assert.equal(saved.toolType, 'rectangle');
+    assert.equal(saved.id, circle.id);
+  });
+
+  it('follows a store in an effect only in the client build', () => {
+    // The server build runs no effect. Reading the store is right in both.
+    const store = state.createAnnotatorStore();
+    const seen = [];
+    const stop = createRoot((dispose) => {
+      createEffect(() => seen.push(store.annotationState.changeCounter));
+      return dispose;
+    });
+    store.actions.loadAnnotations({ [imageId]: { [circle.id]: circle } });
+    stop();
+    assert.equal(store.annotationState.changeCounter, 1);
+    assert.deepEqual(seen, isServer ? [] : [0, 1]);
   });
 
   it('defined no DOM along the way', assertNoDom);
