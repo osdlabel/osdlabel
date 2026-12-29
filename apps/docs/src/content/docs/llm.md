@@ -684,7 +684,7 @@ Everything in the store: annotations, the selection, the grid and the images in 
 - **The active context** stays if the new `contexts` has one with its id, even if the objects are new. Otherwise the first context becomes active, or none if there are none.
 - **The displayed contexts** stay until you pass `displayedContextIds`. From then on they follow the prop.
 - **The selection** stays in the store, but the new canvas does not mark the annotation as selected until the user selects it again, and <kbd>Delete</kbd> removes it before that too. If it is a mask, the next brush stroke is added to it wherever the user paints, instead of starting a new mask. This is a gap that a later release is to close. To mount with nothing selected, call `actions.setSelectedAnnotation(null)` first.
-- **Whatever the user is in the middle of** as the annotator unmounts is discarded, not saved: a brush stroke, a half-drawn shape, or a shape being moved, resized or rotated with the button still down. An edit released just before counts.
+- **Whatever the user is in the middle of** as the annotator unmounts is discarded, not saved: a brush stroke, a half-drawn shape, or a shape being moved, resized or rotated with the button still down. An edit released just before counts. This holds without a store of your own too, for state you kept hold of from `useAnnotator()`.
 
 ### What is called, and when
 
@@ -702,7 +702,7 @@ const stop = store.subscribe(() => {
 });
 ```
 
-Solid needs no `subscribe`: an effect follows whatever it reads. `store.constraintStatus()` is computed each time it is read; if you read it in many places outside the annotator, share one `createMemo(store.constraintStatus)`. Outside any component, give the effect a root of its own, and call the function it returns to stop:
+Solid needs no `subscribe`: an effect follows whatever it reads. `store.constraintStatus()` is computed each time it is read, and an effect or component that reads it follows every annotation. With 300 annotations a read takes about 0.05 ms in plain code and 0.3 to 0.7 ms in an effect; with 5,000, about 1 ms and 8 to 16 ms. If you read it in more than one place outside the annotator, or have many annotations, share one `createMemo(store.constraintStatus)`, which also spares its readers the writes that leave the status as it was. Outside any component, give the effect a root of its own, and call the function it returns to stop:
 
 ```ts
 
