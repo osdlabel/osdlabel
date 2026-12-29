@@ -1,5 +1,22 @@
 # @osdlabel/docs
 
+## 0.1.34
+
+### Patch Changes
+
+- Updated dependencies [d104ab2]
+- Updated dependencies [a2f4edc]
+- Updated dependencies [b4c7acd]
+- Updated dependencies [d104ab2]
+- Updated dependencies [9795646]
+- Updated dependencies [fcd6adb]
+  - @osdlabel/react@0.26.0
+  - @osdlabel/solid@0.26.0
+  - osdlabel@0.26.0
+  - @osdlabel/annotation@0.26.0
+  - @osdlabel/annotation-context@0.26.0
+  - @osdlabel/viewer-api@0.26.0
+
 ## 0.1.33
 
 ### Patch Changes
