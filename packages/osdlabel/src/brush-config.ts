@@ -8,7 +8,6 @@ import {
 } from '@osdlabel/annotation';
 import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import type { AnnotationState, ImageId } from '@osdlabel/viewer-api';
-import { MAX_BRUSH_RADIUS, MIN_BRUSH_RADIUS } from '@osdlabel/viewer-api';
 import {
   MAX_MASK_CELLS,
   MaskCapacityExceededError,
@@ -29,14 +28,7 @@ import { sameMaskPayload } from './mask-object-cache.js';
 import type { CoarsenEvent } from './brush-options.js';
 import type { OsdAnnotation, OsdFields } from './types.js';
 
-/**
- * Resizing steps proportionally, so the brush feels responsive whether it is
- * 2px or 200px across.
- */
-export function nextBrushRadius(current: number, direction: 1 | -1): number {
-  const step = Math.max(1, Math.round(current * 0.25));
-  return Math.min(MAX_BRUSH_RADIUS, Math.max(MIN_BRUSH_RADIUS, current + step * direction));
-}
+export { nextBrushRadius } from './brush-radius.js';
 
 /** State the brush reads while painting. */
 export interface BrushConfigAccessors {

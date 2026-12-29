@@ -97,12 +97,13 @@ The full provider + render-prop flow (and the Solid equivalent) is in the [Decor
 
 ## Server-side rendering (Next.js, Remix, …)
 
-osdlabel is **ESM-only** and touches `window`, Fabric, and OpenSeadragon **at import time**. It cannot run during server rendering — importing it on the server throws (`window is not defined`). Mount it **client-only**.
+osdlabel is **ESM-only**, and `@osdlabel/react` loads OpenSeadragon, which reads `document` **at import time**. Importing it on the server throws (`document is not defined`), so mount the annotator **client-only**.
 
 The rules:
 
 1. **Never import `@osdlabel/react` into a module that runs on the server.** Isolate it behind a dynamic, client-only boundary.
 2. Treat the annotator as a leaf you load lazily after hydration.
+3. For server code that only needs the data (loading, validating or saving annotations), import from `osdlabel/core`, which needs no DOM and has no React in it. `AnnotatorProvider`, imported from `@osdlabel/react/state` in a `'use client'` file, can also be rendered on a server around components of your own; a Server Component cannot import it. See [Without a DOM](/osdlabel/guides/packages-and-architecture/#without-a-dom-tests-and-servers).
 
 (Fabric `id` registration is automatic — the `Annotator` handles it on mount, on the client, so there's no setup call to place carefully.)
 
@@ -136,7 +137,7 @@ export default function Page() {
 }
 ```
 
-`ssr: false` guarantees the module is only evaluated in the browser, so the import-time `window` access never runs on the server.
+`ssr: false` guarantees the module is only evaluated in the browser, so the import-time `document` access never runs on the server.
 
 ### Remix / React Router
 

@@ -5,7 +5,7 @@ import type { ImageId } from '@osdlabel/viewer-api';
 import type { AnnotationState } from '@osdlabel/viewer-api';
 import type { ContextState, ConstraintStatus } from '@osdlabel/annotation-context';
 import type { OsdFields } from 'osdlabel';
-import { createInitialContextState, computeConstraintStatus } from 'osdlabel';
+import { createInitialContextState, computeConstraintStatus } from 'osdlabel/core';
 
 export function createContextStore() {
   const [state, setState] = createStore<ContextState>(createInitialContextState());

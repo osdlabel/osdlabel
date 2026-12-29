@@ -3,7 +3,7 @@ import type { AnnotationId } from '@osdlabel/annotation';
 import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
 import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
 import type { AnnotationAction, ContextAction, OsdFields, UIAction } from 'osdlabel';
-import { computeConstraintStatus } from 'osdlabel';
+import { computeConstraintStatus } from 'osdlabel/core';
 import { annotationReducer, contextReducer, uiReducer } from './reducer.js';
 
 /**

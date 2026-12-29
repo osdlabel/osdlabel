@@ -27,12 +27,14 @@ import type {
 } from 'osdlabel';
 import {
   DEFAULT_KEYBOARD_SHORTCUTS,
-  DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
-  DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
   isSameCellTransform,
   resolveInitialCellTransform,
   warnAnnotationRenderError,
-} from 'osdlabel';
+} from 'osdlabel/core';
+import {
+  DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
+  DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+} from '@osdlabel/fabric-annotations';
 import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore, createConstraintStatus } from './context-store.js';

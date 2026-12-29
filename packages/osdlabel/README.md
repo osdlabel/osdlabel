@@ -62,6 +62,17 @@ const doc = serialize(annotationState);
 const { byImage } = deserialize(JSON.parse(json));
 ```
 
+### Without a DOM
+
+`osdlabel` loads OpenSeadragon, which needs a `document`. In a Node test or on a
+server, import from `osdlabel/core` instead: the same types, reducers,
+serialization, schemas, constraints, decoration providers and mask codecs,
+without Fabric or OpenSeadragon.
+
+```ts
+import { deserialize, applyAnnotationAction } from 'osdlabel/core';
+```
+
 ## License
 
 BSD-3-Clause. Part of the [osdlabel](https://github.com/osdlabel/osdlabel) monorepo.

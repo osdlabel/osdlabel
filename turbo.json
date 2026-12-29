@@ -94,7 +94,13 @@
       ]
     },
     "//#lint:root": {
-      "inputs": ["eslint.config.js", "scripts/**", "package.json"]
+      "inputs": [
+        "eslint.config.js",
+        "eslint.core.config.js",
+        "scripts/**",
+        "packages/*/src/**",
+        "package.json"
+      ]
     }
   }
 }
