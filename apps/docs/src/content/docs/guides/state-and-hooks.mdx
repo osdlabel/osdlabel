@@ -206,6 +206,8 @@ const stop = createRoot((dispose) => {
 });
 ```
 
+The store copies what you give it, as [`loadAnnotations`](/osdlabel/guides/serialization/#what-you-load-stays-yours) does everywhere, so two stores can start from one document. In Solid, an effect that calls `store.actions.loadAnnotations` must do nothing else that can make it run again, or it [drops the user's edits](/osdlabel/guides/serialization/#if-your-document-is-in-a-solid-store); contexts from a Solid store of yours, set with `store.actions.setContexts`, are [followed](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
+
 When you apply changes that came from your server with the same store, set your own flag around the write if you must not save them back.
 
 ### Testing with no viewer

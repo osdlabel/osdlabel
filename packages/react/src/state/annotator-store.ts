@@ -7,8 +7,8 @@ import {
   createInitialUIState,
 } from 'osdlabel/core';
 import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
-import { castDraft, produce } from 'immer';
 import { createActions } from './actions.js';
+import { annotationReducer } from './reducer.js';
 import { createStateStore, type AnnotatorStoreReader, type StateStore } from './state-store.js';
 
 /**
@@ -19,7 +19,10 @@ export type AnnotatorActions = ReturnType<typeof createActions>;
 
 /** Options of {@link createAnnotatorStore}. */
 export interface CreateAnnotatorStoreOptions {
-  /** Annotations the store starts with. Read once, when the store is created. */
+  /**
+   * Annotations the store starts with. Read once, when the store is created. A
+   * copy is kept; the object stays yours.
+   */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * The transform a cell starts at when it is given an image, and the one a
@@ -84,18 +87,13 @@ class ReactAnnotatorStore {
   }
 }
 
-/** The initial annotation state, holding `initialAnnotations` if any were given. */
+/** The initial annotation state, holding a copy of `initialAnnotations` if any were given. */
 function seedAnnotationState(
   initialAnnotations: CreateAnnotatorStoreOptions['initialAnnotations'],
 ): AnnotationState<OsdFields> {
   const initial = createInitialAnnotationState();
   if (!initialAnnotations) return initial;
-  return produce(initial, (draft) => {
-    for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
-      draft.byImage[imageId as ImageId] = castDraft({ ...annMap });
-    }
-    draft.changeCounter += 1;
-  });
+  return annotationReducer(initial, { type: 'LOAD_ANNOTATIONS', payload: initialAnnotations });
 }
 
 /**

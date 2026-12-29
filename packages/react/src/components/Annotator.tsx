@@ -23,7 +23,12 @@ import type { AnnotationContext, AnnotationContextId } from '@osdlabel/annotatio
 export interface AnnotatorProps extends Omit<AnnotatorProviderProps, 'children'> {
   /** Available images for annotation */
   readonly images: readonly ImageSource[];
-  /** Annotation contexts defining tool constraints */
+  /**
+   * Annotation contexts defining tool constraints. Read once, when the annotator
+   * mounts, and the first is made active (unless a `store` of yours already
+   * has one of them active, which stays): to change them later, call
+   * `actions.setContexts`.
+   */
   readonly contexts: readonly AnnotationContext[];
   /** Context IDs whose annotations should be displayed (active context is always displayed) */
   readonly displayedContextIds?: readonly AnnotationContextId[] | undefined;

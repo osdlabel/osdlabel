@@ -148,6 +148,7 @@ const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
  */
 export interface AnnotatorProviderProps {
   readonly children: ReactNode;
+  /** Pre-existing annotations to load on mount. A copy is kept; the object stays yours. */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * Called when annotation state changes (after initial mount).

@@ -6,10 +6,12 @@ import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-contex
 import type { OsdAnnotation, OsdFields } from 'osdlabel';
 import { computeConstraintStatus } from 'osdlabel/core';
 import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel/annotator-lifecycle';
+import { writeAnnotations } from 'osdlabel/state-writes';
 import { createAnnotationStore } from './annotation-store.js';
 import { createUIStore } from './ui-store.js';
 import { createContextStore } from './context-store.js';
 import { createActions } from './actions.js';
+import { writeOptions } from './store-raw.js';
 
 /**
  * Every write a host or a component can make: `useAnnotator().actions`, and
@@ -19,7 +21,10 @@ export type AnnotatorActions = ReturnType<typeof createActions>;
 
 /** Options of {@link createAnnotatorStore}. */
 export interface CreateAnnotatorStoreOptions {
-  /** Annotations the store starts with. Read once, when the store is created. */
+  /**
+   * Annotations the store starts with. Read once, when the store is created. A
+   * copy is kept; the object stays yours.
+   */
   readonly initialAnnotations?: Record<ImageId, Record<AnnotationId, OsdAnnotation>> | undefined;
   /**
    * The transform a cell starts at when it is given an image, and the one a
@@ -115,9 +120,9 @@ class SolidAnnotatorStore {
  * The active image's constraint status, computed on every read, in the reader's
  * own tracking scope.
  *
- * Not cached on the state's identities or its `changeCounter`: contexts and
- * annotations a host passes from a Solid store of its own share its signals, so
- * the host can change a tool's limit, say, with no action called. Only the
+ * Not cached on the state's identities or its `changeCounter`: contexts a
+ * host passes from a Solid store of its own share its signals, so the host can
+ * change a tool's limit, say, with no action called. Only the
  * computation itself reads everything it depends on. And not a memo: made
  * outside a component one would need a root, and someone to dispose of it, or it
  * would stop updating with the component it was first read in.
@@ -185,16 +190,18 @@ export function createAnnotatorStore(options: CreateAnnotatorStoreOptions = {}):
   const replacement: AnnotatorStoreInternals['replacement'] = createAnnotatorLifecycle();
 
   if (initialAnnotations) {
-    // Untracked: made in a memo or an effect, the store is not to be made again
-    // because the host's own store of annotations changed.
+    // A copy, as `loadAnnotations` makes. Untracked: made in a memo or an effect,
+    // the store is not to be made again because the host's own store of
+    // annotations changed.
     untrack(() =>
       setAnnotationState(
-        produce((state) => {
-          for (const [imageId, annMap] of Object.entries(initialAnnotations)) {
-            state.byImage[imageId as ImageId] = { ...annMap };
-          }
-          state.changeCounter += 1;
-        }),
+        produce((draft) =>
+          writeAnnotations(
+            draft,
+            { type: 'LOAD_ANNOTATIONS', payload: initialAnnotations },
+            writeOptions(annotationState),
+          ),
+        ),
       ),
     );
   }

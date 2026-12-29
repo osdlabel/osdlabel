@@ -720,6 +720,8 @@ const stop = createRoot((dispose) => {
 });
 ```
 
+The store copies what you give it, as [`loadAnnotations`](/osdlabel/guides/serialization/#what-you-load-stays-yours) does everywhere, so two stores can start from one document. In Solid, an effect that calls `store.actions.loadAnnotations` must do nothing else that can make it run again, or it [drops the user's edits](/osdlabel/guides/serialization/#if-your-document-is-in-a-solid-store); contexts from a Solid store of yours, set with `store.actions.setContexts`, are [followed](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
+
 When you apply changes that came from your server with the same store, set your own flag around the write if you must not save them back.
 
 ### Testing with no viewer
@@ -1372,6 +1374,12 @@ actions.setContexts(contexts);
 actions.setActiveContext(contexts[0].id);
 ```
 
+### Changing contexts later
+
+`<Annotator>` reads `contexts` once, when it mounts, and does not follow a new value of the prop. It does follow `displayedContextIds`. To change the contexts, call `actions.setContexts` with the new ones, from a component given as `providerChildren` for instance. The annotator keeps a copy of what you pass, so changing your own object afterwards has no effect until you pass it again. Passing contexts equal to the current ones changes nothing.
+
+In Solid, contexts that are in a store of yours are followed instead of copied: `setStore('contexts', 0, 'tools', 0, 'maxCount', 1)` changes the limit in the annotator at once, whether you passed them to `<Annotator>` or to `setContexts`, and an effect that passed them does not run again. What is followed is what you passed. After `actions.setContexts(store.contexts)` that includes a context added to the array; `<Annotator>` makes an array of its own, so it follows each context but not the list. Pass what you read from the store, `store.contexts`: contexts taken from `unwrap`, or the array the store was created from, may be copied like any other object. And do not load annotations in the effect that sets the contexts, or replacing the contexts [drops the user's edits](/osdlabel/guides/serialization/#if-your-document-is-in-a-solid-store).
+
 ## Switching contexts
 
 You can switch contexts programmatically using actions:
@@ -1692,6 +1700,56 @@ These `actions` come from `useAnnotator()`, inside the annotator. To load from o
 3. It checks every annotation whole with `OsdAnnotationSchema` (see [Validation](#validation)).
 
 If any annotation fails step 1 or step 3 it throws `SerializationError`, whose message names the first problem that step found, and returns nothing, so a bad document is never half loaded. A mask whose pixels cannot be decoded is the one exception: it is dropped alone and listed in the result's `skipped`. Because step 1 comes first, an annotation whose declared geometry disagrees with its payload or its `toolType` refuses the document even when its own pixels could not be decoded either, a document that is refused there costs no decode at all, and the refusal names that disagreement even when an earlier annotation is missing a field, which step 3 would have reported. Step 2 recomputes a mask's geometry from its pixels, so step 1 is the only point at which the geometry a mask declared is checked: under a mask payload it must be a mask geometry, or be omitted ([below](#geometry-and-the-saved-fabric-object)). Omitted, it counts as a mask geometry, so the annotation still needs `toolType: 'segmentationBrush'`, and under another tool it refuses the document whatever its pixels. The decode bounds `maxMaskCells` and `maxTotalMaskCells` (see [Importing](/osdlabel/guides/segmentation-brush/#importing)) are checked before step 1: an invalid one, `NaN` say, throws whatever the annotations hold.
+
+### What you load stays yours
+
+`loadAnnotations` and `initialAnnotations` copy what you pass, as do `addAnnotation`, `updateAnnotation`, `updateAnnotations`, `setContexts` and `setDisplayedContexts`, whether you call them inside the annotator or on [a store you own](/osdlabel/guides/state-and-hooks/#owning-the-store). The user's edits do not appear in your object, and changing it afterwards does not change the annotator: call `loadAnnotations` again for that. So **save from [`onAnnotationsChange`](#listening-to-changes) or from the annotator's state, not from the object you loaded**, which still holds the document as it was.
+
+```tsx
+const { byImage } = deserialize(await fetchDocument());
+actions.loadAnnotations(byImage);
+// ...the user edits...
+save(serialize(annotationState)); // not `byImage`: it has none of the edits
+```
+
+Annotations the annotator gave you are recognised when you pass them back, and are not copied. To merge a change from elsewhere, load the current annotations with the one that changed replaced: only its image is redrawn, and unchanged masks are not decoded again. Loading a document equal to the current annotations redraws nothing.
+
+```tsx
+actions.loadAnnotations({
+  ...annotationState.byImage,
+  [imageId]: { ...annotationState.byImage[imageId], [changed.id]: changed },
+});
+```
+
+Plain objects, arrays, `Map`s and `Set`s are copied. Anything else, such as a class instance, is kept as it is, and so is an object from another realm (an iframe, say), which is not recognised as plain data.
+
+#### If your document is in a Solid store
+
+It is copied all the same, so a later write into your store does not reach the annotator, and `createEffect(() => actions.loadAnnotations(store.doc))` does not run again for a write inside `store.doc`. Make the change with an action, which keeps everything the user has drawn since:
+
+```tsx
+// not: setStore('doc', imageId, id, 'label', 'Reviewed')
+actions.updateAnnotation(id, imageId, { label: 'Reviewed' });
+```
+
+To add an annotation or replace one whole, use the merge shown above.
+
+**Every call to `loadAnnotations` drops the edits that are not in what you pass, even if you pass the same object as before.** So an effect that loads must not run again for anything but another document. Keep it free of everything else you read, contexts above all:
+
+```tsx
+createEffect(() => {
+  actions.setContexts(store.contexts);
+  actions.setActiveContext(store.contexts[0].id);
+});
+// On its own: in the effect above, new contexts would load the document again.
+createEffect(() => actions.loadAnnotations(store.doc));
+```
+
+Do not mirror the document both ways, with an effect that reads all of it and an `onAnnotationsChange` that writes into it. A load calls `onAnnotationsChange` too, so the two can call each other without end, and of two changes made in one `batch`, the user's and yours, one is lost. Keep what `onAnnotationsChange` gives you for saving, apart from what you load.
+
+An annotation the annotator gave you is the annotator's own object. If you put it in your store and write into it there, the annotator shows that, without calling `onAnnotationsChange`.
+
+Contexts in a Solid store are followed: see [Changing contexts later](/osdlabel/guides/annotation-contexts/#changing-contexts-later).
 
 ### Keeping your own fields
 

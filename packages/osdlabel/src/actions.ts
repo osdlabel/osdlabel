@@ -15,6 +15,7 @@ import type {
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage } from '@osdlabel/annotation-context';
 import type { OsdAnnotation, OsdFields } from './types.js';
+import { writeAnnotations, writeContexts } from './state-writes.js';
 
 // ---------------------------------------------------------------------------
 // Action type discriminated unions
@@ -197,69 +198,16 @@ export function validateAddAnnotation(
 // ---------------------------------------------------------------------------
 // Pure reducer functions — mutate draft in place
 // Compatible with both solid-js/store produce() and immer produce()
+//
+// An object in a payload may be the host's own, so it is copied in, never made
+// part of the state: see copyHostValue.
 // ---------------------------------------------------------------------------
 
 export function applyAnnotationAction(
   draft: AnnotationState<OsdFields>,
   action: AnnotationAction,
 ): void {
-  switch (action.type) {
-    case 'ADD_ANNOTATION': {
-      const annotation = action.payload;
-      const imageAnns = draft.byImage[annotation.imageId] ?? {};
-      const now = new Date().toISOString();
-      imageAnns[annotation.id] = {
-        ...annotation,
-        createdAt: now,
-        updatedAt: now,
-      };
-      draft.byImage[annotation.imageId] = imageAnns;
-      draft.changeCounter += 1;
-      break;
-    }
-    case 'UPDATE_ANNOTATION': {
-      const { id, imageId, patch } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (imageAnns && imageAnns[id]) {
-        imageAnns[id] = {
-          ...imageAnns[id],
-          ...patch,
-          updatedAt: new Date().toISOString(),
-        };
-        draft.changeCounter += 1;
-      }
-      break;
-    }
-    case 'UPDATE_ANNOTATIONS': {
-      const { imageId, updates } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (!imageAnns) break;
-      const now = new Date().toISOString();
-      let changed = false;
-      for (const { id, patch } of updates) {
-        const current = imageAnns[id];
-        if (!current) continue;
-        imageAnns[id] = { ...current, ...patch, updatedAt: now };
-        changed = true;
-      }
-      if (changed) draft.changeCounter += 1;
-      break;
-    }
-    case 'DELETE_ANNOTATION': {
-      const { id, imageId } = action.payload;
-      const imageAnns = draft.byImage[imageId];
-      if (imageAnns) {
-        delete imageAnns[id];
-        draft.changeCounter += 1;
-      }
-      break;
-    }
-    case 'LOAD_ANNOTATIONS': {
-      draft.byImage = action.payload;
-      draft.changeCounter += 1;
-      break;
-    }
-  }
+  writeAnnotations(draft, action);
 }
 
 /**
@@ -637,15 +585,5 @@ export function applyUIAction(draft: UIState, action: UIAction): void {
 }
 
 export function applyContextAction(draft: ContextState, action: ContextAction): void {
-  switch (action.type) {
-    case 'SET_CONTEXTS':
-      draft.contexts = action.payload;
-      break;
-    case 'SET_ACTIVE_CONTEXT':
-      draft.activeContextId = action.payload;
-      break;
-    case 'SET_DISPLAYED_CONTEXTS':
-      draft.displayedContextIds = action.payload;
-      break;
-  }
+  writeContexts(draft, action);
 }
