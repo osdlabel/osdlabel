@@ -14,7 +14,7 @@ import type { Canvas, FabricObject } from 'fabric';
 /** Keeps a canvas's selection in step with the state: the select tool, while it is active. */
 export interface SelectionKeeper {
   /** Takes annotation objects off the canvas, for a rebuild to put new ones in their place. */
-  removeForRebuild(objects: readonly FabricObject[], isInState: (id: string) => boolean): void;
+  removeForRebuild(objects: readonly FabricObject[]): void;
   /** The new objects are on the canvas. */
   finishRebuild(): void;
   /** Selects these annotations together again once the next rebuild has put them back. */
@@ -25,6 +25,27 @@ export interface SelectionKeeper {
 
 const keepers = new WeakMap<object, SelectionKeeper>();
 const quiet = new WeakSet<object>();
+/**
+ * The annotation each canvas last showed or could have shown as the selected one,
+ * and whether the state had lost it at the canvas's last rebuild. Kept by canvas,
+ * not by tool: when a cell gets another image, one binding rebuilds the canvas
+ * before its tool is replaced, and the other after it is put away.
+ */
+const seen = new WeakMap<object, { readonly id: string; isGone: boolean }>();
+
+/** Notes that the annotation the state has selected exists, on the image `canvas` shows. */
+export function noteSelectedIsHere(canvas: object, id: string): void {
+  seen.set(canvas, { id, isGone: false });
+}
+
+/**
+ * Whether the annotation was here and the state has it no more. One that never was
+ * here is not gone: a host may select an annotation it is about to add.
+ */
+export function isSelectedGone(canvas: object, id: string): boolean {
+  const last = seen.get(canvas);
+  return last?.id === id && last.isGone;
+}
 
 /** Makes `keeper` the one for `canvas`, until the function returned is called. */
 export function keepSelection(canvas: object, keeper: SelectionKeeper): () => void {
@@ -69,8 +90,10 @@ export function removeForRebuild(
   isInState: (id: string) => boolean,
 ): void {
   const objects = canvas.getObjects().filter((object) => object.id);
+  const last = seen.get(canvas);
+  if (last) last.isGone = !isInState(last.id);
   const keeper = keepers.get(canvas);
-  if (keeper) keeper.removeForRebuild(objects, isInState);
+  if (keeper) keeper.removeForRebuild(objects);
   else if (objects.length > 0) canvas.remove(...objects);
 }
 

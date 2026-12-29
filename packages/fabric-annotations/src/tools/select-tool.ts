@@ -4,7 +4,13 @@ import type { AnnotationId, Point } from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 import type { KeyboardShortcutMap } from '@osdlabel/viewer-api';
 import type { ToolOverlay } from '../types.js';
-import { changeSelectionQuietly, isSelectionQuiet, keepSelection } from '../canvas-selection.js';
+import {
+  changeSelectionQuietly,
+  isSelectedGone,
+  isSelectionQuiet,
+  keepSelection,
+  noteSelectedIsHere,
+} from '../canvas-selection.js';
 import { configureGroupSelection, isGroupSelection } from '../group-selection.js';
 import {
   PolyVertexEditor,
@@ -77,8 +83,6 @@ export class SelectTool extends BaseTool {
   private groupToRestore: readonly (string | FabricObject)[] | undefined;
   /** The annotation the user selected, or pressed on, while the state has named it. */
   private touchedId: string | null = null;
-  /** The annotation the state names, once it was seen to exist. */
-  private knownId: string | null = null;
   /** What the state named when the canvas last followed it. */
   private shownId: string | null = null;
 
@@ -119,7 +123,7 @@ export class SelectTool extends BaseTool {
     this.overlay.canvas.on('object:added', this.handleObjectAdded);
     this.stopKeeping = keepSelection(this.overlay.canvas, {
       reconcile: () => this.reconcile(),
-      removeForRebuild: (objects, isInState) => this.removeForRebuild(objects, isInState),
+      removeForRebuild: (objects) => this.removeForRebuild(objects),
       finishRebuild: () => this.finishRebuild(),
       selectAfterRebuild: (ids) => {
         this.groupToRestore = ids;
@@ -127,6 +131,8 @@ export class SelectTool extends BaseTool {
     });
     this.adoptActiveObject();
     this.reconcile();
+    // Deleted while the tool was off, or on another image.
+    this.clearIfGone();
   }
 
   deactivate(): void {
@@ -135,7 +141,6 @@ export class SelectTool extends BaseTool {
     this.mustReconcile = false;
     this.groupToRestore = undefined;
     this.touchedId = null;
-    this.knownId = null;
     this.shownId = null;
     this.editor.deactivate();
     if (this.overlay) {
@@ -194,7 +199,7 @@ export class SelectTool extends BaseTool {
     // The state has moved on by itself: this is not the user's selection.
     if (id !== this.touchedId) this.touchedId = null;
     if (id !== null && this.imageId && this.callbacks.getAnnotation(id, this.imageId)) {
-      this.knownId = id;
+      noteSelectedIsHere(canvas, id);
     }
     this.mustReconcile = isGestureUnderWay(canvas);
     if (this.mustReconcile) return;
@@ -230,12 +235,9 @@ export class SelectTool extends BaseTool {
    * Fabric deselects an object that is removed. Neither that nor the end of a
    * multi-selection whose members go is reported. But if the annotation the state
    * names is gone from the state too, marked here or not, it is selected no more.
-   * One never seen is left: a host may select an annotation it is about to add.
+   * See `isSelectedGone`.
    */
-  private removeForRebuild(
-    objects: readonly FabricObject[],
-    isInState: (id: string) => boolean,
-  ): void {
+  private removeForRebuild(objects: readonly FabricObject[]): void {
     const canvas = this.overlay?.canvas;
     if (!canvas) return;
     const active = canvas.getActiveObject();
@@ -246,10 +248,15 @@ export class SelectTool extends BaseTool {
       }
       if (objects.length > 0) canvas.remove(...objects);
     });
+    this.clearIfGone();
+  }
+
+  private clearIfGone(): void {
+    const canvas = this.overlay?.canvas;
     const id = this.callbacks?.getSelectedAnnotationId?.() ?? null;
-    if (id === null) return;
-    if (isInState(id)) this.knownId = id;
-    else if (id === this.knownId) this.callbacks?.setSelectedAnnotation(null);
+    if (canvas && id !== null && isSelectedGone(canvas, id)) {
+      this.callbacks?.setSelectedAnnotation(null);
+    }
   }
 
   private finishRebuild(): void {
@@ -320,17 +327,22 @@ export class SelectTool extends BaseTool {
     const id = object.id as AnnotationId | undefined;
     if (!id) return;
     this.touchedId = id;
+    // The canvas shows it already, even if the binding says so only later.
+    this.shownId = id;
     this.callbacks?.setSelectedAnnotation(id);
   }
 
   /**
    * With a drawing tool, Fabric selects a shape the user presses on and shows its
    * handles, and the state hears nothing. It is selected once this tool is chosen.
+   * If it is what the state names already, the user has taken hold of it.
    */
   private adoptActiveObject(): void {
     const active = this.overlay?.canvas.getActiveObject();
     if (!active || isGroupSelection(active) || !isMarkable(active)) return;
-    if (this.callbacks?.getSelectedAnnotationId?.() === null) this.report(active);
+    const id = this.callbacks?.getSelectedAnnotationId?.() ?? null;
+    if (id === null) this.report(active);
+    else if (active.id === id) this.touchedId = id;
   }
 
   /** Whether the user has selected what the state names, or taken hold of it since. */
@@ -350,12 +362,13 @@ export class SelectTool extends BaseTool {
     this.groupToRestore = undefined;
     const id = this.callbacks?.getSelectedAnnotationId?.() ?? null;
     if (id === null) return;
-    if (target) {
-      if (target.id === id) this.touchedId = id;
-    } else if (this.isUsersSelection()) {
+    if (target?.id === id) {
+      this.touchedId = id;
+    } else if (!target && this.isUsersSelection()) {
       this.callbacks?.setSelectedAnnotation(null);
     } else {
-      // Fabric has deselected it. It is marked again on release.
+      // Fabric has deselected it, also for an object of the host's own that cannot
+      // be selected. It is marked again on release, unless another is active.
       this.reconcile();
     }
   }
@@ -422,7 +435,7 @@ export class SelectTool extends BaseTool {
 
   private onSelectionCleared({ e }: SelectionClearedEvent) {
     if (!this.callbacks || this.isOwnChange()) return;
-    // By a press on empty canvas: `onMouseDown` puts it back.
+    // By a press on empty canvas, or on what cannot be selected: `onMouseDown` puts it back.
     if (e && this.callbacks.getSelectedAnnotationId && !this.isUsersSelection()) return;
     this.callbacks.setSelectedAnnotation(null);
   }

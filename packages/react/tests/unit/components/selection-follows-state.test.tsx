@@ -10,6 +10,7 @@ import {
   context,
   fire,
   image1,
+  image2,
   marked,
   mountCell,
   otherContext,
@@ -500,6 +501,84 @@ describe('a selection the canvas does not mark', () => {
   });
 });
 
+/** What the state still names, once the canvas has seen it, is missed on the next rebuild. */
+describe('a selected annotation the host deletes while the select tool does not show it', () => {
+  const show = (image: typeof image1) => change((a) => a.assignImageToCell(0, image));
+  const selects: [string, () => Promise<void>][] = [
+    ['a click', async () => click(120)],
+    ['the host', () => change((a) => a.setSelectedAnnotation(r1))],
+  ];
+
+  it.each(selects)(
+    'is cleared once its image is shown again: selected by %s',
+    async (_n, select) => {
+      await mountCell(three());
+      await select();
+      await show(image2);
+      expect(selected()).toBe(r1);
+      await change((a) => a.deleteAnnotation(r1, image1));
+      expect(selected()).toBe(r1);
+      await show(image1);
+      expect(selected()).toBeNull();
+      expect(marked()).toEqual([]);
+    },
+  );
+
+  it('is cleared when the host deletes it and shows another image in one batch', async () => {
+    await mountCell(three());
+    click(120);
+    runInBatch((a) => {
+      a.assignImageToCell(0, image2);
+      a.deleteAnnotation(r1, image1);
+    });
+    await settled();
+    expect(selected()).toBeNull();
+  });
+
+  it('is cleared once the select tool is chosen again', async () => {
+    await mountCell(three());
+    click(120);
+    await useTool('rectangle');
+    await change((a) => a.deleteAnnotation(r1, image1));
+    expect(selected()).toBe(r1);
+    await useTool('select');
+    expect(selected()).toBeNull();
+  });
+
+  it('is left if it is back by then', async () => {
+    await mountCell(three());
+    click(120);
+    await useTool('rectangle');
+    await change((a) => a.deleteAnnotation(r1, image1));
+    await change((a) => a.addAnnotation(rect('r1', 100)));
+    await useTool('select');
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([r1]);
+  });
+
+  it('is left if it was selected while another image was shown, and never seen', async () => {
+    await mountCell(three());
+    await show(image2);
+    await change((a) => a.setSelectedAnnotation(r1));
+    await change((a) => a.addAnnotation({ ...rect('r9', 100), imageId: image2 }));
+    await change((a) => a.deleteAnnotation(r1, image1));
+    await show(image1);
+    expect(selected()).toBe(r1);
+  });
+
+  it('is left when it is replaced in one batch', async () => {
+    await mountCell(three());
+    await change((a) => a.setSelectedAnnotation(r1));
+    runInBatch((a) => {
+      a.deleteAnnotation(r1, image1);
+      a.addAnnotation(rect('r1', 100));
+    });
+    await settled();
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([r1]);
+  });
+});
+
 describe('a multi-selection, which the state does not name', () => {
   const selectTwo = async () => {
     await mountCell(three());
@@ -869,6 +948,26 @@ describe('a shape pressed on with another tool', () => {
     expect(marked()).toEqual([r2]);
   });
 
+  it.each<[string, () => Promise<void>]>([
+    ['the host', () => change((a) => a.setSelectedAnnotation(r1))],
+    ['a click', async () => click(120)],
+  ])("a drawing tool, on what %s had selected: it is the user's now", async (_name, select) => {
+    await mountCell(three());
+    await select();
+    await useTool('rectangle');
+    click(120);
+    selectionWrites();
+    await useTool('select');
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([r1]);
+    expect(selectionWrites()).toEqual([]);
+    clickEmpty();
+    await settled();
+    expect(selected()).toBeNull();
+    press('Delete');
+    expect(ids()).toHaveLength(3);
+  });
+
   it('the brush: nothing is selected', async () => {
     await mountCell(three());
     await useTool('rectangle');
@@ -909,5 +1008,115 @@ describe("an object of the host's own on the canvas", () => {
     await update(r2);
     expect(selected()).toBe(r1);
     expect(canvas().getActiveObject()).toBe(object);
+  });
+
+  it('is let be by Delete when nothing is selected', async () => {
+    const object = await setUp();
+    press('Delete');
+    expect(canvas().getActiveObject()).toBe(object);
+    expect(ids()).toHaveLength(3);
+  });
+
+  it('leaves the selection to Delete, which goes by the state', async () => {
+    await mountCell(three());
+    addForeignObject(400);
+    click(120);
+    click(420);
+    await settled();
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([undefined]);
+    press('Delete');
+    await settled();
+    expect(ids()).toEqual([r2, r3]);
+    expect(selected()).toBeNull();
+  });
+
+  it('that cannot be selected, pressed on, leaves the mark on what the host selected', async () => {
+    await mountCell(three());
+    Object.assign(addForeignObject(400), { selectable: false });
+    await change((a) => a.setSelectedAnnotation(r1));
+    click(420);
+    await settled();
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([r1]);
+    // As before, it ends one the user made, as a press on empty canvas does.
+    click(120);
+    click(420);
+    await settled();
+    expect(selected()).toBeNull();
+    expect(marked()).toEqual([]);
+  });
+});
+
+describe('what ends a selection, in the rarer cases', () => {
+  it.each<[string, () => Promise<void>]>([
+    [
+      'another tool was used',
+      async () => {
+        await useTool('rectangle');
+        await useTool('select');
+      },
+    ],
+    [
+      'another image was shown',
+      async () => {
+        await change((a) => a.assignImageToCell(0, image2));
+        await change((a) => a.assignImageToCell(0, image1));
+      },
+    ],
+  ])('a press on empty canvas leaves one the user made before %s', async (_name, goAway) => {
+    await mountCell(three());
+    click(120);
+    await goAway();
+    expect(marked()).toEqual([r1]);
+    clickEmpty();
+    await settled();
+    expect(selected()).toBe(r1);
+    expect(marked()).toEqual([r1]);
+    click(120);
+    clickEmpty();
+    expect(selected()).toBeNull();
+  });
+
+  it("a press on empty canvas ends the user's, though the host has selected the same since", async () => {
+    await mountCell(three());
+    click(120);
+    await update(r2);
+    await change((a) => a.setSelectedAnnotation(r1));
+    clickEmpty();
+    await settled();
+    expect(selected()).toBeNull();
+  });
+
+  it('the host deselecting on the canvas itself is taken for the user', async () => {
+    await mountCell(three());
+    await change((a) => a.setSelectedAnnotation(r1));
+    (canvas() as unknown as { discardActiveObject(): void }).discardActiveObject();
+    await settled();
+    expect(selected()).toBeNull();
+  });
+
+  it('Escape deselects an adopted shape, and leaves the select tool on', async () => {
+    await mountCell(three());
+    await useTool('rectangle');
+    click(120);
+    await useTool('select');
+    press('Escape');
+    await settled();
+    expect(selected()).toBeNull();
+    expect(marked()).toEqual([]);
+    expect(activeTool()).toBe('select');
+  });
+
+  it('the one left of two is let go of when the host selects none', async () => {
+    await mountCell(three());
+    click(120);
+    click(220, 120, { shiftKey: true });
+    await change((a) => a.deleteAnnotation(r2, image1));
+    await change((a) => a.setSelectedAnnotation(null));
+    expect(marked()).toEqual([]);
+    press('Delete');
+    await settled();
+    expect(ids()).toEqual([r1, r3]);
   });
 });
