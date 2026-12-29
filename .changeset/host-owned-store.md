@@ -10,7 +10,7 @@ A host can create the annotator's store and keep it (#229). `createAnnotatorStor
 - Pass `initialAnnotations` and `getInitialCellTransform` to `createAnnotatorStore`. Given to the annotator beside `store` they are ignored, with a warning. TypeScript does not refuse them there, so that `ComponentProps<typeof Annotator>` stays a type you can extend and `Omit` from; for the stricter check, type your own wrapper with `AnnotatorWithStoreProps` or `AnnotatorProviderWithStoreProps`.
 - **Do not mount two annotators on one store at once.** You get a warning, and it does not work: each keyboard shortcut acts twice, and one annotator's `contexts` replace the other's.
 - What the user is in the middle of as the annotator unmounts, a brush stroke or a shape being dragged, is discarded.
-- **Known gap:** after a remount the store still has the selection, but the new canvas does not mark it. Delete removes that annotation, and a brush stroke is added to it if it is a mask. Call `actions.setSelectedAnnotation(null)` before mounting to avoid it.
+- After a remount the selection is marked on the new canvas as soon as the select tool is on. If you delete the selected annotation while no annotator is mounted, clear the selection too: it stays, naming nothing.
 
 **What changes without a `store`:**
 
