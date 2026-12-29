@@ -34,6 +34,12 @@ export interface ToolCallbacks {
   ) => void;
   readonly deleteAnnotation: (id: AnnotationId, imageId: ImageId) => void;
   readonly setSelectedAnnotation: (id: AnnotationId | null) => void;
+  /**
+   * The annotation the state has selected. Given it, the select tool makes the
+   * canvas follow the state: what it marks as selected is this annotation, and
+   * only what the user does on the canvas is reported to `setSelectedAnnotation`.
+   */
+  readonly getSelectedAnnotationId?: (() => AnnotationId | null) | undefined;
   readonly getAnnotation: (id: AnnotationId, imageId: ImageId) => BaseAnnotation | undefined;
 }
 

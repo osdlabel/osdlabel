@@ -8,9 +8,4 @@ import { createAnnotatorLifecycle, type AnnotatorLifecycle } from 'osdlabel/anno
  *
  * @internal
  */
-export const LifecycleContext = createContext<
-  AnnotatorLifecycle & {
-    /** The state is in a store the host created, and may be older than this mount. */
-    readonly ownedByHost?: boolean;
-  }
->(createAnnotatorLifecycle());
+export const LifecycleContext = createContext<AnnotatorLifecycle>(createAnnotatorLifecycle());

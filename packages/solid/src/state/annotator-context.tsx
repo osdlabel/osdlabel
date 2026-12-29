@@ -368,11 +368,7 @@ export function AnnotatorProvider(
   // run. `onAnnotationsChange` does not.
   //
   // `unmounting` is the provider's own; the rest belongs to the store.
-  const lifecycle: AnnotatorLifecycle & { readonly ownedByHost: boolean } = {
-    ...internals.replacement,
-    unmounting: false,
-    ownedByHost: given !== undefined,
-  };
+  const lifecycle: AnnotatorLifecycle = { ...internals.replacement, unmounting: false };
   const markUnmounting = () =>
     onCleanup(() => {
       lifecycle.unmounting = true;

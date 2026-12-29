@@ -428,28 +428,43 @@ describe('useKeyboard', () => {
       expect(mockActions.setSelectedAnnotation).toHaveBeenCalledWith(null);
     });
 
-    it('should leave an annotation outside the active context alone (#271)', () => {
+    /** Puts `ann-1` alone in the state, and selects it. */
+    const hold = (image: string, context: string) => {
       const annotation = createAnnotationFromGeometry(
         { type: 'point', position: { x: 1, y: 1 } },
         {
           id: createAnnotationId('ann-1'),
-          imageId: createImageId('img-1'),
-          contextId: createAnnotationContextId('ctx-b'),
+          imageId: createImageId(image),
+          contextId: createAnnotationContextId(context),
           toolType: 'point',
         },
       );
       mockState.annotationState.byImage = { [annotation.imageId]: { [annotation.id]: annotation } };
       mockUiState.selectedAnnotationId = annotation.id;
+    };
+    afterEach(() => {
+      mockState.annotationState.byImage = {};
+    });
 
+    it('should leave an annotation alone whose image no cell shows', () => {
+      // `img-9` is assigned to cell 8, which a 1x1 grid does not have.
+      hold('img-9', 'ctx-a');
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
+      dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);
+      expect(mockActions.deleteAnnotation).not.toHaveBeenCalled();
+      expect(mockActions.setSelectedAnnotation).not.toHaveBeenCalled();
+    });
+
+    it('should leave an annotation outside the active context alone (#271)', () => {
+      hold('img-1', 'ctx-b');
       dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
       dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.deleteAlt);
       expect(mockActions.deleteAnnotation).not.toHaveBeenCalled();
       expect(mockActions.setSelectedAnnotation).not.toHaveBeenCalled();
 
-      mockState.contextState.activeContextId = annotation.contextId;
+      mockState.contextState.activeContextId = createAnnotationContextId('ctx-b');
       dispatchKeyDown(DEFAULT_KEYBOARD_SHORTCUTS.delete);
       expect(mockActions.deleteAnnotation).toHaveBeenCalledWith('ann-1', 'img-1');
-      mockState.annotationState.byImage = {};
     });
 
     it('should do nothing if no annotation is selected', () => {

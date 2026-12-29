@@ -24,6 +24,7 @@ import type {
   ViewerControlAxisSpec,
 } from 'osdlabel';
 import { retireTool } from 'osdlabel/annotator-lifecycle';
+import { reconcileSelection } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ToolCallbacks } from '@osdlabel/fabric-annotations';
 import { useAnnotator } from '../state/annotator-context.js';
 import { LifecycleContext } from '../state/lifecycle-context.js';
@@ -250,13 +251,8 @@ export function useAnnotationTool(
         actions.updateAnnotation(id, imageIdArg, patch);
       },
       deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-      // Not when the select tool lets go of its object because an annotator on the
-      // host's store unmounts: the user deselected nothing, and the store lives on
-      // (#229).
-      setSelectedAnnotation: (id) => {
-        if (lifecycle.unmounting && lifecycle.ownedByHost) return;
-        actions.setSelectedAnnotation(id);
-      },
+      setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
+      getSelectedAnnotationId: () => store.getSnapshot().uiState.selectedAnnotationId,
       getAnnotation: (id, imageIdArg) => {
         const imageAnns = store.getSnapshot().annotationState.byImage[imageIdArg];
         return imageAnns?.[id];
@@ -355,4 +351,11 @@ export function useAnnotationTool(
     activeToolKeyHandlerRef,
     lifecycle,
   ]);
+
+  // The state's selection → the canvas. The other way, what the user selects, is
+  // the select tool's `setSelectedAnnotation` above. After the tool effect, so
+  // that a tool activated by the same change is there to do it.
+  useEffect(() => {
+    if (overlay) reconcileSelection(overlay.canvas);
+  }, [overlay, uiState.selectedAnnotationId]);
 }

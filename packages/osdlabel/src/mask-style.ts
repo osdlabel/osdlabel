@@ -1,5 +1,6 @@
 import type { Canvas, FabricObject } from 'fabric';
 import type { Annotation } from '@osdlabel/annotation';
+import { removeReplaced } from '@osdlabel/fabric-annotations/canvas-selection';
 import { createFabricObjectFromRawData, type FabricFields } from '@osdlabel/fabric-annotations';
 import type { MaskStyle } from './brush-options.js';
 import type { MaskObjectCache } from './mask-object-cache.js';
@@ -165,7 +166,8 @@ export async function replaceMaskObject(
   if (index < 0) return 'absent';
   prepare(next, previous);
   canvas.insertAt(index, next);
-  canvas.remove(previous);
+  // If it was selected, the one that takes its place is, as the state says.
+  removeReplaced(canvas, previous);
   canvas.requestRenderAll();
   return 'replaced';
 }

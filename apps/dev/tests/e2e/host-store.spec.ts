@@ -105,10 +105,8 @@ test.describe('a host-owned store (#229)', () => {
     // Not told of what was written while there was no annotator.
     await expect(page.getByTestId('host-changes')).toHaveText('1');
 
-    // The store still names the selection, but the new canvas marks nothing, and
-    // Delete removes the annotation all the same. Observed, not wanted: #279
-    // decides when a canvas built anew marks the selection.
-    expect(await selectedAnnotationId(page)).toBeNull();
+    // The new canvas marks what was selected, and Delete removes that and no other.
+    await expect.poll(() => selectedAnnotationId(page)).toBe(id);
     await page.keyboard.press('Delete');
     await expect.poll(() => drawn(page)).toEqual(['from-host']);
     expect((await readState(page)).annotations).toEqual(['from-host']);

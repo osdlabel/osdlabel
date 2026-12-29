@@ -30,7 +30,11 @@ initFabricModule();
 const imageId = createImageId('img-1');
 const contextId = createAnnotationContextId('ctx-a');
 const a1 = createAnnotationId('a1');
-const images = [{ id: imageId, tileSource: 'x.png' }];
+const image2 = createImageId('img-2');
+const images = [
+  { id: imageId, tileSource: 'x.png' },
+  { id: image2, tileSource: 'y.png' },
+];
 const contexts: AnnotationContext[] = [
   { id: contextId, label: 'A', tools: [{ type: 'rectangle' }, { type: 'segmentationBrush' }] },
 ];
@@ -53,13 +57,13 @@ const stored = (store: AnnotatorStore) =>
   Object.keys(store.getSnapshot().annotationState.byImage[imageId] ?? {});
 
 interface TestCanvas {
-  getObjects(): { readonly id?: string }[];
+  getObjects(): { readonly id?: string; readonly opacity: number }[];
   getActiveObject(): { readonly id?: string } | undefined;
   readonly upperCanvasEl: HTMLCanvasElement;
 }
-/** The canvas of cell 0, as `testMode` publishes it. */
-function canvas(): TestCanvas {
-  for (const el of document.querySelectorAll('[data-testid="grid-cell-0"] *')) {
+/** The canvas of a cell, as `testMode` publishes it. */
+function canvas(cell = 0): TestCanvas {
+  for (const el of document.querySelectorAll(`[data-testid="grid-cell-${cell}"] *`)) {
     const { __osdOverlay } = el as Element & { __osdOverlay?: { readonly canvas: TestCanvas } };
     if (__osdOverlay) return __osdOverlay.canvas;
   }
@@ -70,7 +74,7 @@ const drawn = () =>
     .getObjects()
     .flatMap((o) => o.id ?? []);
 /** The annotation the canvas marks as selected. */
-const marked = () => canvas().getActiveObject()?.id;
+const marked = (cell = 0) => canvas(cell).getActiveObject()?.id;
 
 /** Lets the canvas rebuild, which is asynchronous. */
 const settled = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
@@ -118,7 +122,7 @@ async function mountAnnotator(
 describe('an annotator mounted again on the same store', () => {
   afterEach(unmountAll);
 
-  it('keeps the selection in the store, though the new canvas marks nothing', async () => {
+  it('marks the selection on the new canvas, and Delete removes what it marks', async () => {
     const store = createHostStore('select');
     const unmount = await mountAnnotator(store);
     fire('pointerdown', 120);
@@ -127,7 +131,6 @@ describe('an annotator mounted again on the same store', () => {
     expect(marked()).toBe(a1);
 
     unmount();
-    // The select tool lets go of its object as it goes; the user deselected nothing.
     expect(selected(store)).toBe(a1);
     press('Delete');
     expect(stored(store)).toHaveLength(1);
@@ -135,23 +138,154 @@ describe('an annotator mounted again on the same store', () => {
     await mountAnnotator(store);
     expect(drawn()).toEqual([a1]);
     expect(selected(store)).toBe(a1);
-    // Observed, not wanted: whether the selection is marked on a canvas built
-    // anew, and what Delete does while it is not, is for #279 to decide, as after
-    // a change of the grid. Until then Delete removes an annotation that nothing
-    // shows as selected.
-    expect(marked()).toBeUndefined();
+    expect(marked()).toBe(a1);
     press('Delete');
     expect(stored(store)).toEqual([]);
+    expect(selected(store)).toBeNull();
+    await settled();
+    expect(drawn()).toEqual([]);
   });
 
-  it('marks nothing when the selected annotation was deleted meanwhile', async () => {
+  it('marks what the host selects from outside, mounted or not', async () => {
+    const store = createHostStore('select');
+    store.actions.addAnnotation(rect('a2', 300));
+    const unmount = await mountAnnotator(store);
+    act(() => store.actions.setSelectedAnnotation(createAnnotationId('a2')));
+    expect(marked()).toBe('a2');
+    act(() => store.actions.setSelectedAnnotation(null));
+    expect(marked()).toBeUndefined();
+
+    unmount();
+    store.actions.setSelectedAnnotation(a1);
+    await mountAnnotator(store);
+    expect(marked()).toBe(a1);
+    press('Delete');
+    expect(stored(store)).toEqual(['a2']);
+  });
+
+  it('keeps a selection whose annotation was deleted while unmounted, naming nothing', async () => {
+    // The new canvas never showed it, and cannot tell it from one the host is yet
+    // to add, which #279 leaves alone too.
     const store = createHostStore('select');
     store.actions.setSelectedAnnotation(a1);
     (await mountAnnotator(store))();
     store.actions.deleteAnnotation(a1, imageId);
+    store.actions.addAnnotation(rect('a2', 300));
     await mountAnnotator(store);
-    expect(drawn()).toEqual([]);
+    expect(drawn()).toEqual(['a2']);
+    expect(selected(store)).toBe(a1);
     expect(marked()).toBeUndefined();
+    // Nor does Delete find anything to delete.
+    press('Delete');
+    expect(stored(store)).toEqual(['a2']);
+
+    act(() => store.actions.setSelectedAnnotation(a1));
+    act(() => store.actions.addAnnotation(rect(a1)));
+    await settled();
+    expect(marked()).toBe(a1);
+  });
+
+  it('marks the selection in the active cell of two, once it shows the image', async () => {
+    const store = createHostStore('select');
+    store.actions.setGridDimensions(2, 1);
+    store.actions.assignImageToCell(1, image2);
+    store.actions.setActiveCell(1);
+    store.actions.setSelectedAnnotation(a1);
+    (await mountAnnotator(store))();
+    await mountAnnotator(store);
+    expect([marked(0), marked(1)]).toEqual([undefined, undefined]);
+    act(() => store.actions.setActiveCell(0));
+    await settled();
+    expect([marked(0), marked(1)]).toEqual([a1, undefined]);
+    act(() => store.actions.assignImageToCell(1, imageId));
+    act(() => store.actions.setActiveCell(1));
+    await settled();
+    expect([marked(0), marked(1)]).toEqual([undefined, a1]);
+  });
+
+  describe('with another tool than the select tool on, as without an unmount', () => {
+    it('a drawing tool: nothing is marked until the select tool is, and Delete still deletes', async () => {
+      const store = createHostStore('rectangle');
+      store.actions.setSelectedAnnotation(a1);
+      (await mountAnnotator(store))();
+      await mountAnnotator(store);
+      expect(selected(store)).toBe(a1);
+      expect(marked()).toBeUndefined();
+      press('v');
+      await settled();
+      expect(marked()).toBe(a1);
+      act(() => store.actions.setActiveTool('rectangle'));
+      expect(marked()).toBeUndefined();
+      press('Delete');
+      expect(stored(store)).toEqual([]);
+    });
+
+    it('the brush: the next stroke goes on with the selected mask, the others being dimmed', async () => {
+      const store = createHostStore('segmentationBrush');
+      const unmount = await mountAnnotator(store);
+      const stroke = (x: number) => {
+        fire('pointerdown', x);
+        fire('pointermove', x + 40);
+        fire('pointerup', x + 40);
+      };
+      stroke(300);
+      const first = selected(store)!;
+      act(() => store.actions.setSelectedAnnotation(null));
+      stroke(500);
+      const second = selected(store)!;
+      expect(stored(store)).toEqual([a1, first, second]);
+      act(() => store.actions.setSelectedAnnotation(first));
+      unmount();
+
+      await mountAnnotator(store);
+      const opacity = (id: string) =>
+        canvas()
+          .getObjects()
+          .find((o) => o.id === id)?.opacity;
+      expect([opacity(first), opacity(second)]).toEqual([1, 0.4]);
+      const width = () => {
+        const { geometry } = store.getSnapshot().annotationState.byImage[imageId]![first]!;
+        return geometry.type === 'mask' ? geometry.width : 0;
+      };
+      const before = width();
+      stroke(650);
+      expect(stored(store)).toEqual([a1, first, second]);
+      expect(width()).toBeGreaterThan(before);
+    });
+  });
+
+  it.each<[string, 'select' | 'rectangle' | 'segmentationBrush', () => void]>([
+    ['one marked', 'select', () => (fire('pointerdown', 120), fire('pointerup', 120))],
+    [
+      'two marked',
+      'select',
+      () => {
+        fire('pointerdown', 120);
+        fire('pointerup', 120);
+        fire('pointerdown', 320, true);
+        fire('pointerup', 320, true);
+      },
+    ],
+    ['one held', 'select', () => fire('pointerdown', 120)],
+    ['a drawing tool on it', 'rectangle', () => (fire('pointerdown', 120), fire('pointerup', 120))],
+    [
+      'a stroke open',
+      'segmentationBrush',
+      () => (fire('pointerdown', 300), fire('pointermove', 360)),
+    ],
+  ])('writes nothing to the selection as it unmounts: %s', async (_name, tool, setUp) => {
+    const store = createHostStore(tool);
+    store.actions.addAnnotation(rect('a2', 300));
+    const unmount = await mountAnnotator(store);
+    setUp();
+    const before = selected(store);
+    const heard: (string | null)[] = [];
+    const stop = store.subscribe(() => heard.push(selected(store)));
+    unmount();
+    await settled();
+    expect(selected(store)).toBe(before);
+    expect(heard).toEqual([]);
+    stop();
   });
 
   it('keeps a tool the host chose before the first mount, which only the contexts enable', async () => {
@@ -275,13 +409,13 @@ describe('an annotator without a store, unmounted', () => {
     return { store, unmount: () => mounted.unmount() };
   }
 
-  it('clears the selection, and says so to whoever follows it, as before #229', async () => {
+  it('keeps the selection, and writes nothing to it, as with a store of the host', async () => {
     const { store, unmount } = await mountPrivate();
     const heard: (string | null)[] = [];
     store.subscribe(() => heard.push(store.getSnapshot().uiState.selectedAnnotationId));
     unmount();
-    expect(store.getSnapshot().uiState.selectedAnnotationId).toBeNull();
-    expect(heard).toEqual([null]);
+    expect(store.getSnapshot().uiState.selectedAnnotationId).toBe(a1);
+    expect(heard).toEqual([]);
   });
 
   it('drops the edit of a drag still held, as with a store of the host', async () => {

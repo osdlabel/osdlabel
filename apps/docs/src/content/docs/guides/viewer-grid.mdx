@@ -76,6 +76,18 @@ Cell-selection key presses behave differently on purpose: `4` on a 1x1 grid does
 
 **Shrinking the grid moves the active cell and does not move it back.** If cell 3 is active on a 2x2 and the grid shrinks to 1x1, the active cell becomes 0 — and growing back to 2x2 leaves it at 0. This is worth knowing because the _assignments_ of pruned cells behave the opposite way: they are kept, so a shrink/expand round trip restores the images those cells were showing while the selection stays where the shrink put it. Reaching for `-` then `=` therefore costs the user their cell selection but not their layout.
 
+## The selection
+
+There is one selected annotation, `uiState.selectedAnnotationId`. While the select tool is on, the active cell marks that annotation on the canvas, whether the user clicked it, painted it with the brush, or your code selected it with `actions.setSelectedAnnotation`.
+
+Changing the grid keeps the selection: showing another image in its cell, swapping two cells, maximising one, or resizing the grid. So does anything that redraws the annotations, such as moving one or an update your code makes. It ends when the user selects another annotation or presses `Escape`, when your code sets it, or when the annotation is deleted. A press on empty canvas with the select tool ends it too, if the user made the selection, or clicked or moved the annotation, since the select tool was last chosen and the image was last shown in the active cell. Any other selection is left, such as one made by your code or by the brush, so a stray press does not keep the brush from going on with its mask. The user can click the annotation again, or press `Escape`.
+
+- While no cell shows its image, `Delete` and `Backspace` do nothing to it, as you cannot see what they would delete. It is marked again once the active cell shows its image.
+- An annotation of a context that is not the active one can be selected too, by your code, to raise its labels for example. It has no mark on the canvas, and `Delete` leaves it alone.
+- Several annotations selected together, with a drag-box or `Shift`+click, are held by the canvas alone: `selectedAnnotationId` is `null` then. Selecting one annotation from your code ends it, and if all but one are deleted, that one becomes the selected annotation. `setSelectedAnnotation(null)` does not, since it changes nothing.
+- If your code deletes the selected annotation while another tool is on or its cell shows another image, `selectedAnnotationId` is cleared once the select tool is chosen or the image is shown again.
+- Select with `setSelectedAnnotation`, not on the Fabric canvas: osdlabel cannot tell your `discardActiveObject()` from the user deselecting. A Fabric object of your own, without an `id`, can be active beside the selected annotation, and `Delete` deletes the annotation then.
+
 ## Filmstrip
 
 The `Filmstrip` component shows thumbnails of all available images and allows drag-to-assign interaction:
