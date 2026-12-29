@@ -67,13 +67,59 @@ test.describe('The canvas marks what the state has selected', () => {
     expect(await storedIds(page)).toEqual([first, second]);
   });
 
-  test('a press on empty canvas ends a selection the host made', async ({ page }) => {
+  test('a press on empty canvas ends the user’s selection, and leaves the host’s', async ({
+    page,
+  }) => {
     await hostSelects(page, second);
     await expect.poll(() => selectedAnnotationId(page)).toBe(second);
+    await page.mouse.click(...at(400, 350));
+    await page.waitForTimeout(300);
+    expect(await selectedAnnotationId(page)).toBe(second);
+
+    await page.mouse.click(...at(290, 140));
     await page.mouse.click(...at(400, 350));
     await expect.poll(() => selectedAnnotationId(page)).toBeNull();
     await page.keyboard.press('Delete');
     await page.waitForTimeout(300);
     expect(await storedIds(page)).toEqual([first, second]);
   });
+});
+
+test('at the limit of masks, a stray press does not take the brush away', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('canvas.upper-canvas');
+  await canvas.waitFor({ state: 'attached', timeout: 15000 });
+  await page.waitForTimeout(1000);
+  // One mask per image: the brush is usable then only while that mask is selected.
+  await page.locator('select').selectOption({ label: 'Single mask' });
+  const brush = page.getByTestId('tool-segmentationBrush');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const stroke = async (x: number) => {
+    await brush.click();
+    await page.mouse.move(box.x + x, box.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(box.x + x + 60, box.y + 150, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+  };
+  const width = () =>
+    page.evaluate(() => {
+      const all = (window as unknown as OsdTestWindow).__osdTest.serialize() as unknown as {
+        readonly geometry: { readonly width: number };
+      }[];
+      return all.map((a) => Math.round(a.geometry.width));
+    });
+  await stroke(150);
+  const [painted] = await width();
+  expect(painted).toBeGreaterThan(0);
+  const [id] = await storedIds(page);
+
+  await page.getByTestId('tool-select').click();
+  await page.mouse.click(box.x + 400, box.y + 350);
+  await page.waitForTimeout(300);
+  await expect(brush).toBeEnabled();
+  await stroke(210);
+  expect(await storedIds(page)).toEqual([id]);
+  expect((await width())[0]).toBeGreaterThan(painted!);
 });

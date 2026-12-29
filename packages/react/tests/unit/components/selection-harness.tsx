@@ -1,4 +1,5 @@
 import { act } from 'react';
+import { Rect } from 'fabric';
 import { createAnnotationId, type AnnotationId } from '@osdlabel/annotation';
 import { createAnnotationContextId, type AnnotationContext } from '@osdlabel/annotation-context';
 import { initFabricModule } from '@osdlabel/fabric-annotations';
@@ -60,6 +61,7 @@ interface TestCanvas {
   getActiveObjects(): { readonly id?: string }[];
   getObjects(): { readonly id?: string; readonly controls: object }[];
   setActiveObject(object: object): boolean;
+  add(object: object): number;
   readonly upperCanvasEl: HTMLCanvasElement;
 }
 
@@ -75,6 +77,7 @@ export const run = (fn: (actions: Actions) => void): void =>
 /** One `run` is one batch in React. */
 export const runInBatch = run;
 export const selected = () => state().uiState.selectedAnnotationId;
+export const activeTool = () => state().uiState.activeTool;
 export const stored = (): OsdAnnotation[] =>
   Object.values(state().annotationState.byImage[image1] ?? {});
 /** What the tools and the keyboard have written to the selection since the last call. */
@@ -177,4 +180,10 @@ export function clickObject(id: string): void {
     .getObjects()
     .find((o) => o.id === id)!;
   dispatch(() => void canvas().setActiveObject(object));
+}
+/** Adds an object that is no annotation, as a host may: 40x40 at (x, 100). */
+export function addForeignObject(x: number): object {
+  const object = new Rect({ left: x + 20, top: 120, width: 40, height: 40 });
+  dispatch(() => void canvas().add(object));
+  return object;
 }

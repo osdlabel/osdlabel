@@ -1,4 +1,4 @@
-import { FabricObject, type Canvas } from 'fabric';
+import { FabricObject } from 'fabric';
 import type { ToolOverlay } from '../types.js';
 import {
   DEFAULT_ANNOTATION_STYLE,
@@ -235,14 +235,9 @@ export abstract class BaseTool implements AnnotationTool {
   abstract cancel(): void;
 
   /** @returns whether anything was deleted. */
-  /** The objects the delete keys delete the annotations of. */
-  protected getObjectsToDelete(canvas: Canvas): FabricObject[] {
-    return canvas.getActiveObjects().slice();
-  }
-
   private deleteSelected(): boolean {
     if (!this.callbacks || !this.imageId || !this.overlay) return false;
-    const activeObjects = this.getObjectsToDelete(this.overlay.canvas);
+    const activeObjects = this.overlay.canvas.getActiveObjects().slice();
     if (activeObjects.length === 0) return false;
 
     // Discard selection first to prevent Fabric from errors when objects are removed

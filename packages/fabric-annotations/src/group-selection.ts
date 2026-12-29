@@ -65,7 +65,8 @@ export function dissolveGroupSelection(canvas: Canvas, selection: ActiveSelectio
   const members = selection.getObjects();
   if (members.length === 0) return [];
   if (canvas.getActiveObject() === selection) {
-    canvas.discardActiveObject();
+    // Not the user deselecting, who may still have hold of the canvas.
+    changeSelectionQuietly(canvas, () => canvas.discardActiveObject());
   } else {
     selection.removeAll();
   }
@@ -112,8 +113,7 @@ export function reselectWhenAdded(canvas: Canvas, ids: readonly string[]): () =>
     } else {
       const selection = new ActiveSelection(objects, { canvas });
       configureGroupSelection(selection);
-      // What the user had selected before the edit, not a new choice of theirs.
-      changeSelectionQuietly(canvas, () => canvas.setActiveObject(selection));
+      canvas.setActiveObject(selection);
     }
     canvas.requestRenderAll();
   }

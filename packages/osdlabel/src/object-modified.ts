@@ -6,6 +6,7 @@ import {
   reselectWhenAdded,
   type FabricRawAnnotationData,
 } from '@osdlabel/fabric-annotations';
+import { selectAfterRebuild } from '@osdlabel/fabric-annotations/canvas-selection';
 import type { ActiveSelection, Canvas, FabricObject, Transform } from 'fabric';
 import type { AnnotationPatch, AnnotationUpdate } from './actions.js';
 import { processObjectModified } from './tool-factory.js';
@@ -137,10 +138,8 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
     if (updates.length === 0) return;
     if (!disposed) {
       cancelReselect?.();
-      cancelReselect = reselectWhenAdded(
-        canvas,
-        updates.map((u) => u.id),
-      );
+      const ids = updates.map((u) => u.id);
+      cancelReselect = selectAfterRebuild(canvas, ids) ? undefined : reselectWhenAdded(canvas, ids);
     }
     updateAnnotations(updates);
   };

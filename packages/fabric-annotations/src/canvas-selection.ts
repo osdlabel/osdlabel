@@ -17,6 +17,8 @@ export interface SelectionKeeper {
   removeForRebuild(objects: readonly FabricObject[], isInState: (id: string) => boolean): void;
   /** The new objects are on the canvas. */
   finishRebuild(): void;
+  /** Selects these annotations together again once the next rebuild has put them back. */
+  selectAfterRebuild(ids: readonly string[]): void;
   /** Makes the canvas show what the state has selected. */
   reconcile(): void;
 }
@@ -70,6 +72,18 @@ export function removeForRebuild(
   const keeper = keepers.get(canvas);
   if (keeper) keeper.removeForRebuild(objects, isInState);
   else if (objects.length > 0) canvas.remove(...objects);
+}
+
+/**
+ * Has a multi-selection made again once the next rebuild is over, unless the user
+ * or the host selects something else first.
+ *
+ * @returns Whether that is seen to: not on a canvas without a keeper.
+ */
+export function selectAfterRebuild(canvas: object, ids: readonly string[]): boolean {
+  const keeper = keepers.get(canvas);
+  keeper?.selectAfterRebuild(ids);
+  return keeper !== undefined;
 }
 
 /** Ends what {@link removeForRebuild} began, once the new objects are on the canvas. */
