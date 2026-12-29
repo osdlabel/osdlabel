@@ -24,9 +24,11 @@ initFabricModule();
 
 export const image1 = createImageId('img-1');
 export const image2 = createImageId('img-2');
+export const image3 = createImageId('img-3');
 const images = [
   { id: image1, tileSource: 'x.png' },
   { id: image2, tileSource: 'y.png' },
+  { id: image3, tileSource: 'z.png' },
 ];
 export const context = createAnnotationContextId('ctx-a');
 export const otherContext = createAnnotationContextId('ctx-b');

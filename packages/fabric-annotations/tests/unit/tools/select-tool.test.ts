@@ -654,15 +654,25 @@ describe('SelectTool following the state, on a real canvas', () => {
     deleteWhileOff(one);
     expect(setSelectedAnnotation.mock.calls).toEqual([[null]]);
 
-    // Back by the next rebuild, on an image this canvas does not show.
+    // Back on an image this canvas does not show, so with no rebuild of it.
+    const elsewhere = new Set<string>();
     hostSelects(two);
     tool.deactivate();
     hostSelects(two);
     stored.delete(two);
-    removeForRebuild(canvas, () => false);
-    removeForRebuild(canvas, () => true);
+    removeForRebuild(canvas, (id) => elsewhere.has(id));
+    elsewhere.add(two);
     setSelectedAnnotation.mockClear();
     activate();
+    expect(setSelectedAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('that one annotation is gone says nothing of the next one selected', () => {
+    const { canvas, stored, hostSelects, setSelectedAnnotation } = setUp();
+    hostSelects(one);
+    stored.delete(one);
+    hostSelects(createAnnotationId('unseen'));
+    removeForRebuild(canvas, (id) => stored.has(id));
     expect(setSelectedAnnotation).not.toHaveBeenCalled();
   });
 

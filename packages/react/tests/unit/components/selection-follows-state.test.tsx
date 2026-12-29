@@ -11,6 +11,7 @@ import {
   fire,
   image1,
   image2,
+  image3,
   marked,
   mountCell,
   otherContext,
@@ -554,6 +555,63 @@ describe('a selected annotation the host deletes while the select tool does not 
     await useTool('select');
     expect(selected()).toBe(r1);
     expect(marked()).toEqual([r1]);
+  });
+
+  describe('and brings back while another image is shown', () => {
+    /** Leaves image 2 shown, with the deletion of r1 undone and r1 selected. */
+    const undoElsewhere = async () => {
+      await mountCell(three());
+      click(120);
+      press('Delete');
+      await settled();
+      expect(ids()).toEqual([r2, r3]);
+      await show(image2);
+      await change((a) => {
+        a.addAnnotation(rect('r1', 100));
+        a.setSelectedAnnotation(r1);
+      });
+      expect(selected()).toBe(r1);
+    };
+
+    it('is left when the select tool is chosen again', async () => {
+      await undoElsewhere();
+      await useTool('rectangle');
+      await useTool('select');
+      expect(selected()).toBe(r1);
+    });
+
+    it('is left when a third image is shown', async () => {
+      await undoElsewhere();
+      await show(image3);
+      expect(selected()).toBe(r1);
+    });
+
+    it('is left, and marked, when its image is shown again', async () => {
+      await undoElsewhere();
+      await show(image1);
+      expect(selected()).toBe(r1);
+      expect(marked()).toEqual([r1]);
+    });
+  });
+
+  it('is left if it is on another image by then', async () => {
+    await mountCell(three());
+    click(120);
+    await useTool('rectangle');
+    await change((a) => a.deleteAnnotation(r1, image1));
+    await change((a) => a.addAnnotation({ ...rect('r1', 100), imageId: image2 }));
+    await useTool('select');
+    expect(selected()).toBe(r1);
+  });
+
+  it('says nothing of the next one selected, which the host has yet to add', async () => {
+    await mountCell(three());
+    click(120);
+    await change((a) => a.deleteAnnotation(r1, image1));
+    const next = 'r9' as AnnotationId;
+    await change((a) => a.setSelectedAnnotation(next));
+    await update(r2);
+    expect(selected()).toBe(next);
   });
 
   it('is left if it was selected while another image was shown, and never seen', async () => {

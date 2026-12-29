@@ -195,9 +195,10 @@ export default function ViewerCell({
     }
 
     // Clear existing annotation objects
-    const { byImage } = store.getSnapshot().annotationState;
     removeForRebuild(overlay.canvas, (id) =>
-      Object.values(byImage).some((annotations) => Object.hasOwn(annotations, id)),
+      Object.values(store.getSnapshot().annotationState.byImage).some((annotations) =>
+        Object.hasOwn(annotations, id),
+      ),
     );
 
     // Rebuilding is asynchronous, so by the time this run's objects are ready
