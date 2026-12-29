@@ -14,8 +14,9 @@ A host can create the annotator's store and keep it (#229). `createAnnotatorStor
 
 **What changes without a `store`:**
 
-- `store` is a new prop. A wrapper that spreads a `store` prop of its own, such as a Redux store, onto `<Annotator>` now gets a `TypeError` where the prop used to be ignored. Take it out of what you spread.
+- `store` is a new prop. A wrapper that spreads a `store` prop of its own, such as a Redux store, onto `<Annotator>` or `<AnnotatorProvider>` now gets a `TypeError` where the prop used to be ignored, and no longer compiles; nor does an interface that extends `ComponentProps<typeof Annotator>` and declares a `store` of another type. Take it out of what you spread, or `Omit` it from what you extend. `AnnotatorProps` and `AnnotatorProviderProps` have no `store`.
 - Solid no longer calls `onAnnotationsChange` for a write that a component under the annotator makes as the annotator is torn down with its root. React never did.
+- Solid no longer writes an edit still held as the annotator unmounts (a shape or a selection being moved, scaled or rotated, or a vertex being dragged) to the annotator's state. `onAnnotationsChange` was never called for it, so only code that kept hold of `annotationState` from `useAnnotator()` could see it. React never wrote it.
 
 **Deprecated**, still exported and working, in favour of `createAnnotatorStore`: Solid's `createAnnotationStore`, `createUIStore`, `createContextStore`, `createConstraintStatus` and `createActions`, and React's `annotationReducer`, `uiReducer`, `contextReducer` and `createActions`. If your lint has `no-deprecated` on, it will now report them.
 
