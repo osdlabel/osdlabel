@@ -22,6 +22,8 @@ import type {
   BrushOptions,
   OsdAnnotation,
   OsdFields,
+  ToolImplementation,
+  ToolImplementationRegistry,
   VertexEditConfig,
   VertexMarkerOptions,
 } from 'osdlabel';
@@ -29,6 +31,8 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   DEFAULT_VERTEX_EDIT_LONG_PRESS_MS,
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
+  createToolImplementationRegistry,
+  defaultShortcutsOf,
   isSameCellTransform,
   resolveInitialCellTransform,
   warnAnnotationRenderError,
@@ -115,6 +119,8 @@ interface AnnotatorContextValue {
    * inside a tracking scope, or it is read once.
    */
   activeInitialCellTransform: CellTransform;
+  /** Every tool the provider was given. Absent only from a hand-built context value. */
+  toolRegistry?: ToolImplementationRegistry | undefined;
 }
 
 const KeyboardHandler = (props: {
@@ -192,6 +198,12 @@ export interface AnnotatorProviderProps {
   /** When true, exposes internal instances on DOM elements for E2E test access */
   readonly testMode?: boolean | undefined;
   /**
+   * PROTOTYPE (tool registry spike). Tools from packages outside osdlabel, in
+   * addition to the built-in ones. A context still has to list a tool in
+   * `tools` for it to be offered. Read once, when the provider mounts.
+   */
+  readonly tools?: readonly ToolImplementation[] | undefined;
+  /**
    * Decoration providers — pure functions that derive text/line decorations
    * from the visible annotations and pixel-spacing. Composed in array order.
    */
@@ -267,6 +279,9 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     });
   createRenderEffect(markUnmounting);
 
+  // Read once: the constraint memo below is computed with it.
+  const toolRegistry = createToolImplementationRegistry(untrack(() => props.tools));
+
   const { state: annotationState, setState: setAnnotationState } = createAnnotationStore();
   const { state: uiState, setState: setUIState } = createUIStore();
   const { state: contextState, setState: setContextState } = createContextStore();
@@ -289,6 +304,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     annotationState,
     activeImageId,
     () => uiState.selectedAnnotationId,
+    toolRegistry.core,
   );
 
   const activeToolKeyHandlerRef: ActiveToolKeyHandlerRef = { handler: null };
@@ -298,7 +314,11 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
   // so a re-created but equal object notifies nobody and does not rebuild the
   // active tool, which would discard an in-progress path.
   const mergedShortcuts = createMemo(
-    (): KeyboardShortcutMap => ({ ...DEFAULT_KEYBOARD_SHORTCUTS, ...props.keyboardShortcuts }),
+    (): KeyboardShortcutMap => ({
+      ...DEFAULT_KEYBOARD_SHORTCUTS,
+      ...defaultShortcutsOf(toolRegistry.core),
+      ...props.keyboardShortcuts,
+    }),
     undefined,
     { equals: shallowEqual },
   );
@@ -432,6 +452,7 @@ export function AnnotatorProvider(props: AnnotatorProviderProps) {
     get activeInitialCellTransform() {
       return activeInitialCellTransform();
     },
+    toolRegistry,
   };
 
   const view = (

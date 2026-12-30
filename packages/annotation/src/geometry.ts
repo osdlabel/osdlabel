@@ -105,8 +105,8 @@ export interface MaskGeometry {
   readonly downsample?: number;
 }
 
-/** Discriminated union of annotation geometries */
-export type Geometry =
+/** The geometries osdlabel ships. A closed union: it never grows by registration. */
+export type BuiltInGeometry =
   | RectangleGeometry
   | CircleGeometry
   | LineGeometry
@@ -114,6 +114,16 @@ export type Geometry =
   | PolylineGeometry
   | PolygonGeometry
   | MaskGeometry;
+
+/**
+ * Geometries added by packages outside osdlabel, keyed by their `type`. Empty
+ * here; see {@link ExtensionToolTypes}, which works the same way.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- a target for declaration merging
+export interface ExtensionGeometries {}
+
+/** Discriminated union of annotation geometries */
+export type Geometry = BuiltInGeometry | ExtensionGeometries[keyof ExtensionGeometries];
 
 /**
  * Every geometry whose shape is fully described by the geometry itself.

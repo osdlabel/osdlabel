@@ -5,3 +5,4 @@ export * from './geometry.js';
 export * from './constants.js';
 export * from './id.js';
 export * from './util.js';
+export * from './tool-registry.js';

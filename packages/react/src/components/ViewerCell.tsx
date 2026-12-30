@@ -60,6 +60,7 @@ export default function ViewerCell({
     reportAnnotationRenderError,
     brushOptions,
     store,
+    toolRegistry,
   } = useAnnotator();
   const containerRef = useRef<HTMLDivElement>(null);
   // Mirrored into a ref so the rebuild below can read the current style
@@ -223,7 +224,12 @@ export default function ViewerCell({
         const isMask = ann.geometry.type === 'mask';
         const cached = isMask ? maskObjects.get(ann, fill) : undefined;
         const obj =
-          cached ?? (await createFabricObjectFromRawData(ann, { maskFill: fill, maxCanvasPixels }));
+          cached ??
+          (await createFabricObjectFromRawData(ann, {
+            maskFill: fill,
+            maxCanvasPixels,
+            geometries: toolRegistry,
+          }));
         // Not after this run was superseded: a newer run has already retained
         // its own set, and a write now would outlive that until the next
         // rebuild, which a cell showing a static image never has.
@@ -299,6 +305,7 @@ export default function ViewerCell({
     maskObjects,
     tintState,
     maxCanvasPixels,
+    toolRegistry,
   ]);
 
   // Selected-mask styling. A selected mask has no handles to show, so the
@@ -371,7 +378,12 @@ export default function ViewerCell({
     }
     const pixelSpacing = imageSource?.pixelSpacing ?? defaultPixelSpacing;
     const selectedAnnotationId = uiState.selectedAnnotationId;
-    const ctx = { annotations: visibleAnnotations, pixelSpacing, selectedAnnotationId };
+    const ctx = {
+      annotations: visibleAnnotations,
+      pixelSpacing,
+      selectedAnnotationId,
+      geometries: toolRegistry?.core,
+    };
     const decorations = decorationProviders.flatMap((p) => p(ctx));
     layer.setDecorations(decorations);
   }, [
@@ -381,6 +393,7 @@ export default function ViewerCell({
     imageSource?.pixelSpacing,
     uiState.selectedAnnotationId,
     decorationProviders,
+    toolRegistry,
   ]);
 
   // Live-update decorations during Fabric drag. Accessors close over refs
@@ -403,8 +416,9 @@ export default function ViewerCell({
       getSelectedAnnotationId: () => selectedIdRef.current,
       getProviders: () => decorationProvidersRef.current ?? [],
       onDecorations: (decorations) => layer.setDecorations(decorations),
+      tools: toolRegistry,
     });
-  }, [overlay]);
+  }, [overlay, toolRegistry]);
 
   // Track DOM-decoration roots created by the layer. The subscription fires on
   // membership change only; content is rendered via portals into the stable

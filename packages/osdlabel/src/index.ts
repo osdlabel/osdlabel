@@ -2,6 +2,15 @@
 export type {
   AnnotationId,
   ToolType,
+  BuiltInToolType,
+  BuiltInGeometry,
+  AxisScale,
+  AnyGeometryDescriptor,
+  GeometryDescriptor,
+  GeometryLookup,
+  GeometryMeasures,
+  ToolDescriptor,
+  ToolRegistry,
   GeometryType,
   Point,
   Geometry,
@@ -21,6 +30,7 @@ export {
   DEFAULT_POINT_RADIUS,
   toolTypeToGeometryType,
   MASK_RAW_FORMAT,
+  createToolRegistry,
 } from '@osdlabel/annotation';
 
 // Mask storage + codecs (re-exported from @osdlabel/mask)
@@ -108,6 +118,7 @@ export type {
   ToolConstraint,
   BrushContextOptions,
   ConstraintStatus,
+  ToolConstraintStatus,
   ContextState,
   CountScope,
   ContextFields,
@@ -183,6 +194,9 @@ export type {
   VertexMarkerOptions,
   PreviewOptions,
   VectorPaint,
+  FabricGeometry,
+  AnyFabricGeometry,
+  FabricGeometryLookup,
 } from '@osdlabel/fabric-annotations';
 
 // Fabric-OSD overlay (re-exported from @osdlabel/fabric-osd)
@@ -251,6 +265,7 @@ export {
   boundingBox,
   rectangleCorners,
   circleToBoundingRectangle,
+  geometryMathFor,
   withSelectionEmphasis,
 } from '@osdlabel/decoration';
 
@@ -442,3 +457,17 @@ export type { ResolveFullscreenTargetOptions } from './fullscreen-target.js';
 // Dropdown placement: keep a popover inside the region that can show it
 export { choosePopoverAlignment, getHorizontalClipBounds } from './popover-placement.js';
 export type { PopoverAlignment, HorizontalSpan } from './popover-placement.js';
+
+// PROTOTYPE: tool registry
+export { BUILT_IN_TOOLS, brushDescriptor } from './built-in-tools.js';
+export { defaultShortcutsOf } from './tool-shortcuts.js';
+export {
+  createToolImplementationRegistry,
+  toolOptionsFor,
+  DEFAULT_TOOL_REGISTRY,
+} from './tool-implementation.js';
+export type {
+  ToolHost,
+  ToolImplementation,
+  ToolImplementationRegistry,
+} from './tool-implementation.js';

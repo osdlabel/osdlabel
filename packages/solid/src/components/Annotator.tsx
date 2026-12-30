@@ -174,6 +174,7 @@ const Annotator: Component<AnnotatorProps> = (props) => {
       shouldSkipKeyboardShortcutPredicate={props.shouldSkipKeyboardShortcutPredicate}
       fullscreenTarget={props.fullscreenTarget}
       testMode={props.testMode}
+      tools={props.tools}
       decorationProviders={props.decorationProviders}
       defaultPixelSpacing={props.defaultPixelSpacing}
       renderDomDecoration={props.renderDomDecoration}

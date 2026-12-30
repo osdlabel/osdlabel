@@ -29,6 +29,8 @@ import type {
   MaskStyle,
   OsdAnnotation,
   OsdFields,
+  ToolImplementation,
+  ToolImplementationRegistry,
   VertexEditConfig,
   VertexMarkerOptions,
 } from 'osdlabel';
@@ -38,6 +40,8 @@ import {
   DEFAULT_VERTEX_EDIT_MOVE_TOLERANCE_PX,
   resolveInitialCellTransform,
   createInitialAnnotationState,
+  createToolImplementationRegistry,
+  defaultShortcutsOf,
   createInitialUIState,
   createInitialContextState,
   majorityCoarsen,
@@ -138,6 +142,8 @@ interface AnnotatorContextValue {
    * result keeps the same object.
    */
   activeInitialCellTransform: CellTransform;
+  /** Every tool the provider was given. Absent only from a hand-built context value. */
+  toolRegistry?: ToolImplementationRegistry | undefined;
 }
 
 const AnnotatorContext = createContext<AnnotatorContextValue | null>(null);
@@ -200,6 +206,12 @@ export interface AnnotatorProviderProps {
    */
   readonly fullscreenTarget?: HTMLElement | (() => HTMLElement | null) | null | undefined;
   readonly testMode?: boolean | undefined;
+  /**
+   * PROTOTYPE (tool registry spike). Tools from packages outside osdlabel, in
+   * addition to the built-in ones. A context still has to list a tool in
+   * `tools` for it to be offered. Read once, when the provider mounts.
+   */
+  readonly tools?: readonly ToolImplementation[] | undefined;
   /**
    * Decoration providers — pure functions that derive text/line decorations
    * from the visible annotations and pixel-spacing. Composed in array order.
@@ -288,7 +300,11 @@ export function AnnotatorProvider({
   renderDomDecoration,
   onAnnotationRenderError,
   getInitialCellTransform,
+  tools,
 }: AnnotatorProviderProps) {
+  // Read once: the store below computes constraints with it.
+  const [toolRegistry] = useState(() => createToolImplementationRegistry(tools));
+
   // The state lives in a store outside React, so every dispatch is applied
   // immediately and the action getters read it back within the same batch
   // (#217). `useReducer` would defer each reducer to the next render, leaving
@@ -297,11 +313,14 @@ export function AnnotatorProvider({
   // `reader` is what the context hands out: the same store without its
   // dispatchers, so every write still goes through `actions`.
   const [{ store, reader }] = useState(() => {
-    const created = createAnnotatorStore({
-      annotationState: seedAnnotationState(initialAnnotations),
-      uiState: createInitialUIState(),
-      contextState: createInitialContextState(),
-    });
+    const created = createAnnotatorStore(
+      {
+        annotationState: seedAnnotationState(initialAnnotations),
+        uiState: createInitialUIState(),
+        contextState: createInitialContextState(),
+      },
+      toolRegistry.core,
+    );
     const readOnly: AnnotatorStoreReader = {
       getSnapshot: created.getSnapshot,
       subscribe: created.subscribe,
@@ -366,9 +385,13 @@ export function AnnotatorProvider({
   // form is an exact key.
   const keyboardShortcutsKey = JSON.stringify(keyboardShortcuts ?? {});
   const mergedShortcuts = useMemo<KeyboardShortcutMap>(
-    () => ({ ...DEFAULT_KEYBOARD_SHORTCUTS, ...keyboardShortcuts }),
+    () => ({
+      ...DEFAULT_KEYBOARD_SHORTCUTS,
+      ...defaultShortcutsOf(toolRegistry.core),
+      ...keyboardShortcuts,
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [keyboardShortcutsKey],
+    [keyboardShortcutsKey, toolRegistry],
   );
   const vertexEditConfig = useMemo<VertexEditConfig>(
     () => ({
@@ -458,6 +481,7 @@ export function AnnotatorProvider({
     activeImageId,
     constraintStatus,
     shouldSkipKeyboardShortcutPredicate,
+    toolRegistry.core,
   );
 
   const stableDecorationProviders = useMemo(() => decorationProviders ?? [], [decorationProviders]);
@@ -516,6 +540,7 @@ export function AnnotatorProvider({
       renderDomDecoration,
       reportAnnotationRenderError,
       activeInitialCellTransform,
+      toolRegistry,
     }),
     [
       annotationState,
@@ -538,6 +563,7 @@ export function AnnotatorProvider({
       renderDomDecoration,
       reportAnnotationRenderError,
       activeInitialCellTransform,
+      toolRegistry,
     ],
   );
 

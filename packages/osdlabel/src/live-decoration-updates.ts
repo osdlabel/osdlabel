@@ -1,10 +1,11 @@
 import type { Annotation, AnnotationId } from '@osdlabel/annotation';
-import { toolTypeToGeometryType } from '@osdlabel/annotation';
+import { toolTypeToGeometryType, type GeometryType } from '@osdlabel/annotation';
 import type { Decoration, DecorationProvider } from '@osdlabel/decoration';
 import { getGeometryFromFabricObject } from '@osdlabel/fabric-annotations';
 import type { FabricOverlay } from '@osdlabel/fabric-osd';
 import type { PixelSpacing } from '@osdlabel/viewer-api';
 import type { FabricObject } from 'fabric';
+import type { ToolImplementationRegistry } from './tool-implementation.js';
 
 /**
  * Options for {@link enableLiveDecorationUpdates}.
@@ -25,6 +26,8 @@ export interface LiveDecorationUpdateOptions<E extends object = Record<never, ne
   readonly onDecorations: (decorations: readonly Decoration[]) => void;
   /** Returns the currently selected annotation ID, if any. */
   readonly getSelectedAnnotationId?: (() => AnnotationId | null | undefined) | undefined;
+  /** The annotator's tools, for reading and measuring geometry from outside osdlabel. */
+  readonly tools?: ToolImplementationRegistry | undefined;
 }
 
 /**
@@ -68,6 +71,7 @@ export function enableLiveDecorationUpdates<E extends object = Record<never, nev
     getProviders,
     onDecorations,
     getSelectedAnnotationId,
+    tools,
   } = options;
   const canvas = overlay.canvas;
 
@@ -89,10 +93,15 @@ export function enableLiveDecorationUpdates<E extends object = Record<never, nev
       return;
     }
 
-    const annotations = applyLiveOverride(getVisibleAnnotations(), target);
+    const annotations = applyLiveOverride(getVisibleAnnotations(), target, tools);
     const pixelSpacing = getPixelSpacing();
     const selectedAnnotationId = getSelectedAnnotationId?.() ?? null;
-    const ctx = { annotations, pixelSpacing, selectedAnnotationId };
+    const ctx = {
+      annotations,
+      pixelSpacing,
+      selectedAnnotationId,
+      ...(tools ? { geometries: tools.core } : {}),
+    };
     const decorations = providers.flatMap((p) => p(ctx));
     onDecorations(decorations);
   };
@@ -166,6 +175,7 @@ export function enableLiveDecorationUpdates<E extends object = Record<never, nev
 function applyLiveOverride<E extends object>(
   annotations: readonly Annotation<E>[],
   target: FabricObject | undefined,
+  tools: ToolImplementationRegistry | undefined,
 ): readonly Annotation<E>[] {
   if (!target) return annotations;
   const targets = childrenOfDragTarget(target);
@@ -177,7 +187,14 @@ function applyLiveOverride<E extends object>(
     const idx = source.findIndex((a) => a.id === targetId);
     if (idx === -1) continue;
     const original = source[idx]!;
-    const geometry = getGeometryFromFabricObject(t, toolTypeToGeometryType(original.toolType));
+    const drawn = tools?.core.tool(original.toolType)?.geometries[0].type as
+      | GeometryType
+      | undefined;
+    const geometry = getGeometryFromFabricObject(
+      t,
+      drawn ?? toolTypeToGeometryType(original.toolType),
+      tools,
+    );
     if (!geometry) continue;
     if (!next) next = [...annotations];
     next[idx] = { ...original, geometry };

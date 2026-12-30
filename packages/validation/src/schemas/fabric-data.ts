@@ -2,6 +2,7 @@
  * Valibot schema for Fabric raw annotation data validation.
  */
 import * as v from 'valibot';
+import type { FabricPayloadDescriptor } from '@osdlabel/annotation';
 import { MAX_COORDINATE, MAX_STRING_LENGTH, MAX_POINTS_COUNT } from './constants.js';
 
 // ── Supported fabric types ──────────────────────────────────────────────
@@ -101,22 +102,38 @@ function validatePolylineRequirements(data: LooseData): boolean {
 
 // ── Fabric data object schema ───────────────────────────────────────────
 
-const FabricDataObjectSchema = v.pipe(
-  v.looseObject({
-    type: v.pipe(v.string(), v.check(isSupportedFabricType)),
-  }),
-  v.check(validateNumericProps),
-  v.check(validateDimensionProps),
-  v.check(validateStringProps),
-  v.check(validateRectRequirements),
-  v.check(validateCircleRequirements),
-  v.check(validateLineRequirements),
-  v.check(validatePolylineRequirements),
-);
+/** `payloads` are the Fabric classes that registered geometries are painted by. */
+const fabricDataObjectSchema = (payloads: readonly FabricPayloadDescriptor[]) => {
+  const payloadOf = (type: string) =>
+    payloads.find((p) => normalizeType(p.fabricClass) === normalizeType(type));
+  return v.pipe(
+    v.looseObject({
+      type: v.pipe(
+        v.string(),
+        v.check((type) => isSupportedFabricType(type) || payloadOf(type) !== undefined),
+      ),
+    }),
+    v.check(validateNumericProps),
+    v.check(validateDimensionProps),
+    v.check(validateStringProps),
+    v.check(validateRectRequirements),
+    v.check(validateCircleRequirements),
+    v.check(validateLineRequirements),
+    // One check, not two: the pipe's length is part of the exported schema's type.
+    v.check(
+      (data) =>
+        validatePolylineRequirements(data) && (payloadOf(data.type)?.isValid?.(data) ?? true),
+    ),
+  );
+};
+
+/** {@link FabricRawAnnotationDataSchema}, also taking the given Fabric classes. */
+export const fabricRawAnnotationDataSchema = (payloads: readonly FabricPayloadDescriptor[]) =>
+  v.object({
+    format: v.literal('fabric'),
+    fabricVersion: v.string(),
+    data: fabricDataObjectSchema(payloads),
+  });
 
 /** A schema for FabricRawAnnotationData. */
-export const FabricRawAnnotationDataSchema = v.object({
-  format: v.literal('fabric'),
-  fabricVersion: v.string(),
-  data: FabricDataObjectSchema,
-});
+export const FabricRawAnnotationDataSchema = fabricRawAnnotationDataSchema([]);

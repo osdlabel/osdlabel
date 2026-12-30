@@ -6,7 +6,7 @@ import type { AnnotationId, Point, ToolType } from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 import { DEFAULT_CELL_TRANSFORM } from '@osdlabel/viewer-api';
 import {
-  buildSegmentationBrushConfig,
+  DEFAULT_TOOL_REGISTRY,
   createAnnotationTool,
   createDragVectorControl,
   enableObjectModifiedCommits,
@@ -14,6 +14,7 @@ import {
   getToneValue,
   processToolAddAnnotation,
   processToolUpdateAnnotation,
+  toolOptionsFor,
   VIEWER_CONTROL_SPECS,
   canAddAnnotation,
 } from 'osdlabel';
@@ -52,24 +53,24 @@ export function useAnnotationTool(
     activeToolKeyHandlerRef,
   } = annotator;
 
-  // The one brush option the tool is built with. A memo, compared by value:
-  // reading the provider's getter in the effect tracked the whole
-  // `brushOptions` prop, so a host passing a new object — to change only its
-  // strategy or a callback — rebuilt the tool and dropped a stroke in progress.
-  const brushMaxCells = createMemo(() => annotator.brushOptions.maxCells);
+  const tools = annotator.toolRegistry ?? DEFAULT_TOOL_REGISTRY;
 
-  /** The active context's brush constraint, read where it is needed and never tracked. */
-  const activeBrushConstraint = () => {
-    const context = contextState.contexts.find((c) => c.id === contextState.activeContextId);
-    return context?.tools.find((t) => t.type === 'segmentationBrush');
-  };
+  // What the active tool is built with, and must be rebuilt for: the brush's
+  // mask cap. A memo, compared by value: reading the provider's getter in the
+  // effect tracked the whole `brushOptions` prop, so a host passing a new
+  // object — to change only its strategy or a callback — rebuilt the tool and
+  // dropped a stroke in progress. Other tools have no key, so a changed cap
+  // does not tear them down (#163).
+  const rebuildKey = createMemo(() =>
+    tools.implementation(uiState.activeTool ?? '')?.rebuildKey?.(annotator.brushOptions),
+  );
 
   // Auto-switch to select tool when active drawing tool becomes disabled (limit reached)
   createEffect(() => {
     const tool = uiState.activeTool;
     if (tool && tool !== 'select') {
       const status = constraintStatus();
-      if (!status[tool as ToolType].enabled) {
+      if (!status[tool]?.enabled) {
         actions.setActiveTool('select');
       }
     }
@@ -91,18 +92,20 @@ export function useAnnotationTool(
         getAnnotationState: () => annotationState,
         updateAnnotation: (id, patch) => actions.updateAnnotation(id, imgId, patch),
         updateAnnotations: (updates) => actions.updateAnnotations(imgId, updates),
+        geometries: tools,
       }),
     );
   });
 
-  // The brush redraws its cursor ring as the canvas renders, so a radius
+  // The brush draws its cursor ring as the canvas renders, so a radius
   // changed with no pointer move and no key for the tool to see (the toolbar's
   // slider, a host's own control) needs a render to show (#163). Its own
   // effect: the tool effect below must never depend on the radius.
   createEffect(() => {
     const ov = overlay();
-    if (!ov || !isActive() || uiState.activeTool !== 'segmentationBrush') return;
-    void uiState.brushRadius;
+    const cursorKey = tools.implementation(uiState.activeTool ?? '')?.cursorKey;
+    if (!ov || !isActive() || !cursorKey) return;
+    cursorKey(uiState);
     ov.canvas.requestRenderAll();
   });
 
@@ -160,55 +163,37 @@ export function useAnnotationTool(
 
     // Read here, not destructured at setup: the provider's getters are memos,
     // so a changed binding or marker style rebuilds the tool (#219).
-    const tool: AnnotationTool | null = createAnnotationTool(type, {
+    const implementation = tools.implementation(type);
+    const annotatorOptions = {
       vertexEdit: annotator.vertexEditConfig,
       vertexMarkers: annotator.vertexMarkerOptions,
-      // Built for the brush alone: `maxCells` is read, and so tracked, here,
-      // and a changed cap must not tear down another tool (#163).
-      segmentationBrush:
-        type === 'segmentationBrush'
-          ? buildSegmentationBrushConfig(
-              {
-                // Untracked: the tool also asks while the canvas renders, and the
-                // overlay renders inside effects of its own (a view transform).
-                getBrushRadius: () => untrack(() => uiState.brushRadius),
-                isErasing: () => uiState.brushErasing,
-                getImageSize: () => ov.getImageSize(),
-                getSelectedAnnotationId: () => uiState.selectedAnnotationId,
-                getAnnotationState: () => annotationState,
-                getImageId: () => imgId,
-                getActiveContextId: () => contextState.activeContextId,
-                maxCells: brushMaxCells(),
-                // Read per stroke, inside the accessor, so it is not a dependency here.
-                getSelectedFill: () => annotator.brushOptions.maskStyle?.selectedFill,
-                // Read when a capacity failure is reported, not a dependency here.
-                getNewMaskShortcut: () => annotator.shortcuts.newMask,
-                canStartNewMask: () => canAddAnnotation(constraintStatus(), 'segmentationBrush'),
-                // Read at the press and at an overflow, not dependencies here:
-                // changing either never rebuilds the tool or drops a stroke.
-                getMaxDownsample: () => activeBrushConstraint()?.brush?.maxDownsample,
-                getCoarsenStrategy: () => annotator.brushOptions.coarsen,
-                // The display budget the live preview is drawn under, read at each press.
-                getMaxCanvasPixels: () => annotator.brushOptions.maxCanvasPixels,
-              },
-              {
-                addAnnotation: (annotation) => actions.addAnnotation(annotation),
-                updateAnnotation: (id, imageIdArg, patch) =>
-                  actions.updateAnnotation(id, imageIdArg, patch),
-                deleteAnnotation: (id, imageIdArg) => actions.deleteAnnotation(id, imageIdArg),
-                setSelectedAnnotation: (id) => actions.setSelectedAnnotation(id),
-                adjustBrushRadius: (direction) => actions.adjustBrushRadius(direction),
-                // Called through, not read here: reading the getter inside this
-                // effect would track it, so a host deriving `brushOptions` from a
-                // signal would rebuild the tool — and discard an in-progress stroke —
-                // when only the callback changed. React defers it for the same reason.
-                onCapacityExceeded: (error) => annotator.brushOptions.onCapacityExceeded?.(error),
-                seedMaskObject: (seed) => cell?.seedMaskObject?.(seed),
-                onCoarsen: (event) => annotator.brushOptions.onCoarsen?.(event),
-              },
-            )
-          : undefined,
-    });
+    };
+    rebuildKey();
+    // Untracked: everything else a tool reads, it reads when it needs it.
+    // Changing the mask tint or a callback never rebuilds it or drops a stroke.
+    const tool: AnnotationTool | null = untrack(() =>
+      createAnnotationTool(
+        type,
+        toolOptionsFor(
+          type,
+          tools,
+          {
+            imageId: imgId,
+            getUIState: () => uiState,
+            getAnnotationState: () => annotationState,
+            getContextState: () => contextState,
+            getConstraintStatus: constraintStatus,
+            getImageSize: () => ov.getImageSize(),
+            getShortcuts: () => annotator.shortcuts,
+            getBrushOptions: () => annotator.brushOptions,
+            seedMaskObject: (seed) => cell?.seedMaskObject?.(seed),
+            untracked: untrack,
+            actions,
+          },
+          annotatorOptions,
+        ),
+      ),
+    );
     const shortcuts = annotator.shortcuts;
 
     if (!tool) {
@@ -227,12 +212,18 @@ export function useAnnotationTool(
       },
       canAddAnnotation: (toolType: ToolType) => canAddAnnotation(constraintStatus(), toolType),
       addAnnotation: (params: AddAnnotationParams) => {
-        const processed = processToolAddAnnotation(params);
+        const processed = processToolAddAnnotation(params, tools);
         if (!processed) return;
         actions.addAnnotation(processed);
       },
       updateAnnotation: (id: AnnotationId, imageIdArg: ImageId, fabricObject: FabricObject) => {
-        const patch = processToolUpdateAnnotation(id, imageIdArg, fabricObject, annotationState);
+        const patch = processToolUpdateAnnotation(
+          id,
+          imageIdArg,
+          fabricObject,
+          annotationState,
+          tools,
+        );
         if (!patch) return;
         actions.updateAnnotation(id, imageIdArg, patch);
       },
@@ -245,10 +236,7 @@ export function useAnnotationTool(
     };
 
     // Activate tool
-    // The brush writes into an annotation rather than transforming one, so
-    // objects stay inert while it is active — a stroke over an existing shape
-    // must paint, not drag it.
-    ov.setMode(type === 'segmentationBrush' ? 'paint' : 'annotation');
+    ov.setMode(implementation?.overlayMode ?? 'annotation');
     // Untracked: a tool may read its config accessors during `activate` (the
     // brush sizes its cursor ring from `uiState.brushRadius`), and anything
     // read here becomes a dependency of this effect. That turned a radius
@@ -262,7 +250,7 @@ export function useAnnotationTool(
     const keyHandler = (e: KeyboardEvent) => tool!.onKeyDown(e);
     activeToolKeyHandlerRef.handler = keyHandler;
 
-    const isDrawingTool = type !== 'select' && type !== 'segmentationBrush';
+    const isDrawingTool = type !== 'select' && !implementation?.drawsOverAnnotations;
 
     // Track whether we suppressed mouse:down so we also suppress mouse:up
     let suppressedDown = false;

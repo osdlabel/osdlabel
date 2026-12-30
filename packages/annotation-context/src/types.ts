@@ -1,4 +1,9 @@
-import type { ToolType, AnnotationStyle } from '@osdlabel/annotation';
+import type {
+  AnnotationStyle,
+  BuiltInToolType,
+  ExtensionToolTypes,
+  ToolType,
+} from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 
 // ── Branded ID Type ─────────────────────────────────────────────────────
@@ -63,12 +68,20 @@ export interface ContextState {
   displayedContextIds: AnnotationContextId[];
 }
 
-/** Derived state showing which tools are enabled/disabled for the active context */
-export type ConstraintStatus = Record<
-  ToolType,
-  {
-    readonly enabled: boolean;
-    readonly currentCount: number;
-    readonly maxCount: number | null;
-  }
->;
+/** What a tool may do now in the active context. */
+export interface ToolConstraintStatus {
+  readonly enabled: boolean;
+  readonly currentCount: number;
+  readonly maxCount: number | null;
+}
+
+/**
+ * Derived state showing which tools are enabled/disabled for the active context.
+ *
+ * Every built-in tool has an entry. A tool from another package has one only
+ * where the annotator was given that tool, so its entry is optional: a host
+ * that imports the package and forgets to register the tool reads `undefined`,
+ * and the type says so.
+ */
+export type ConstraintStatus = Record<BuiltInToolType, ToolConstraintStatus> &
+  Partial<Record<keyof ExtensionToolTypes, ToolConstraintStatus>>;

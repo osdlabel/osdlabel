@@ -1,4 +1,10 @@
-import type { Annotation, BaseAnnotation, Geometry, Point } from '@osdlabel/annotation';
+import type {
+  Annotation,
+  BaseAnnotation,
+  Geometry,
+  GeometryLookup,
+  Point,
+} from '@osdlabel/annotation';
 import type { PixelSpacing } from '@osdlabel/viewer-api';
 import type {
   Decoration,
@@ -44,12 +50,12 @@ export interface MeasurementProviderOptions {
 export function createMeasurementProvider<E extends object = Record<never, never>>(
   options: MeasurementProviderOptions,
 ): DecorationProvider<E> {
-  return ({ annotations, pixelSpacing }) => {
+  return ({ annotations, pixelSpacing, geometries }) => {
     const decorations: Decoration[] = [];
     for (const ann of annotations) {
-      const lines = computeMeasurementLines(ann.geometry, options, pixelSpacing);
+      const lines = computeMeasurementLines(ann.geometry, options, pixelSpacing, geometries);
       if (lines.length === 0) continue;
-      const placement = anchorPlacementFor(ann.geometry);
+      const placement = anchorPlacementFor(ann.geometry, geometries);
       const decoration: TextDecoration = {
         id: `measurement:${ann.id}`,
         type: 'text',
@@ -70,6 +76,7 @@ function computeMeasurementLines(
   geometry: Geometry,
   options: MeasurementProviderOptions,
   pixelSpacing: PixelSpacing | undefined,
+  geometries: GeometryLookup | undefined,
 ): string[] {
   const fmt = options.format;
   const lines: string[] = [];
@@ -80,6 +87,19 @@ function computeMeasurementLines(
       : `${labelText}: ${formatMeasurement(measurement, fmt)}`;
     lines.push(line);
   };
+
+  const registered = geometries?.geometry(geometry.type)?.measures;
+  if (registered) {
+    if (options.area) {
+      const a = registered.area(geometry as never);
+      if (a > 0) writeLine('A', toPhysicalArea(a, pixelSpacing));
+    }
+    if (options.perimeter) {
+      const value = registered.perimeter(geometry as never, pixelSpacing ?? PIXELS);
+      if (value > 0) writeLine('P', { value, unit: pixelSpacing?.unit ?? 'px' });
+    }
+    return lines;
+  }
 
   if (options.radius && geometry.type === 'circle') {
     // Under anisotropic spacing a pixel-space circle is physically an ellipse,
@@ -104,13 +124,20 @@ function computeMeasurementLines(
   return lines;
 }
 
+const PIXELS = { x: 1, y: 1 } as const;
+
 interface ResolvedAnchor {
   readonly anchor: Point;
   readonly offset?: { readonly x: number; readonly y: number };
   readonly placement: TextPlacement;
 }
 
-function anchorPlacementFor(geometry: Geometry): ResolvedAnchor {
+function anchorPlacementFor(
+  geometry: Geometry,
+  geometries: GeometryLookup | undefined,
+): ResolvedAnchor {
+  const registered = geometries?.geometry(geometry.type)?.measures;
+  if (registered) return { anchor: registered.centroid(geometry as never), placement: 'center' };
   switch (geometry.type) {
     case 'rectangle':
     case 'polygon':
@@ -135,6 +162,7 @@ function anchorPlacementFor(geometry: Geometry): ResolvedAnchor {
       };
     case 'polyline':
     case 'mask':
+    default: // throws for a kind no registry defines, naming it
       return { anchor: geom.centroid(geometry), placement: 'center' };
   }
 }
@@ -162,12 +190,12 @@ export function createLabelProvider<E extends object = Record<never, never>>(
 ): DecorationProvider<E> {
   const extract =
     options?.extract ?? ((annotation: BaseAnnotation): string | undefined => annotation.label);
-  return ({ annotations }) => {
+  return ({ annotations, geometries }) => {
     const decorations: Decoration[] = [];
     for (const ann of annotations) {
       const text = extract(ann);
       if (!text) continue;
-      const placement = anchorPlacementFor(ann.geometry);
+      const placement = anchorPlacementFor(ann.geometry, geometries);
       const decoration: TextDecoration = {
         id: `label:${ann.id}`,
         type: 'text',
@@ -233,12 +261,13 @@ export function createDistanceProvider<E extends object = Record<never, never>>(
 ): DecorationProvider<E> {
   const dashed = options.dashed ?? true;
   const defaultFormatter = (m: Measurement): string => formatMeasurement(m, options.format);
-  return ({ annotations, pixelSpacing }) => {
+  return ({ annotations, pixelSpacing, geometries }) => {
+    const { centroid } = geom.geometryMathFor(geometries);
     const pairs = options.pair(annotations);
     const decorations: Decoration[] = [];
     for (const pair of pairs) {
-      const pA = geom.centroid(pair.a.geometry);
-      const pB = geom.centroid(pair.b.geometry);
+      const pA = centroid(pair.a.geometry);
+      const pB = centroid(pair.b.geometry);
       const measurement = measureDistance(pA, pB, pixelSpacing);
       const text = options.formatLine
         ? options.formatLine(measurement, defaultFormatter)

@@ -1,5 +1,5 @@
 import type { Dispatch } from 'react';
-import type { AnnotationId } from '@osdlabel/annotation';
+import type { AnnotationId, ToolRegistry } from '@osdlabel/annotation';
 import type { AnnotationState, ImageId, UIState } from '@osdlabel/viewer-api';
 import type { ConstraintStatus, ContextState } from '@osdlabel/annotation-context';
 import type { AnnotationAction, ContextAction, OsdFields, UIAction } from 'osdlabel';
@@ -77,7 +77,10 @@ export function selectActiveImageId(
  * rather than at the next render as `useReducer` would. The provider reads it
  * through `useSyncExternalStore`.
  */
-export function createAnnotatorStore(initial: AnnotatorSnapshot): AnnotatorStore {
+export function createAnnotatorStore(
+  initial: AnnotatorSnapshot,
+  tools?: ToolRegistry,
+): AnnotatorStore {
   let snapshot: AnnotatorSnapshot = initial;
   const listeners = new Set<() => void>();
 
@@ -116,6 +119,7 @@ export function createAnnotatorStore(initial: AnnotatorSnapshot): AnnotatorStore
       s.annotationState,
       activeImageId,
       selectedAnnotationId,
+      tools,
     );
     cachedContextState = s.contextState;
     cachedAnnotationState = s.annotationState;

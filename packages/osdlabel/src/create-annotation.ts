@@ -14,6 +14,7 @@ import {
   buildFabricObjectFromGeometry,
   getFabricOptions,
   serializeFabricObject,
+  type FabricGeometryLookup,
 } from '@osdlabel/fabric-annotations';
 import type { OsdAnnotation } from './types.js';
 
@@ -39,6 +40,8 @@ export interface CreateAnnotationFromGeometryOptions {
   readonly id?: AnnotationId | undefined;
   /** Optional text label. */
   readonly label?: string | undefined;
+  /** Geometry kinds from outside osdlabel; needed to build one of them. */
+  readonly geometries?: FabricGeometryLookup | undefined;
 }
 
 /**
@@ -90,6 +93,7 @@ export function createAnnotationFromGeometry(
     geometry,
     getFabricOptions(style, id),
     style.pointRadius ?? DEFAULT_POINT_RADIUS,
+    options.geometries,
   );
 
   const raw = serializeFabricObject(fabricObject);

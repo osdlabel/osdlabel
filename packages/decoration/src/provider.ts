@@ -1,4 +1,4 @@
-import type { Annotation, AnnotationId } from '@osdlabel/annotation';
+import type { Annotation, AnnotationId, GeometryLookup } from '@osdlabel/annotation';
 import type { PixelSpacing } from '@osdlabel/viewer-api';
 import type { Decoration } from './decoration.js';
 
@@ -14,6 +14,12 @@ export interface DecorationContext<E extends object = Record<never, never>> {
   readonly pixelSpacing?: PixelSpacing | undefined;
   /** The currently selected annotation ID, if any. Used for selection emphasis. */
   readonly selectedAnnotationId: AnnotationId | null;
+  /**
+   * The geometry kinds the annotator's tools define, for measuring those from
+   * outside osdlabel. The annotators fill it in, so the built-in providers need
+   * no setting up; a provider of your own passes it to `geometryMathFor`.
+   */
+  readonly geometries?: GeometryLookup | undefined;
 }
 
 /**

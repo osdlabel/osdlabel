@@ -62,3 +62,4 @@ export {
 } from './poly-vertex-editor.js';
 export type { PolyVertexEditorOptions, VertexEditConfig } from './poly-vertex-editor.js';
 export type { CreateFabricObjectOptions } from './fabric-utils.js';
+export type { FabricGeometry, AnyFabricGeometry, FabricGeometryLookup } from './fabric-geometry.js';

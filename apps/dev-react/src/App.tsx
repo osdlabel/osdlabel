@@ -22,7 +22,7 @@ import {
   createLabelProvider,
   createDistanceProvider,
   withSelectionEmphasis,
-  centroid,
+  geometryMathFor,
   measureLength,
 } from '@osdlabel/react';
 import type {
@@ -36,6 +36,7 @@ import type {
   AnnotationState,
 } from '@osdlabel/react';
 import { FabricObject } from 'fabric';
+import { ellipseDescriptor, ellipseTool } from '@osdlabel/ellipse';
 
 // NOTE: initFabricModule() is intentionally NOT called here. The library
 // registers the Fabric `id` custom property automatically when a FabricOverlay
@@ -101,13 +102,13 @@ interface BadgeContent {
 
 // A consumer-authored provider: one interactive DOM badge per annotation,
 // anchored above the annotation's centroid.
-const domBadgeProvider: DecorationProvider<OsdFields> = ({ annotations }) =>
+const domBadgeProvider: DecorationProvider<OsdFields> = ({ annotations, geometries }) =>
   annotations.map(
     (ann): DomDecoration => ({
       type: 'dom',
       id: `badge:${ann.id}`,
       relatedAnnotationIds: [ann.id],
-      anchor: centroid(ann.geometry),
+      anchor: geometryMathFor(geometries).centroid(ann.geometry),
       offset: { x: 0, y: -28 },
       placement: 'bottom',
       content: { annotationId: ann.id, label: ann.label ?? ann.toolType } satisfies BadgeContent,
@@ -234,6 +235,8 @@ const CONTEXTS: AnnotationContext[] = [
       { type: 'polyline', defaultStyle: { strokeColor: '#00e5ff', strokeWidth: 3 } },
       { type: 'freeHandPath' },
       { type: 'segmentationBrush' },
+      // From a package outside osdlabel: see `tools` on the provider below.
+      { type: 'ellipse' },
     ],
   },
   {
@@ -251,6 +254,9 @@ const CONTEXTS: AnnotationContext[] = [
     tools: [{ type: 'segmentationBrush', brush: { maxDownsample: 16 } }],
   },
 ];
+
+/** Tools the annotator does not ship. Module-level: the provider reads them once. */
+const TOOLS = [ellipseTool];
 
 /** Mask formats the import panel can read back in, beyond the canonical one. */
 const MASK_CODECS = createMaskCodecRegistry(cocoRleCodec, cocoRleUncompressedCodec);
@@ -340,7 +346,10 @@ function AppContent() {
     if (!json.trim()) return;
     try {
       const parsed: unknown = JSON.parse(json);
-      const { byImage, skipped } = deserialize(parsed, { maskCodecs: MASK_CODECS });
+      const { byImage, skipped } = deserialize(parsed, {
+        maskCodecs: MASK_CODECS,
+        tools: [ellipseDescriptor],
+      });
       // A mask whose pixels cannot be decoded is dropped rather than failing
       // the import, so a silent partial load is possible unless this is checked.
       if (skipped.length > 0) {
@@ -624,6 +633,7 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   return (
     <AnnotatorProvider
+      tools={TOOLS}
       // The brush's pixel cap and what to do when a stroke exceeds it. The
       // stroke is abandoned whole and nothing on screen changes, so this
       // callback is the only chance to say why — a harness that omits it is

@@ -65,6 +65,7 @@
     "osdlabel": "workspace:*"
   },
   "devDependencies": {
+    "@osdlabel/ellipse": "workspace:*",
     "@types/openseadragon": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

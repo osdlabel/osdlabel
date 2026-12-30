@@ -1,5 +1,6 @@
 import { Rect, Circle, Line, Polyline, Polygon, type FabricObject } from 'fabric';
 import { DEFAULT_POINT_RADIUS, type VectorGeometry } from '@osdlabel/annotation';
+import type { FabricGeometryLookup } from './fabric-geometry.js';
 import type { FabricShapeOptions } from './fabric-utils.js';
 import { rectangleCenter } from './rectangle-anchor.js';
 import { applyShapeControls } from './shape-controls.js';
@@ -26,14 +27,18 @@ import { openPathOptions, vectorObjectCaching } from './vector-object-caching.js
  *
  * @param pointRadius Radius (image pixels) for `point` geometry, mirroring
  *   `AnnotationStyle.pointRadius`. Defaults to {@link DEFAULT_POINT_RADIUS}.
+ * @param geometries Geometry kinds from outside osdlabel.
  */
 export function buildFabricObjectFromGeometry(
   geometry: VectorGeometry,
   options: FabricShapeOptions,
   pointRadius: number = DEFAULT_POINT_RADIUS,
+  geometries?: FabricGeometryLookup,
 ): FabricObject {
   // Decided here too: options built by hand may lack it.
   const base = { ...options, objectCaching: vectorObjectCaching(options) };
+  const registered = geometries?.fabricGeometry(geometry.type);
+  if (registered) return registered.toObject(geometry as never, base);
   switch (geometry.type) {
     case 'rectangle': {
       const center = rectangleCenter(geometry.origin, geometry.width, geometry.height);

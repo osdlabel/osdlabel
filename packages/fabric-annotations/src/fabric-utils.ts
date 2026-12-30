@@ -12,6 +12,7 @@ import {
 import type { Annotation, AnnotationStyle, GeometryType } from '@osdlabel/annotation';
 import { MASK_RAW_FORMAT, type VectorGeometry } from '@osdlabel/annotation';
 import type { FabricFields, FabricRawAnnotationData } from './types.js';
+import type { FabricGeometryLookup } from './fabric-geometry.js';
 import { buildMaskFabricObject } from './mask-fabric-object.js';
 import { rectangleOrigin } from './rectangle-anchor.js';
 import { applyShapeControls } from './shape-controls.js';
@@ -88,6 +89,8 @@ export interface CreateFabricObjectOptions {
   readonly maskFill?: string | undefined;
   /** The display budget for a mask; see `BuildMaskFabricObjectOptions.maxCanvasPixels`. */
   readonly maxCanvasPixels?: number | undefined;
+  /** The registered geometry kinds, for one from outside osdlabel. */
+  readonly geometries?: FabricGeometryLookup | undefined;
 }
 
 /**
@@ -129,15 +132,25 @@ export async function createFabricObjectFromRawData(
     objectCaching: vectorObjectCaching(obj),
     ...(annotation.geometry.type === 'point' ? { hasControls: false } : {}),
   });
-  applyShapeControls(obj, annotation.geometry.type);
+  const registered = options?.geometries?.fabricGeometry(annotation.geometry.type);
+  if (registered) registered.prepareObject?.(obj);
+  else applyShapeControls(obj, annotation.geometry.type);
 
   return obj;
 }
 
+/**
+ * The geometry of kind `type` that `obj` paints, or `null` if it paints none.
+ * `geometries` adds kinds from outside osdlabel to the built-in ones.
+ */
 export function getGeometryFromFabricObject(
   obj: FabricObject,
   type: GeometryType,
+  geometries?: FabricGeometryLookup,
 ): VectorGeometry | null {
+  const registered = geometries?.fabricGeometry(type);
+  if (registered) return registered.fromObject(obj);
+
   // Masks are never derived from their Fabric object: the rendered image holds
   // no pixel-count and is locked against transforms, so geometry only ever
   // flows the other way (buffer -> annotation).

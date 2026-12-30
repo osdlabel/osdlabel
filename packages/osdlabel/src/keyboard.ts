@@ -1,4 +1,4 @@
-import type { ToolType, AnnotationId } from '@osdlabel/annotation';
+import type { ToolType, AnnotationId, ToolRegistry } from '@osdlabel/annotation';
 import type { KeyboardShortcutMap, ImageId } from '@osdlabel/viewer-api';
 import type {
   AnnotationContext,
@@ -8,7 +8,9 @@ import type {
 import type { UIAction, AnnotationAction, ContextAction } from './actions.js';
 import { getGridCellCount } from './cell-assignment.js';
 import { getCycledContextId } from './context-cycling.js';
+import { BUILT_IN_TOOLS } from './built-in-tools.js';
 import { canAddAnnotation } from './constraints.js';
+import { shortcutOf } from './tool-shortcuts.js';
 
 export const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcutMap = {
   selectTool: 'v',
@@ -116,10 +118,14 @@ export function mapKeyEventToActions(
   shortcuts: KeyboardShortcutMap,
   state: KeyboardMappingState,
   constraintStatus: ConstraintStatus,
+  tools: ToolRegistry = BUILT_IN_TOOLS,
 ): readonly (UIAction | AnnotationAction | ContextAction)[] {
   const keyLower = key.toLowerCase();
   const actions: (UIAction | AnnotationAction | ContextAction)[] = [];
   const gridCellIndex = gridCellShortcutIndex(key, shortcuts);
+  const registeredTool = tools.tools.find(
+    (tool) => keyLower === shortcutOf(tool, shortcuts)?.toLowerCase(),
+  );
 
   // View Transforms (Shift+Key)
   if (shiftKey && keyLower === shortcuts.rotateCW.toLowerCase()) {
@@ -163,9 +169,9 @@ export function mapKeyEventToActions(
   } else if (!shiftKey && keyLower === shortcuts.freeHandPathTool.toLowerCase()) {
     if (constraintStatus.freeHandPath.enabled)
       actions.push({ type: 'SET_ACTIVE_TOOL', payload: 'freeHandPath' });
-  } else if (!shiftKey && keyLower === shortcuts.segmentationBrushTool.toLowerCase()) {
-    if (constraintStatus.segmentationBrush.enabled)
-      actions.push({ type: 'SET_ACTIVE_TOOL', payload: 'segmentationBrush' });
+  } else if (!shiftKey && registeredTool) {
+    if (constraintStatus[registeredTool.id]?.enabled)
+      actions.push({ type: 'SET_ACTIVE_TOOL', payload: registeredTool.id });
   }
 
   // New mask: only the brush has one, and it keeps the brush either way.

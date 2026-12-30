@@ -32,7 +32,9 @@ export {
   boundingBox,
   rectangleCorners,
   circleToBoundingRectangle,
+  geometryMathFor,
 } from '@osdlabel/geometry';
+export type { GeometryMath } from '@osdlabel/geometry';
 export {
   createMeasurementProvider,
   createLabelProvider,

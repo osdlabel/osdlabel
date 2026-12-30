@@ -8,7 +8,7 @@ import {
   DEFAULT_KEYBOARD_SHORTCUTS,
   MAX_GRID_SIZE,
 } from 'osdlabel';
-import type { AnnotationAction, ContextAction, UIAction } from 'osdlabel';
+import type { AnnotationAction, ContextAction, ToolRegistry, UIAction } from 'osdlabel';
 import type { ActiveToolKeyHandlerRef } from '../state/annotator-context.js';
 import type { createActions } from '../state/actions.js';
 
@@ -23,6 +23,7 @@ export function useKeyboard(
   activeImageId: ImageId | undefined,
   constraintStatus: ConstraintStatus,
   shouldSkipTargetPredicate?: (target: HTMLElement) => boolean,
+  tools?: ToolRegistry,
 ) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -62,6 +63,7 @@ export function useKeyboard(
           activeContextId: contextState.activeContextId,
         },
         constraintStatus,
+        tools,
       );
 
       for (const action of mappedActions) {
@@ -80,6 +82,7 @@ export function useKeyboard(
       activeImageId,
       constraintStatus,
       shouldSkipTargetPredicate,
+      tools,
     ],
   );
 

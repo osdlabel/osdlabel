@@ -1,9 +1,10 @@
 import * as v from 'valibot';
 import { MASK_RAW_FORMAT } from '@osdlabel/annotation';
-import type { GeometryType, ToolType, VectorGeometry } from '@osdlabel/annotation';
+import type { AnyGeometryDescriptor, ToolDescriptor, VectorGeometry } from '@osdlabel/annotation';
+import type { GeometryType, ToolType } from '@osdlabel/annotation';
 import { GeometrySchema } from './geometry.js';
 import { ToolTypeSchema } from './tool.js';
-import { FabricRawAnnotationDataSchema } from './fabric-data.js';
+import { FabricRawAnnotationDataSchema, fabricRawAnnotationDataSchema } from './fabric-data.js';
 import { MaskRawAnnotationDataSchema } from './mask-data.js';
 import { kindOf, quotedType } from './describe.js';
 
@@ -68,12 +69,32 @@ const DRAWS = {
   segmentationBrush: ['mask'],
 } as const satisfies Record<ToolType, readonly GeometryType[]>;
 
-const TOOL_TYPES = Object.keys(DRAWS) as readonly ToolType[];
+/** What the cross-field checks know: the built-in tools' tables, and any registered ones. */
+interface Kinds {
+  /** The Fabric class that paints each geometry type, for all but a mask. */
+  readonly paintedBy: ReadonlyMap<GeometryType, string>;
+  /** The geometry types each tool commits. */
+  readonly draws: ReadonlyMap<ToolType, readonly GeometryType[]>;
+}
 
-const GEOMETRY_TYPES: readonly GeometryType[] = [
-  ...(Object.keys(PAINTED_BY) as readonly VectorGeometry['type'][]),
-  'mask',
-];
+/** The built-in tables, plus those of `tools`. A built-in tool's own entry is never replaced. */
+function kindsWith(tools: readonly ToolDescriptor[]): Kinds {
+  const paintedBy = new Map(Object.entries(PAINTED_BY)) as Map<GeometryType, string>;
+  const draws = new Map(Object.entries(DRAWS)) as Map<ToolType, readonly GeometryType[]>;
+  for (const tool of tools) {
+    if (draws.has(tool.id)) continue;
+    draws.set(
+      tool.id,
+      tool.geometries.map((g) => g.type as GeometryType),
+    );
+    for (const geometry of tool.geometries) {
+      if (geometry.payload && !paintedBy.has(geometry.type as GeometryType)) {
+        paintedBy.set(geometry.type as GeometryType, geometry.payload.fabricClass);
+      }
+    }
+  }
+  return { paintedBy, draws };
+}
 
 /**
  * What the cross-field checks compare, read off one annotation.
@@ -142,12 +163,12 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null;
 }
 
-function isGeometryType(value: unknown): value is GeometryType {
-  return typeof value === 'string' && (GEOMETRY_TYPES as readonly string[]).includes(value);
+function isGeometryType(kinds: Kinds, value: unknown): value is GeometryType {
+  return value === 'mask' || (kinds.paintedBy as ReadonlyMap<unknown, string>).has(value);
 }
 
-function isToolType(value: unknown): value is ToolType {
-  return typeof value === 'string' && (TOOL_TYPES as readonly string[]).includes(value);
+function isToolType(kinds: Kinds, value: unknown): value is ToolType {
+  return (kinds.draws as ReadonlyMap<unknown, readonly GeometryType[]>).has(value);
 }
 
 /**
@@ -177,14 +198,14 @@ function describeGeometry(geometry: unknown): string {
  * `geometryType` `undefined` for it to refuse, rather than passing for the
  * full schema to judge the replacement.
  */
-function declaredCrossFields(entry: unknown): CrossFields | undefined {
+function declaredCrossFields(kinds: Kinds, entry: unknown): CrossFields | undefined {
   if (!isRecord(entry)) return undefined;
   const { id, geometry, toolType, rawAnnotationData: raw } = entry;
   const format = isRecord(raw) && typeof raw['format'] === 'string' ? raw['format'] : undefined;
   const maskPayload = format !== undefined && format !== 'fabric';
   const declared = isRecord(geometry) ? geometry['type'] : undefined;
   let geometryType: GeometryType | undefined;
-  if (isGeometryType(declared)) geometryType = declared;
+  if (isGeometryType(kinds, declared)) geometryType = declared;
   else if (maskPayload) geometryType = geometry === undefined ? 'mask' : undefined;
   else return undefined;
   const data = format === 'fabric' && isRecord(raw) ? raw['data'] : undefined;
@@ -192,7 +213,7 @@ function declaredCrossFields(entry: unknown): CrossFields | undefined {
     subject: subjectOf(id),
     geometryType,
     geometry,
-    toolType: isToolType(toolType) ? toolType : undefined,
+    toolType: isToolType(kinds, toolType) ? toolType : undefined,
     format,
     fabricClass: isRecord(data) && typeof data['type'] === 'string' ? data['type'] : undefined,
   };
@@ -243,35 +264,36 @@ function pairMismatchMessage(fields: CrossFields): string {
  * mask, or a payload of the wrong kind, passes here: `pairsItsPayload` owns
  * that case, and a mask payload has no class to compare.
  */
-function paintsItsGeometry(fields: CrossFields): boolean {
+function paintsItsGeometry(fields: CrossFields, kinds: Kinds): boolean {
   const { geometryType, format, fabricClass } = fields;
   if (geometryType === undefined || geometryType === 'mask') return true;
   if (format !== 'fabric' || fabricClass === undefined) return true;
-  return fabricClass.toLowerCase() === PAINTED_BY[geometryType].toLowerCase();
+  return fabricClass.toLowerCase() === kinds.paintedBy.get(geometryType)?.toLowerCase();
 }
 
-function paintMismatchMessage(fields: CrossFields): string {
+function paintMismatchMessage(fields: CrossFields, kinds: Kinds): string {
   const { subject, geometryType, fabricClass } = fields;
   // Unreachable: `paintsItsGeometry` passes every such annotation.
   if (geometryType === undefined || geometryType === 'mask') return '';
   return (
     `${subject} has ${geometryType} geometry, but its rawAnnotationData ` +
-    `is a Fabric ${String(fabricClass)}, not a ${PAINTED_BY[geometryType]}`
+    `is a Fabric ${String(fabricClass)}, not a ${kinds.paintedBy.get(geometryType)}`
   );
 }
 
-function draws(toolType: ToolType, geometryType: GeometryType): boolean {
-  const drawn: readonly GeometryType[] = DRAWS[toolType];
-  return drawn.includes(geometryType);
+function draws(kinds: Kinds, toolType: ToolType, geometryType: GeometryType): boolean {
+  return kinds.draws.get(toolType)?.includes(geometryType) ?? false;
 }
 
 /**
  * Whether the `toolType` draws the geometry. A geometry that is no geometry
  * passes: the pairing check has refused it, and no tool draws it to compare.
  */
-function drawsItsGeometry(fields: CrossFields): boolean {
+function drawsItsGeometry(fields: CrossFields, kinds: Kinds): boolean {
   const { toolType, geometryType } = fields;
-  return toolType === undefined || geometryType === undefined || draws(toolType, geometryType);
+  return (
+    toolType === undefined || geometryType === undefined || draws(kinds, toolType, geometryType)
+  );
 }
 
 /**
@@ -280,11 +302,11 @@ function drawsItsGeometry(fields: CrossFields): boolean {
  * written, and no geometry. Saying it has mask geometry would claim one
  * nobody declared, and for a misspelled `'fabric'` would hide the fault.
  */
-function toolMismatchMessage(fields: CrossFields): string {
+function toolMismatchMessage(fields: CrossFields, kinds: Kinds): string {
   const { subject, geometryType, toolType, format } = fields;
   // Unreachable: `drawsItsGeometry` passes every such annotation.
   if (geometryType === undefined) return '';
-  const tools = TOOL_TYPES.filter((t) => draws(t, geometryType));
+  const tools = [...kinds.draws.keys()].filter((t) => draws(kinds, t, geometryType));
   const declared =
     fields.geometry === undefined
       ? `a mask payload (format "${String(format)}") and no geometry`
@@ -295,19 +317,39 @@ function toolMismatchMessage(fields: CrossFields): string {
   );
 }
 
+const BUILT_IN = kindsWith([]);
+
+/** The cross-field checks over a structurally valid annotation. */
+function crossFieldChecks(kinds: Kinds) {
+  const check = (
+    passes: (fields: CrossFields, kinds: Kinds) => boolean,
+    message: (fields: CrossFields, kinds: Kinds) => string,
+  ) =>
+    v.check<PaintedAnnotation, (issue: v.CheckIssue<PaintedAnnotation>) => string>(
+      (annotation) => passes(crossFieldsOf(annotation), kinds),
+      (issue) => message(crossFieldsOf(issue.input), kinds),
+    );
+  return [
+    check(pairsItsPayload, pairMismatchMessage),
+    check(paintsItsGeometry, paintMismatchMessage),
+    check(drawsItsGeometry, toolMismatchMessage),
+  ] as const;
+}
+
 /** One cross-field check over a document entry's declared fields. */
 function declaredCheck(
-  passes: (fields: CrossFields) => boolean,
-  message: (fields: CrossFields) => string,
+  kinds: Kinds,
+  passes: (fields: CrossFields, kinds: Kinds) => boolean,
+  message: (fields: CrossFields, kinds: Kinds) => string,
 ) {
   return v.check(
     (entry: unknown) => {
-      const fields = declaredCrossFields(entry);
-      return fields === undefined || passes(fields);
+      const fields = declaredCrossFields(kinds, entry);
+      return fields === undefined || passes(fields, kinds);
     },
     (issue) => {
-      const fields = declaredCrossFields(issue.input);
-      return fields === undefined ? '' : message(fields);
+      const fields = declaredCrossFields(kinds, issue.input);
+      return fields === undefined ? '' : message(fields, kinds);
     },
   );
 }
@@ -359,12 +401,12 @@ export const OsdAnnotationSchema = v.pipe(
     (issue) => pairMismatchMessage(crossFieldsOf(issue.input)),
   ),
   v.check(
-    (annotation) => paintsItsGeometry(crossFieldsOf(annotation)),
-    (issue) => paintMismatchMessage(crossFieldsOf(issue.input)),
+    (annotation) => paintsItsGeometry(crossFieldsOf(annotation), BUILT_IN),
+    (issue) => paintMismatchMessage(crossFieldsOf(issue.input), BUILT_IN),
   ),
   v.check(
-    (annotation) => drawsItsGeometry(crossFieldsOf(annotation)),
-    (issue) => toolMismatchMessage(crossFieldsOf(issue.input)),
+    (annotation) => drawsItsGeometry(crossFieldsOf(annotation), BUILT_IN),
+    (issue) => toolMismatchMessage(crossFieldsOf(issue.input), BUILT_IN),
   ),
 );
 
@@ -424,9 +466,74 @@ export const OsdAnnotationSchema = v.pipe(
  * accepts an omitted one, which decoding supplies. It is no substitute for
  * `OsdAnnotationSchema`.
  */
-export const OsdAnnotationCrossFieldSchema = v.pipe(
-  v.unknown(),
-  declaredCheck(pairsItsPayload, pairMismatchMessage),
-  declaredCheck(paintsItsGeometry, paintMismatchMessage),
-  declaredCheck(drawsItsGeometry, toolMismatchMessage),
-);
+export const OsdAnnotationCrossFieldSchema = crossFieldSchema(BUILT_IN);
+
+function crossFieldSchema(kinds: Kinds) {
+  return v.pipe(
+    v.unknown(),
+    declaredCheck(kinds, pairsItsPayload, pairMismatchMessage),
+    declaredCheck(kinds, paintsItsGeometry, paintMismatchMessage),
+    declaredCheck(kinds, drawsItsGeometry, toolMismatchMessage),
+  );
+}
+
+/** A registered geometry's own validator, as a Valibot schema. */
+function geometrySchemaOf(descriptor: AnyGeometryDescriptor) {
+  return v.pipe(
+    v.unknown(),
+    v.rawTransform(({ dataset, addIssue, NEVER }) => {
+      const result = descriptor.schema['~standard'].validate(dataset.value);
+      if (result instanceof Promise) {
+        throw new TypeError(`The schema of geometry "${descriptor.type}" is asynchronous`);
+      }
+      if (result.issues === undefined) return result.value;
+      for (const { message } of result.issues) {
+        addIssue({ message: `Invalid ${descriptor.type} geometry: ${message}` });
+      }
+      return NEVER;
+    }),
+  );
+}
+
+/** {@link OsdAnnotationSchema} and {@link OsdAnnotationCrossFieldSchema} for more tools. */
+export interface AnnotationSchemas {
+  readonly annotation: v.GenericSchema<unknown>;
+  readonly crossField: v.GenericSchema<unknown>;
+}
+
+/**
+ * The schemas `deserialize` uses, also accepting what `tools` draw. A built-in
+ * tool among them changes nothing: its own schema and rules stay the ones here.
+ */
+export function createAnnotationSchemas(tools: readonly ToolDescriptor[]): AnnotationSchemas {
+  const kinds = kindsWith(tools);
+  const builtInTools: readonly string[] = Object.keys(DRAWS);
+  const added = tools.filter((t) => !builtInTools.includes(t.id));
+  const geometries = new Map(
+    added.flatMap((t) => t.geometries).map((g) => [g.type, geometrySchemaOf(g)] as const),
+  );
+  const payloads = added.flatMap((t) => t.geometries).flatMap((g) => g.payload ?? []);
+  const base = v.object({
+    ...BaseAnnotationSchema.entries,
+    // A kind nobody defined falls to the built-in schema, whose issue names it.
+    geometry: v.lazy<v.GenericSchema<unknown>>((input) => {
+      const type = isRecord(input) ? input['type'] : undefined;
+      return (typeof type === 'string' ? geometries.get(type) : undefined) ?? GeometrySchema;
+    }),
+    toolType: v.union([ToolTypeSchema, v.picklist(added.map((t) => t.id))]),
+  });
+  const fields = v.object({
+    ...OsdFieldsSchema.entries,
+    rawAnnotationData: v.variant('format', [
+      fabricRawAnnotationDataSchema(payloads),
+      MaskRawAnnotationDataSchema,
+    ]),
+  });
+  return {
+    crossField: crossFieldSchema(kinds),
+    annotation: v.pipe(
+      v.intersect([base, fields]) as unknown as v.GenericSchema<unknown, PaintedAnnotation>,
+      ...crossFieldChecks(kinds),
+    ),
+  };
+}

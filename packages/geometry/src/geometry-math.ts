@@ -2,6 +2,18 @@ import type { Geometry, Point, RectangleGeometry } from '@osdlabel/annotation';
 
 const DEG_TO_RAD = Math.PI / 180;
 
+/**
+ * A kind of geometry from outside osdlabel. The functions here take no
+ * registry, so they cannot know it; {@link geometryMathFor} can.
+ */
+function unknownKind(geometry: never): never {
+  const { type } = geometry as { readonly type?: unknown };
+  throw new TypeError(
+    `No measurements for geometry type "${String(type)}". Pass the registry it is defined in to ` +
+      `geometryMathFor().`,
+  );
+}
+
 /** Euclidean distance between two points (image-pixel space). */
 export function distance(a: Point, b: Point): number {
   const dx = b.x - a.x;
@@ -31,6 +43,8 @@ export function area(geometry: Geometry): number {
     case 'point':
     case 'polyline':
       return 0;
+    default:
+      return unknownKind(geometry);
   }
 }
 
@@ -54,6 +68,8 @@ export function perimeter(geometry: Geometry): number {
       // pure summary deliberately does not do; use the bounding box if an
       // approximation is acceptable.
       return 0;
+    default:
+      return unknownKind(geometry);
   }
 }
 
@@ -75,6 +91,8 @@ export function length(geometry: Geometry): number {
     case 'point':
     case 'mask':
       return 0;
+    default:
+      return unknownKind(geometry);
   }
 }
 
@@ -110,6 +128,8 @@ export function centroid(geometry: Geometry): Point {
         x: geometry.origin.x + geometry.width / 2,
         y: geometry.origin.y + geometry.height / 2,
       };
+    default:
+      return unknownKind(geometry);
   }
 }
 
@@ -138,6 +158,8 @@ export function boundingBox(geometry: Geometry): { readonly min: Point; readonly
           y: geometry.origin.y + geometry.height,
         },
       };
+    default:
+      return unknownKind(geometry);
   }
 }
 

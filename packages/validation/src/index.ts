@@ -1,5 +1,7 @@
 export { GeometrySchema, PointSchema, MaskGeometrySchema } from './schemas/geometry.js';
+export type { AnnotationSchemas } from './schemas/annotation.js';
 export {
+  createAnnotationSchemas,
   BaseAnnotationSchema,
   OsdAnnotationCrossFieldSchema,
   OsdAnnotationSchema,

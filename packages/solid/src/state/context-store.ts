@@ -1,6 +1,6 @@
 import { createStore } from 'solid-js/store';
 import { createMemo } from 'solid-js';
-import type { AnnotationId } from '@osdlabel/annotation';
+import type { AnnotationId, ToolRegistry } from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 import type { AnnotationState } from '@osdlabel/viewer-api';
 import type { ContextState, ConstraintStatus } from '@osdlabel/annotation-context';
@@ -18,6 +18,7 @@ export function createConstraintStatus(
   currentImageId: () => ImageId | undefined,
   /** The brush stays enabled at its limit while a mask it can refine is selected. */
   selectedAnnotationId: () => AnnotationId | null = () => null,
+  tools?: ToolRegistry,
 ) {
   return createMemo<ConstraintStatus>(() =>
     computeConstraintStatus(
@@ -25,6 +26,7 @@ export function createConstraintStatus(
       annotationState,
       currentImageId(),
       selectedAnnotationId(),
+      tools,
     ),
   );
 }

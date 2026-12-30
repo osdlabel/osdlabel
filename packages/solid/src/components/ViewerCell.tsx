@@ -63,6 +63,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
     renderDomDecoration,
     reportAnnotationRenderError,
     brushOptions,
+    toolRegistry,
   } = useAnnotator();
   // Value-compared: the provider's getters track the host's whole
   // `brushOptions` expression, so a new object with only a new callback or an
@@ -241,7 +242,12 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
         const isMask = ann.geometry.type === 'mask';
         const cached = isMask ? maskObjects.get(ann, fill) : undefined;
         const obj =
-          cached ?? (await createFabricObjectFromRawData(ann, { maskFill: fill, maxCanvasPixels }));
+          cached ??
+          (await createFabricObjectFromRawData(ann, {
+            maskFill: fill,
+            maxCanvasPixels,
+            geometries: toolRegistry,
+          }));
         // Not after this run was superseded: a newer run has already retained
         // its own set, and a write now would outlive that until the next
         // rebuild, which a cell showing a static image never has.
@@ -369,7 +375,12 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
     const annotations = visibleAnnotations();
     const pixelSpacing = props.imageSource?.pixelSpacing ?? defaultPixelSpacing;
     const selectedAnnotationId = uiState.selectedAnnotationId;
-    const ctx = { annotations, pixelSpacing, selectedAnnotationId };
+    const ctx = {
+      annotations,
+      pixelSpacing,
+      selectedAnnotationId,
+      geometries: toolRegistry?.core,
+    };
     const decorations = providers.flatMap((p) => p(ctx));
     layer.setDecorations(decorations);
   });
@@ -388,6 +399,7 @@ const ViewerCell: Component<ViewerCellProps> = (props) => {
       getSelectedAnnotationId: () => uiState.selectedAnnotationId,
       getProviders: () => decorationProviders ?? [],
       onDecorations: (decorations) => layer.setDecorations(decorations),
+      tools: toolRegistry,
     });
     onCleanup(dispose);
   });

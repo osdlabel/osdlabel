@@ -1,4 +1,4 @@
-import type { AnnotationId, ToolType } from '@osdlabel/annotation';
+import type { AnnotationId, BuiltInToolType, ToolRegistry, ToolType } from '@osdlabel/annotation';
 import type { ImageId, AnnotationState } from '@osdlabel/viewer-api';
 import type {
   AnnotationContextId,
@@ -6,9 +6,10 @@ import type {
   ConstraintStatus,
 } from '@osdlabel/annotation-context';
 import { isContextScopedToImage, getCountableImageIds } from '@osdlabel/annotation-context';
-import type { OsdFields } from './types.js';
+import { BUILT_IN_TOOLS } from './built-in-tools.js';
+import type { OsdAnnotation, OsdFields } from './types.js';
 
-const ALL_TOOL_TYPES: readonly ToolType[] = [
+const BUILT_IN_TOOL_TYPES: readonly BuiltInToolType[] = [
   'rectangle',
   'circle',
   'line',
@@ -35,19 +36,33 @@ export function computeConstraintStatus(
   annotationState: AnnotationState<OsdFields>,
   currentImageId: ImageId | undefined,
   selectedAnnotationId: AnnotationId | null = null,
+  tools: ToolRegistry = BUILT_IN_TOOLS,
 ): ConstraintStatus {
   const activeContext = contextState.contexts.find((c) => c.id === contextState.activeContextId);
 
   const result: Partial<ConstraintStatus> = {};
+  const toolTypes = new Set<ToolType>([
+    ...BUILT_IN_TOOL_TYPES,
+    ...tools.tools.map((tool) => tool.id),
+  ]);
 
   if (!activeContext || !currentImageId || !isContextScopedToImage(activeContext, currentImageId)) {
-    for (const type of ALL_TOOL_TYPES) {
+    for (const type of toolTypes) {
       result[type] = { enabled: false, currentCount: 0, maxCount: null };
     }
     return result as ConstraintStatus;
   }
 
-  for (const type of ALL_TOOL_TYPES) {
+  /** Whether `type` can edit the selected annotation in place. Asked only of a tool at its limit. */
+  const isUsableAtLimit = (type: ToolType): boolean => {
+    const usableAtLimit = tools.tool(type)?.usableAtLimit;
+    const selected =
+      usableAtLimit &&
+      selectedInContext(annotationState, currentImageId, activeContext.id, selectedAnnotationId);
+    return selected !== undefined && (usableAtLimit?.(selected) ?? false);
+  };
+
+  for (const type of toolTypes) {
     const toolConstraint = activeContext.tools.find((t) => t.type === type);
     if (!toolConstraint) {
       result[type] = { enabled: false, currentCount: 0, maxCount: null };
@@ -61,15 +76,7 @@ export function computeConstraintStatus(
       );
       const maxCount = toolConstraint.maxCount ?? null;
       const underLimit = maxCount === null || currentCount < maxCount;
-      const enabled =
-        underLimit ||
-        (type === 'segmentationBrush' &&
-          canRefineSelectedMask(
-            annotationState,
-            currentImageId,
-            activeContext.id,
-            selectedAnnotationId,
-          ));
+      const enabled = underLimit || isUsableAtLimit(type);
 
       result[type] = {
         enabled,
@@ -115,13 +122,25 @@ export function canRefineSelectedMask(
   activeContextId: AnnotationContextId,
   selectedAnnotationId: AnnotationId | null,
 ): boolean {
-  if (selectedAnnotationId === null) return false;
-  const selected = annotationState.byImage[currentImageId]?.[selectedAnnotationId];
-  return (
-    selected !== undefined &&
-    selected.geometry.type === 'mask' &&
-    selected.contextId === activeContextId
+  const selected = selectedInContext(
+    annotationState,
+    currentImageId,
+    activeContextId,
+    selectedAnnotationId,
   );
+  return selected?.geometry.type === 'mask';
+}
+
+/** The selected annotation, if it is on this image and in the active context. */
+function selectedInContext(
+  annotationState: AnnotationState<OsdFields>,
+  currentImageId: ImageId,
+  activeContextId: AnnotationContextId,
+  selectedAnnotationId: AnnotationId | null,
+): OsdAnnotation | undefined {
+  if (selectedAnnotationId === null) return undefined;
+  const selected = annotationState.byImage[currentImageId]?.[selectedAnnotationId];
+  return selected?.contextId === activeContextId ? selected : undefined;
 }
 
 /**
@@ -133,5 +152,5 @@ export function canRefineSelectedMask(
  */
 export function canAddAnnotation(status: ConstraintStatus, type: ToolType): boolean {
   const s = status[type];
-  return s.enabled && (s.maxCount === null || s.currentCount < s.maxCount);
+  return s !== undefined && s.enabled && (s.maxCount === null || s.currentCount < s.maxCount);
 }

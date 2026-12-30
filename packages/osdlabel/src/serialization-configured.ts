@@ -1,4 +1,9 @@
-import type { Annotation, AnnotationId, RawAnnotationData } from '@osdlabel/annotation';
+import type {
+  Annotation,
+  AnnotationId,
+  RawAnnotationData,
+  ToolDescriptor,
+} from '@osdlabel/annotation';
 import { MASK_RAW_FORMAT } from '@osdlabel/annotation';
 import type { ImageId } from '@osdlabel/viewer-api';
 import type { AnnotationState } from '@osdlabel/viewer-api';
@@ -7,6 +12,8 @@ import {
   AnnotationDocumentSchema,
   OsdAnnotationCrossFieldSchema,
   OsdAnnotationSchema,
+  createAnnotationSchemas,
+  type AnnotationSchemas,
 } from '@osdlabel/validation';
 import {
   MAX_MASK_CELLS,
@@ -146,7 +153,19 @@ export interface DeserializeOptions {
    * arbitrarily many masks that are each individually legal.
    */
   readonly maxTotalMaskCells?: number | undefined;
+  /**
+   * Tools from outside osdlabel whose annotations the document may hold, by
+   * their DOM-free descriptors. A document holding a geometry or a tool that
+   * is neither built in nor listed here is refused whole, as any document
+   * with an invalid annotation is; the message names the type.
+   */
+  readonly tools?: readonly ToolDescriptor[] | undefined;
 }
+
+const BUILT_IN_SCHEMAS: AnnotationSchemas = {
+  annotation: OsdAnnotationSchema,
+  crossField: OsdAnnotationCrossFieldSchema,
+};
 
 /** Options of {@link deserializeWithExtensions}, for annotations with a host's own fields, `E`. */
 export interface DeserializeExtensionOptions<E extends object> extends DeserializeOptions {
@@ -425,6 +444,9 @@ function readDocument(
     }
   }
 
+  const schemas = options?.tools?.length
+    ? createAnnotationSchemas(options.tools)
+    : BUILT_IN_SCHEMAS;
   const skipped: DeserializeSkip[] = [];
   // Not an array is left to step 3, which says so in the same words.
   let normalized: unknown = doc;
@@ -444,7 +466,7 @@ function readDocument(
     // payload, recorded under the brush, would load as a mask. It is also
     // cheap, and a document it refuses then costs no decode at all.
     try {
-      v.parse(v.array(OsdAnnotationCrossFieldSchema), doc);
+      v.parse(v.array(schemas.crossField), doc);
     } catch (err) {
       throw validationFailed(err);
     }
@@ -463,7 +485,7 @@ function readDocument(
   let annotations: Annotation<OsdFields>[];
   try {
     annotations = v.parse(
-      v.array(OsdAnnotationSchema),
+      v.array(schemas.annotation),
       normalized,
     ) as unknown as Annotation<OsdFields>[];
   } catch (err) {

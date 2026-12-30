@@ -22,7 +22,8 @@ export function useKeyboard(
   activeToolKeyHandlerRef: ActiveToolKeyHandlerRef,
   shouldSkipTargetPredicate?: (target: HTMLElement) => boolean,
 ) {
-  const { actions, uiState, contextState, activeImageId, constraintStatus } = useAnnotator();
+  const { actions, uiState, contextState, activeImageId, constraintStatus, toolRegistry } =
+    useAnnotator();
   const { isToolEnabled: _isToolEnabled } = useConstraints();
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -61,6 +62,7 @@ export function useKeyboard(
         activeContextId: contextState.activeContextId,
       },
       constraintStatus(),
+      toolRegistry?.core,
     );
 
     for (const action of mappedActions) {

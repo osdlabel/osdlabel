@@ -4,6 +4,7 @@ import {
   dissolveGroupSelection,
   isGroupSelection,
   reselectWhenAdded,
+  type FabricGeometryLookup,
   type FabricRawAnnotationData,
 } from '@osdlabel/fabric-annotations';
 import type { ActiveSelection, Canvas, FabricObject, Transform } from 'fabric';
@@ -49,10 +50,11 @@ export function processGroupModified(
   members: readonly FabricObject[],
   annotationState: AnnotationState<OsdFields>,
   imageId: ImageId,
+  geometries?: FabricGeometryLookup,
 ): ObjectModifiedUpdate[] {
   const updates: ObjectModifiedUpdate[] = [];
   for (const member of members) {
-    const result = processObjectModified(member, annotationState, imageId);
+    const result = processObjectModified(member, annotationState, imageId, geometries);
     if (!result?.geometry) continue;
     updates.push({
       id: result.id,
@@ -74,6 +76,8 @@ export interface ObjectModifiedCommitOptions {
   readonly updateAnnotation: (id: AnnotationId, patch: ObjectModifiedPatch) => void;
   /** Commit an edit of several annotations as one change (`actions.updateAnnotations`). */
   readonly updateAnnotations: (updates: readonly ObjectModifiedUpdate[]) => void;
+  /** Geometry kinds from outside osdlabel. */
+  readonly geometries?: FabricGeometryLookup | undefined;
 }
 
 /**
@@ -105,7 +109,8 @@ export interface ObjectModifiedCommitOptions {
  * belongs to the image it was made on; it is just not reselected.
  */
 export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions): () => void {
-  const { overlay, imageId, getAnnotationState, updateAnnotation, updateAnnotations } = options;
+  const { overlay, imageId, getAnnotationState, updateAnnotation, updateAnnotations, geometries } =
+    options;
   const canvas = overlay.canvas;
   let disposed = false;
   let cancelReselect: (() => void) | undefined;
@@ -119,7 +124,7 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
   };
 
   const commitOne = (target: FabricObject): void => {
-    const result = processObjectModified(target, getAnnotationState(), imageId);
+    const result = processObjectModified(target, getAnnotationState(), imageId, geometries);
     if (!result?.geometry) return;
     updateAnnotation(result.id, {
       geometry: result.geometry,
@@ -133,7 +138,7 @@ export function enableObjectModifiedCommits(options: ObjectModifiedCommitOptions
   ): void => {
     const dissolved = dissolveGroupSelection(canvas, selection);
     const members = dissolved.length > 0 ? dissolved : (atStart ?? []);
-    const updates = processGroupModified(members, getAnnotationState(), imageId);
+    const updates = processGroupModified(members, getAnnotationState(), imageId, geometries);
     if (updates.length === 0) return;
     if (!disposed) {
       cancelReselect?.();

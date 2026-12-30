@@ -1,17 +1,24 @@
 import { useAnnotator } from '../state/annotator-context.js';
-import type { ToolType } from '@osdlabel/annotation';
+import type { BuiltInToolType, ToolType } from '@osdlabel/annotation';
 import { MAX_BRUSH_RADIUS, MIN_BRUSH_RADIUS } from '@osdlabel/viewer-api';
-import { canAddAnnotation, canRefineSelectedMask, preventButtonFocusSteal } from 'osdlabel';
+import {
+  DEFAULT_TOOL_REGISTRY,
+  canAddAnnotation,
+  canRefineSelectedMask,
+  preventButtonFocusSteal,
+} from 'osdlabel';
 
-const TOOL_LABELS: Record<ToolType, string> = {
+/** The built-in tools that are not registry entries; the rest carry their own label. */
+const TOOL_LABELS: Record<Exclude<BuiltInToolType, 'segmentationBrush'>, string> = {
   rectangle: 'Rect',
   circle: 'Circle',
   line: 'Line',
   point: 'Point',
   polyline: 'Polyline',
   freeHandPath: 'Free Draw',
-  segmentationBrush: 'Brush',
 };
+
+const UNKNOWN_TOOL = { enabled: false, currentCount: 0, maxCount: null } as const;
 
 export default function Toolbar() {
   const {
@@ -22,7 +29,13 @@ export default function Toolbar() {
     actions,
     activeImageId,
     shortcuts,
+    toolRegistry,
   } = useAnnotator();
+
+  const labelOf = (tool: ToolType): string =>
+    (toolRegistry ?? DEFAULT_TOOL_REGISTRY).core.tool(tool)?.label ??
+    (TOOL_LABELS as Partial<Record<ToolType, string>>)[tool] ??
+    tool;
 
   const activeContext = (() => {
     if (!contextState.activeContextId) return undefined;
@@ -108,7 +121,8 @@ export default function Toolbar() {
       </button>
 
       {allowedTools.map((toolType) => {
-        const status = constraintStatus[toolType];
+        // Missing for a tool a context names and nobody registered.
+        const status = constraintStatus[toolType] ?? UNKNOWN_TOOL;
         const isActiveTool = uiState.activeTool === toolType;
         const enabled = status.enabled;
         const countLabel =
@@ -138,7 +152,7 @@ export default function Toolbar() {
               opacity: enabled ? 1 : 0.5,
             }}
           >
-            {TOOL_LABELS[toolType]} {countLabel}
+            {labelOf(toolType)} {countLabel}
           </button>
         );
       })}

@@ -1,5 +1,6 @@
 import type {
   AnnotationId,
+  GeometryType,
   Point,
   RectangleGeometry,
   ToolType,
@@ -12,6 +13,7 @@ import type { AnnotationContextId } from '@osdlabel/annotation-context';
 import type {
   AnnotationTool,
   AddAnnotationParams,
+  FabricGeometryLookup,
   FabricShapeOptions,
   FabricRawAnnotationData,
   AnnotationRawData,
@@ -25,7 +27,6 @@ import {
   PolylineTool,
   FreeHandPathTool,
   SelectTool,
-  SegmentationBrushTool,
   buildFabricObjectFromGeometry,
   getGeometryFromFabricObject,
   serializeFabricObject,
@@ -35,6 +36,8 @@ import {
   type VertexMarkerOptions,
 } from '@osdlabel/fabric-annotations';
 import type { FabricObject } from 'fabric';
+import { BRUSH_TOOL } from './brush-tool.js';
+import type { ToolImplementationRegistry } from './tool-implementation.js';
 import type { OsdAnnotation, OsdFields } from './types.js';
 
 /** Options for {@link createAnnotationTool}. */
@@ -56,6 +59,8 @@ export interface CreateAnnotationToolOptions {
    * returns null so the tool degrades gracefully.
    */
   readonly segmentationBrush?: SegmentationBrushToolConfig | undefined;
+  /** The registry the tool may come from. Only the built-in tools when omitted. */
+  readonly tools?: ToolImplementationRegistry | undefined;
 }
 
 /**
@@ -84,13 +89,13 @@ export function createAnnotationTool(
     case 'freeHandPath':
       return new FreeHandPathTool(undefined, vertexEdit);
     case 'segmentationBrush':
-      return options?.segmentationBrush
-        ? new SegmentationBrushTool(options.segmentationBrush)
-        : null;
+      return BRUSH_TOOL.create(options ?? {});
     case 'select':
       return new SelectTool(vertexEdit);
     default:
-      return null;
+      // Unreachable by type in this package, which sees only its own tools; a
+      // program that imports another package's tool passes that one's id here.
+      return options?.tools?.implementation(type)?.create(options) ?? null;
   }
 }
 
@@ -135,6 +140,7 @@ export function processObjectModified(
   fabricObject: FabricObject,
   annotationState: AnnotationState<OsdFields>,
   imageId: ImageId,
+  geometries?: FabricGeometryLookup,
 ): {
   readonly id: AnnotationId;
   readonly geometry: ReturnType<typeof getGeometryFromFabricObject>;
@@ -145,13 +151,21 @@ export function processObjectModified(
   const currentAnnotation = annotationState.byImage[imageId]?.[annotationId];
   if (!currentAnnotation) return null;
 
-  const geometry = getGeometryFromFabricObject(fabricObject, currentAnnotation.geometry.type);
+  const geometry = getGeometryFromFabricObject(
+    fabricObject,
+    currentAnnotation.geometry.type,
+    geometries,
+  );
   if (!geometry) return null;
 
   const serialized = serializeFabricObject(fabricObject);
-  const rawAnnotationData = paintsBeyondGeometry(fabricObject, geometry)
-    ? rawDataPaintingGeometry(geometry, serialized, annotationId)
-    : serialized;
+  const registered = geometries?.fabricGeometry(geometry.type);
+  const isExact = registered
+    ? (registered.isExact?.(fabricObject) ?? true)
+    : !paintsBeyondGeometry(fabricObject, geometry);
+  const rawAnnotationData = isExact
+    ? serialized
+    : rawDataPaintingGeometry(geometry, serialized, annotationId, geometries);
   return { id: annotationId, geometry, rawAnnotationData };
 }
 
@@ -191,6 +205,7 @@ function rawDataPaintingGeometry(
   geometry: VectorGeometry,
   serialized: FabricRawAnnotationData,
   id: AnnotationId,
+  geometries: FabricGeometryLookup | undefined,
 ): FabricRawAnnotationData {
   const savedRadius = serialized.data['radius'];
   const pointRadius =
@@ -198,7 +213,12 @@ function rawDataPaintingGeometry(
       ? savedRadius
       : DEFAULT_POINT_RADIUS;
   const rebuilt = serializeFabricObject(
-    buildFabricObjectFromGeometry(geometry, styleOptionsFromRawData(serialized, id), pointRadius),
+    buildFabricObjectFromGeometry(
+      geometry,
+      styleOptionsFromRawData(serialized, id),
+      pointRadius,
+      geometries,
+    ),
   );
   return { ...rebuilt, data: { ...serialized.data, ...rebuilt.data } };
 }
@@ -207,7 +227,10 @@ function rawDataPaintingGeometry(
  * Processes an addAnnotation call from a tool, extracting geometry and serializing.
  * Returns the fields needed to create the annotation, or null on failure.
  */
-export function processToolAddAnnotation(params: AddAnnotationParams): {
+export function processToolAddAnnotation(
+  params: AddAnnotationParams,
+  tools?: ToolImplementationRegistry,
+): {
   readonly id: AnnotationId;
   readonly imageId: ImageId;
   readonly contextId: AnnotationContextId;
@@ -219,7 +242,12 @@ export function processToolAddAnnotation(params: AddAnnotationParams): {
   const { fabricObject, imageId, contextId, type: annType, label } = params;
   const id = fabricObject.id as AnnotationId;
 
-  const geometry = getGeometryFromFabricObject(fabricObject, toolTypeToGeometryType(annType));
+  const drawn = tools?.core.tool(annType)?.geometries[0].type as GeometryType | undefined;
+  const geometry = getGeometryFromFabricObject(
+    fabricObject,
+    drawn ?? toolTypeToGeometryType(annType),
+    tools,
+  );
   if (!geometry) {
     console.warn('Could not extract geometry from Fabric object');
     return null;
@@ -247,6 +275,7 @@ export function processToolUpdateAnnotation(
   imageId: ImageId,
   fabricObject: FabricObject,
   annotationState: AnnotationState<OsdFields>,
+  geometries?: FabricGeometryLookup,
 ): {
   readonly geometry: NonNullable<ReturnType<typeof getGeometryFromFabricObject>>;
   readonly rawAnnotationData: ReturnType<typeof serializeFabricObject>;
@@ -254,7 +283,11 @@ export function processToolUpdateAnnotation(
   const currentAnnotation = annotationState.byImage[imageId]?.[id];
   if (!currentAnnotation) return null;
 
-  const geometry = getGeometryFromFabricObject(fabricObject, currentAnnotation.geometry.type);
+  const geometry = getGeometryFromFabricObject(
+    fabricObject,
+    currentAnnotation.geometry.type,
+    geometries,
+  );
   if (!geometry) return null;
 
   const rawAnnotationData = serializeFabricObject(fabricObject);

@@ -63,6 +63,7 @@
     "@osdlabel/viewer-api": "workspace:*"
   },
   "devDependencies": {
+    "@osdlabel/ellipse": "workspace:*",
     "@types/openseadragon": "catalog:",
     "@typescript-eslint/eslint-plugin": "catalog:",
     "@typescript-eslint/parser": "catalog:",
